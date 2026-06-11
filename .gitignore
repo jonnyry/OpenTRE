@@ -1,0 +1,3 @@
+bootstrap/config.yaml
+bootstrap/manifest.generated.env
+deploy/deploy.env

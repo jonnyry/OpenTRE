@@ -1,0 +1,11 @@
+opentreid: <<REPLACE>>
+
+github:
+  github_owner: <<REPLACE>>
+  github_repo: <<REPLACE>>
+  github_env: <<REPLACE>>
+
+azure:
+  az_tenant: <<REPLACE>>
+  az_subscription: <<REPLACE>>
+  az_location: <<REPLACE>>
