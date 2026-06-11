@@ -6,11 +6,16 @@
   "customizations": {
     "vscode": {
       "extensions": [
+        "anthropic.claude-code",
+        "ms-azuretools.vscode-bicep",
         "ms-python.python",
         "ms-python.vscode-pylance",
         "charliermarsh.ruff",
         "timonwong.shellcheck"
-      ]
+      ],
+      "settings": {
+        "shellcheck.customArgs": ["-x"]
+      }
     }
   },
   "remoteUser": "vscode"
