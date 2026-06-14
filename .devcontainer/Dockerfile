@@ -12,6 +12,7 @@ RUN apt-get update \
         lsb-release \
         wget \
         shellcheck \
+        dnsutils \
     && rm -rf /var/lib/apt/lists/*
 
 # ---------------------------------------

@@ -6,6 +6,9 @@ required:
   - opentreid
   - github
   - azure
+  - auto_generated
+  - secrets
+  - internal
 
 additionalProperties: false
 
@@ -51,23 +54,41 @@ properties:
     type: object
     description: Azure tenant and subscription configuration.
     required:
-      - az_location
-      - az_tenant
-      - az_subscription
+      - azure_location
+      - azure_tenant_id
+      - azure_subscription_id
     additionalProperties: false
     properties:
-      az_tenant:
+      azure_tenant_id:
         type: string
         description: Azure Active Directory tenant ID (UUID format).
         pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-      az_subscription:
+      azure_subscription_id:
         type: string
         description: Azure subscription ID (UUID format).
         pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-      az_location:
+      azure_location:
         type: string
         description: >
           Azure region for resource deployment (e.g. uksouth, eastus).
           Must be a valid Azure location slug.
         pattern: "^[a-z0-9]+$"
         minLength: 1
+
+  auto_generated:
+    type: object
+    description: Populated automatically by bootstrap.sh — do not edit.
+    additionalProperties:
+      type: ["string", "null"]
+
+  secrets:
+    type: array
+    description: Config keys to push to GitHub Actions as secrets rather than variables.
+    items:
+      type: string
+
+  internal:
+    type: array
+    description: Config keys used by bootstrap.sh locally but not pushed to GitHub Actions.
+    items:
+      type: string

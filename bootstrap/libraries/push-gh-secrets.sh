@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 #
-# libraries/gh_secrets.sh
+# libraries/push-gh-secrets.sh
 #
 # Pushes or clears GitHub Actions environment variables and secrets.
-# Reads sections from manifest.generated.env — no key names are hardcoded here.
+# Reads sections from github-manifest.generated.env — no key names are hardcoded here.
 #
 # Requires: gh CLI, authenticated with repo access.
 #
 # Usage:
-#   gh_secrets.sh push  --manifest <path> --repo <owner/repo> --env <env>
-#   gh_secrets.sh clear --repo <owner/repo> --env <env>
+#   push-gh-secrets.sh push  --manifest <path> --repo <owner/repo> --env <env>
+#   push-gh-secrets.sh clear --repo <owner/repo> --env <env>
 #
 # Expected manifest format (for push):
 #
@@ -55,8 +55,8 @@ done
 
 usage() {
   echo "Usage:"
-  echo "  gh_secrets.sh push  --manifest <path> --repo <owner/repo> --env <env>"
-  echo "  gh_secrets.sh clear --repo <owner/repo> --env <env>"
+  echo "  push-gh-secrets.sh push  --manifest <path> --repo <owner/repo> --env <env>"
+  echo "  push-gh-secrets.sh clear --repo <owner/repo> --env <env>"
   exit 1
 }
 

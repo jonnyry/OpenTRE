@@ -7,14 +7,18 @@
 # config.yaml
 #     │
 #     ▼
-# lib/build_manifest.py  ──► generates manifest.generated.env  (all vars + computed names)
+# libraries/config_tool.py validate  ──► validates config against schema.yaml
 #     │
 #     ▼
-# lib/az_setup.sh        ──► sources manifest.env, creates RGs/identities/RBAC
-#                        ──► appends outputs (client_id etc) to manifest.env
+# libraries/config_tool.py generate  ──► writes github-manifest.generated.env
 #     │
 #     ▼
-# lib/gh_secrets.sh      ──► sources manifest.env, pushes everything to GitHub Secrets
+# libraries/create-azure-sp-for-github.sh  ──► creates app registration + federated credential
+#                                          ──► writes CLIENT_ID back to config.yaml
+#                                          ──► regenerates github-manifest.generated.env
+#     │
+#     ▼
+# libraries/push-gh-secrets.sh  ──► sources github-manifest.generated.env, pushes to GitHub
 #
 # Usage:
 #   ./bootstrap.sh
@@ -31,6 +35,11 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+CONFIG="$SCRIPT_DIR/config.yaml"
+SCHEMA="$SCRIPT_DIR/schema.yaml"
+MANIFEST="$SCRIPT_DIR/github-manifest.generated.env"
+CONFIG_TOOL="python3 $SCRIPT_DIR/libraries/config_tool.py"
+
 
 echoh1 ""
 echoh1 "  ___                   _____ ____  _____ "
@@ -40,33 +49,55 @@ echoh1 "| |_| | |_) |  __/ | | | | | |  _ <| |___ "
 echoh1 " \___/| .__/ \___|_| |_| |_| |_| \_\_____|"
 echoh1 "      |_|"
 echoh1 "      -- config bootstrap tool --         "
+echoh1 ""
+
+echoh1 "> Validating config"
 echo ""
 
-echoh1 "> Validating config and generating manifest"
-echo ""
-
-python3 "$SCRIPT_DIR/libraries/build_manifest.py" \
-    --config   "$SCRIPT_DIR/config.yaml" \
-    --schema   "$SCRIPT_DIR/metadata/schema.yaml" \
-    --mappings "$SCRIPT_DIR/metadata/manifest_mappings.yaml" \
-    --output   "$SCRIPT_DIR/manifest.generated.env"
+$CONFIG_TOOL validate --config "$CONFIG" --schema "$SCHEMA"
 
 echo ""
-echoh1 "> Setting up Azure resource groups and permissions"
+echoh1 "> Generating manifest"
 echo ""
 
-"$SCRIPT_DIR"/libraries/az_setup.sh --manifest "$SCRIPT_DIR/manifest.generated.env"
+$CONFIG_TOOL generate --config "$CONFIG" --output "$MANIFEST"
 
 echo ""
-echoh1 "> Pushing secrets to GitHub"
+echoh1 "> Creating Azure service principal (OIDC) for GitHub"
 echo ""
-source "$SCRIPT_DIR/manifest.generated.env"
 
-"$SCRIPT_DIR"/libraries/gh_secrets.sh push \
-    --manifest "$SCRIPT_DIR/manifest.generated.env" \
-    --repo "${GITHUB_OWNER}/${GITHUB_REPO}" \
-    --env "${GITHUB_ENV}"
+# shellcheck disable=SC1090
+source "$MANIFEST"
 
+SP_OUTPUT=$("$SCRIPT_DIR"/libraries/create-azure-sp-for-github.sh \
+    --name "sp-${OPENTREID}-github-${GITHUB_ENV}" \
+    --repo "$GITHUB_OWNER/$GITHUB_REPO" \
+    --environment "$GITHUB_ENV" \
+    --subscription "$AZURE_SUBSCRIPTION_ID" \
+    --role "Owner")
+
+echo "$SP_OUTPUT"
+
+AZURE_SP_CLIENT_ID=$(echo "$SP_OUTPUT" | grep '^CLIENT_ID=' | cut -d'=' -f2-)
+
+echo ""
+echoh1 "> Writing values back to ${CONFIG}"
+echo ""
+
+if [[ -n "$AZURE_SP_CLIENT_ID" ]]; then
+    $CONFIG_TOOL set \
+        --config "$CONFIG" \
+        --key    auto_generated.azure_sp_client_id_github \
+        --value  "$AZURE_SP_CLIENT_ID"
+
+    $CONFIG_TOOL generate --config "$CONFIG" --output "$MANIFEST"
+fi
+
+echo ""
+echoh1 "> To push variables and secrets to GitHub please run:"
+echo ""
+
+echo "$SCRIPT_DIR/libraries/push-gh-secrets.sh push --manifest $MANIFEST --repo ${GITHUB_OWNER}/${GITHUB_REPO} --env ${GITHUB_ENV}"
 
 echo ""
 echoh1 "> Done"
