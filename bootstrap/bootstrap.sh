@@ -93,11 +93,26 @@ if [[ -n "$AZURE_SP_CLIENT_ID" ]]; then
     $CONFIG_TOOL generate --config "$CONFIG" --output "$MANIFEST"
 fi
 
+PUSH_CMD="$SCRIPT_DIR/libraries/push-gh-secrets.sh push --manifest $MANIFEST --repo ${GITHUB_OWNER}/${GITHUB_REPO} --env ${GITHUB_ENV}"
+
 echo ""
-echoh1 "> To push variables and secrets to GitHub please run:"
+echoh1 "> Push secrets to GitHub?"
+echo ""
+echo "  Repo:        ${GITHUB_OWNER}/${GITHUB_REPO}"
+echo "  Environment: ${GITHUB_ENV}"
+echo ""
+read -r -p "  Would you like to upload secrets and variables to GitHub now? [y/N] " REPLY
 echo ""
 
-echo "$SCRIPT_DIR/libraries/push-gh-secrets.sh push --manifest $MANIFEST --repo ${GITHUB_OWNER}/${GITHUB_REPO} --env ${GITHUB_ENV}"
+if [[ "${REPLY,,}" == "y" || "${REPLY,,}" == "yes" ]]; then
+    echoh1 "> Pushing secrets to GitHub"
+    echo ""
+    $PUSH_CMD
+else
+    echoh1 "> Skipped. To push secrets manually, run:"
+    echo ""
+    echo "  $PUSH_CMD"
+fi
 
 echo ""
 echoh1 "> Done"
