@@ -1,6 +1,7 @@
+---
 name: Test Azure Login
 
-on:
+"on":
   workflow_dispatch:
     inputs:
       environment:

@@ -1,3 +1,4 @@
 bootstrap/github-manifest.generated.env
 bootstrap/config.yaml
 deploy/deploy.env
+.ruff_cache

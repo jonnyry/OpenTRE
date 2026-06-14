@@ -1,4 +1,5 @@
-pyyaml
-ruamel.yaml
-jsonschema
-ruff
+PyYAML==6.0.3
+ruamel.yaml==0.19.1
+jsonschema==4.26.0
+ruff==0.15.17
+yamllint==1.38.0

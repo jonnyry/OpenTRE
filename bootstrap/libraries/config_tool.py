@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """
 libraries/config_tool.py
 
@@ -22,7 +23,6 @@ from pathlib import Path
 import yaml
 from ruamel.yaml import YAML
 from jsonschema import validate, ValidationError
-
 
 # ---------------------------------------------------------------------------
 # Shared helpers
@@ -84,11 +84,11 @@ def _flatten(config: dict) -> dict:
 def cmd_generate(args):
     config = load_yaml(args.config)
 
-    secrets_set    = set(config.get("secrets",  []) or [])
-    internal_set   = set(config.get("internal", []) or [])
+    secrets_set = set(config.get("secrets",  []) or [])
+    internal_set = set(config.get("internal", []) or [])
     auto_generated = config.get("auto_generated", {}) or {}
 
-    meta_keys  = {"secrets", "internal", "auto_generated"}
+    meta_keys = {"secrets", "internal", "auto_generated"}
     user_config = {k: v for k, v in config.items() if k not in meta_keys}
     flat = _flatten(user_config)
 
@@ -97,8 +97,8 @@ def cmd_generate(args):
         flat[key] = "" if value is None else value
         secrets_set.add(key)
 
-    internal       = {}
-    github_vars    = {}
+    internal = {}
+    github_vars = {}
     github_secrets = {}
 
     for key, value in flat.items():
@@ -167,24 +167,29 @@ def cmd_set(args):
 # ---------------------------------------------------------------------------
 
 def main():
-    parser = argparse.ArgumentParser(description="Bootstrap configuration tool.")
+    parser = argparse.ArgumentParser(
+        description="Bootstrap configuration tool.")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p = sub.add_parser("validate", help="Validate config.yaml against schema.yaml")
+    p = sub.add_parser(
+        "validate", help="Validate config.yaml against schema.yaml")
     p.add_argument("--config", required=True, type=Path)
     p.add_argument("--schema", required=True, type=Path)
 
-    p = sub.add_parser("generate", help="Write github-manifest.generated.env from config.yaml")
+    p = sub.add_parser(
+        "generate", help="Write github-manifest.generated.env from config.yaml")
     p.add_argument("--config", required=True, type=Path)
     p.add_argument("--output", required=True, type=Path)
 
     p = sub.add_parser("set", help="Write a value back into config.yaml")
     p.add_argument("--config", required=True, type=Path)
-    p.add_argument("--key",    required=True, help="Dotted path, e.g. auto_generated.azure_sp_client_id_github")
+    p.add_argument("--key",    required=True,
+                   help="Dotted path, e.g. auto_generated.azure_sp_client_id_github")
     p.add_argument("--value",  required=True)
 
     args = parser.parse_args()
-    {"validate": cmd_validate, "generate": cmd_generate, "set": cmd_set}[args.command](args)
+    {"validate": cmd_validate, "generate": cmd_generate,
+        "set": cmd_set}[args.command](args)
 
 
 if __name__ == "__main__":
