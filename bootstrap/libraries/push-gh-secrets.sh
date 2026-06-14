@@ -109,16 +109,39 @@ main() {
 }
 
 cmd_push() {
-  echo "--- Variables ---"
+  prompt_clear_if_populated
+
+  echo "--- Pushing variables ---"
   push_section "github_vars" set_var
   echo ""
 
-  echo "--- Secrets ---"
+  echo "--- Pushing secrets ---"
   push_section "github_secrets" set_secret
   echo ""
 
   echo "Push complete."
   echo ""
+}
+
+prompt_clear_if_populated() {
+  local VARS SECRETS
+  VARS=$(gh api "repos/$REPO/environments/$ENV/variables" --jq '.variables[].name' 2>/dev/null || true)
+  SECRETS=$(gh api "repos/$REPO/environments/$ENV/secrets" --jq '.secrets[].name' 2>/dev/null || true)
+
+  if [[ -z "$VARS" && -z "$SECRETS" ]]; then
+    return
+  fi
+
+  echo "  Existing values found in '$ENV':"
+  [[ -n "$VARS" ]]    && while IFS= read -r line; do echo "    var:    $line"; done <<< "$VARS"
+  [[ -n "$SECRETS" ]] && while IFS= read -r line; do echo "    secret: $line"; done <<< "$SECRETS"
+  echo ""
+  read -r -p "  Clear existing variables and secrets before pushing? [y/N] " REPLY
+  echo ""
+
+  if [[ "${REPLY,,}" == "y" || "${REPLY,,}" == "yes" ]]; then
+    cmd_clear
+  fi
 }
 
 cmd_clear() {
@@ -146,9 +169,22 @@ check_gh_login() {
 }
 
 check_environment_exists() {
-  if ! gh api "repos/$REPO/environments/$ENV" &>/dev/null; then
-    echo "ERROR: GitHub environment '$ENV' does not exist in $REPO."
-    echo "       Create it first at: https://github.com/$REPO/settings/environments"
+  if gh api "repos/$REPO/environments/$ENV" &>/dev/null; then
+    return
+  fi
+
+  echo "  GitHub environment '$ENV' does not exist in $REPO."
+  echo ""
+  read -r -p "  Create it now? [y/N] " REPLY
+  echo ""
+
+  if [[ "${REPLY,,}" == "y" || "${REPLY,,}" == "yes" ]]; then
+    gh api --method PUT "repos/$REPO/environments/$ENV" --silent
+    echo "  Environment '$ENV' created."
+    echo ""
+  else
+    echo "ERROR: Cannot push without an environment. Create it at:"
+    echo "       https://github.com/$REPO/settings/environments"
     exit 1
   fi
 }
