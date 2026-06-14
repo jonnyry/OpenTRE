@@ -157,7 +157,7 @@ create_service_principal() {
 
 create_federated_credential() {
     local subject="repo:${REPO}:environment:${ENVIRONMENT}"
-    local cred_name="${APP_NAME}-github-${ENVIRONMENT}"
+    local cred_name="fc-${APP_NAME}"
     # credential names must be alphanumeric + hyphens only
     cred_name=$(echo "$cred_name" | tr -cs '[:alnum:]-' '-' | sed 's/-*$//')
 
