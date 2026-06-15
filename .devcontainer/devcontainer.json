@@ -11,7 +11,8 @@
         "ms-python.vscode-pylance",
         "charliermarsh.ruff",
         "timonwong.shellcheck",
-        "opentofu.vscode-opentofu"
+        "opentofu.vscode-opentofu",
+        "github.vscode-github-actions"
       ],
       "settings": {
         "shellcheck.customArgs": ["-x"]

@@ -1,0 +1,40 @@
+---
+name: Deploy
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_SP_CLIENT_ID_GITHUB }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install OpenTofu
+        uses: opentofu/setup-opentofu@v1
+
+      - name: Write manifest
+        run: |
+          cat > config/manifest.generated.env << EOF
+          OPENTREID=${{ vars.OPENTREID }}
+          AZURE_TENANT_ID=${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID=${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_LOCATION=${{ vars.AZURE_LOCATION }}
+          AZURE_SP_CLIENT_ID_GITHUB=${{ secrets.AZURE_SP_CLIENT_ID_GITHUB }}
+          EOF
+
+      - name: Deploy
+        run: ./deploy/deploy.sh

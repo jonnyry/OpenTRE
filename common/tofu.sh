@@ -1,10 +1,14 @@
 #!/bin/bash
 
+TOFU_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=logging.sh
+source "${TOFU_SCRIPT_DIR}/logging.sh"
+
 tofu_run() {
-  local quiet=false
-  [[ "${1:-}" == "--quiet" ]] && quiet=true && shift
+  local QUIET=false
+  [[ "${1:-}" == "--quiet" ]] && QUIET=true && shift
   echorun "tofu $*"
-  if [[ "${quiet}" == "true" ]]; then
+  if [[ "${QUIET}" == "true" ]]; then
     tofu "$@" &>/dev/null
   else
     tofu "$@"

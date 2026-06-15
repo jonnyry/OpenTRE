@@ -5,7 +5,7 @@ BLUE='\033[0;34m'
 BOLD='\033[1m'
 DIM='\033[2m'
 
-echoh1()   { echo -e "\n${BLUE}${BOLD}$1${RESET}"; }
+echoh1()   { echo -e "\n${BLUE}${BOLD}> $1${RESET}"; }
 echoh2()   { echo -e "\n${BLUE}$1${RESET}"; }
 echobody() { echo -e " $1"; }
 echorun()  { echo -e " ${DIM}> $1${RESET}"; }

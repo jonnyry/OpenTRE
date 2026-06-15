@@ -1,6 +1,6 @@
 resource "azurerm_resource_group" "deploy" {
   name     = local.rg_name
-  location = var.location
+  location = var.azure_location
 
   tags = {
     opentre_id = var.opentreid
