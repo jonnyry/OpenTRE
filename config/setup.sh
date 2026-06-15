@@ -1,15 +1,13 @@
 #!/bin/bash
+# shellcheck source-path=SCRIPTDIR
+
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-COMMON_DIR="${SCRIPT_DIR}/../common"
 
-# shellcheck source=../common/logging.sh
-source "${COMMON_DIR}/logging.sh"
-# shellcheck source=../common/azure.sh
-source "${COMMON_DIR}/azure.sh"
-# shellcheck source=../common/manifest.sh
-source "${COMMON_DIR}/manifest.sh"
+source "${SCRIPT_DIR}/../common/logging.sh"
+source "${SCRIPT_DIR}/../common/azure.sh"
+source "${SCRIPT_DIR}/../common/manifest.sh"
 
 CONFIG="$SCRIPT_DIR/config.yaml"
 SCHEMA="$SCRIPT_DIR/libraries/schema.yaml"
