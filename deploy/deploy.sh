@@ -1,10 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 
-# shellcheck source-path=SCRIPTDIR
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BOOTSTRAP_DIR="${SCRIPT_DIR}/tofu"
 
+# shellcheck source-path=SCRIPTDIR
 source "${SCRIPT_DIR}/../common/logging.sh"
 source "${SCRIPT_DIR}/../common/azure.sh"
 source "${SCRIPT_DIR}/../common/tofu.sh"
