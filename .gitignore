@@ -1,4 +1,6 @@
-bootstrap/github-manifest.generated.env
-bootstrap/config.yaml
-deploy/deploy.env
-.ruff_cache
+.terraform/
+.terraform.lock.hcl
+.ruff_cache/
+
+config/manifest.generated.env
+config/config.yaml

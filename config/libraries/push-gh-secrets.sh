@@ -3,7 +3,7 @@
 # libraries/push-gh-secrets.sh
 #
 # Pushes or clears GitHub Actions environment variables and secrets.
-# Reads sections from github-manifest.generated.env — no key names are hardcoded here.
+# Reads sections from manifest.generated.env — no key names are hardcoded here.
 #
 # Requires: gh CLI, authenticated with repo access.
 #

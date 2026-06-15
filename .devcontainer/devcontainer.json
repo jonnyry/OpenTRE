@@ -7,11 +7,11 @@
     "vscode": {
       "extensions": [
         "anthropic.claude-code",
-        "ms-azuretools.vscode-bicep",
         "ms-python.python",
         "ms-python.vscode-pylance",
         "charliermarsh.ruff",
-        "timonwong.shellcheck"
+        "timonwong.shellcheck",
+        "opentofu.vscode-opentofu"
       ],
       "settings": {
         "shellcheck.customArgs": ["-x"]
