@@ -1,7 +1,8 @@
 #!/bin/bash
+# shellcheck source-path=SCRIPTDIR
 
 TOFU_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=logging.sh
+
 source "${TOFU_SCRIPT_DIR}/logging.sh"
 
 tofu_run() {
