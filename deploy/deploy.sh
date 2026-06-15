@@ -1,18 +1,14 @@
 #!/bin/bash
 set -euo pipefail
 
+# shellcheck source-path=SCRIPTDIR
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BOOTSTRAP_DIR="${SCRIPT_DIR}/tofu"
-COMMON_DIR="${SCRIPT_DIR}/../common"
 
-# shellcheck source=../common/logging.sh
-source "${COMMON_DIR}/logging.sh"
-# shellcheck source=../common/azure.sh
-source "${COMMON_DIR}/azure.sh"
-# shellcheck source=../common/tofu.sh
-source "${COMMON_DIR}/tofu.sh"
-# shellcheck source=../common/manifest.sh
-source "${COMMON_DIR}/manifest.sh"
+source "${SCRIPT_DIR}/../common/logging.sh"
+source "${SCRIPT_DIR}/../common/azure.sh"
+source "${SCRIPT_DIR}/../common/tofu.sh"
+source "${SCRIPT_DIR}/../common/manifest.sh"
 
 # ── Main ─────────────────────────────────────────────────────────────────────
 
