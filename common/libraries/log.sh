@@ -6,15 +6,15 @@ _LOG_BOLD='\033[1m'
 _LOG_DIM='\033[2m'
 _LOG_GREEN='\033[0;32m'
 
-echoh1()   { echo -e "\n${_LOG_BLUE}${_LOG_BOLD}> $1${_LOG_RESET}"; }
-echoh2()   { echo -e "\n${_LOG_BLUE}$1${_LOG_RESET}"; }
-echobody() { echo -e " $1"; }
-echorun()  { echo -e " ${_LOG_DIM}> $1${_LOG_RESET}"; }
-echoprop() { echo -e "${_LOG_DIM}$1${_LOG_RESET}"; }
-echoskip() { echobody "$1 — already exists, skipping."; }
-echopass() { echo -e "${_LOG_GREEN}${_LOG_BOLD}[PASS]${_LOG_RESET}"; }
+log::h1()   { echo -e "\n${_LOG_BLUE}${_LOG_BOLD}$1${_LOG_RESET}"; }
+log::h2()   { echo -e "\n${_LOG_BLUE}$1${_LOG_RESET}"; }
+log::body() { echo -e " $1"; }
+log::run()  { echo -e " ${_LOG_DIM}> $1${_LOG_RESET}"; }
+log::prop() { echo -e "${_LOG_DIM}$1${_LOG_RESET}"; }
+log::skip() { log::body "$1 — already exists, skipping."; }
+log::pass() { echo -e "${_LOG_GREEN}${_LOG_BOLD}[PASS]${_LOG_RESET}"; }
 
-echo_banner() {
+log::banner() {
   local subtitle="${1:-}"
   echo -e "${_LOG_BLUE}${_LOG_BOLD}"
   echo -e "  ___                   _____ ____  _____ "
@@ -27,7 +27,7 @@ echo_banner() {
   echo -e "${_LOG_RESET}"
 }
 
-user_confirm() {
+log::user_confirm() {
   local PROMPT="${1:?confirm requires a prompt}"
   local REPLY
   echo ""

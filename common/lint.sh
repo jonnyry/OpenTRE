@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "${SCRIPT_DIR}/log.sh"
+source "${SCRIPT_DIR}/libraries/log.sh"
 
 echo "--- shellcheck ---"
 find . -name '*.sh' -print0 | xargs -0 shellcheck -x --source-path=SCRIPTDIR

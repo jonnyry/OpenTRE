@@ -6,7 +6,7 @@ source "$(az::get_script_dir)/log.sh"
 az::run() {
   local QUIET=false
   [[ "${1:-}" == "--quiet" ]] && QUIET=true && shift
-  echorun "az $*"
+  log::run "az $*"
   if [[ "${QUIET}" == "true" ]]; then
     az "$@" &>/dev/null
   else
@@ -32,12 +32,21 @@ az::check_subscription() {
     exit 1
   fi
 
-  local SUB_NAME TENANT_NAME
-  SUB_NAME=$(echo "${ACCOUNT}" | jq -r '.name')
+  local SUBSCRIPTION_NAME
+  local TENANT_NAME
+  SUBSCRIPTION_NAME=$(echo "${ACCOUNT}" | jq -r '.name')
   TENANT_NAME=$(echo "${ACCOUNT}" | jq -r '.tenantDisplayName')
 
+  az::print_banner "${EXPECTED_SUBSCRIPTION_ID}" "${SUBSCRIPTION_NAME}" "${TENANT_NAME}"
+}
+
+az::print_banner() {
+  local SUBSCRIPTION_ID="${1:?SUBSCRIPTION_ID not found}"
+  local SUBSCRIPTION_NAME="${2:?SUBSCRIPTION_NAME not found}"
+  local TENANT_NAME="${3:?TENANT_NAME not found}"
+
   local LINE1="Tenant:       ${TENANT_NAME}"
-  local LINE2="Subscription: ${SUB_NAME} (${EXPECTED_SUBSCRIPTION_ID})"
+  local LINE2="Subscription: ${SUBSCRIPTION_NAME} (${SUBSCRIPTION_ID})"
   local WIDTH=$(( ${#LINE1} > ${#LINE2} ? ${#LINE1} : ${#LINE2} ))
   local INNER=$((WIDTH + 4))
 
@@ -53,3 +62,4 @@ az::check_subscription() {
   printf "  │  %-*s  │\n" "${WIDTH}" "${LINE2}"
   echo "  └${BOT}┘"
 }
+

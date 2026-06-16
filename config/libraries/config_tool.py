@@ -133,6 +133,8 @@ def cmd_generate(args):
 def cmd_set(args):
     ryaml = YAML()
     ryaml.preserve_quotes = True
+    ryaml.explicit_start = True
+    ryaml.indent(mapping=2, sequence=4, offset=2)
 
     try:
         with open(args.config) as f:

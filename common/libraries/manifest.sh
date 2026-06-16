@@ -12,7 +12,7 @@ manifest::load_manifest() {
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   MANIFEST_FILE_NAME=$(manifest::get_manifest_filename)
   MANIFEST_REL_PATH="config/${MANIFEST_FILE_NAME}"
-  MANIFEST="${SCRIPT_DIR}/../$MANIFEST_REL_PATH"
+  MANIFEST="${SCRIPT_DIR}/../../$MANIFEST_REL_PATH"
 
   if [[ ! -f "${MANIFEST}" ]]; then
     echo "error: ${MANIFEST_REL_PATH} not found. Run ./config/setup.sh first." >&2
@@ -26,7 +26,7 @@ manifest::load_manifest() {
   
   while IFS= read -r LINE; do
     [[ "$LINE" =~ ^[[:space:]]*(#|$) ]] && continue
-    echoprop "$LINE"
+    log::prop "$LINE"
   done < "${MANIFEST}"  
 }
 

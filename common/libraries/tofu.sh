@@ -6,7 +6,7 @@ source "$(tofu::get_script_dir)/log.sh"
 tofu::run() {
   local QUIET=false
   [[ "${1:-}" == "--quiet" ]] && QUIET=true && shift
-  echorun "tofu $*"
+  log::run "tofu $*"
   if [[ "${QUIET}" == "true" ]]; then
     tofu "$@" &>/dev/null
   else
