@@ -1,18 +1,18 @@
 #!/bin/bash
 
-generate_ssh_keypair() {
-    local -n pub_ref=$1
-    local -n priv_ref=$2
-    local key_file
+ssh-keygen::generate_keypair() {
+    local -n PUB_REF=$1
+    local -n PRIV_REF=$2
+    local KEY_FILE
 
-    key_file="$(mktemp -u /tmp/opentre_ssh_XXXXXX)"
-    ssh-keygen -t rsa -b 4096 -f "$key_file" -N "" -q
+    KEY_FILE="$(mktemp -u /tmp/opentre_ssh_XXXXXX)"
+    ssh-keygen -t rsa -b 4096 -f "$KEY_FILE" -N "" -q
 
     # shellcheck disable=SC2034
-    pub_ref="$(<"${key_file}.pub")"
+    PUB_REF="$(<"${KEY_FILE}.pub")"
     
     # shellcheck disable=SC2034
-    priv_ref="$(<"$key_file")"
+    PRIV_REF="$(<"$KEY_FILE")"
 
-    rm -f "$key_file" "${key_file}.pub"
+    rm -f "$KEY_FILE" "${KEY_FILE}.pub"
 }

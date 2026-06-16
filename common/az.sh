@@ -1,9 +1,9 @@
 #!/bin/bash
 
-_AZURE_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "${_AZURE_SCRIPT_DIR}/logging.sh"
+az::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+source "$(az::get_script_dir)/log.sh"
 
-az_run() {
+az::run() {
   local QUIET=false
   [[ "${1:-}" == "--quiet" ]] && QUIET=true && shift
   echorun "az $*"
@@ -14,7 +14,7 @@ az_run() {
   fi
 }
 
-check_subscription() {
+az::check_subscription() {
   local EXPECTED_SUBSCRIPTION_ID="${1:?check_subscription requires a subscription ID}"
 
   local ACCOUNT

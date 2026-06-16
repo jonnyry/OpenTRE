@@ -1,11 +1,9 @@
 #!/bin/bash
-# shellcheck source-path=SCRIPTDIR
 
-TOFU_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+tofu::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+source "$(tofu::get_script_dir)/log.sh"
 
-source "${TOFU_SCRIPT_DIR}/logging.sh"
-
-tofu_run() {
+tofu::run() {
   local QUIET=false
   [[ "${1:-}" == "--quiet" ]] && QUIET=true && shift
   echorun "tofu $*"

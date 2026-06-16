@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-_AZURE_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "${_AZURE_SCRIPT_DIR}/logging.sh"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/log.sh"
 
 echo "--- shellcheck ---"
 find . -name '*.sh' -print0 | xargs -0 shellcheck -x --source-path=SCRIPTDIR

@@ -4,13 +4,13 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-source "${SCRIPT_DIR}/../common/logging.sh"
-source "${SCRIPT_DIR}/../common/azure.sh"
+source "${SCRIPT_DIR}/../common/log.sh"
+source "${SCRIPT_DIR}/../common/az.sh"
 source "${SCRIPT_DIR}/../common/manifest.sh"
 
 CONFIG="$SCRIPT_DIR/config.yaml"
 SCHEMA="$SCRIPT_DIR/libraries/schema.yaml"
-MANIFEST="$SCRIPT_DIR/$(get_manifest_filename)"
+MANIFEST="$SCRIPT_DIR/$(manifest::get_manifest_filename)"
 CONFIG_TOOL="python3 $SCRIPT_DIR/libraries/config_tool.py"
 
 # ── Main ─────────────────────────────────────────────────────────────────────
@@ -18,17 +18,19 @@ CONFIG_TOOL="python3 $SCRIPT_DIR/libraries/config_tool.py"
 main() {
   echo_banner "config/setup.sh"
 
-  validate_config
+  schema_validate_config
   generate_manifest
   load_manifest
 
-  echo ""
-  read -r -p "  Set up GitHub service principal for CI/CD? (No if deploying locally only) [y/N] " REPLY
-  echo ""
+  if user_confirm "Set up GitHub service principal for CI/CD? (No if deploying locally only)"; then
+  
+    echoh1 "Checking az cli is logged in"
+    az::check_subscription "$AZURE_SUBSCRIPTION_ID"
 
-  if [[ "${REPLY,,}" == "y" || "${REPLY,,}" == "yes" ]]; then
     create_service_principal
+    generate_manifest
     push_secrets
+    
   else
     echobody "Skipped GitHub service principal setup."
   fi
@@ -36,8 +38,8 @@ main() {
 
 # ── Steps ─────────────────────────────────────────────────────────────────────
 
-validate_config() {
-  echoh1 "Validate config"
+schema_validate_config() {
+  echoh1 "Validate config against schema"
   $CONFIG_TOOL validate --config "$CONFIG" --schema "$SCHEMA"
 }
 
@@ -46,14 +48,15 @@ generate_manifest() {
   $CONFIG_TOOL generate --config "$CONFIG" --output "$MANIFEST"
 }
 
-check_subscription() {
-  echoh1 "Checking az cli is logged in"
-  check_subscription "$AZURE_SUBSCRIPTION_ID"
+load_manifest() {
+  echoh1 "Loading manifest"
+  manifest::load_manifest
 }
 
 create_service_principal() {
   echoh1 "Creating Azure service principal (OIDC) for GitHub"
 
+  local SP_OUTPUT
   SP_OUTPUT=$("$SCRIPT_DIR"/libraries/create-azure-sp-for-github.sh \
       --name "sp-${OPENTREID}-github-${GITHUB_ENV}" \
       --repo "$GITHUB_OWNER/$GITHUB_REPO" \
@@ -63,6 +66,7 @@ create_service_principal() {
 
   echo "$SP_OUTPUT"
 
+  local AZURE_SP_CLIENT_ID
   AZURE_SP_CLIENT_ID=$(echo "$SP_OUTPUT" | grep '^CLIENT_ID=' | cut -d'=' -f2-)
 
   if [[ -n "$AZURE_SP_CLIENT_ID" ]]; then
@@ -72,8 +76,6 @@ create_service_principal() {
         --config "$CONFIG" \
         --key    auto_generated.azure_sp_client_id_github \
         --value  "$AZURE_SP_CLIENT_ID"
-
-    $CONFIG_TOOL generate --config "$CONFIG" --output "$MANIFEST"
   fi
 }
 
@@ -84,11 +86,8 @@ push_secrets() {
   echo ""
   echo "  Repo:        ${GITHUB_OWNER}/${GITHUB_REPO}"
   echo "  Environment: ${GITHUB_ENV}"
-  echo ""
-  read -r -p "  Would you like to upload secrets and variables to GitHub now? [y/N] " REPLY
-  echo ""
 
-  if [[ "${REPLY,,}" == "y" || "${REPLY,,}" == "yes" ]]; then
+  if user_confirm "Would you like to upload secrets and variables to GitHub now?"; then
     echoh1 "Pushing secrets to GitHub"
     $push_cmd
   else

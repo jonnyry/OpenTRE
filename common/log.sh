@@ -1,10 +1,10 @@
 #!/bin/bash
 
-readonly _LOG_RESET='\033[0m'
-readonly _LOG_BLUE='\033[0;34m'
-readonly _LOG_BOLD='\033[1m'
-readonly _LOG_DIM='\033[2m'
-readonly _LOG_GREEN='\033[0;32m'
+_LOG_RESET='\033[0m'
+_LOG_BLUE='\033[0;34m'
+_LOG_BOLD='\033[1m'
+_LOG_DIM='\033[2m'
+_LOG_GREEN='\033[0;32m'
 
 echoh1()   { echo -e "\n${_LOG_BLUE}${_LOG_BOLD}> $1${_LOG_RESET}"; }
 echoh2()   { echo -e "\n${_LOG_BLUE}$1${_LOG_RESET}"; }
@@ -25,4 +25,13 @@ echo_banner() {
   echo -e "      |_|"
   [[ -n "${subtitle}" ]] && echo -e "      -- ${subtitle} --"
   echo -e "${_LOG_RESET}"
+}
+
+user_confirm() {
+  local PROMPT="${1:?confirm requires a prompt}"
+  local REPLY
+  echo ""
+  read -r -p "  ${PROMPT} [y/N] " REPLY
+  echo ""
+  [[ "${REPLY,,}" == "y" || "${REPLY,,}" == "yes" ]]
 }

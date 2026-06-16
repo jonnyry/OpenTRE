@@ -1,16 +1,16 @@
 #!/bin/bash
 
-get_manifest_filename() {
+manifest::get_manifest_filename() {
   echo "manifest.generated.env"
 }
 
-load_manifest() {
+manifest::load_manifest() {
   local SCRIPT_DIR
   local MANIFEST_FILE_NAME
   local MANIFEST
   
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  MANIFEST_FILE_NAME=$(get_manifest_filename)
+  MANIFEST_FILE_NAME=$(manifest::get_manifest_filename)
   MANIFEST_REL_PATH="config/${MANIFEST_FILE_NAME}"
   MANIFEST="${SCRIPT_DIR}/../$MANIFEST_REL_PATH"
 
@@ -22,8 +22,27 @@ load_manifest() {
   # shellcheck disable="SC1090"
   source "${MANIFEST}"
 
-  while IFS= read -r line; do
-    [[ "$line" =~ ^[[:space:]]*(#|$) ]] && continue
-    echoprop "$line"
+  local LINE
+  
+  while IFS= read -r LINE; do
+    [[ "$LINE" =~ ^[[:space:]]*(#|$) ]] && continue
+    echoprop "$LINE"
   done < "${MANIFEST}"  
+}
+
+manifest::require_var() {
+  local NAME="$1"
+
+  if [[ -z "${!NAME+x}" ]]; then
+    echo "error: ${NAME} environment variable is required" >&2
+    exit 1
+  fi
+}
+
+manifest::require_vars() {
+  local VAR
+
+  for VAR in "$@"; do
+    manifest::require_var "$VAR"
+  done
 }

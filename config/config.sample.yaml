@@ -24,6 +24,7 @@ auto_generated:
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Manifest — controls how values are pushed to GitHub Actions
+#            anything not in secrets or internal will be written to variables
 #
 secrets:
   - azure_tenant_id
