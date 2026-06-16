@@ -71,3 +71,10 @@ jobs:
       - uses: actions/checkout@v6
       - uses: terraform-linters/setup-tflint@v6
       - run: tflint --recursive
+
+  shell-exec-bit:
+    name: Shell Executable Bit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: common/scripts/lint-shell-exec-bit.sh

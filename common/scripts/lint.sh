@@ -31,3 +31,7 @@ log::pass
 echo "--- tflint ---"
 tflint --recursive
 log::pass
+
+echo "--- shell executable bit ---"
+"${SCRIPT_DIR}/lint-shell-exec-bit.sh"
+log::pass
