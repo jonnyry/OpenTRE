@@ -10,7 +10,7 @@ source "${SCRIPT_DIR}/../common/manifest.sh"
 
 CONFIG="$SCRIPT_DIR/config.yaml"
 SCHEMA="$SCRIPT_DIR/libraries/schema.yaml"
-MANIFEST="$SCRIPT_DIR/manifest.generated.env"
+MANIFEST="$SCRIPT_DIR/$(get_manifest_filename)"
 CONFIG_TOOL="python3 $SCRIPT_DIR/libraries/config_tool.py"
 
 # ── Main ─────────────────────────────────────────────────────────────────────

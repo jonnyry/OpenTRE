@@ -1,30 +1,25 @@
 #!/bin/bash
 set -euo pipefail
 
-pass() {
-    local GREEN='\033[0;32m'
-    local RESET='\033[0m'
-    local BOLD='\033[1m'
-    
-    echo -e "${GREEN}${BOLD}[PASS]${RESET}"
-}
+_AZURE_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${_AZURE_SCRIPT_DIR}/logging.sh"
 
 echo "--- shellcheck ---"
 find . -name '*.sh' -print0 | xargs -0 shellcheck -x --source-path=SCRIPTDIR
-pass
+echopass
 
 echo "--- ruff ---"
 ruff check --quiet .
-pass
+echopass
 
 echo "--- yamllint ---"
 yamllint -d '{extends: default, rules: {line-length: {max: 120}}}' .
-pass
+echopass
 
 echo "--- actionlint ---"
 actionlint
-pass
+echopass
 
 echo "--- hadolint ---"
 find . -name 'Dockerfile*' -print0 | xargs -0 hadolint
-pass
+echopass

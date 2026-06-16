@@ -14,7 +14,7 @@ source "${SCRIPT_DIR}/../common/manifest.sh"
 main() {
   echo_banner "deploy/deploy.sh"
 
-  echoh1 "Loading environment variables from $MANIFEST_FILE_NAME"
+  echoh1 "Loading environment variables from $(get_manifest_filename)"
   load_manifest
 
   : "${OPENTREID:?OPENTREID environment variable is required}"

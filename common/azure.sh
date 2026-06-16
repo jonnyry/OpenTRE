@@ -1,7 +1,7 @@
 #!/bin/bash
 
-AZURE_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "${AZURE_SCRIPT_DIR}/logging.sh"
+_AZURE_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${_AZURE_SCRIPT_DIR}/logging.sh"
 
 az_run() {
   local QUIET=false
