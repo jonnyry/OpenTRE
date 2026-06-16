@@ -78,7 +78,7 @@ properties:
 
   auto_generated:
     type: object
-    description: Populated automatically by bootstrap.sh — do not edit.
+    description: Setup outputs — populated automatically, do not edit
     additionalProperties:
       type: ["string", "null"]
 

@@ -16,7 +16,7 @@ azure:
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Bootstrap outputs — populated automatically, do not edit
+# Setup outputs — populated automatically, do not edit
 #
 auto_generated:
   azure_sp_client_id_github:

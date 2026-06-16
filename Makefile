@@ -13,4 +13,4 @@ test:
 
 ## Do linting
 lint:
-	@./common/lint.sh
+	@./common/scripts/lint.sh
