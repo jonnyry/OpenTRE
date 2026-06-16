@@ -9,6 +9,7 @@ source "${SCRIPT_DIR}/../common/libraries/az.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 
 CONFIG="$SCRIPT_DIR/config.yaml"
+AZURE_SP_CLIENT_ID_GITHUB=""
 SCHEMA="$SCRIPT_DIR/libraries/schema.yaml"
 MANIFEST="$SCRIPT_DIR/$(manifest::get_manifest_filename)"
 CONFIG_TOOL="python3 $SCRIPT_DIR/libraries/config_tool.py"
@@ -27,7 +28,7 @@ main() {
   log::h1 "Loading manifest"
   manifest::load_manifest
 
-  log::h1 "Creating Azure service principal (OIDC) for GitHub"
+  log::h1 "Azure service principal (OIDC) for GitHub"
 
   local GITHUB_IN_USE=false
 
@@ -37,7 +38,11 @@ main() {
     log::h1 "Checking az cli is logged in"
     az::check_subscription "$AZURE_SUBSCRIPTION_ID"
 
+    log::h1 "Creating Azure service principal (OIDC) for GitHub"
     create_service_principal
+
+    log::h1 "Assigning Azure roles to service principal"
+    assign_roles
   else
     log::body "Skipped GitHub service principal setup."
   fi
@@ -64,25 +69,33 @@ generate_manifest() {
 
 create_service_principal() {
   local SP_OUTPUT
-  SP_OUTPUT=$("$SCRIPT_DIR"/libraries/create-azure-sp-for-github.sh \
+  SP_OUTPUT=$("$SCRIPT_DIR"/../common/scripts/azure-create-sp-for-github.sh \
       --name "sp-${OPENTREID}-github-${GITHUB_ENV}" \
       --repo "$GITHUB_OWNER/$GITHUB_REPO" \
       --environment "$GITHUB_ENV" \
-      --subscription "$AZURE_SUBSCRIPTION_ID" \
-      --role "Owner")
+      --subscription "$AZURE_SUBSCRIPTION_ID")
 
-  echo "$SP_OUTPUT"
+  AZURE_SP_CLIENT_ID_GITHUB=$(echo "$SP_OUTPUT" | grep '^CLIENT_ID=' | cut -d'=' -f2-)
 
-  local AZURE_SP_CLIENT_ID
-  AZURE_SP_CLIENT_ID=$(echo "$SP_OUTPUT" | grep '^CLIENT_ID=' | cut -d'=' -f2-)
-
-  if [[ -z "$AZURE_SP_CLIENT_ID" ]]; then
-    echo "Could not retrieve AZURE_SP_CLIENT_ID"
+  if [[ -z "$AZURE_SP_CLIENT_ID_GITHUB" ]]; then
+    echo "Could not retrieve CLIENT_ID from service principal output" >&2
     exit 1
   fi
 
   log::h1 "Writing values back to ${CONFIG}"
-  set_value_in_config "$CONFIG" "auto_generated.azure_sp_client_id_github" "$AZURE_SP_CLIENT_ID"
+  set_value_in_config "$CONFIG" "auto_generated.azure_sp_client_id_github" "$AZURE_SP_CLIENT_ID_GITHUB"
+}
+
+assign_roles() {
+  "$SCRIPT_DIR"/../common/scripts/azure-assign-role.sh \
+      --assignee "$AZURE_SP_CLIENT_ID_GITHUB" \
+      --role "Owner" \
+      --subscription "$AZURE_SUBSCRIPTION_ID"
+
+  "$SCRIPT_DIR"/../common/scripts/azure-assign-role.sh \
+      --assignee "$AZURE_SP_CLIENT_ID_GITHUB" \
+      --role "Storage Blob Data Contributor" \
+      --subscription "$AZURE_SUBSCRIPTION_ID"
 }
 
 set_value_in_config() {

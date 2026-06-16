@@ -2,13 +2,13 @@
 set -euo pipefail
 
 # ---------------------------------------------------------------------------
-# create-azure-sp-for-github.sh
+# azure-create-sp-for-github.sh
 #
 # Creates an Azure App Registration with federated credentials for GitHub
 # Actions OIDC authentication, scoped to a specific GitHub environment.
 #
 # Usage:
-#   ./create-azure-sp-for-github.sh [OPTIONS]
+#   ./azure-create-sp-for-github.sh [OPTIONS]
 #
 # Required:
 #   --repo              GitHub repo in org/repo format (e.g. myorg/myrepo)
@@ -17,9 +17,6 @@ set -euo pipefail
 #
 # Optional:
 #   --subscription      Azure subscription ID (defaults to current)
-#   --role              RBAC role to assign to the service principal (e.g. Contributor)
-#   --resource-group    Resource group to scope the role assignment to
-#                       (required if --role is specified; omit for subscription scope)
 #   --help              Show this help message
 # ---------------------------------------------------------------------------
 
@@ -27,8 +24,6 @@ REPO=""
 ENVIRONMENT=""
 APP_NAME=""
 SUBSCRIPTION=""
-ROLE=""
-RESOURCE_GROUP=""
 
 # ---------------------------------------------------------------------------
 # main
@@ -48,7 +43,6 @@ main() {
     create_app_registration
     create_service_principal
     create_federated_credential
-    assign_role
     echo "CLIENT_ID=${APP_ID}"
 }
 
@@ -78,8 +72,6 @@ parse_args() {
             --environment)     ENVIRONMENT="$2";    shift 2 ;;
             --name)            APP_NAME="$2";       shift 2 ;;
             --subscription)    SUBSCRIPTION="$2";   shift 2 ;;
-            --role)            ROLE="$2";           shift 2 ;;
-            --resource-group)  RESOURCE_GROUP="$2"; shift 2 ;;
             --help)            usage ;;
             *) die "Unknown argument: $1. Run with --help for usage." ;;
         esac
@@ -95,9 +87,6 @@ validate_args() {
         die "--repo must be in 'org/repo' format (e.g. myorg/myrepo)."
     fi
 
-    if [[ -n "$ROLE" ]]; then
-        log "RBAC role '$ROLE' will be assigned at ${RESOURCE_GROUP:+resource-group }${RESOURCE_GROUP:-subscription} scope."
-    fi
 }
 
 # ---------------------------------------------------------------------------
@@ -186,39 +175,6 @@ create_federated_credential() {
         --output none
 
     log "Federated credential created."
-}
-
-assign_role() {
-    [[ -z "$ROLE" ]] && return
-
-    local scope
-    if [[ -n "$RESOURCE_GROUP" ]]; then
-        scope="/subscriptions/${SUBSCRIPTION}/resourceGroups/${RESOURCE_GROUP}"
-    else
-        scope="/subscriptions/${SUBSCRIPTION}"
-    fi
-
-    local existing
-    existing=$(az role assignment list \
-        --assignee "$APP_ID" \
-        --role "$ROLE" \
-        --scope "$scope" \
-        --query "[0].id" -o tsv 2>/dev/null)
-
-    if [[ -n "$existing" ]]; then
-        log "Role assignment '$ROLE' already exists at scope: $scope — skipping."
-        return
-    fi
-
-    log "Assigning role '$ROLE' to service principal at scope: $scope"
-
-    az role assignment create \
-        --assignee "$APP_ID" \
-        --role "$ROLE" \
-        --scope "$scope" \
-        --output none
-
-    log "Role assignment complete."
 }
 
 main "$@"
