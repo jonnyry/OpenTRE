@@ -86,7 +86,8 @@ def _derive(config: dict) -> dict:
     return {
         "deploy_resource_group_name": f"rg-{opentreid}-deploy",
         "deploy_storage_account_name": f"sa{opentreid}deploy",
-        "deploy_tfstate_container_name": "tfstate" 
+        "deploy_tfstate_container_name": "tfstate",
+        "acr_name": f"acr{opentreid}"
     }
 
 

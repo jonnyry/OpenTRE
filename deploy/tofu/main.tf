@@ -36,3 +36,16 @@ resource "azurerm_storage_container" "tfstate" {
   storage_account_id    = azurerm_storage_account.tfstate.id
   container_access_type = "private"
 }
+
+resource "azurerm_container_registry" "shared_acr" {
+  name                = var.acr_name
+  resource_group_name = azurerm_resource_group.deploy.name
+  location            = azurerm_resource_group.deploy.location
+  sku                 = "Premium"
+  admin_enabled       = false
+
+  tags = {
+    opentre_id = var.opentreid
+    managed_by = "opentofu"
+  }  
+}

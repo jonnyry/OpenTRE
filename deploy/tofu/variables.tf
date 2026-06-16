@@ -21,3 +21,7 @@ variable "deploy_storage_account_name" {
 variable "deploy_tfstate_container_name" {
   type = string
 }
+
+variable "acr_name" {
+  type = string
+}

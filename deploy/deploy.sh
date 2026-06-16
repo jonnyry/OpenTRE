@@ -31,7 +31,8 @@ main() {
     -var="azure_location=${AZURE_LOCATION}"
     -var="deploy_resource_group_name=${DEPLOY_RESOURCE_GROUP_NAME}"
     -var="deploy_storage_account_name=${DEPLOY_STORAGE_ACCOUNT_NAME}"
-    -var="deploy_tfstate_container_name=${DEPLOY_TFSTATE_CONTAINER_NAME}"    
+    -var="deploy_tfstate_container_name=${DEPLOY_TFSTATE_CONTAINER_NAME}"
+    -var="acr_name=${ACR_NAME}"
   )
 
   log::h1 "OpenTofu Init"
