@@ -47,5 +47,5 @@ resource "azurerm_container_registry" "shared_acr" {
   tags = {
     opentre_id = var.opentreid
     managed_by = "opentofu"
-  }  
+  }
 }
