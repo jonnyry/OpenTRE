@@ -90,6 +90,6 @@ properties:
 
   internal:
     type: array
-    description: Config keys used by bootstrap.sh locally but not pushed to GitHub Actions.
+    description: Config keys used by setup.sh locally but not pushed to GitHub Actions.
     items:
       type: string
