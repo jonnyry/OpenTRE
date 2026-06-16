@@ -1,8 +1,6 @@
 #!/bin/bash
-# shellcheck source-path=SCRIPTDIR
 
 AZURE_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
 source "${AZURE_SCRIPT_DIR}/logging.sh"
 
 az_run() {

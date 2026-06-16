@@ -1,5 +1,4 @@
 #!/bin/bash
-# shellcheck source-path=SCRIPTDIR
 
 set -euo pipefail
 
