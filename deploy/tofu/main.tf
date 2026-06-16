@@ -1,5 +1,5 @@
 resource "azurerm_resource_group" "deploy" {
-  name     = local.rg_name
+  name     = var.deploy_resource_group_name
   location = var.azure_location
 
   tags = {
@@ -9,7 +9,7 @@ resource "azurerm_resource_group" "deploy" {
 }
 
 resource "azurerm_storage_account" "tfstate" {
-  name                              = local.sa_name
+  name                              = var.deploy_storage_account_name
   resource_group_name               = azurerm_resource_group.deploy.name
   location                          = azurerm_resource_group.deploy.location
   account_tier                      = "Standard"
@@ -32,7 +32,7 @@ resource "azurerm_storage_account" "tfstate" {
 }
 
 resource "azurerm_storage_container" "tfstate" {
-  name                  = local.container_name
+  name                  = var.deploy_tfstate_container_name
   storage_account_id    = azurerm_storage_account.tfstate.id
   container_access_type = "private"
 }

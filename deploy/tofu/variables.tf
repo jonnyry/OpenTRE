@@ -1,5 +1,5 @@
 variable "opentreid" {
-  type        = string
+  type = string
 }
 
 variable "azure_location" {
@@ -7,5 +7,17 @@ variable "azure_location" {
 }
 
 variable "azure_subscription_id" {
+  type = string
+}
+
+variable "deploy_resource_group_name" {
+  type = string
+}
+
+variable "deploy_storage_account_name" {
+  type = string
+}
+
+variable "deploy_tfstate_container_name" {
   type = string
 }

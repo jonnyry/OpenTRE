@@ -1,9 +1,9 @@
 terraform {
   backend "azurerm" {
-    resource_group_name  = local.rg_name
-    storage_account_name = local.sa_name
-    container_name       = local.container_name
-    key                  = local.tfstate_key
+    resource_group_name  = var.deploy_resource_group_name
+    storage_account_name = var.deploy_storage_account_name
+    container_name       = var.deploy_tfstate_container_name
+    key                  = "bootstrap.tfstate"
     use_azuread_auth     = true
   }
 }

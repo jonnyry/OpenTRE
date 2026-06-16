@@ -6,20 +6,28 @@ source "${SCRIPT_DIR}/../libraries/log.sh"
 
 echo "--- shellcheck ---"
 find . -name '*.sh' -print0 | xargs -0 shellcheck -x --source-path=SCRIPTDIR
-echopass
+log::pass
 
 echo "--- ruff ---"
 ruff check --quiet .
-echopass
+log::pass
 
 echo "--- yamllint ---"
 yamllint -d '{extends: default, rules: {line-length: {max: 120}}}' .
-echopass
+log::pass
 
 echo "--- actionlint ---"
 actionlint
-echopass
+log::pass
 
 echo "--- hadolint ---"
 find . -name 'Dockerfile*' -print0 | xargs -0 hadolint
-echopass
+log::pass
+
+echo "--- tofu-fmt ---"
+tofu fmt -check -diff -recursive
+log::pass
+
+echo "--- tflint ---"
+tflint --recursive
+log::pass

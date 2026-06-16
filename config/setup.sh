@@ -18,44 +18,51 @@ CONFIG_TOOL="python3 $SCRIPT_DIR/libraries/config_tool.py"
 main() {
   log::banner "config/setup.sh"
 
+  log::h1 "Validate config against schema"
   schema_validate_config
+
+  log::h1 "Generating manifest"
   generate_manifest
-  load_manifest
+
+  log::h1 "Loading manifest"
+  manifest::load_manifest
+
+  log::h1 "Creating Azure service principal (OIDC) for GitHub"
+
+  local GITHUB_IN_USE=false
 
   if log::user_confirm "Set up GitHub service principal for CI/CD? (No if deploying locally only)"; then
   
+    GITHUB_IN_USE=true
     log::h1 "Checking az cli is logged in"
     az::check_subscription "$AZURE_SUBSCRIPTION_ID"
 
     create_service_principal
-    generate_manifest
-    push_secrets
-    
   else
     log::body "Skipped GitHub service principal setup."
   fi
+
+  log::h1 "Re-generating manifest"
+  generate_manifest
+
+  if [[ $GITHUB_IN_USE == "true" ]]; then
+    push_secrets
+  fi
+
+  log::h1 "Done"
 }
 
 # ── Steps ─────────────────────────────────────────────────────────────────────
 
 schema_validate_config() {
-  log::h1 "Validate config against schema"
   $CONFIG_TOOL validate --config "$CONFIG" --schema "$SCHEMA"
 }
 
 generate_manifest() {
-  log::h1 "Generating manifest"
   $CONFIG_TOOL generate --config "$CONFIG" --output "$MANIFEST"
 }
 
-load_manifest() {
-  log::h1 "Loading manifest"
-  manifest::load_manifest
-}
-
 create_service_principal() {
-  log::h1 "Creating Azure service principal (OIDC) for GitHub"
-
   local SP_OUTPUT
   SP_OUTPUT=$("$SCRIPT_DIR"/libraries/create-azure-sp-for-github.sh \
       --name "sp-${OPENTREID}-github-${GITHUB_ENV}" \
@@ -69,14 +76,21 @@ create_service_principal() {
   local AZURE_SP_CLIENT_ID
   AZURE_SP_CLIENT_ID=$(echo "$SP_OUTPUT" | grep '^CLIENT_ID=' | cut -d'=' -f2-)
 
-  if [[ -n "$AZURE_SP_CLIENT_ID" ]]; then
-    log::h1 "Writing values back to ${CONFIG}"
-
-    $CONFIG_TOOL set \
-        --config "$CONFIG" \
-        --key    auto_generated.azure_sp_client_id_github \
-        --value  "$AZURE_SP_CLIENT_ID"
+  if [[ -z "$AZURE_SP_CLIENT_ID" ]]; then
+    echo "Could not retrieve AZURE_SP_CLIENT_ID"
+    exit 1
   fi
+
+  log::h1 "Writing values back to ${CONFIG}"
+  set_value_in_config "$CONFIG" "auto_generated.azure_sp_client_id_github" "$AZURE_SP_CLIENT_ID"
+}
+
+set_value_in_config() {
+  local CONFIG="${1:?CONFIG not set}"
+  local KEY="${2:?KEY not set}"
+  local VALUE="${3:?VALUE not set}"
+
+  $CONFIG_TOOL set --config "$CONFIG" --key "$KEY" --value "$VALUE"
 }
 
 push_secrets() {

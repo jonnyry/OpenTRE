@@ -55,3 +55,19 @@ jobs:
       - uses: hadolint/hadolint-action@v3.3.0
         with:
           dockerfile: .devcontainer/Dockerfile
+
+  tofu-fmt:
+    name: OpenTofu Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: opentofu/setup-opentofu@v1
+      - run: tofu fmt -check -diff -recursive
+
+  tflint:
+    name: TFLint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: terraform-linters/setup-tflint@v4
+      - run: tflint --recursive

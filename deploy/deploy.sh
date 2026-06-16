@@ -17,36 +17,28 @@ main() {
   log::h1 "Loading environment variables from $(manifest::get_manifest_filename)"
   manifest::load_manifest
 
-  local REQUIRED_VARS=(
-    OPENTREID
-    AZURE_SUBSCRIPTION_ID
-    AZURE_LOCATION
-  )
-
-  manifest::require_vars "${REQUIRED_VARS[@]}"
-
-  RG_NAME="rg-${OPENTREID}-deploy"
-  SA_NAME="st${OPENTREID}deploy"
-  CONTAINER_NAME="tfstate"
-  TOFU_VARS=(
-    -var="opentreid=${OPENTREID}"
-    -var="azure_subscription_id=${AZURE_SUBSCRIPTION_ID}"
-    -var="azure_location=${AZURE_LOCATION}"
-  )
-
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
 
   cd "${BOOTSTRAP_DIR}"
 
   log::h1 "Creating Azure resources"
-  create_azure_resources
+  create_azure_resources "$DEPLOY_RESOURCE_GROUP_NAME" "$DEPLOY_STORAGE_ACCOUNT_NAME" "$DEPLOY_TFSTATE_CONTAINER_NAME"
+
+  TOFU_VARS=(
+    -var="opentreid=${OPENTREID}"
+    -var="azure_subscription_id=${AZURE_SUBSCRIPTION_ID}"
+    -var="azure_location=${AZURE_LOCATION}"
+    -var="deploy_resource_group_name=${DEPLOY_RESOURCE_GROUP_NAME}"
+    -var="deploy_storage_account_name=${DEPLOY_STORAGE_ACCOUNT_NAME}"
+    -var="deploy_tfstate_container_name=${DEPLOY_TFSTATE_CONTAINER_NAME}"    
+  )
 
   log::h1 "OpenTofu Init"
   tofu::run init "${TOFU_VARS[@]}"
 
   log::h1 "OpenTofu Import"
-  import_resources
+  import_resources "$AZURE_SUBSCRIPTION_ID" "$DEPLOY_RESOURCE_GROUP_NAME" "$DEPLOY_STORAGE_ACCOUNT_NAME" "$DEPLOY_TFSTATE_CONTAINER_NAME"
 
   log::h1 "OpenTofu Plan"
   tofu::run plan "${TOFU_VARS[@]}"
@@ -60,6 +52,10 @@ main() {
 # ── Azure resource creation ───────────────────────────────────────────────────
 
 create_azure_resources() {
+  local RG_NAME="${1:?RG_NAME not set}"
+  local SA_NAME="${2:?SA_NAME not set}"
+  local CONTAINER_NAME="${3:?CONTAINER_NAME not set}"
+  
   if az::run --quiet group show --name "${RG_NAME}" --output none 2>/dev/null; then
     log::skip "[1/3] Resource group ${RG_NAME}"
   else
@@ -100,12 +96,17 @@ create_azure_resources() {
 # ── OpenTofu bootstrap ────────────────────────────────────────────────────────
 
 import_resources() {
+  local SUBSCRIPTION_ID="${1:?SUBSCRIPTION_ID not set}"
+  local RG_NAME="${2:?RG_NAME not set}"
+  local SA_NAME="${3:?SA_NAME not set}"
+  local CONTAINER_NAME="${4:?CONTAINER_NAME not set}"
+
   if tofu::run --quiet state show "${TOFU_VARS[@]}" azurerm_resource_group.deploy; then
     log::skip "azurerm_resource_group.deploy"
   else
     tofu::run import "${TOFU_VARS[@]}" \
       azurerm_resource_group.deploy \
-      "/subscriptions/${AZURE_SUBSCRIPTION_ID}/resourceGroups/${RG_NAME}"
+      "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RG_NAME}"
   fi
 
   if tofu::run --quiet state show "${TOFU_VARS[@]}" azurerm_storage_account.tfstate; then
@@ -113,7 +114,7 @@ import_resources() {
   else
     tofu::run import "${TOFU_VARS[@]}" \
       azurerm_storage_account.tfstate \
-      "/subscriptions/${AZURE_SUBSCRIPTION_ID}/resourceGroups/${RG_NAME}/providers/Microsoft.Storage/storageAccounts/${SA_NAME}"
+      "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RG_NAME}/providers/Microsoft.Storage/storageAccounts/${SA_NAME}"
   fi
 
   if tofu::run --quiet state show "${TOFU_VARS[@]}" azurerm_storage_container.tfstate; then

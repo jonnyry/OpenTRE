@@ -17,6 +17,7 @@ RUN apt-get update \
         wget \
         shellcheck \
         dnsutils \
+        unzip \
     && rm -rf /var/lib/apt/lists/*
 
 # ---------------------------------------
@@ -86,6 +87,17 @@ ARG HADOLINT_VER=2.12.0
 RUN curl -sL "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VER}/hadolint-Linux-x86_64" \
     -o /usr/local/bin/hadolint \
     && chmod +x /usr/local/bin/hadolint
+
+# ---------------------------------------
+# Install tflint
+# ---------------------------------------
+
+ARG TFLINT_VER=0.55.0
+
+RUN curl -sL "https://github.com/terraform-linters/tflint/releases/download/v${TFLINT_VER}/tflint_linux_amd64.zip" \
+    -o /tmp/tflint.zip \
+    && unzip /tmp/tflint.zip tflint -d /usr/local/bin \
+    && rm /tmp/tflint.zip
 
 # ---------------------------------------
 # Install Python packages
