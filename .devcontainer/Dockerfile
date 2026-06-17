@@ -2,10 +2,10 @@ FROM mcr.microsoft.com/vscode/devcontainers/python:dev-3.14-trixie
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# ---------------------------------------
+# ------------------------------------------------------------------------------
 # Install pre-req packages
-# ---------------------------------------
-
+# ------------------------------------------------------------------------------
+    
 # hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -18,69 +18,80 @@ RUN apt-get update \
         shellcheck \
         dnsutils \
         unzip \
+    && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# ---------------------------------------
-# Install Azure CLI
-# ---------------------------------------
+# ------------------------------------------------------------------------------
+# Add APT repositories
+# ------------------------------------------------------------------------------
 
-ARG AZ_VER=2.87.0
+ARG DOCKER_REPO=trixie
 ARG AZ_REPO=bookworm
 
-# hadolint ignore=DL4006
+# Azure CLI
 RUN mkdir -p /etc/apt/keyrings \
     && curl -sLS https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor | tee /etc/apt/keyrings/microsoft.gpg > /dev/null \
     && chmod go+r /etc/apt/keyrings/microsoft.gpg \
-    && printf "Types: deb\nURIs: https://packages.microsoft.com/repos/azure-cli/\nSuites: %s\nComponents: main\nArchitectures: %s\nSigned-by: /etc/apt/keyrings/microsoft.gpg\n" "${AZ_REPO}" "$(dpkg --print-architecture)" | tee /etc/apt/sources.list.d/azure-cli.sources \    && apt-get update \
-    && apt-get install -y --no-install-recommends \
-        azure-cli=${AZ_VER}-1~${AZ_REPO} \
-    && rm -rf /var/lib/apt/lists/*
+    && printf "Types: deb\nURIs: https://packages.microsoft.com/repos/azure-cli/\nSuites: %s\nComponents: main\nArchitectures: %s\nSigned-by: /etc/apt/keyrings/microsoft.gpg\n" "${AZ_REPO}" "$(dpkg --print-architecture)" \
+        | tee /etc/apt/sources.list.d/azure-cli.sources
 
-# ---------------------------------------
-# Install GitHub CLI
-# ---------------------------------------
-
-ARG GH_VER=2.94.0
-
+# GitHub CLI
 RUN mkdir -p /etc/apt/keyrings \
     && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
     && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
-    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends \ 
-        gh=${GH_VER} \
-    && rm -rf /var/lib/apt/lists/*
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+        | tee /etc/apt/sources.list.d/github-cli.list > /dev/null
 
-# ---------------------------------------
-# Install OpenTofu
-# ---------------------------------------
-
-ARG OPENTOFU_VER=1.12.2
-
+# Docker CLI
 RUN mkdir -p /etc/apt/keyrings \
-    && install -m 0755 -d /etc/apt/keyrings \
+    && curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg \
+    && chmod a+r /etc/apt/keyrings/docker.gpg \
+    && printf "Types: deb\nURIs: https://download.docker.com/linux/debian\nSuites: %s\nComponents: stable\nArchitectures: %s\nSigned-by: /etc/apt/keyrings/docker.gpg\n" "${DOCKER_REPO}" "$(dpkg --print-architecture)" \
+        | tee /etc/apt/sources.list.d/docker.sources
+
+# OpenTofu
+RUN mkdir -p /etc/apt/keyrings \
     && curl -fsSL https://get.opentofu.org/opentofu.gpg | tee /etc/apt/keyrings/opentofu.gpg > /dev/null \
     && curl -fsSL https://packages.opentofu.org/opentofu/tofu/gpgkey | gpg --no-tty --batch --dearmor -o /etc/apt/keyrings/opentofu-repo.gpg > /dev/null \
     && chmod a+r /etc/apt/keyrings/opentofu.gpg /etc/apt/keyrings/opentofu-repo.gpg \
-    && printf "deb [signed-by=/etc/apt/keyrings/opentofu.gpg,/etc/apt/keyrings/opentofu-repo.gpg] https://packages.opentofu.org/opentofu/tofu/any/ any main\ndeb-src [signed-by=/etc/apt/keyrings/opentofu.gpg,/etc/apt/keyrings/opentofu-repo.gpg] https://packages.opentofu.org/opentofu/tofu/any/ any main\n" | tee /etc/apt/sources.list.d/opentofu.list > /dev/null \
-    && chmod a+r /etc/apt/sources.list.d/opentofu.list \
-    && apt-get update \
+    && printf "deb [signed-by=/etc/apt/keyrings/opentofu.gpg,/etc/apt/keyrings/opentofu-repo.gpg] https://packages.opentofu.org/opentofu/tofu/any/ any main\ndeb-src [signed-by=/etc/apt/keyrings/opentofu.gpg,/etc/apt/keyrings/opentofu-repo.gpg] https://packages.opentofu.org/opentofu/tofu/any/ any main\n" \
+        | tee /etc/apt/sources.list.d/opentofu.list > /dev/null \
+    && chmod a+r /etc/apt/sources.list.d/opentofu.list
+
+# ------------------------------------------------------------------------------
+# Install APT packages
+# ------------------------------------------------------------------------------
+
+ARG AZ_VER=2.87.0
+ARG GH_VER=2.94.0
+ARG OPENTOFU_VER=1.12.2
+ARG DOCKER_CE_CLI_VER="5:29.5.2-1~debian.13~trixie"
+ARG DOCKER_BUILDX_PLUGIN_VER="0.34.0-1~debian.13~trixie"
+ARG DOCKER_COMPOSE_PLUGIN_VER="5.1.4-1~debian.13~trixie"
+
+RUN apt-get update \
     && apt-get install -y --no-install-recommends \
+        azure-cli=${AZ_VER}-1~${AZ_REPO} \
+        gh=${GH_VER} \
         tofu=${OPENTOFU_VER} \
+        docker-ce-cli=${DOCKER_CE_CLI_VER} \
+        docker-buildx-plugin=${DOCKER_BUILDX_PLUGIN_VER} \
+        docker-compose-plugin=${DOCKER_COMPOSE_PLUGIN_VER} \
+    && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# ---------------------------------------
+# ------------------------------------------------------------------------------
 # Install actionlint
-# ---------------------------------------
+# ------------------------------------------------------------------------------
 
 ARG ACTIONLINT_VER=1.7.7
 
 RUN curl -sL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VER}/actionlint_${ACTIONLINT_VER}_linux_amd64.tar.gz" \
     | tar -xz -C /usr/local/bin actionlint
 
-# ---------------------------------------
+# ------------------------------------------------------------------------------
 # Install hadolint
-# ---------------------------------------
+# ------------------------------------------------------------------------------
 
 ARG HADOLINT_VER=2.12.0
 
@@ -88,9 +99,9 @@ RUN curl -sL "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT
     -o /usr/local/bin/hadolint \
     && chmod +x /usr/local/bin/hadolint
 
-# ---------------------------------------
+# ------------------------------------------------------------------------------
 # Install tflint
-# ---------------------------------------
+# ------------------------------------------------------------------------------
 
 ARG TFLINT_VER=0.55.0
 
@@ -99,18 +110,18 @@ RUN curl -sL "https://github.com/terraform-linters/tflint/releases/download/v${T
     && unzip /tmp/tflint.zip tflint -d /usr/local/bin \
     && rm /tmp/tflint.zip
 
-# ---------------------------------------
+# ------------------------------------------------------------------------------
 # Install Python packages
-# ---------------------------------------
+# ------------------------------------------------------------------------------
+
 COPY requirements.txt /tmp/requirements.txt
 
 RUN python -m pip install --no-cache-dir "pip==26.1.2" \
     && python -m pip install --no-cache-dir -r /tmp/requirements.txt
 
-
-# ---------------------------------------
+# ------------------------------------------------------------------------------
 # Set working directory
-# ---------------------------------------
+# ------------------------------------------------------------------------------
 
 USER vscode
 WORKDIR /workspace

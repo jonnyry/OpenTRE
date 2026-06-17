@@ -3,6 +3,9 @@
   "build": {
     "dockerfile": "Dockerfile"
   },
+  "mounts": [
+      "type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock"
+  ],
   "customizations": {
     "vscode": {
       "extensions": [
@@ -19,5 +22,6 @@
       }
     }
   },
-  "remoteUser": "vscode"
+  "remoteUser": "vscode",
+  "postStartCommand": "bash .devcontainer/post-start-command.sh"
 }
