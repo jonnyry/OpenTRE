@@ -11,6 +11,10 @@ if [ "$SOCK_GID" = "0" ]; then
 else
     # Linux - match the docker group GID to the socket's GID so the
     # vscode user can access it without opening broad permissions.
-    sudo groupmod -g "$SOCK_GID" docker
-    newgrp docker
+    if getent group docker > /dev/null 2>&1; then
+        sudo groupmod -g "$SOCK_GID" docker
+    else
+        sudo groupadd -g "$SOCK_GID" docker
+    fi
+    sudo usermod -aG docker vscode
 fi
