@@ -8,9 +8,10 @@ source "${SCRIPT_DIR}/../libraries/log.sh"
 source "${SCRIPT_DIR}/../libraries/manifest.sh"
 
 # Logs in to Azure using a GitHub Actions OIDC federated token, then sets the
-# active subscription. Requires ACTIONS_ID_TOKEN_REQUEST_URL,
-# ACTIONS_ID_TOKEN_REQUEST_TOKEN, AZURE_SP_CLIENT_ID_GITHUB, AZURE_TENANT_ID,
-# and AZURE_SUBSCRIPTION_ID to be set in the environment.
+# active subscription. Requires ACTIONS_ID_TOKEN_REQUEST_URL and
+# ACTIONS_ID_TOKEN_REQUEST_TOKEN in the environment (injected automatically by
+# the GitHub Actions runner when id-token: write is granted). Azure credentials
+# are loaded from the manifest file.
 
 main() {
   log::banner "deploy/az-login-from-github.sh"

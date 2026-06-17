@@ -123,8 +123,7 @@ RUN python3 -m pip install --break-system-packages --no-cache-dir "pip==26.1.2" 
     && python3 -m pip install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
 
 # ------------------------------------------------------------------------------
-# Set user and working directory
+# Set working directory
 # ------------------------------------------------------------------------------
 
-USER vscode
 WORKDIR /workspace
