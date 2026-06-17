@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/vscode/devcontainers/python:dev-3.14-trixie
+FROM mcr.microsoft.com/devcontainers/base:debian-12
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -12,12 +12,16 @@ RUN apt-get update \
         apt-transport-https \
         ca-certificates \ 
         curl \
+        dnsutils \
+        git \
         gnupg \
         lsb-release \
-        wget \
+        python3 \
+        python3-pip \
         shellcheck \
-        dnsutils \
+        sudo \
         unzip \
+        wget \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
@@ -25,7 +29,7 @@ RUN apt-get update \
 # Add APT repositories
 # ------------------------------------------------------------------------------
 
-ARG DOCKER_REPO=trixie
+ARG DOCKER_REPO=bookworm
 ARG AZ_REPO=bookworm
 
 # Azure CLI
@@ -65,9 +69,9 @@ RUN mkdir -p /etc/apt/keyrings \
 ARG AZ_VER=2.87.0
 ARG GH_VER=2.94.0
 ARG OPENTOFU_VER=1.12.2
-ARG DOCKER_CE_CLI_VER="5:29.5.2-1~debian.13~trixie"
-ARG DOCKER_BUILDX_PLUGIN_VER="0.34.0-1~debian.13~trixie"
-ARG DOCKER_COMPOSE_PLUGIN_VER="5.1.4-1~debian.13~trixie"
+ARG DOCKER_CE_CLI_VER="5:29.5.2-1~debian.12~bookworm"
+ARG DOCKER_BUILDX_PLUGIN_VER="0.34.0-1~debian.12~bookworm"
+ARG DOCKER_COMPOSE_PLUGIN_VER="5.1.4-1~debian.12~bookworm"
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -111,16 +115,16 @@ RUN curl -sL "https://github.com/terraform-linters/tflint/releases/download/v${T
     && rm /tmp/tflint.zip
 
 # ------------------------------------------------------------------------------
-# Install Python packages
+# Install python packages
 # ------------------------------------------------------------------------------
 
 COPY requirements.txt /tmp/requirements.txt
 
-RUN python -m pip install --no-cache-dir "pip==26.1.2" \
-    && python -m pip install --no-cache-dir -r /tmp/requirements.txt
+RUN python3 -m pip install --break-system-packages --no-cache-dir "pip==26.1.2" \
+    && python3 -m pip install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
 
 # ------------------------------------------------------------------------------
-# Set working directory
+# Set user and working directory
 # ------------------------------------------------------------------------------
 
 USER vscode
