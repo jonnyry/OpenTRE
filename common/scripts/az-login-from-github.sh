@@ -3,8 +3,9 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-source "${SCRIPT_DIR}/../libraries/log.sh"
 source "${SCRIPT_DIR}/../libraries/az.sh"
+source "${SCRIPT_DIR}/../libraries/log.sh"
+source "${SCRIPT_DIR}/../libraries/manifest.sh"
 
 # Logs in to Azure using a GitHub Actions OIDC federated token, then sets the
 # active subscription. Requires ACTIONS_ID_TOKEN_REQUEST_URL,
@@ -14,6 +15,9 @@ source "${SCRIPT_DIR}/../libraries/az.sh"
 main() {
   log::banner "deploy/az-login-from-github.sh"
 
+  log::h1 "Loading environment variables from $(manifest::get_manifest_filename)"
+  manifest::load_manifest
+
   : "${ACTIONS_ID_TOKEN_REQUEST_URL:?not set}"
   : "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:?not set}"
   : "${AZURE_SP_CLIENT_ID_GITHUB:?not set}"
@@ -22,6 +26,7 @@ main() {
 
   log::h1 "Fetching OIDC token"
   local OIDC_TOKEN
+
   OIDC_TOKEN=$(curl -sH "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
     "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=api://AzureADTokenExchange" | jq -r .value)
 
