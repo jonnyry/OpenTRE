@@ -44,7 +44,14 @@ jobs:
     runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6
-      - uses: raven-actions/actionlint@v2.1.2
+      - name: Install actionlint
+        run: |
+          ACTIONLINT_VER=1.7.12
+          ACTIONLINT_FILENAME=actionlint_${ACTIONLINT_VER}_linux_amd64.tar.gz
+          curl -sL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VER}/${ACTIONLINT_FILENAME}" \
+              | tar -xz -C /usr/local/bin actionlint        
+      - name: Run actionlint
+        run: actionlint
 
   dockerfile:
     name: Dockerfile
@@ -54,7 +61,8 @@ jobs:
       - name: Install hadolint
         run: |
           HADOLINT_VER=2.12.0
-          curl -sL "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VER}/hadolint-Linux-x86_64" \
+          HADOLINT_FILENAME=hadolint-Linux-x86_64
+          curl -sL "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VER}/${HADOLINT_FILENAME}" \
               -o /usr/local/bin/hadolint \
               && chmod +x /usr/local/bin/hadolint
       - name: Run hadolint
