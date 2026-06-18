@@ -65,6 +65,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Azure Login
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_SP_CLIENT_ID_GITHUB }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
       - name: Write manifest
         run: |
           cat > config/manifest.generated.env << EOF
@@ -79,8 +86,8 @@ jobs:
           ACR_NAME=${{ secrets.ACR_NAME }}
           EOF
 
-      - name: Azure Login
-        run: ./common/scripts/az-login-from-github.sh
+#      - name: Azure Login
+#        run: ./common/scripts/az-login-from-github.sh
 
       - name: Deploy
         run: ./deploy/deploy.sh
