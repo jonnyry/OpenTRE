@@ -107,5 +107,10 @@ properties:
   auto_generated:
     type: object
     description: Setup outputs — populated automatically, do not edit
-    additionalProperties:
-      type: ["string", "null"]
+    required:
+      - azure_sp_client_id_github
+    additionalProperties: false
+    properties:
+      azure_sp_client_id_github:
+        type: ["string", "null"]
+        description: Client ID of the Azure service principal used by GitHub Actions for OIDC authentication.

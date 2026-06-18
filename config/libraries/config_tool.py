@@ -6,14 +6,18 @@ libraries/config_tool.py
 Manages the bootstrap configuration lifecycle.
 
 Commands:
-    validate  Validate config.yaml against schema.yaml
-    generate  Write manifest.generated.env from config.yaml
-    set       Write a value back into config.yaml at a dotted key path
+    validate           Validate config.yaml against schema.yaml
+    set                Write a value back into config.yaml at a dotted key path
+    to-manifest        Write manifest.generated.env from config.yaml
+    from-manifest      Rehydrate config.yaml from manifest.generated.env
+    validate-manifest  Rehydrate and validate manifest.generated.env in one step (used in CI)
 
 Usage:
     python libraries/config_tool.py validate --config <path> --schema <path>
-    python libraries/config_tool.py generate --config <path> --output <path>
     python libraries/config_tool.py set --config <path> --key <dotted.key> --value <value>
+    python libraries/config_tool.py to-manifest --config <path> --output <path>
+    python libraries/config_tool.py from-manifest --manifest <path> --schema <path> --output <path>
+    python libraries/config_tool.py validate-manifest --manifest <path> --schema <path>
 """
 
 import argparse
@@ -66,7 +70,7 @@ def cmd_validate(args):
 
 
 # ---------------------------------------------------------------------------
-# generate
+# to-manifest
 # ---------------------------------------------------------------------------
 
 def _flatten(config: dict) -> dict:
@@ -81,33 +85,26 @@ def _flatten(config: dict) -> dict:
     return flat
 
 
-def cmd_generate(args):
+def cmd_to_manifest(args):
     config = load_yaml(args.config)
 
-    secrets_set = set(config.get("secrets",  []) or [])
-    internal_set = set(config.get("internal", []) or [])
     auto_generated = config.get("auto_generated", {}) or {}
 
-    meta_keys = {"secrets", "internal", "auto_generated"}
+    meta_keys = {"auto_generated"}
     user_config = {k: v for k, v in config.items() if k not in meta_keys}
     flat = _flatten(user_config)
 
-    # auto_generated values are always secrets
     for key, value in auto_generated.items():
         flat[key] = "" if value is None else value
-        secrets_set.add(key)
 
     internal = {}
-    github_vars = {}
     github_secrets = {}
 
     for key, value in flat.items():
-        if key in internal_set:
+        if key.startswith("github_"):
             internal[key] = value
-        elif key in secrets_set:
-            github_secrets[key] = value
         else:
-            github_vars[key] = value
+            github_secrets[key] = value
 
     with open(args.output, "w") as f:
         f.write("# manifest.generated.env\n")
@@ -116,7 +113,6 @@ def cmd_generate(args):
 
         for section, values in [
             ("internal",       internal),
-            ("github_vars",    github_vars),
             ("github_secrets", github_secrets),
         ]:
             f.write(f"\n# --- {section} ---\n")
@@ -124,6 +120,72 @@ def cmd_generate(args):
                 f.write(f"{k.upper()}={v}\n")
 
     print(f"Manifest written to: {args.output}")
+
+
+# ---------------------------------------------------------------------------
+# from-manifest
+# ---------------------------------------------------------------------------
+
+def _parse_manifest(path: Path) -> dict:
+    flat = {}
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            key, _, value = line.partition("=")
+            flat[key.lower()] = value
+    return flat
+
+
+def _rehydrate(flat: dict, schema: dict) -> dict:
+    key_to_section = {}
+    for section, defn in schema["properties"].items():
+        if defn.get("type") == "object" and "properties" in defn:
+            for subkey in defn["properties"]:
+                key_to_section[subkey] = section
+        else:
+            key_to_section[section] = None
+
+    config = {}
+    for key, value in flat.items():
+        if key not in key_to_section:
+            continue
+        section = key_to_section[key]
+        if section is None:
+            config[key] = value
+        else:
+            config.setdefault(section, {})[key] = value
+
+    return config
+
+
+def cmd_from_manifest(args):
+    schema = load_yaml(args.schema)
+    config = _rehydrate(_parse_manifest(args.manifest), schema)
+
+    ryaml = YAML()
+    ryaml.explicit_start = True
+    ryaml.indent(mapping=2, sequence=4, offset=2)
+
+    with open(args.output, "w") as f:
+        ryaml.dump(config, f)
+
+    print(f"Config written to: {args.output}")
+
+
+# ---------------------------------------------------------------------------
+# validate-manifest
+# ---------------------------------------------------------------------------
+
+def cmd_validate_manifest(args):
+    print(f"Loading manifest : {args.manifest}")
+    print(f"Loading schema   : {args.schema}")
+    schema = load_yaml(args.schema)
+    config = _rehydrate(_parse_manifest(args.manifest), schema)
+    print("Validating... ", end="", flush=True)
+    _validate(config, schema)
+    print("OK")
 
 
 # ---------------------------------------------------------------------------
@@ -178,21 +240,34 @@ def main():
     p.add_argument("--config", required=True, type=Path)
     p.add_argument("--schema", required=True, type=Path)
 
-    p = sub.add_parser(
-        "generate", help="Write manifest.generated.env from config.yaml")
-    p.add_argument("--config", required=True, type=Path)
-    p.add_argument("--output", required=True, type=Path)
-
     p = sub.add_parser("set", help="Write a value back into config.yaml")
     p.add_argument("--config", required=True, type=Path)
     p.add_argument("--key",    required=True,
                    help="Dotted path, e.g. auto_generated.azure_sp_client_id_github")
     p.add_argument("--value",  required=True)
 
+    p = sub.add_parser(
+        "to-manifest", help="Write manifest.generated.env from config.yaml")
+    p.add_argument("--config", required=True, type=Path)
+    p.add_argument("--output", required=True, type=Path)
+
+    p = sub.add_parser(
+        "from-manifest", help="Rehydrate config.yaml from manifest.generated.env")
+    p.add_argument("--manifest", required=True, type=Path)
+    p.add_argument("--schema",   required=True, type=Path)
+    p.add_argument("--output",   required=True, type=Path)
+
+    p = sub.add_parser(
+        "validate-manifest", help="Rehydrate and validate manifest.generated.env in one step")
+    p.add_argument("--manifest", required=True, type=Path)
+    p.add_argument("--schema",   required=True, type=Path)
+
     args = parser.parse_args()
-    {"validate": cmd_validate, 
-     "generate": cmd_generate,
-        "set": cmd_set}[args.command](args)
+    {"validate":          cmd_validate,
+     "set":               cmd_set,
+     "to-manifest":       cmd_to_manifest,
+     "from-manifest":     cmd_from_manifest,
+     "validate-manifest": cmd_validate_manifest}[args.command](args)
 
 
 if __name__ == "__main__":

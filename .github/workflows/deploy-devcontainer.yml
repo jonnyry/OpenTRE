@@ -87,7 +87,10 @@ jobs:
       - name: Write manifest
         run: |
           cat > config/manifest.generated.env << EOF
-          OPENTREID=${{ vars.OPENTREID }}
+          GITHUB_OWNER=${{ github.repository_owner }}
+          GITHUB_REPO=${{ github.event.repository.name }}
+          GITHUB_ENV=${{ inputs.environment }}
+          OPENTREID=${{ secrets.OPENTREID }}
           AZURE_TENANT_ID=${{ secrets.AZURE_TENANT_ID }}
           AZURE_SUBSCRIPTION_ID=${{ secrets.AZURE_SUBSCRIPTION_ID }}
           AZURE_LOCATION=${{ secrets.AZURE_LOCATION }}
@@ -97,6 +100,12 @@ jobs:
           DEPLOY_TFSTATE_CONTAINER_NAME=${{ secrets.DEPLOY_TFSTATE_CONTAINER_NAME }}
           ACR_NAME=${{ secrets.ACR_NAME }}
           EOF
+
+      - name: Validate manifest
+        run: |
+          python3 config/libraries/config_tool.py validate-manifest \
+            --manifest config/manifest.generated.env \
+            --schema   config/libraries/schema.yaml
 
       - name: Deploy
         run: ./deploy/deploy.sh

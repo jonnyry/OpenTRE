@@ -64,7 +64,7 @@ schema_validate_config() {
 }
 
 generate_manifest() {
-  $CONFIG_TOOL generate --config "$CONFIG" --output "$MANIFEST"
+  $CONFIG_TOOL to-manifest --config "$CONFIG" --output "$MANIFEST"
 }
 
 create_service_principal() {
