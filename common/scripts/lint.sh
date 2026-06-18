@@ -4,34 +4,36 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../libraries/log.sh"
 
-echo "--- shellcheck ---"
+log::banner "lint"
+
+log::h1 "--- shellcheck ---"
 find . -name '*.sh' -print0 | xargs -0 shellcheck -x --source-path=SCRIPTDIR
-log::pass
+log::bold "[PASS]"
 
-echo "--- ruff ---"
+log::h1 "--- ruff ---"
 ruff check --quiet .
-log::pass
+log::bold "[PASS]"
 
-echo "--- yamllint ---"
+log::h1 "--- yamllint ---"
 yamllint -d '{extends: default, rules: {line-length: {max: 120}}}' .
-log::pass
+log::bold "[PASS]"
 
-echo "--- actionlint ---"
+log::h1 "--- actionlint ---"
 actionlint
-log::pass
+log::bold "[PASS]"
 
-echo "--- hadolint ---"
+log::h1 "--- hadolint ---"
 find . -name 'Dockerfile*' -print0 | xargs -0 hadolint
-log::pass
+log::bold "[PASS]"
 
-echo "--- tofu-fmt ---"
+log::h1 "--- tofu-fmt ---"
 tofu fmt -check -diff -recursive
-log::pass
+log::bold "[PASS]"
 
-echo "--- tflint ---"
+log::h1 "--- tflint ---"
 tflint --recursive
-log::pass
+log::bold "[PASS]"
 
-echo "--- shell executable bit ---"
+log::h1 "--- shell executable bit ---"
 "${SCRIPT_DIR}/lint-shell-exec-bit.sh"
-log::pass
+log::bold "[PASS]"

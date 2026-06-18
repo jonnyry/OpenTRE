@@ -12,7 +12,7 @@ log::body() { echo -e " $1"; }
 log::run()  { echo -e " ${_LOG_DIM}> $1${_LOG_RESET}"; }
 log::prop() { echo -e "${_LOG_DIM}$1${_LOG_RESET}"; }
 log::skip() { log::body "$1 — already exists, skipping."; }
-log::pass() { echo -e "${_LOG_GREEN}${_LOG_BOLD}[PASS]${_LOG_RESET}"; }
+log::bold() { echo -e "${_LOG_BOLD}$1${_LOG_RESET}"; }
 
 log::banner() {
   local subtitle="${1:-}"
