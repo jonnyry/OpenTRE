@@ -34,18 +34,20 @@ az::check_subscription() {
 
   local SUBSCRIPTION_NAME
   local TENANT_NAME
-  SUBSCRIPTION_NAME=$(echo "${ACCOUNT}" | jq -r '.name')
-  TENANT_NAME=$(echo "${ACCOUNT}" | jq -r '.tenantDisplayName')
+  SUBSCRIPTION_NAME=$(echo "${ACCOUNT}" | jq -r '.name // ""')
+  TENANT_NAME=$(echo "${ACCOUNT}" | jq -r '.tenantDisplayName // ""')
+  TENANT_ID=$(echo "${ACCOUNT}" | jq -r '.tenantId // ""')
 
-  az::print_banner "${EXPECTED_SUBSCRIPTION_ID}" "${SUBSCRIPTION_NAME}" "${TENANT_NAME}"
+  az::print_banner "${EXPECTED_SUBSCRIPTION_ID}" "${SUBSCRIPTION_NAME}" "${TENANT_ID}" "${TENANT_NAME}"
 }
 
 az::print_banner() {
   local SUBSCRIPTION_ID="${1:?SUBSCRIPTION_ID not found}"
   local SUBSCRIPTION_NAME="${2:?SUBSCRIPTION_NAME not found}"
-  local TENANT_NAME="${3:?TENANT_NAME not found}"
+  local TENANT_ID="${3:?TENANT_ID not found}"
+  local TENANT_NAME="${4:?TENANT_NAME not found}"
 
-  local LINE1="Tenant:       ${TENANT_NAME}"
+  local LINE1="Tenant:       ${TENANT_NAME} (${TENANT_ID})"
   local LINE2="Subscription: ${SUBSCRIPTION_NAME} (${SUBSCRIPTION_ID})"
   local WIDTH=$(( ${#LINE1} > ${#LINE2} ? ${#LINE1} : ${#LINE2} ))
   local INNER=$((WIDTH + 4))
