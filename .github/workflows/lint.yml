@@ -9,7 +9,7 @@ jobs:
 
   shellcheck:
     name: ShellCheck
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6
       - uses: ludeeus/action-shellcheck@2.0.0
@@ -20,7 +20,7 @@ jobs:
 
   python:
     name: Python
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/ruff-action@v4.0.0
@@ -29,7 +29,7 @@ jobs:
 
   yaml:
     name: YAML
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6
       - uses: ibiqlik/action-yamllint@v3
@@ -42,14 +42,14 @@ jobs:
 
   actionlint:
     name: GitHub Actions
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6
       - uses: rhysd/actionlint@v1.7.12
 
   dockerfile:
     name: Dockerfile
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6
       - uses: hadolint/hadolint-action@v3.3.0
@@ -58,7 +58,7 @@ jobs:
 
   tofu-fmt:
     name: OpenTofu Format
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6
       - uses: opentofu/setup-opentofu@v2
@@ -66,7 +66,7 @@ jobs:
 
   tflint:
     name: TFLint
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6
       - uses: terraform-linters/setup-tflint@v6
@@ -74,7 +74,7 @@ jobs:
 
   shell-exec-bit:
     name: Shell Executable Bit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6
       - run: common/scripts/lint-shell-exec-bit.sh
