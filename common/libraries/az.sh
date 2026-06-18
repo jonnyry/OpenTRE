@@ -5,14 +5,18 @@ source "$(az::get_script_dir)/log.sh"
 
 az::run() {
   local QUIET=false
-  [[ "${1:-}" == "--quiet" ]] && QUIET=true && shift
-  log::run "az $*"
-  if [[ "${QUIET}" == "true" ]]; then
-    az "$@" &>/dev/null
-  else
-    az "$@"
+
+  if [[ "${1:-}" == "--quiet" ]]; then
+    QUIET=true
+    shift
   fi
+  if [[ "${QUIET}" == "false" ]]; then
+    log::run "az $*" >&2
+  fi
+
+  az "$@"
 }
+
 
 az::check_subscription() {
   local EXPECTED_SUBSCRIPTION_ID="${1:?check_subscription requires a subscription ID}"

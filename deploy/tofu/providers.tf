@@ -5,6 +5,10 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "= 4.77.0"
     }
+    http = {
+      source  = "hashicorp/http"
+      version = "= 3.6.0"
+    }
   }
 }
 

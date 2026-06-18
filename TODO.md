@@ -1,5 +1,14 @@
 # TODO
 
+## Add security linters
+
+- [ ] Checkov
+- [ ] Bandit
+
+## Consider unification of linting install and run
+
+- [ ] GitHub actions and local linting are managed separately
+
 ## Passing TF Vars into OpenTofu
 
 - [ ] **Decide and implement how manifest vars are passed to tofu**
