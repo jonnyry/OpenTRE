@@ -35,27 +35,16 @@ jobs:
     runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6
-      - uses: karancode/yamllint-github-action@v2.1.1
-        with:
-          config_data: |
-            extends: default
-            rules:
-              line-length:
-                max: 120
+      - run: pip install yamllint --quiet
+      - run: |
+          yamllint -d '{extends: default, rules: {line-length: {max: 120}}}' .
 
   actionlint:
     name: GitHub Actions
     runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6
-      - name: Install actionlint
-        run: |
-          ACTIONLINT_VER=1.7.12
-          ACTIONLINT_FILENAME=actionlint_${ACTIONLINT_VER}_linux_amd64.tar.gz
-          curl -sL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VER}/${ACTIONLINT_FILENAME}" \
-              | tar -xz -C /usr/local/bin actionlint
-      - name: Run actionlint
-        run: actionlint
+      - uses: raven-actions/actionlint@v2.1.2
 
   dockerfile:
     name: Dockerfile
@@ -65,8 +54,7 @@ jobs:
       - name: Install hadolint
         run: |
           HADOLINT_VER=2.12.0
-          HADOLINT_FILENAME=hadolint-Linux-x86_64
-          curl -sL "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VER}/${HADOLINT_FILENAME}" \
+          curl -sL "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VER}/hadolint-Linux-x86_64" \
               -o /usr/local/bin/hadolint \
               && chmod +x /usr/local/bin/hadolint
       - name: Run hadolint
