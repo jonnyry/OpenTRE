@@ -50,14 +50,28 @@ jobs:
       - uses: actions/checkout@v6
       - uses: raven-actions/actionlint@v2.1.2
 
+  # dockerfile:
+  #   name: Dockerfile
+  #   runs-on: ubuntu-slim
+  #   steps:
+  #     - uses: actions/checkout@v6
+  #     - uses: hadolint/hadolint-action@v3.3.0
+  #       with:
+  #         dockerfile: .devcontainer/Dockerfile
+
   dockerfile:
     name: Dockerfile
     runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6
-      - uses: hadolint/hadolint-action@v3.3.0
-        with:
-          dockerfile: .devcontainer/Dockerfile
+      - name: Install hadolint
+        run: |
+          HADOLINT_VER=2.12.0
+          curl -sL "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VER}/hadolint-Linux-x86_64" \
+              -o /usr/local/bin/hadolint \
+              && chmod +x /usr/local/bin/hadolint
+      - name: Run hadolint
+        run: find . -name 'Dockerfile*' -print0 | xargs -0 hadolint
 
   tofu-fmt:
     name: OpenTofu Format
