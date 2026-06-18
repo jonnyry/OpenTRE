@@ -45,7 +45,7 @@ az::print_banner() {
   local SUBSCRIPTION_ID="${1:?SUBSCRIPTION_ID not found}"
   local SUBSCRIPTION_NAME="${2:?SUBSCRIPTION_NAME not found}"
   local TENANT_ID="${3:?TENANT_ID not found}"
-  local TENANT_NAME="${4:?TENANT_NAME not found}"
+  local TENANT_NAME="${4-}"
 
   local LINE1="Tenant:       ${TENANT_NAME} (${TENANT_ID})"
   local LINE2="Subscription: ${SUBSCRIPTION_NAME} (${SUBSCRIPTION_ID})"
