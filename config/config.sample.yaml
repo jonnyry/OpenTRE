@@ -2,17 +2,23 @@
 # ───────────────────────────────────────────────────────────────────────────
 # Configuration — fill these in before running bootstrap
 #
-opentreid: <<REPLACE>>
+opentreid: __REPLACE__
 
 github:
-  github_owner: <<REPLACE>>
-  github_repo: <<REPLACE>>
-  github_env: <<REPLACE>>
+  github_owner: __REPLACE__
+  github_repo: __REPLACE__
+  github_env: __REPLACE__
 
 azure:
-  azure_tenant_id: <<REPLACE>>
-  azure_subscription_id: <<REPLACE>>
-  azure_location: <<REPLACE>>
+  azure_tenant_id: __REPLACE__
+  azure_subscription_id: __REPLACE__
+  azure_location: __REPLACE__
+
+deploy:
+  deploy_resource_group_name: __REPLACE__
+  deploy_storage_account_name: __REPLACE__
+  deploy_tfstate_container_name: tfstate
+  acr_name: __REPLACE__
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -21,17 +27,3 @@ azure:
 auto_generated:
   azure_sp_client_id_github:
 
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Manifest — controls how values are pushed to GitHub Actions
-#            anything not in secrets or internal will be written to variables
-#
-secrets:
-  - azure_tenant_id
-  - azure_subscription_id
-  - azure_location
-
-internal:
-  - github_owner
-  - github_repo
-  - github_env

@@ -81,16 +81,6 @@ def _flatten(config: dict) -> dict:
     return flat
 
 
-def _derive(config: dict) -> dict:
-    opentreid = config.get("opentreid", "")
-    return {
-        "deploy_resource_group_name": f"rg-{opentreid}-deploy",
-        "deploy_storage_account_name": f"sa{opentreid}deploy",
-        "deploy_tfstate_container_name": "tfstate",
-        "acr_name": f"acr{opentreid}"
-    }
-
-
 def cmd_generate(args):
     config = load_yaml(args.config)
 
@@ -105,11 +95,6 @@ def cmd_generate(args):
     # auto_generated values are always secrets
     for key, value in auto_generated.items():
         flat[key] = "" if value is None else value
-        secrets_set.add(key)
-
-    # derived values are computed from config — never stored in config.yaml
-    for key, value in _derive(config).items():
-        flat[key] = value
         secrets_set.add(key)
 
     internal = {}

@@ -7,9 +7,8 @@ required:
   - opentreid
   - github
   - azure
+  - deploy
   - auto_generated
-  - secrets
-  - internal
 
 additionalProperties: false
 
@@ -76,20 +75,37 @@ properties:
         pattern: "^[a-z0-9]+$"
         minLength: 1
 
+  deploy:
+    type: object
+    description: Azure resources used for Terraform state and deployment infrastructure.
+    required:
+      - deploy_resource_group_name
+      - deploy_storage_account_name
+      - deploy_tfstate_container_name
+      - acr_name
+    additionalProperties: false
+    properties:
+      deploy_resource_group_name:
+        type: string
+        description: Resource group that contains the deployment infrastructure.
+        pattern: "^[a-zA-Z0-9_\\-\\.\\(\\)]+$"
+        minLength: 1
+      deploy_storage_account_name:
+        type: string
+        description: Storage account used for Terraform state. Must be 3–24 lowercase alphanumeric characters.
+        pattern: "^[a-z0-9]{3,24}$"
+      deploy_tfstate_container_name:
+        type: string
+        description: Blob container within the storage account that holds the Terraform state file.
+        pattern: "^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$"
+        minLength: 1
+      acr_name:
+        type: string
+        description: Azure Container Registry name. Must be 5–50 alphanumeric characters.
+        pattern: "^[a-zA-Z0-9]{5,50}$"
+
   auto_generated:
     type: object
     description: Setup outputs — populated automatically, do not edit
     additionalProperties:
       type: ["string", "null"]
-
-  secrets:
-    type: array
-    description: Config keys to push to GitHub Actions as secrets rather than variables.
-    items:
-      type: string
-
-  internal:
-    type: array
-    description: Config keys used by setup.sh locally but not pushed to GitHub Actions.
-    items:
-      type: string
