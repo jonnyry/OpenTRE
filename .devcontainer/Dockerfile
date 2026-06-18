@@ -87,7 +87,7 @@ RUN apt-get update \
 # Install actionlint
 # ------------------------------------------------------------------------------
 
-ARG ACTIONLINT_VER=1.7.7
+ARG ACTIONLINT_VER=1.7.12
 
 RUN curl -sL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VER}/actionlint_${ACTIONLINT_VER}_linux_amd64.tar.gz" \
     | tar -xz -C /usr/local/bin actionlint

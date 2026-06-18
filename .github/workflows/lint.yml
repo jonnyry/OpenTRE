@@ -5,6 +5,9 @@ name: Lint
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
 
   shellcheck:
@@ -49,7 +52,7 @@ jobs:
 
   dockerfile:
     name: Dockerfile
-    runs-on: ubuntu
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6
       - uses: hadolint/hadolint-action@v3.3.0
