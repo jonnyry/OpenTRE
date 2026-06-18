@@ -49,7 +49,7 @@ jobs:
           ACTIONLINT_VER=1.7.12
           ACTIONLINT_FILENAME=actionlint_${ACTIONLINT_VER}_linux_amd64.tar.gz
           curl -sL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VER}/${ACTIONLINT_FILENAME}" \
-              | tar -xz -C /usr/local/bin actionlint        
+              | tar -xz -C /usr/local/bin actionlint
       - name: Run actionlint
         run: actionlint
 
