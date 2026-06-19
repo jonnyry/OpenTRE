@@ -39,13 +39,6 @@ RUN mkdir -p /etc/apt/keyrings \
     && printf "Types: deb\nURIs: https://packages.microsoft.com/repos/azure-cli/\nSuites: %s\nComponents: main\nArchitectures: %s\nSigned-by: /etc/apt/keyrings/microsoft.gpg\n" "${AZ_REPO}" "$(dpkg --print-architecture)" \
         | tee /etc/apt/sources.list.d/azure-cli.sources
 
-# GitHub CLI
-RUN mkdir -p /etc/apt/keyrings \
-    && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
-    && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
-    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
-        | tee /etc/apt/sources.list.d/github-cli.list > /dev/null
-
 # Docker CLI
 RUN mkdir -p /etc/apt/keyrings \
     && curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg \
@@ -67,7 +60,6 @@ RUN mkdir -p /etc/apt/keyrings \
 # ------------------------------------------------------------------------------
 
 ARG AZ_VER=2.87.0
-ARG GH_VER=2.95.0
 ARG OPENTOFU_VER=1.12.2
 ARG DOCKER_CE_CLI_VER="5:29.5.2-1~debian.12~bookworm"
 ARG DOCKER_BUILDX_PLUGIN_VER="0.34.0-1~debian.12~bookworm"
@@ -76,13 +68,21 @@ ARG DOCKER_COMPOSE_PLUGIN_VER="5.1.4-1~debian.12~bookworm"
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         azure-cli=${AZ_VER}-1~${AZ_REPO} \
-        gh=${GH_VER} \
         tofu=${OPENTOFU_VER} \
         docker-ce-cli=${DOCKER_CE_CLI_VER} \
         docker-buildx-plugin=${DOCKER_BUILDX_PLUGIN_VER} \
         docker-compose-plugin=${DOCKER_COMPOSE_PLUGIN_VER} \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
+
+# ------------------------------------------------------------------------------
+# Install gh cli
+# ------------------------------------------------------------------------------
+
+ARG GH_VER=2.95.0
+
+RUN curl -sL "https://github.com/cli/cli/releases/download/v${GH_VER}/gh_${GH_VER}_linux_amd64.tar.gz" \
+    | tar -xz -C /usr/local/bin --strip-components=2 "gh_${GH_VER}_linux_amd64/bin/gh"
 
 # ------------------------------------------------------------------------------
 # Install actionlint
