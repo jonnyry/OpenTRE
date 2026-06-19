@@ -27,22 +27,25 @@ main() {
     log::h1 "Login to container registry"
     az::run acr login -n "${ACR_NAME}"
 
-    ACR_DOMAIN_SUFFIX=$(az::run cloud show --query suffixes.acrLoginServerEndpoint --output tsv)
-    ACR_FQDN="${ACR_NAME,,}${ACR_DOMAIN_SUFFIX}"
 
 # myacr.azurecr.io/opentre/api:x.x.x
 # myacr.azurecr.io/opentre/resource-processor:x.x.x
 # myacr.azurecr.io/opentre/airlock-processor:x.x.x
 # myacr.azurecr.io/opentre/template-base:x.x.x
+    
+    ACR_DOMAIN_SUFFIX=$(az::run cloud show --query suffixes.acrLoginServerEndpoint --output tsv)
+    ACR_FQDN="${ACR_NAME,,}${ACR_DOMAIN_SUFFIX}"
 
-    TAG="${ACR_FQDN}/opentre/template-base"
-    CONTEXT="${SCRIPT_DIR}/template-base/"
+    IMAGE_NAME="opentre/template-base"
+    IMAGE_VERSION="1.0.0"
+    IMAGE_TAG="${ACR_FQDN}/${IMAGE_NAME}:${IMAGE_VERSION}"
+    IMAGE_CONTEXT="${SCRIPT_DIR}/template-base/"
 
-    log::h1 "Build image $TAG"
-    build_image "$TAG" "$CONTEXT"
+    log::h1 "Build image $IMAGE_TAG"
+    build_image "$IMAGE_TAG" "$IMAGE_CONTEXT"
 
-    log::h1 "Push image $TAG"
-    push_image "$TAG"
+    log::h1 "Push image $IMAGE_TAG"
+    push_image "$IMAGE_TAG"
 }
 
 
