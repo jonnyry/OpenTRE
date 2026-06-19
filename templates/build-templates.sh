@@ -95,7 +95,10 @@ build_image() {
 
   local BUILD_ARG_FLAG=()
   if [[ -n "${BASE_IMAGE_TAG}" ]]; then
-    BUILD_ARG_FLAG=(--build-arg "BASE_IMAGE_TAG=${BASE_IMAGE_TAG}")
+    BUILD_ARG_FLAG=(
+      --build-arg "BASE_IMAGE=${BASE_IMAGE_TAG%:*}"
+      --build-arg "BASE_IMAGE_VER=${BASE_IMAGE_TAG#*:}"
+    )
   fi
 
   docker::run build \
