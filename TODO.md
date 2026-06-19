@@ -1,5 +1,9 @@
 # TODO
 
+## Consider switching log:: commands to stderr
+
+So that on GitHub actions stdout and stderr ordering doesn't mix up
+
 ## Add security linters
 
 - [ ] Checkov
