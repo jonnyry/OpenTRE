@@ -3,8 +3,9 @@
 _LOG_RESET='\033[0m'
 _LOG_BLUE='\033[0;34m'
 _LOG_BOLD='\033[1m'
-_LOG_DIM='\033[2m'
 _LOG_GREEN='\033[0;32m'
+_LOG_RED='\033[0;31m'
+_LOG_DIM='\033[2m'
 
 log::h1()   { echo -e "\n${_LOG_BLUE}${_LOG_BOLD}$1${_LOG_RESET}"; }
 log::h2()   { echo -e "\n${_LOG_BLUE}$1${_LOG_RESET}"; }
@@ -13,6 +14,7 @@ log::run()  { echo -e " ${_LOG_DIM}> $1${_LOG_RESET}"; }
 log::prop() { echo -e "${_LOG_DIM}$1${_LOG_RESET}"; }
 log::skip() { log::body "$1 — already exists, skipping."; }
 log::bold() { echo -e "${_LOG_BOLD}$1${_LOG_RESET}"; }
+log::error() { echo -e "${_LOG_RED}$1{$_LOG_RESET}"; }
 
 log::banner() {
   local subtitle="${1:-}"

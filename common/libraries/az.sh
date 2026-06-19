@@ -17,6 +17,20 @@ az::run() {
   az "$@"
 }
 
+az::determine_acr_fqdn() {
+  local ACR_NAME="${1:?ACR_NAME not set}"
+
+  local ACR_DOMAIN_SUFFIX
+  ACR_DOMAIN_SUFFIX=$(az::run cloud show --query suffixes.acrLoginServerEndpoint --output tsv)
+  echo "${ACR_NAME,,}${ACR_DOMAIN_SUFFIX}"
+}
+
+az::acr_login() {
+  local ACR_NAME="${1:?ACR_NAME not set}"
+
+  az::run acr login --name "${ACR_NAME}"
+}
+
 
 az::check_subscription() {
   local EXPECTED_SUBSCRIPTION_ID="${1:?check_subscription requires a subscription ID}"

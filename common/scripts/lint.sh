@@ -28,7 +28,7 @@ log::h1 "--- hadolint ---"
 find . -name 'Dockerfile*' -print0 | xargs -0 hadolint
 log::bold "[PASS]"
 
-log::h1 "--- tofu-fmt ---"
+log::h1 "--- tofu fmt ---"
 tofu fmt -check -diff -recursive
 log::bold "[PASS]"
 

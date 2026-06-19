@@ -3,7 +3,7 @@ schemaVersion: "1.0"
 name: workspaces/base
 templateType: workspace
 version: 1.0.0
-description: "Open TRE base workspace"
+description: "OpenTRE base workspace"
 
 parameters:
   - name: opentre_id
