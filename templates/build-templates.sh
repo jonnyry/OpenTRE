@@ -36,9 +36,10 @@ main() {
 # myacr.azurecr.io/opentre/template-base:x.x.x
 
     TAG="${ACR_FQDN}/opentre/template-base"
+    CONTEXT="${SCRIPT_DIR}/template-base/"
 
     log::h1 "Build image $TAG"
-    build_image "$TAG" "template-base/"
+    build_image "$TAG" "$CONTEXT"
 
     log::h1 "Push image $TAG"
     push_image "$TAG"

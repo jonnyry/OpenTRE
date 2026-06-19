@@ -34,7 +34,11 @@ function acr::add_network_exception() {
     return 0   # don't cause outer sourced script to fail
   fi
 
-  az::run acr network-rule add --name "$ACR_NAME" --ip-address "$MY_IP" --output none
+  if ! acr::has_network_rule "$ACR_NAME" "$MY_IP"; then
+    az::run acr network-rule add --name "$ACR_NAME" --ip-address "$MY_IP" --output none
+  else
+    echo -e " IP $MY_IP already in ACR network rules, skipping add"
+  fi
   az::run acr update --name "$ACR_NAME" --public-network-enabled "true" --default-action Deny --output none
 
   local ATTEMPT=1
@@ -85,6 +89,15 @@ function acr::remove_network_exception() {
   echo -e " Deployment network exception removed\n"
 }
 
+
+function acr::has_network_rule() {
+  
+  local ACR_NAME="${1:?ACR name required}"
+  local IP="${2:?IP required}"
+
+  az::run --quiet acr network-rule list --name "$ACR_NAME" --query "ipRules[].ipAddressOrRange" --output tsv 2>/dev/null \
+    | grep -qF "$IP"
+}
 
 function acr::does_acr_exist() {
 
