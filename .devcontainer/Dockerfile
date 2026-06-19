@@ -21,6 +21,7 @@ RUN apt-get update \
         sudo \
         unzip \
         wget \
+        yq \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 

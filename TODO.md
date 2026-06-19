@@ -1,5 +1,9 @@
 # TODO
 
+## Add terraform validate
+
+
+
 ## Consider switching log:: commands to stderr
 
 So that on GitHub actions stdout and stderr ordering doesn't mix up

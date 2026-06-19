@@ -1,0 +1,6 @@
+schemaVersion: "1.0"
+name: base-template
+version: 1.0.0
+description: "Open TRE base template"
+
+# overwrite this file in your template

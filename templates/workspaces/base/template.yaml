@@ -1,0 +1,19 @@
+schemaVersion: "1.0"
+name: workspaces/base
+templateType: workspace
+version: 1.0.0
+description: "Open TRE base workspace"
+
+parameters:
+  - name: opentre_id
+  - name: azure_location
+  - name: tfstate_resource_group_name
+  - name: tfstate_storage_account_name
+  - name: tfstate_container_name
+  - name: enable_airlock
+
+outputs:
+  - name: app_role_id_workspace_owner
+    applyTo: [install, upgrade]
+  - name: client_id
+    applyTo: [install, upgrade]
