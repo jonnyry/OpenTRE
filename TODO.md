@@ -1,5 +1,9 @@
 # TODO
 
+## Rebuild resource processor without Porter
+
+## Turn on Defender for Cloud
+
 ## Add terraform validate
 
 ## Rename /deploy /mgmt
