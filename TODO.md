@@ -2,7 +2,7 @@
 
 ## Add terraform validate
 
-
+## Rename /deploy /mgmt
 
 ## Consider switching log:: commands to stderr
 
