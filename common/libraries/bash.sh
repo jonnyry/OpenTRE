@@ -1,5 +1,8 @@
 #!/bin/bash
 
+bash::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+source "$(bash::get_script_dir)/log.sh"
+
 #
 # allows multiple commands to be registered and called on shell exit
 # https://stackoverflow.com/questions/3338030/multiple-bash-traps-for-the-same-signal
@@ -15,7 +18,7 @@ function bash::add_exit_trap() {
     trap "${EXISTING_COMMAND}; ${NEW_COMMAND}" EXIT
   else
     # shellcheck disable=SC2064 # we want variable to expand now
-    trap "$NEW_COMMAND" EXIT
+    trap "log::h1 'Running bash exit traps'; ${NEW_COMMAND}" EXIT
   fi
 }
 

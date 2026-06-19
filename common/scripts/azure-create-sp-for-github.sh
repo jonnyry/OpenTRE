@@ -1,5 +1,7 @@
 #!/bin/bash
-set -euo pipefail
+set -o errexit
+set -o pipefail
+set -o nounset
 
 # ---------------------------------------------------------------------------
 # azure-create-sp-for-github.sh

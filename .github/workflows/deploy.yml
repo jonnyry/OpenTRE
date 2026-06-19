@@ -112,3 +112,6 @@ jobs:
 
       - name: Deploy
         run: ./deploy/deploy.sh
+
+      - name: Build template images
+        run: ./templates/build-templates.sh

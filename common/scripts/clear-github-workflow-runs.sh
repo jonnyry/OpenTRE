@@ -1,4 +1,7 @@
 #!/bin/bash
+set -o errexit
+set -o pipefail
+set -o nounset
 
 # =============================================================================
 # clear-github-workflow-runs.sh

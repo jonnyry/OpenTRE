@@ -1,5 +1,7 @@
 #!/bin/bash
-set -euo pipefail
+set -o errexit
+set -o pipefail
+set -o nounset
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../libraries/log.sh"

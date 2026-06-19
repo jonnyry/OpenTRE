@@ -35,6 +35,7 @@ function acr::add_network_exception() {
   fi
 
   az::run acr network-rule add --name "$ACR_NAME" --ip-address "$MY_IP" --output none
+  az::run acr update --name "$ACR_NAME" --public-network-enabled "true" --default-action Deny --output none
 
   local ATTEMPT=1
   local MAX_ATTEMPTS=10
