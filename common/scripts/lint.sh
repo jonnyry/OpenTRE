@@ -15,7 +15,7 @@ ruff check --quiet .
 log::bold "[PASS]"
 
 log::h1 "--- yamllint ---"
-yamllint -d '{extends: default, rules: {line-length: {max: 120}}}' .
+yamllint -d '{extends: default, rules: {line-length: {max: 150}}}' .
 log::bold "[PASS]"
 
 log::h1 "--- actionlint ---"

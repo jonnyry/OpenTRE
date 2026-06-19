@@ -35,18 +35,17 @@ main() {
   log::h1 "Creating Azure storage container"
   create_azure_storage_container "$DEPLOY_STORAGE_ACCOUNT_NAME" "$DEPLOY_TFSTATE_CONTAINER_NAME"
 
-  TOFU_VARS=(
-    -var="opentreid=${OPENTREID}"
-    -var="azure_subscription_id=${AZURE_SUBSCRIPTION_ID}"
-    -var="azure_location=${AZURE_LOCATION}"
-    -var="deploy_resource_group_name=${DEPLOY_RESOURCE_GROUP_NAME}"
-    -var="deploy_storage_account_name=${DEPLOY_STORAGE_ACCOUNT_NAME}"
-    -var="deploy_tfstate_container_name=${DEPLOY_TFSTATE_CONTAINER_NAME}"
-    -var="acr_name=${ACR_NAME}"
-  )
+  tofu::set_vars \
+    OPENTREID \
+    AZURE_SUBSCRIPTION_ID \
+    AZURE_LOCATION \
+    DEPLOY_RESOURCE_GROUP_NAME \
+    DEPLOY_STORAGE_ACCOUNT_NAME \
+    DEPLOY_TFSTATE_CONTAINER_NAME \
+    ACR_NAME
 
   log::h1 "OpenTofu Init"
-  tofu::run init "${TOFU_VARS[@]}"
+  tofu::run init
 
   log::h1 "OpenTofu Import"
   import_resources "$AZURE_SUBSCRIPTION_ID" "$DEPLOY_RESOURCE_GROUP_NAME" "$DEPLOY_STORAGE_ACCOUNT_NAME" "$DEPLOY_TFSTATE_CONTAINER_NAME"
@@ -55,10 +54,10 @@ main() {
   local PLAN_FILE="${TS}-opentre-deploy.tfplan"
 
   log::h1 "OpenTofu Plan"
-  tofu::run plan -out "$PLAN_FILE" "${TOFU_VARS[@]}"
+  tofu::run plan -out "$PLAN_FILE"
 
   log::h1 "OpenTofu Apply"
-  tofu::run apply -auto-approve "${TOFU_VARS[@]}" "$PLAN_FILE"
+  tofu::run apply -auto-approve "$PLAN_FILE"
 
   log::h1 "Done"
 }
@@ -125,26 +124,26 @@ import_resources() {
   local SA_NAME="${3:?SA_NAME not set}"
   local CONTAINER_NAME="${4:?CONTAINER_NAME not set}"
 
-  if tofu::run --quiet state show "${TOFU_VARS[@]}" azurerm_resource_group.deploy > /dev/null 2>&1; then
+  if tofu::run --quiet state show azurerm_resource_group.deploy > /dev/null 2>&1; then
     log::skip "azurerm_resource_group.deploy"
   else
-    tofu::run import "${TOFU_VARS[@]}" \
+    tofu::run import \
       azurerm_resource_group.deploy \
       "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RG_NAME}"
   fi
 
-  if tofu::run --quiet state show "${TOFU_VARS[@]}" azurerm_storage_account.tfstate > /dev/null 2>&1; then
+  if tofu::run --quiet state show azurerm_storage_account.tfstate > /dev/null 2>&1; then
     log::skip "azurerm_storage_account.tfstate"
   else
-    tofu::run import "${TOFU_VARS[@]}" \
+    tofu::run import \
       azurerm_storage_account.tfstate \
       "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RG_NAME}/providers/Microsoft.Storage/storageAccounts/${SA_NAME}"
   fi
 
-  if tofu::run --quiet state show "${TOFU_VARS[@]}" azurerm_storage_container.tfstate > /dev/null 2>&1; then
+  if tofu::run --quiet state show azurerm_storage_container.tfstate > /dev/null 2>&1; then
     log::skip "azurerm_storage_container.tfstate"
   else
-    tofu::run import "${TOFU_VARS[@]}" \
+    tofu::run import \
       azurerm_storage_container.tfstate \
       "https://${SA_NAME}.blob.core.windows.net/${CONTAINER_NAME}"
   fi
