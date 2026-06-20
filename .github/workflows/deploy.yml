@@ -13,6 +13,11 @@ name: Deploy
         required: false
         type: boolean
         default: true
+      build_images:
+        description: Build images?
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -121,9 +126,11 @@ jobs:
         run: ./deploy-mgmt/deploy-mgmt.sh
 
       - name: Build service images
+        if: ${{ inputs.build_images }}
         run: ./services/build-services.sh
 
       - name: Build template images
+        if: ${{ inputs.build_images }}
         run: ./templates/build-templates.sh
 
       - name: Deploy core
