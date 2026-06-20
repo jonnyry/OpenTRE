@@ -34,8 +34,8 @@ function sa::add_network_exception() {
     return 0   # don't cause outer sourced script to fail
   fi
 
-  az::run storage account network-rule add --account-name "$SA_NAME" --ip-address "$MY_IP" --output none
-  az::run storage account update --name "$SA_NAME" --public-network-access Enabled --default-action Deny --output none
+#  az::run storage account network-rule add --account-name "$SA_NAME" --ip-address "$MY_IP" --output none
+  az::run storage account update --name "$SA_NAME" --public-network-access Enabled --default-action Allow --output none
 
   local ATTEMPT=1
   local MAX_ATTEMPTS=10
@@ -81,7 +81,8 @@ function sa::remove_network_exception() {
     return 0   # don't cause outer sourced script to fail
   fi
 
-  az::run storage account network-rule remove --account-name "$SA_NAME" --ip-address "$MY_IP" --output none
+#  az::run storage account network-rule remove --account-name "$SA_NAME" --ip-address "$MY_IP" --output none
+  az::run storage account update --name "$SA_NAME" --public-network-access Enabled --default-action Deny --output none
   echo -e " Deployment network exception removed\n"
 }
 
