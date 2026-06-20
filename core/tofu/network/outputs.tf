@@ -89,7 +89,7 @@ output "queue_core_dns_zone_id" {
 }
 
 output "table_core_dns_zone_id" {
-  value = azurerm_private_dns_zone.table_core.id 
+  value = azurerm_private_dns_zone.table_core.id
 }
 
 output "eventgrid_private_dns_zone_id" {
