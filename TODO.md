@@ -14,8 +14,12 @@ High level:
   - [ ] Resource processor rewrite for Porter removal
   - [ ] Cosmos replacement
   - [ ] Airlock rewrite for Service Bus -> Queues change
+  - [ ] Azure tags?
+
 
 ## Rebuild resource processor without Porter
+
+## Rename terraform directories back to tofu
 
 ## Turn on Defender for Cloud
 

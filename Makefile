@@ -1,4 +1,4 @@
-.PHONY: help config build-services build-templates lint
+.PHONY: help config deploy-mgmt deploy-core build-services build-templates lint
 
 ## Show this help
 help:
@@ -7,6 +7,14 @@ help:
 ## Set up configuration
 config:
 	@./config/setup.sh
+
+## Deploy management
+deploy-mgmt:
+	@./deploy/deploy.sh
+
+## Deploy core
+deploy-core:
+	@./core/deploy-core.sh
 
 ## Build services
 build-services:

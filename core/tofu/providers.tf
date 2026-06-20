@@ -1,0 +1,48 @@
+terraform {
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "= 4.57.0"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "= 3.7.2"
+    }
+    local = {
+      source  = "hashicorp/local"
+      version = "= 2.6.1"
+    }
+    http = {
+      source  = "hashicorp/http"
+      version = "= 3.5.0"
+    }
+    azapi = {
+      source  = "Azure/azapi"
+      version = "= 2.8.0"
+    }
+    # tflint-ignore: terraform_unused_required_providers
+    cloudinit = {
+      source  = "hashicorp/cloudinit"
+      version = "= 2.3.5"
+    }
+  }
+}
+
+# provider "azapi" {
+#   use_msi = var.arm_use_msi
+# }
+
+provider "azurerm" {
+  features {
+    key_vault {
+      purge_soft_delete_on_destroy               = false
+      purge_soft_deleted_secrets_on_destroy      = false
+      purge_soft_deleted_certificates_on_destroy = false
+      purge_soft_deleted_keys_on_destroy         = false
+      recover_soft_deleted_key_vaults            = true
+      recover_soft_deleted_secrets               = true
+      recover_soft_deleted_certificates          = true
+      recover_soft_deleted_keys                  = true
+    }
+  }
+}
