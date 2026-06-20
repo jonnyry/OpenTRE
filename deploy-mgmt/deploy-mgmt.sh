@@ -126,29 +126,30 @@ import_resources() {
   local SA_NAME="${3:?SA_NAME not set}"
   local CONTAINER_NAME="${4:?CONTAINER_NAME not set}"
 
-  ## temporarily print state show commands
+  local STATE_LIST
+  STATE_LIST=$(tofu::run state list)
 
-  if tofu::run state show azurerm_resource_group.deploy; then
+  if echo "$STATE_LIST" | grep --quiet "^azurerm_resource_group\.deploy$"; then
     log::skip "azurerm_resource_group.deploy"
   else
     tofu::run import \
-      azurerm_resource_group.deploy \
+      "azurerm_resource_group.deploy" \
       "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RG_NAME}"
   fi
 
-  if tofu::run state show azurerm_storage_account.tfstate; then
+  if echo "$STATE_LIST" | grep -q "^azurerm_storage_account\.tfstate$"; then
     log::skip "azurerm_storage_account.tfstate"
   else
     tofu::run import \
-      azurerm_storage_account.tfstate \
+      "azurerm_storage_account.tfstate" \
       "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RG_NAME}/providers/Microsoft.Storage/storageAccounts/${SA_NAME}"
   fi
 
-  if tofu::run state show azurerm_storage_container.tfstate; then
+  if echo "$STATE_LIST" | grep -q "^azurerm_storage_container\.tfstate$"; then
     log::skip "azurerm_storage_container.tfstate"
   else
-    tofu::run import \
-      azurerm_storage_container.tfstate \
+    tofu::run \
+      "import azurerm_storage_container.tfstate" \
       "https://${SA_NAME}.blob.core.windows.net/${CONTAINER_NAME}"
   fi
 }

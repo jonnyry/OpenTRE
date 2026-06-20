@@ -1,5 +1,8 @@
 #!/bin/bash
 
+sa::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+source "$(sa::get_script_dir)/log.sh"
+
 manifest::get_manifest_filename() {
   echo "manifest.generated.env"
 }
