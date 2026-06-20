@@ -4,7 +4,7 @@ set -o pipefail
 set -o nounset
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TOFU_DIR="${SCRIPT_DIR}/tofu"
+TOFU_DIR="${SCRIPT_DIR}/terraform"
 
 source "${SCRIPT_DIR}/../common/libraries/az.sh"
 source "${SCRIPT_DIR}/../common/libraries/az-sa-add-network-exception.sh"
