@@ -14,7 +14,7 @@ azure:
   azure_subscription_id: __REPLACE__
   azure_location: __REPLACE__
 
-deploy:
+deploy_mgmt:
   deploy_resource_group_name: __REPLACE__
   deploy_storage_account_name: __REPLACE__
   deploy_tfstate_container_name: tfstate
