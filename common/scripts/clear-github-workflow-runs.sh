@@ -85,7 +85,7 @@ delete_runs() {
     fi
     echo "Deleting $run_count workflow run(s)..."
     for runId in $workflow_runs; do
-        gh run delete "$runId" --repo "$repo"
+        gh run delete "$runId" --repo "$repo" || true
     done
 }
 
@@ -97,7 +97,7 @@ delete_deployments() {
     echo "Deleting $deployment_count deployment(s)..."
     for deploymentId in $deployments; do
         echo "  Deleting deployment $deploymentId"
-        gh api --method DELETE "https://api.github.com/repos/${repo}/deployments/${deploymentId}"
+        gh api --method DELETE "https://api.github.com/repos/${repo}/deployments/${deploymentId}" || true
     done
 }
 
