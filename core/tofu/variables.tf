@@ -22,9 +22,9 @@ variable "deploy_tfstate_container_name" {
   type = string
 }
 
-variable "acr_name" {
-  type = string
-}
+# variable "acr_name" {
+#   type = string
+# }
 
 variable "core_address_space" {
   type = string
