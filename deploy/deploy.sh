@@ -126,7 +126,9 @@ import_resources() {
   local SA_NAME="${3:?SA_NAME not set}"
   local CONTAINER_NAME="${4:?CONTAINER_NAME not set}"
 
-  if tofu::run state show azurerm_resource_group.deploy &> /dev/null; then
+  ## temporarily print state show commands
+
+  if tofu::run state show azurerm_resource_group.deploy; then # &> /dev/null; then
     log::skip "azurerm_resource_group.deploy"
   else
     tofu::run import \
@@ -134,7 +136,7 @@ import_resources() {
       "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RG_NAME}"
   fi
 
-  if tofu::run state show azurerm_storage_account.tfstate &> /dev/null; then
+  if tofu::run state show azurerm_storage_account.tfstate; then # &> /dev/null; then
     log::skip "azurerm_storage_account.tfstate"
   else
     tofu::run import \
@@ -142,7 +144,7 @@ import_resources() {
       "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RG_NAME}/providers/Microsoft.Storage/storageAccounts/${SA_NAME}"
   fi
 
-  if tofu::run state show azurerm_storage_container.tfstate &> /dev/null; then
+  if tofu::run state show azurerm_storage_container.tfstate; then # &> /dev/null; then
     log::skip "azurerm_storage_container.tfstate"
   else
     tofu::run import \
