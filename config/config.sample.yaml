@@ -20,6 +20,8 @@ deploy:
   deploy_tfstate_container_name: tfstate
   acr_name: __REPLACE__
 
+opentre:
+  core_address_space: 10.1.0.0/22
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Setup outputs — populated automatically, do not edit

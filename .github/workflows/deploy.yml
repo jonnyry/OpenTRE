@@ -102,6 +102,7 @@ jobs:
           DEPLOY_STORAGE_ACCOUNT_NAME=${{ secrets.DEPLOY_STORAGE_ACCOUNT_NAME }}
           DEPLOY_TFSTATE_CONTAINER_NAME=${{ secrets.DEPLOY_TFSTATE_CONTAINER_NAME }}
           ACR_NAME=${{ secrets.ACR_NAME }}
+          CORE_ADDRESS_SPACE=${{ secrets.CORE_ADDRESS_SPACE }}
           EOF
 
       - name: Validate manifest

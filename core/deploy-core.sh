@@ -2,3 +2,55 @@
 set -o errexit
 set -o pipefail
 set -o nounset
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TOFU_DIR="${SCRIPT_DIR}/tofu"
+
+source "${SCRIPT_DIR}/../common/libraries/az.sh"
+source "${SCRIPT_DIR}/../common/libraries/az-sa-add-ip-exception.sh"
+source "${SCRIPT_DIR}/../common/libraries/log.sh"
+source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
+source "${SCRIPT_DIR}/../common/libraries/tofu.sh"
+
+# ── Main ─────────────────────────────────────────────────────────────────────
+
+main() {
+  log::banner "core/deploy-core.sh"
+
+  log::h1 "Loading environment variables from $(manifest::get_manifest_filename)"
+  manifest::load_manifest
+
+  log::h1 "Checking az cli is logged in"
+  az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
+
+  log::h1 "Add storage account deployment IP exception"
+  sa::add_ip_exception "$DEPLOY_STORAGE_ACCOUNT_NAME"
+
+  cd "${TOFU_DIR}"
+
+  tofu::set_vars \
+    OPENTREID \
+    AZURE_SUBSCRIPTION_ID \
+    AZURE_LOCATION \
+    DEPLOY_RESOURCE_GROUP_NAME \
+    DEPLOY_STORAGE_ACCOUNT_NAME \
+    DEPLOY_TFSTATE_CONTAINER_NAME \
+    ACR_NAME \
+    CORE_ADDRESS_SPACE
+
+  log::h1 "OpenTofu Init"
+  tofu::run init
+
+  TS=$(date +"%s")
+  local PLAN_FILE="${TS}-opentre-core.tfplan"
+
+  log::h1 "OpenTofu Plan"
+  tofu::run plan -out "$PLAN_FILE"
+
+  log::h1 "OpenTofu Apply"
+  tofu::run apply -auto-approve "$PLAN_FILE"
+
+  log::h1 "Done"
+}
+
+main

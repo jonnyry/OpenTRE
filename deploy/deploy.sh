@@ -4,7 +4,7 @@ set -o pipefail
 set -o nounset
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BOOTSTRAP_DIR="${SCRIPT_DIR}/tofu"
+TOFU_DIR="${SCRIPT_DIR}/tofu"
 
 source "${SCRIPT_DIR}/../common/libraries/az.sh"
 source "${SCRIPT_DIR}/../common/libraries/az-sa-add-ip-exception.sh"
@@ -23,8 +23,6 @@ main() {
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
 
-  cd "${BOOTSTRAP_DIR}"
-
   log::h1 "Creating Azure resource group"
   create_azure_resource_group "$DEPLOY_RESOURCE_GROUP_NAME"
 
@@ -36,6 +34,8 @@ main() {
 
   log::h1 "Creating Azure storage container"
   create_azure_storage_container "$DEPLOY_STORAGE_ACCOUNT_NAME" "$DEPLOY_TFSTATE_CONTAINER_NAME"
+
+  cd "${TOFU_DIR}"
 
   tofu::set_vars \
     OPENTREID \
