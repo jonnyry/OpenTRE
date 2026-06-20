@@ -1,11 +1,11 @@
 #!/bin/bash
 
 # ---------------------------------------------------------------------------
-# Library: ACR firewall IP exception management.
+# Library: ACR firewall management
 #
-# Provides acr::add_ip_exception <acr-name>, which adds the
-# current machine's IP to the ACR firewall and registers an
-# EXIT trap to remove it when the calling script exits.
+# Provides acr::add_network_exception <acr-name>, which opens the ACR
+# network firewall and registers an EXIT trap to close it when the
+# calling script exits.
 #
 # Source this library at the top of your script alongside other libraries.
 # ---------------------------------------------------------------------------
@@ -15,18 +15,10 @@ source "$(acr::get_script_dir)/bash.sh"
 source "$(acr::get_script_dir)/log.sh"
 
 
-function acr::add_ip_exception() {
-  local ACR_NAME="${1:?ACR name required}"
+function acr::add_network_exception() {
+  local ACR_NAME="${1:?ACR_NAME not set}"
 
   bash::add_exit_trap "acr::remove_network_exception '$ACR_NAME'"
-  acr::add_network_exception "$ACR_NAME"
-}
-
-function acr::add_network_exception() {
-  local ACR_NAME="${1:?ACR name required}"
-
-  local MY_IP
-  MY_IP=$(bash::get_my_ip)
 
   echo -e "Adding deployment network exception to ACR $ACR_NAME..."
 
@@ -34,12 +26,7 @@ function acr::add_network_exception() {
     return 0   # don't cause outer sourced script to fail
   fi
 
-  if ! acr::has_network_rule "$ACR_NAME" "$MY_IP"; then
-    az::run acr network-rule add --name "$ACR_NAME" --ip-address "$MY_IP" --output none
-  else
-    echo -e " IP $MY_IP already in ACR network rules, skipping add"
-  fi
-  az::run acr update --name "$ACR_NAME" --public-network-enabled "true" --default-action Deny --output none
+  az::run acr update --name "$ACR_NAME" --public-network-enabled "true" --default-action Allow --output none
 
   local ATTEMPT=1
   local MAX_ATTEMPTS=10
@@ -70,10 +57,7 @@ function acr::add_network_exception() {
 }
 
 function acr::remove_network_exception() {
-  local ACR_NAME="${1:?ACR name required}"
-
-  local MY_IP
-  MY_IP=$(bash::get_my_ip)
+  local ACR_NAME="${1:?ACR_NAME not set}"
 
   echo -e "Removing deployment network exception from ACR $ACR_NAME..."
 
@@ -85,18 +69,8 @@ function acr::remove_network_exception() {
     return 0   # don't cause outer sourced script to fail
   fi
 
-  az::run acr network-rule remove --name "$ACR_NAME" --ip-address "$MY_IP" --output none
+  az::run acr update --name "$ACR_NAME" --public-network-enabled "true" --default-action Deny --output none
   echo -e " Deployment network exception removed\n"
-}
-
-
-function acr::has_network_rule() {
-  
-  local ACR_NAME="${1:?ACR name required}"
-  local IP="${2:?IP required}"
-
-  az::run --quiet acr network-rule list --name "$ACR_NAME" --query "ipRules[].ipAddressOrRange" --output tsv 2>/dev/null \
-    | grep -qF "$IP"
 }
 
 function acr::does_acr_exist() {

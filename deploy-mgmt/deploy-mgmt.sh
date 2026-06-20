@@ -7,7 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOFU_DIR="${SCRIPT_DIR}/tofu"
 
 source "${SCRIPT_DIR}/../common/libraries/az.sh"
-source "${SCRIPT_DIR}/../common/libraries/az-sa-add-ip-exception.sh"
+source "${SCRIPT_DIR}/../common/libraries/az-sa-add-network-exception.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 source "${SCRIPT_DIR}/../common/libraries/tofu.sh"
@@ -29,8 +29,8 @@ main() {
   log::h1 "Creating Azure storage account"
   create_azure_storage_account "$DEPLOY_RESOURCE_GROUP_NAME" "$DEPLOY_STORAGE_ACCOUNT_NAME"
 
-  log::h1 "Add storage account deployment IP exception"
-  sa::add_ip_exception "$DEPLOY_STORAGE_ACCOUNT_NAME"
+  log::h1 "Add storage account network exception"
+  sa::add_network_exception "$DEPLOY_STORAGE_ACCOUNT_NAME"
 
   log::h1 "Creating Azure storage container"
   create_azure_storage_container "$DEPLOY_STORAGE_ACCOUNT_NAME" "$DEPLOY_TFSTATE_CONTAINER_NAME"

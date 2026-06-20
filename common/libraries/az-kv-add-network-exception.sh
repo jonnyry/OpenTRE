@@ -1,11 +1,11 @@
 #!/bin/bash
 
 # ---------------------------------------------------------------------------
-# Library: Key Vault firewall IP exception management.
+# Library: Key Vault firewall management
 #
-# Provides kv::add_ip_exception <keyvault-name>, which adds the
-# current machine's IP to the Key Vault firewall and registers an
-# EXIT trap to remove it when the calling script exits.
+# Provides kv::add_network_exception <kv-name>, which opens the KV
+# network firewall and registers an EXIT trap to close it when the
+# calling script exits.
 #
 # Source this library at the top of your script alongside other libraries.
 # ---------------------------------------------------------------------------
@@ -15,18 +15,10 @@ source "$(kv::get_script_dir)/bash.sh"
 source "$(kv::get_script_dir)/log.sh"
 
 
-function kv::add_ip_exception() {
-  local KV_NAME="${1:?Key Vault name required}"
+function kv::add_network_exception() {
+  local KV_NAME="${1:?KV_NAME not set}"
 
   bash::add_exit_trap "kv::remove_network_exception '$KV_NAME'"
-  kv::add_network_exception "$KV_NAME"
-}
-
-function kv::add_network_exception() {
-  local KV_NAME="${1:?Key Vault name required}"
-
-  local MY_IP
-  MY_IP=$(bash::get_my_ip)
 
   echo -e "Adding deployment network exception to key vault $KV_NAME..."
 
@@ -65,10 +57,7 @@ function kv::add_network_exception() {
 }
 
 function kv::remove_network_exception() {
-  local KV_NAME="${1:?Key Vault name required}"
-
-  local MY_IP
-  MY_IP=$(bash::get_my_ip)
+  local KV_NAME="${1:?KV_NAME required}"
 
   echo -e "Removing deployment network exception from key vault $KV_NAME..."
 

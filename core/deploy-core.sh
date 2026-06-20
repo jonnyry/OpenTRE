@@ -7,7 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOFU_DIR="${SCRIPT_DIR}/tofu"
 
 source "${SCRIPT_DIR}/../common/libraries/az.sh"
-source "${SCRIPT_DIR}/../common/libraries/az-sa-add-ip-exception.sh"
+source "${SCRIPT_DIR}/../common/libraries/az-sa-add-network-exception.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 source "${SCRIPT_DIR}/../common/libraries/tofu.sh"
@@ -23,8 +23,8 @@ main() {
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
 
-  log::h1 "Add storage account deployment IP exception"
-  sa::add_ip_exception "$DEPLOY_STORAGE_ACCOUNT_NAME"
+  log::h1 "Add storage account network exception"
+  sa::add_network_exception "$DEPLOY_STORAGE_ACCOUNT_NAME"
 
   cd "${TOFU_DIR}"
 

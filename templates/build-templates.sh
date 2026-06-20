@@ -6,7 +6,7 @@ set -o nounset
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 source "${SCRIPT_DIR}/../common/libraries/az.sh"
-source "${SCRIPT_DIR}/../common/libraries/az-acr-add-ip-exception.sh"
+source "${SCRIPT_DIR}/../common/libraries/az-acr-add-network-exception.sh"
 source "${SCRIPT_DIR}/../common/libraries/docker.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
@@ -26,8 +26,8 @@ main() {
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
 
-  log::h1 "Add container registry deployment IP exception"
-  acr::add_ip_exception "${ACR_NAME}"
+  log::h1 "Add container registry network exception"
+  acr::add_network_exception "${ACR_NAME}"
 
   log::h1 "Login to container registry"
   az::acr_login "${ACR_NAME}"

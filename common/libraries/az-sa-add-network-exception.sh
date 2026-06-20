@@ -1,11 +1,11 @@
 #!/bin/bash
 
 # ---------------------------------------------------------------------------
-# Library: Storage Account firewall IP exception management.
+# Library: Storage Account firewall management
 #
-# Provides sa::add_ip_exception <storage-account-name>, which adds the
-# current machine's IP to the Storage Account firewall and registers an
-# EXIT trap to remove it when the calling script exits.
+# Provides sa::add_network_exception <sa-name>, which opens the SA
+# network firewall and registers an EXIT trap to close it when the
+# calling script exits.
 #
 # Source this library at the top of your script alongside other libraries.
 # ---------------------------------------------------------------------------
@@ -15,18 +15,10 @@ source "$(sa::get_script_dir)/bash.sh"
 source "$(sa::get_script_dir)/log.sh"
 
 
-function sa::add_ip_exception() {
-  local SA_NAME="${1:?SA_NAME not set}"
-  
-  bash::add_exit_trap "sa::remove_network_exception '$SA_NAME'"
-  sa::add_network_exception "$SA_NAME"
-}
-
 function sa::add_network_exception() {
-  local SA_NAME="${1:?Storage account name required}"
+  local SA_NAME="${1:?SA_NAME not set}"
 
-  local MY_IP
-  MY_IP=$(bash::get_my_ip)
+  bash::add_exit_trap "sa::remove_network_exception '$SA_NAME'"
 
   echo -e "Adding deployment network exception to storage account $SA_NAME..."
 
@@ -34,7 +26,6 @@ function sa::add_network_exception() {
     return 0   # don't cause outer sourced script to fail
   fi
 
-#  az::run storage account network-rule add --account-name "$SA_NAME" --ip-address "$MY_IP" --output none
   az::run storage account update --name "$SA_NAME" --public-network-access Enabled --default-action Allow --output none
 
   local ATTEMPT=1
@@ -66,10 +57,7 @@ function sa::add_network_exception() {
 }
 
 function sa::remove_network_exception() {
-  local SA_NAME="${1:?Storage account name required}"
-
-  local MY_IP
-  MY_IP=$(bash::get_my_ip)
+  local SA_NAME="${1:?SA_NAME not set}"
 
   echo -e "Remove deployment network exception from storage account $SA_NAME..."
 
@@ -81,7 +69,6 @@ function sa::remove_network_exception() {
     return 0   # don't cause outer sourced script to fail
   fi
 
-#  az::run storage account network-rule remove --account-name "$SA_NAME" --ip-address "$MY_IP" --output none
   az::run storage account update --name "$SA_NAME" --public-network-access Enabled --default-action Deny --output none
   echo -e " Deployment network exception removed\n"
 }
