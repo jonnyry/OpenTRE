@@ -134,4 +134,4 @@ jobs:
         run: ./templates/build-templates.sh
 
       - name: Deploy core
-        run: ./core/deploy-core.sh        
+        run: ./core/deploy-core.sh
