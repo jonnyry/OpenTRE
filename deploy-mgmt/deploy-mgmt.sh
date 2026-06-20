@@ -15,7 +15,7 @@ source "${SCRIPT_DIR}/../common/libraries/tofu.sh"
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 main() {
-  log::banner "deploy/deploy.sh"
+  log::banner "deploy-mgmt/deploy-mgmt.sh"
 
   log::h1 "Loading environment variables from $(manifest::get_manifest_filename)"
   manifest::load_manifest

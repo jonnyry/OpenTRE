@@ -118,7 +118,7 @@ jobs:
             --schema   config/libraries/schema.yaml
 
       - name: Deploy management
-        run: ./deploy/deploy.sh
+        run: ./deploy-mgmt/deploy-mgmt.sh
 
       - name: Build service images
         run: ./services/build-services.sh
