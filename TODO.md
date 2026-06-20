@@ -1,5 +1,20 @@
 # TODO
 
+High level:
+  - [X] Linting (some tweaks required)
+  - [X] Configuration
+  - [X] Management/deploy 
+    - [ ] Potential rename outstanding
+    - [ ] Auto injection of tfvars?
+  - [X] Image builds
+    - [ ] Allow individual image to be built seperately
+    - [ ] Allow selection of images in GHA
+  - [ ] Core deploy
+  - [ ] UI build
+  - [ ] Resource processor rewrite for Porter removal
+  - [ ] Cosmos replacement
+  - [ ] Airlock rewrite for Service Bus -> Queues change
+
 ## Rebuild resource processor without Porter
 
 ## Turn on Defender for Cloud

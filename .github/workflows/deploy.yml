@@ -114,7 +114,7 @@ jobs:
         run: ./deploy/deploy.sh
 
       - name: Build service images
-        run: ./templates/build-services.sh
+        run: ./services/build-services.sh
 
       - name: Build template images
         run: ./templates/build-templates.sh
