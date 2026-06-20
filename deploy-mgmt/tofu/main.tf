@@ -25,9 +25,8 @@ resource "azurerm_storage_account" "tfstate" {
   https_traffic_only_enabled        = true
 
   network_rules {
-    default_action = "Deny"
+    default_action = "Allow"  # this is changed post apply to Deny by az-sa-add-ip-exception.sh
     bypass         = ["AzureServices"]
-    ip_rules       = [local.my_ip]
   }
 
   blob_properties {
