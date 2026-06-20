@@ -111,7 +111,7 @@ jobs:
             --manifest config/manifest.generated.env \
             --schema   config/libraries/schema.yaml
 
-      - name: Deploy
+      - name: Deploy management
         run: ./deploy/deploy.sh
 
       - name: Build service images
@@ -119,3 +119,6 @@ jobs:
 
       - name: Build template images
         run: ./templates/build-templates.sh
+
+      - name: Deploy core
+        run: ./core/deploy-core.sh        
