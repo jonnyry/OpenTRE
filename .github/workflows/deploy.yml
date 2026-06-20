@@ -65,6 +65,9 @@ jobs:
 
     environment: ${{ inputs.environment }}
 
+    env:
+      ARM_USE_OIDC: "true"  # opentofu requires this
+
     permissions:
       contents: read
       id-token: write
