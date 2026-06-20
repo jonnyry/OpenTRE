@@ -28,11 +28,10 @@ terraform {
   }
 }
 
-# provider "azapi" {
-#   use_msi = var.arm_use_msi
-# }
-
 provider "azurerm" {
+  subscription_id                 = var.azure_subscription_id
+  storage_use_azuread             = true
+  resource_provider_registrations = "none"  
   features {
     key_vault {
       purge_soft_delete_on_destroy               = false
