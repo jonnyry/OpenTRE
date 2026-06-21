@@ -2,7 +2,7 @@
 # See https://docs.microsoft.com/azure/bastion/bastion-nsg
 resource "azurerm_network_security_group" "bastion" {
   name                = "nsg-bastion-subnet"
-  location            = var.azure_location
+  location            = var.location
   resource_group_name = var.resource_group_name
   tags                = local.tre_core_tags
 
@@ -109,7 +109,7 @@ resource "azurerm_network_security_group" "bastion" {
 # See https://docs.microsoft.com/azure/application-gateway/configuration-infrastructure#network-security-groups
 resource "azurerm_network_security_group" "app_gw" {
   name                = "nsg-app-gw"
-  location            = var.azure_location
+  location            = var.location
   resource_group_name = var.resource_group_name
   tags                = local.tre_core_tags
 
@@ -144,7 +144,7 @@ resource "azurerm_network_security_group" "app_gw" {
 # See https://docs.microsoft.com/azure/virtual-network/network-security-groups-overview#default-security-rules
 resource "azurerm_network_security_group" "default_rules" {
   name                = "nsg-default-rules"
-  location            = var.azure_location
+  location            = var.location
   resource_group_name = var.resource_group_name
   tags                = local.tre_core_tags
 

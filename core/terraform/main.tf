@@ -12,12 +12,25 @@ resource "azurerm_resource_group" "core" {
 module "network" {
   source              = "./network"
   opentreid           = var.opentreid
-  azure_location      = var.azure_location
+  location            = var.azure_location
   resource_group_name = azurerm_resource_group.core.name
   core_address_space  = var.core_address_space
 }
 
 # ── Layer 1: Platform primitives ─────────────────────────────────
+module "azure-monitor" {
+  source              = "./azure-monitor"
+  opentreid           = var.opentreid
+  location            = var.azure_location
+  resource_group_name = azurerm_resource_group.core.name
+  shared_subnet_id = module.network.shared_subnet_id
+  azure_monitor_dns_zone_id = module.network.azure_monitor_dns_zone_id
+  azure_monitor_oms_opinsights_dns_zone_id = module.network.azure_monitor_oms_opinsights_dns_zone_id
+  azure_monitor_ods_opinsights_dns_zone_id = module.network.azure_monitor_ods_opinsights_dns_zone_id
+  azure_monitor_agentsvc_dns_zone_id = module.network.azure_monitor_agentsvc_dns_zone_id
+  blob_core_dns_zone_id = module.network.blob_core_dns_zone_id
+}
+
 # module "observability" { ... }
 # module "identity"      { ... }
 

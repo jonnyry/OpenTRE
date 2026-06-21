@@ -1,7 +1,7 @@
 variable "opentreid" {
   type = string
 }
-variable "azure_location" {
+variable "location" {
   type = string
 }
 variable "resource_group_name" {
