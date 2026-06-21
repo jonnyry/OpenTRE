@@ -71,7 +71,17 @@ module "keyvault" {
   api_identity_principal_id  = module.api-identity.api_identity_principal_id
 }
 
-# module "messaging" { ... }
+module "service_bus" {
+  source                         = "./service-bus"
+  opentreid                      = var.opentreid
+  location                       = var.azure_location
+  resource_group_name            = azurerm_resource_group.core.name
+  airlock_events_subnet_id       = module.network.airlock_events_subnet_id
+  airlock_notification_subnet_id = module.network.airlock_notification_subnet_id
+  resource_processor_subnet_id   = module.network.resource_processor_subnet_id
+  servicebus_dns_zone_id         = module.network.servicebus_dns_zone_id
+  log_analytics_workspace_id     = module.azure-monitor.log_analytics_workspace_id
+}
 
 
 # ── Layer 3 — Application services ───────────────────────────────

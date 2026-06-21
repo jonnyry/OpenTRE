@@ -96,12 +96,16 @@ output "vault_core_dns_zone_id" {
   value = azurerm_private_dns_zone.vaultcore.id
 }
 
-output "eventgrid_private_dns_zone_id" {
+output "eventgrid_dns_zone_id" {
   value = azurerm_private_dns_zone.eventgrid.id
 }
 
 output "azurecr_dns_zone_id" {
   value = azurerm_private_dns_zone.azurecr.id
+}
+
+output "servicebus_dns_zone_id" {
+  value = azurerm_private_dns_zone.servicebus.id
 }
 
 # IP Groups
