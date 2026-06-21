@@ -30,15 +30,25 @@ function sa::add_network_exception() {
 
   local ATTEMPT=1
   local MAX_ATTEMPTS=10
+  local CONSECUTIVE_SUCCESSES=0
+  local REQUIRED_SUCCESSES=3
 
   while true; do
 
     local SA_OUTPUT
 
     if SA_OUTPUT=$(az::run storage container list --account-name "$SA_NAME" --auth-mode login --query '[].name' --output tsv 2>&1); then
-      echo -e " Storage account $SA_NAME is now accessible"
-      break
+      ((CONSECUTIVE_SUCCESSES++))
+      if [ $CONSECUTIVE_SUCCESSES -ge $REQUIRED_SUCCESSES ]; then
+        echo -e " Storage account $SA_NAME is now accessible"
+        break
+      fi
+      echo " Storage account $SA_NAME accessible ($CONSECUTIVE_SUCCESSES/$REQUIRED_SUCCESSES). Waiting for network rules to fully propagate..."
+      sleep 5
+      continue
     fi
+
+    CONSECUTIVE_SUCCESSES=0
 
     if [ $ATTEMPT -eq $MAX_ATTEMPTS ]; then
       echo -e "Could not add deployment network exception for $SA_NAME"
