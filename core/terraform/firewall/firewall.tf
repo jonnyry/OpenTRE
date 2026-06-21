@@ -42,7 +42,7 @@ resource "azurerm_firewall" "fw" {
     content {
       name                 = "mgmtconfig"
       subnet_id            = var.firewall_management_subnet_id
-      public_ip_address_id = azurerm_public_ip.fwmanagement.id         
+      public_ip_address_id = azurerm_public_ip.fwmanagement.id
     }
   }
 }

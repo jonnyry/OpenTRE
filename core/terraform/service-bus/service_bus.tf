@@ -15,7 +15,7 @@ resource "azurerm_servicebus_namespace" "sb" {
     # https://docs.microsoft.com/en-us/azure/event-grid/consume-private-endpoints
     default_action                = "Deny"
     public_network_access_enabled = true
-    
+
     network_rules {
       subnet_id                            = var.airlock_events_subnet_id
       ignore_missing_vnet_service_endpoint = false

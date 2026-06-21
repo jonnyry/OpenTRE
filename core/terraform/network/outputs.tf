@@ -35,7 +35,7 @@ output "airlock_processor_subnet_id" {
 }
 
 output "airlock_notification_subnet_id" {
-  value = "${azurerm_virtual_network.core.id}/subnets/AirlockNotifiactionSubnet"
+  value = "${azurerm_virtual_network.core.id}/subnets/AirlockNotificationSubnet"
 }
 
 output "airlock_storage_subnet_id" {
