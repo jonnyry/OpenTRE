@@ -12,7 +12,7 @@ data "azurerm_container_registry" "mgmt_acr" {
 }
 
 data "azurerm_cosmosdb_account" "tre_db_account" {
-  name = provider::azurerm::parse_resource_id(var.cosmosdb_account_id)["name"]
+  name = reverse(split("/", var.cosmosdb_account_id))[0]
   resource_group_name = var.resource_group_name
 }
 
