@@ -29,3 +29,7 @@ variable "acr_name" {
 variable "core_address_space" {
   type = string
 }
+
+variable "firewall_sku" {
+  type = string
+}

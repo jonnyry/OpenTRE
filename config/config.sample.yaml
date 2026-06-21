@@ -22,6 +22,7 @@ deploy_mgmt:
 
 opentre:
   core_address_space: 10.1.0.0/22
+  firewall_sku: Basic
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Setup outputs — populated automatically, do not edit

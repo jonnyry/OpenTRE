@@ -36,7 +36,8 @@ main() {
     DEPLOY_STORAGE_ACCOUNT_NAME \
     DEPLOY_TFSTATE_CONTAINER_NAME \
     ACR_NAME \
-    CORE_ADDRESS_SPACE
+    CORE_ADDRESS_SPACE \
+    FIREWALL_SKU
 
   log::h1 "OpenTofu Init"
   tofu::run init
