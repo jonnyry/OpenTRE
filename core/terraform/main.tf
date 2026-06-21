@@ -73,12 +73,25 @@ module "servicebus" {
 }
 
 module "cosmos" {
-  source = "./cosmos"
-  opentreid                  = var.opentreid
-  location                   = var.azure_location
-  resource_group_name        = azurerm_resource_group.core.name
-  shared_subnet_id           = module.network.shared_subnet_id
-  cosmos_dns_zone_id         = module.network.cosmos_dns_zone_id
+  source              = "./cosmos"
+  opentreid           = var.opentreid
+  location            = var.azure_location
+  resource_group_name = azurerm_resource_group.core.name
+  shared_subnet_id    = module.network.shared_subnet_id
+  cosmos_dns_zone_id  = module.network.cosmos_dns_zone_id
+}
+
+module "storage" {
+  source                       = "./storage"
+  opentreid                    = var.opentreid
+  location                     = var.azure_location
+  resource_group_name          = azurerm_resource_group.core.name
+  deploy_resource_group_name   = var.deploy_resource_group_name
+  deploy_storage_account_name  = var.deploy_storage_account_name
+  shared_subnet_id             = module.network.shared_subnet_id
+  resource_processor_subnet_id = module.network.resource_processor_subnet_id
+  blob_core_dns_zone_id        = module.network.blob_core_dns_zone_id
+  file_core_dns_zone_id        = module.network.file_core_dns_zone_id
 }
 
 # ── Layer 3 — Application services ───────────────────────────────
@@ -96,7 +109,7 @@ module "api-webapp" {
   deploy_resource_group_name = var.deploy_resource_group_name
   key_vault_id               = module.keyvault.key_vault_id
   acr_name                   = var.acr_name
-  cosmosdb_account_name      = module.cosmos.cosmosdb_account_name 
+  cosmosdb_account_name      = module.cosmos.cosmosdb_account_name
   cosmosdb_account_id        = module.cosmos.cosmosdb_account_id
   servicebus_namespace_id    = module.servicebus.servicebus_namespace_id
 }
