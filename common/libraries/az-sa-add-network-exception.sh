@@ -38,7 +38,7 @@ function sa::add_network_exception() {
     local SA_OUTPUT
 
     if SA_OUTPUT=$(az::run storage container list --account-name "$SA_NAME" --auth-mode login --query '[].name' --output tsv 2>&1); then
-      ((CONSECUTIVE_SUCCESSES++))
+      CONSECUTIVE_SUCCESSES=$(( CONSECUTIVE_SUCCESSES + 1 ))
       if [ $CONSECUTIVE_SUCCESSES -ge $REQUIRED_SUCCESSES ]; then
         echo -e " Storage account $SA_NAME is now accessible"
         break
