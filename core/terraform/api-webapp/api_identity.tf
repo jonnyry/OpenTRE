@@ -46,14 +46,6 @@ resource "azurerm_role_assignment" "cosmos_contributor" {
   principal_id         = azurerm_user_assigned_identity.api_identity.principal_id
 }
 
-resource "azurerm_cosmosdb_sql_role_assignment" "tre_db_contributor" {
-  scope               = var.cosmosdb_account_id
-  resource_group_name = var.resource_group_name
-  account_name        = data.azurerm_cosmosdb_account.tre_db_account.name
-  role_definition_id  = data.azurerm_cosmosdb_sql_role_definition.cosmosdb_db_contributor.id
-  principal_id        = azurerm_user_assigned_identity.api_identity.principal_id
-}
-
 # resource "azurerm_role_assignment" "eventgrid_data_sender_status_changed" {
 #   scope                = azurerm_eventgrid_topic.status_changed.id
 #   role_definition_name = "EventGrid Data Sender"
@@ -74,3 +66,13 @@ resource "azurerm_cosmosdb_sql_role_assignment" "tre_db_contributor" {
 #   role_definition_name = "Storage Blob Data Contributor"
 #   principal_id         = azurerm_user_assigned_identity.id.principal_id
 # }
+
+resource "azurerm_cosmosdb_sql_role_assignment" "tre_db_contributor" {
+  scope               = var.cosmosdb_account_id
+  resource_group_name = var.resource_group_name
+  account_name        = data.azurerm_cosmosdb_account.tre_db_account.name
+  role_definition_id  = data.azurerm_cosmosdb_sql_role_definition.cosmosdb_db_contributor.id
+  principal_id        = azurerm_user_assigned_identity.api_identity.principal_id
+
+  depends_on = [ azurerm_role_assignment.cosmos_contributor ]
+}
