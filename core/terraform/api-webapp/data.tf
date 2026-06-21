@@ -4,7 +4,6 @@ data "azurerm_subscription" "subscription" {
 
 data "azurerm_resource_group" "core_rg" {
   name     = var.resource_group_name
-  location = var.location
 }
 
 data "azurerm_container_registry" "mgmt_acr" {
