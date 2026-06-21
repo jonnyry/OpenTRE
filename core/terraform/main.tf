@@ -109,7 +109,6 @@ module "api-webapp" {
   deploy_resource_group_name = var.deploy_resource_group_name
   key_vault_id               = module.keyvault.key_vault_id
   acr_name                   = var.acr_name
-  cosmosdb_account_name      = module.cosmos.cosmosdb_account_name
   cosmosdb_account_id        = module.cosmos.cosmosdb_account_id
   servicebus_namespace_id    = module.servicebus.servicebus_namespace_id
 }

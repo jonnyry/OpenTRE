@@ -19,9 +19,6 @@ variable "acr_name" {
 variable "key_vault_id" {
   type = string
 }
-variable "cosmosdb_account_name" {
-  type = string
-}
 variable "cosmosdb_account_id" {
   type = string
 }
