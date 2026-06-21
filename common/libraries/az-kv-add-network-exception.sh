@@ -26,7 +26,7 @@ function kv::add_network_exception() {
     return 0   # don't cause outer sourced script to fail
   fi
 
-  az::run keyvault network-rule add --name "$KV_NAME" --ip-address "$MY_IP" --output none
+  az::run keyvault update --name "$KV_NAME" --public-network-access Enabled --default-action Allow --output none
 
   local ATTEMPT=1
   local MAX_ATTEMPTS=10
@@ -69,7 +69,7 @@ function kv::remove_network_exception() {
     return 0   # don't cause outer sourced script to fail
   fi
 
-  az::run keyvault network-rule remove --name "$KV_NAME" --ip-address "$MY_IP" --output none
+  az::run keyvault update --name "$KV_NAME" --public-network-access Enabled --default-action Deny --output none
   echo -e " Deployment network exception removed\n"
 }
 
