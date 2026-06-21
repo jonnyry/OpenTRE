@@ -16,11 +16,14 @@ High level:
   - [ ] Airlock rewrite for Service Bus -> Queues change
   - [ ] Azure tags?
 
+## move resource names into locals.tf
+
 ## Create deploy-mgmt and core resource groups in config, and apply roles to these
 
 ## Rebuild resource processor without Porter
 
 ## Rename terraform directories back to tofu
+- [DONE]
 
 ## Turn on Defender for Cloud
 
