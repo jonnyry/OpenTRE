@@ -33,7 +33,7 @@ tofu fmt -check -diff -recursive
 log::bold "[PASS]"
 
 log::h1 "--- tflint ---"
-tflint --recursive
+tflint --recursive --config "$(pwd)/.github/linters/.tflint.hcl"
 log::bold "[PASS]"
 
 log::h1 "--- shell executable bit ---"

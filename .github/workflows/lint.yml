@@ -82,7 +82,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: terraform-linters/setup-tflint@v6
-      - run: tflint --recursive
+      - run: tflint --recursive --config "$(pwd)/.github/linters/.tflint.hcl"
 
   shell-exec-bit:
     name: Shell Executable Bit
