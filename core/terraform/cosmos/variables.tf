@@ -4,15 +4,12 @@ variable "opentreid" {
 variable "location" {
   type = string
 }
-variable "subscription_id" {
-  type = string
-}
 variable "resource_group_name" {
   type = string
 }
-variable "deploy_resource_group_name" {
+variable "shared_subnet_id" {
   type = string
 }
-variable "acr_name" {
+variable "cosmos_dns_zone_id" {
   type = string
 }

@@ -31,16 +31,6 @@ module "azure-monitor" {
   blob_core_dns_zone_id                    = module.network.blob_core_dns_zone_id
 }
 
-module "api-identity" {
-  source                     = "./api-identity"
-  opentreid                  = var.opentreid
-  location                   = var.azure_location
-  subscription_id            = var.azure_subscription_id
-  resource_group_name        = azurerm_resource_group.core.name
-  deploy_resource_group_name = var.deploy_resource_group_name
-  acr_name                   = var.acr_name
-}
-
 # ── Layer 2: Infrastructure services ─────────────────────────────
 
 module "firewall" {
@@ -68,11 +58,10 @@ module "keyvault" {
   log_analytics_workspace_id = module.azure-monitor.log_analytics_workspace_id
   shared_subnet_id           = module.network.shared_subnet_id
   vault_core_dns_zone_id     = module.network.vault_core_dns_zone_id
-  api_identity_principal_id  = module.api-identity.api_identity_principal_id
 }
 
-module "service_bus" {
-  source                         = "./service-bus"
+module "servicebus" {
+  source                         = "./servicebus"
   opentreid                      = var.opentreid
   location                       = var.azure_location
   resource_group_name            = azurerm_resource_group.core.name
@@ -83,11 +72,34 @@ module "service_bus" {
   log_analytics_workspace_id     = module.azure-monitor.log_analytics_workspace_id
 }
 
+module "cosmos" {
+  source = "./cosmos"
+  opentreid                  = var.opentreid
+  location                   = var.azure_location
+  resource_group_name        = azurerm_resource_group.core.name
+  shared_subnet_id           = module.network.shared_subnet_id
+  cosmos_dns_zone_id         = module.network.cosmos_dns_zone_id
+}
 
 # ── Layer 3 — Application services ───────────────────────────────
 
 
+
 # ── Layer 4 — Gateway ────────────────────────────────────────────
+
+module "api-webapp" {
+  source                     = "./api-webapp"
+  opentreid                  = var.opentreid
+  location                   = var.azure_location
+  subscription_id            = var.azure_subscription_id
+  resource_group_name        = azurerm_resource_group.core.name
+  deploy_resource_group_name = var.deploy_resource_group_name
+  key_vault_id               = module.keyvault.key_vault_id
+  acr_name                   = var.acr_name
+  cosmosdb_account_name      = module.cosmos.cosmosdb_account_name 
+  cosmosdb_account_id        = module.cosmos.cosmosdb_account_id
+  servicebus_namespace_id    = module.servicebus.servicebus_namespace_id
+}
 
 
 # ── Layer 5 — Other stuff ────────────────────────────────────────
