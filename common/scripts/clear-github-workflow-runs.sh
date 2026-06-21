@@ -20,7 +20,7 @@ if ! command -v gh &> /dev/null; then
     exit 1
 fi
 
-if [ -z "$1" ]; then
+if [ -z "${1:-}" ]; then
     echo "Usage: $0 org-name/repo-name"
     exit 1
 fi
