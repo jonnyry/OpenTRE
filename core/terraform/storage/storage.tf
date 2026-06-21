@@ -32,8 +32,8 @@ resource "azurerm_private_endpoint" "blobpe" {
 
 resource "azurerm_private_endpoint" "filepe" {
   name                = "pe-file-sa-${var.opentreid}"
-  location            = var.resource_group_name
-  resource_group_name = var.location
+  location            = var.location
+  resource_group_name = var.resource_group_name
   subnet_id           = var.shared_subnet_id
 
   private_dns_zone_group {
