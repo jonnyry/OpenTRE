@@ -1,5 +1,10 @@
+data "azurerm_subscription" "subscription" {
+  subscription_id = var.subscription_id
+}
+
 data "azurerm_resource_group" "core_rg" {
-  name = var.resource_group_name
+  name     = var.resource_group_name
+  location = var.location
 }
 
 data "azurerm_container_registry" "mgmt_acr" {

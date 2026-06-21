@@ -11,7 +11,7 @@ resource "azurerm_role_assignment" "resource_group_reader" {
 }
 
 resource "azurerm_role_assignment" "billing_reader" {
-  scope                = var.subscription_id
+  scope                = data.azurerm_subscription.subscription.id
   role_definition_name = "Billing Reader"
   principal_id         = azurerm_user_assigned_identity.api_identity.principal_id
 }
@@ -51,7 +51,7 @@ resource "azurerm_cosmosdb_sql_role_assignment" "tre_db_contributor" {
   resource_group_name = var.resource_group_name
   account_name        = var.cosmosdb_account_name
   role_definition_id  = data.azurerm_cosmosdb_sql_role_definition.cosmosdb_db_contributor.id
-  principal_id        = azurerm_user_assigned_identity.api_identity.principal_id  
+  principal_id        = azurerm_user_assigned_identity.api_identity.principal_id
 }
 
 # resource "azurerm_role_assignment" "eventgrid_data_sender_status_changed" {

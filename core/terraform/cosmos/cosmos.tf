@@ -39,7 +39,7 @@ resource "azurerm_management_lock" "tre_db" {
 }
 
 resource "azurerm_private_endpoint" "sspe" {
-  name                = "pe-${azurerm_cosmosdb_account.tre_db_account.name}"
+  name                = "pe-sql-${azurerm_cosmosdb_account.tre_db_account.name}"
   location            = var.location
   resource_group_name = var.resource_group_name
   subnet_id           = var.shared_subnet_id
@@ -50,7 +50,7 @@ resource "azurerm_private_endpoint" "sspe" {
   }
 
   private_service_connection {
-    name                           = "psc-${azurerm_private_endpoint.sspe.name}"
+    name                           = "psc-sql-${azurerm_cosmosdb_account.tre_db_account.name}"
     private_connection_resource_id = azurerm_cosmosdb_account.tre_db_account.id
     is_manual_connection           = false
     subresource_names              = ["Sql"]
