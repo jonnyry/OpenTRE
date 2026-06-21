@@ -75,8 +75,8 @@ jobs:
       ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
       ARM_USE_OIDC: "true"
-      TF_REGISTRY_CLIENT_TIMEOUT: 30
-      GODEBUG: http2client=0
+      TF_REGISTRY_CLIENT_TIMEOUT: 30  # mitigate tofu init errors
+      GODEBUG: http2client=0          # mitigate tofu init errors
 
     permissions:
       contents: read

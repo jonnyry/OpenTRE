@@ -18,7 +18,7 @@ resource "azurerm_public_ip" "fwmanagement" {
   sku                 = "Standard"
 
   lifecycle {
-    enabled        = var.firewall_sku == "Basic"
+    enabled        = local.firewall_is_basic
     ignore_changes = [zones]
   }
 }
@@ -35,6 +35,15 @@ resource "azurerm_firewall" "fw" {
     name                 = "fw-ip-configuration"
     subnet_id            = var.firewall_subnet_id
     public_ip_address_id = azurerm_public_ip.fwtransit.id
+  }
+
+  dynamic "management_ip_configuration" {
+    for_each = (local.firewall_is_basic) ? [1] : []
+    content {
+      name                 = "mgmtconfig"
+      subnet_id            = var.firewall_management_subnet_id
+      public_ip_address_id = azurerm_public_ip.fwmanagement.id         
+    }
   }
 }
 
