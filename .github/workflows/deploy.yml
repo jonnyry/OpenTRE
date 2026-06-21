@@ -114,6 +114,7 @@ jobs:
           DEPLOY_TFSTATE_CONTAINER_NAME=${{ secrets.DEPLOY_TFSTATE_CONTAINER_NAME }}
           ACR_NAME=${{ secrets.ACR_NAME }}
           CORE_ADDRESS_SPACE=${{ secrets.CORE_ADDRESS_SPACE }}
+          FIREWALL_SKU=${{ secrets.FIREWALL_SKU }}
           EOF
 
       - name: Validate manifest
