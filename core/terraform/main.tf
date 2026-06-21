@@ -106,6 +106,7 @@ module "api-webapp" {
   location                   = var.azure_location
   subscription_id            = var.azure_subscription_id
   resource_group_name        = azurerm_resource_group.core.name
+  resource_group_id          = azurerm_resource_group.core.id 
   deploy_resource_group_name = var.deploy_resource_group_name
   key_vault_id               = module.keyvault.key_vault_id
   acr_name                   = var.acr_name
