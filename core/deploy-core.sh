@@ -30,6 +30,7 @@ main() {
 
   tofu::set_vars \
     OPENTREID \
+    AZURE_TENANT_ID \
     AZURE_SUBSCRIPTION_ID \
     AZURE_LOCATION \
     DEPLOY_RESOURCE_GROUP_NAME \

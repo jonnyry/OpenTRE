@@ -85,11 +85,15 @@ output "file_core_dns_zone_id" {
 }
 
 output "queue_core_dns_zone_id" {
-  value = azurerm_private_dns_zone.queue_core.id
+  value = azurerm_private_dns_zone.queuecore.id
 }
 
 output "table_core_dns_zone_id" {
-  value = azurerm_private_dns_zone.table_core.id
+  value = azurerm_private_dns_zone.tablecore.id
+}
+
+output "vault_core_dns_zone_id" {
+  value = azurerm_private_dns_zone.vaultcore.id
 }
 
 output "eventgrid_private_dns_zone_id" {

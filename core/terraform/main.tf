@@ -59,8 +59,18 @@ module "firewall" {
   shared_services_ip_group_id    = module.network.shared_services_ip_group_id
 }
 
-# module "routing"   { ... }
-# module "keyvault"  { ... }
+module "keyvault" {
+  source                     = "./keyvault"
+  opentreid                  = var.opentreid
+  location                   = var.azure_location
+  tenant_id                  = var.azure_tenant_id
+  resource_group_name        = azurerm_resource_group.core.name
+  log_analytics_workspace_id = module.azure-monitor.log_analytics_workspace_id
+  shared_subnet_id           = module.network.shared_subnet_id
+  vault_core_dns_zone_id     = module.network.vault_core_dns_zone_id
+  api_identity_principal_id  = module.api-identity.api_identity_principal_id
+}
+
 # module "messaging" { ... }
 
 

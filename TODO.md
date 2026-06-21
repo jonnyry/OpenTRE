@@ -16,6 +16,7 @@ High level:
   - [ ] Airlock rewrite for Service Bus -> Queues change
   - [ ] Azure tags?
 
+## Create deploy-mgmt and core resource groups in config, and apply roles to these
 
 ## Rebuild resource processor without Porter
 

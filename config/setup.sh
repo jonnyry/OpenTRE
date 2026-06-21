@@ -97,6 +97,11 @@ assign_roles() {
       --assignee "$AZURE_SP_CLIENT_ID_GITHUB" \
       --role "Storage Blob Data Contributor" \
       --subscription "$AZURE_SUBSCRIPTION_ID"
+
+  "$SCRIPT_DIR"/../common/scripts/azure-assign-role.sh \
+      --assignee "$AZURE_SP_CLIENT_ID_GITHUB" \
+      --role "Key Vault Administrator" \
+      --subscription "$AZURE_SUBSCRIPTION_ID"
 }
 
 set_value_in_config() {

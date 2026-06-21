@@ -113,7 +113,7 @@ resource "azurerm_private_dns_zone" "vaultcore" {
   resource_group_name = var.resource_group_name
 }
 
-resource "azurerm_private_dns_zone_virtual_network_link" "vaultcore" {
+resource "azurerm_private_dns_zone_virtual_network_link" "vaultcorelink" {
   name                  = "vaultcorelink"
   resource_group_name   = var.resource_group_name
   private_dns_zone_name = azurerm_private_dns_zone.vaultcore.name
@@ -144,26 +144,26 @@ resource "azurerm_private_dns_zone_virtual_network_link" "eventgridlink" {
   virtual_network_id    = azurerm_virtual_network.core.id
 }
 
-resource "azurerm_private_dns_zone" "queue_core" {
+resource "azurerm_private_dns_zone" "queuecore" {
   name                = "privatelink.queue.core.windows.net"
   resource_group_name = var.resource_group_name
 }
 
-resource "azurerm_private_dns_zone_virtual_network_link" "queue_core" {
+resource "azurerm_private_dns_zone_virtual_network_link" "queuecore" {
   name                  = "queuecorelink"
   resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.queue_core.name
+  private_dns_zone_name = azurerm_private_dns_zone.queuecore.name
   virtual_network_id    = azurerm_virtual_network.core.id
 }
 
-resource "azurerm_private_dns_zone" "table_core" {
+resource "azurerm_private_dns_zone" "tablecore" {
   name                = "privatelink.table.core.windows.net"
   resource_group_name = var.resource_group_name
 }
 
-resource "azurerm_private_dns_zone_virtual_network_link" "table_core" {
+resource "azurerm_private_dns_zone_virtual_network_link" "tablecore" {
   name                  = "tablecorelink"
   resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.table_core.name
+  private_dns_zone_name = azurerm_private_dns_zone.tablecore.name
   virtual_network_id    = azurerm_virtual_network.core.id
 }

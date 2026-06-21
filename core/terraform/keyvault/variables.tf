@@ -1,0 +1,24 @@
+variable "opentreid" {
+  type = string
+}
+variable "location" {
+  type = string
+}
+variable "tenant_id" {
+  type = string
+}
+variable "resource_group_name" {
+  type = string
+}
+variable "log_analytics_workspace_id" {
+  type = string
+}
+variable "shared_subnet_id" {
+  type = string
+}
+variable "vault_core_dns_zone_id" {
+  type = string
+}
+variable "api_identity_principal_id" {
+  type = string
+}
