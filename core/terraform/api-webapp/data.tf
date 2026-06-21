@@ -3,7 +3,7 @@ data "azurerm_subscription" "subscription" {
 }
 
 data "azurerm_resource_group" "core_rg" {
-  name     = var.resource_group_name
+  name = var.resource_group_name
 }
 
 data "azurerm_container_registry" "mgmt_acr" {
@@ -12,7 +12,7 @@ data "azurerm_container_registry" "mgmt_acr" {
 }
 
 data "azurerm_cosmosdb_account" "tre_db_account" {
-  name = reverse(split("/", var.cosmosdb_account_id))[0]
+  name                = reverse(split("/", var.cosmosdb_account_id))[0]
   resource_group_name = var.resource_group_name
 }
 
