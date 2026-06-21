@@ -44,18 +44,19 @@ module "api-identity" {
 # ── Layer 2: Infrastructure services ─────────────────────────────
 
 module "firewall" {
-  source = "./firewall"
-  opentreid = var.opentreid
-  location = var.azure_location
-  resource_group_name = azurerm_resource_group.core.name
-  firewall_sku = var.firewall_sku
-  firewall_subnet_id = module.network.azure_firewall_subnet_id
-  firewall_management_subnet_id = module.network.firewall_management_subnet_id
-  log_analytics_workspace_id = module.azure-monitor.log_analytics_workspace_id
+  source                         = "./firewall"
+  opentreid                      = var.opentreid
+  location                       = var.azure_location
+  resource_group_name            = azurerm_resource_group.core.name
+  firewall_sku                   = var.firewall_sku
+  firewall_subnet_id             = module.network.azure_firewall_subnet_id
+  firewall_management_subnet_id  = module.network.firewall_management_subnet_id
+  route_table_name               = module.network.route_table_name
+  log_analytics_workspace_id     = module.azure-monitor.log_analytics_workspace_id
   resource_processor_ip_group_id = module.network.resource_processor_ip_group_id
-  web_app_ip_group_id = module.network.web_app_ip_group_id
-  airlock_processor_ip_group_id = module.network.airlock_processor_ip_group_id
-  shared_services_ip_group_id = module.network.shared_services_ip_group_id
+  web_app_ip_group_id            = module.network.web_app_ip_group_id
+  airlock_processor_ip_group_id  = module.network.airlock_processor_ip_group_id
+  shared_services_ip_group_id    = module.network.shared_services_ip_group_id
 }
 
 # module "routing"   { ... }

@@ -16,6 +16,9 @@ variable "firewall_subnet_id" {
 variable "firewall_management_subnet_id" {
   type = string
 }
+variable "route_table_name" {
+  type = string
+}
 variable "log_analytics_workspace_id" {
   type = string
 }
