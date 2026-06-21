@@ -7,7 +7,7 @@ resource "azurerm_cosmosdb_account" "tre_db_account" {
   automatic_failover_enabled    = false
   public_network_access_enabled = false
   ip_range_filter               = local.azure_portal_cosmos_ips_list
-  local_authentication_disabled = true
+  local_authentication_enabled  = false
 
   capabilities {
     name = "EnableServerless"
