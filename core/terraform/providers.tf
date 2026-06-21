@@ -3,28 +3,28 @@ terraform {
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "= 4.57.0"
+      version = "= 4.78.0"
     }
     random = {
       source  = "hashicorp/random"
-      version = "= 3.7.2"
+      version = "= 3.9.0"
     }
     local = {
       source  = "hashicorp/local"
-      version = "= 2.6.1"
+      version = "= 2.9.0"
     }
     http = {
       source  = "hashicorp/http"
-      version = "= 3.5.0"
+      version = "= 3.6.0"
     }
     azapi = {
       source  = "Azure/azapi"
-      version = "= 2.8.0"
+      version = "= 2.10.0"
     }
     # tflint-ignore: terraform_unused_required_providers
     cloudinit = {
       source  = "hashicorp/cloudinit"
-      version = "= 2.3.5"
+      version = "= 2.4.0"
     }
   }
 }
