@@ -118,7 +118,7 @@ jobs:
           CORE_ADDRESS_SPACE=${{ secrets.CORE_ADDRESS_SPACE }}
           FIREWALL_SKU=${{ secrets.FIREWALL_SKU }}
           AIRLOCK_APP_SERVICE_PLAN_SKU=${{ secrets.AIRLOCK_APP_SERVICE_PLAN_SKU }}
-          MALWARE_SCANNING_ENABLED=${{ secrets.MALWARE_SCANNING_ENABLED }}
+          ENABLE_MALWARE_SCANNING=${{ secrets.ENABLE_MALWARE_SCANNING }}
           EOF
 
       - name: Validate manifest
