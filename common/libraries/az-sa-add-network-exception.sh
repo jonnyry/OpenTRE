@@ -29,9 +29,9 @@ function sa::add_network_exception() {
   az::run storage account update --name "$SA_NAME" --public-network-access Enabled --default-action Allow --output none
 
   local ATTEMPT=1
-  local MAX_ATTEMPTS=10
+  local MAX_ATTEMPTS=20
   local CONSECUTIVE_SUCCESSES=0
-  local REQUIRED_SUCCESSES=3
+  local REQUIRED_SUCCESSES=5
 
   while true; do
 
