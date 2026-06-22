@@ -117,6 +117,8 @@ def cmd_to_manifest(args):
         ]:
             f.write(f"\n# --- {section} ---\n")
             for k, v in values.items():
+                if isinstance(v, bool):
+                    v = str(v).lower()
                 f.write(f"{k.upper()}={v}\n")
 
     print(f"Manifest written to: {args.output}")
