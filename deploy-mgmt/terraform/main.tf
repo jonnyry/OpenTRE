@@ -24,10 +24,9 @@ resource "azurerm_storage_account" "tfstate" {
   public_network_access_enabled     = true
   https_traffic_only_enabled        = true
 
-  network_rules {
-    default_action = "Allow" # this is changed post apply to Deny by az-sa-add-network-exception.sh
-    bypass         = ["AzureServices"]
-  }
+  # network_rules {
+  #    managed by az-sa-add-network-exception.sh outside of TF
+  # }
 
   blob_properties {
     versioning_enabled = true
