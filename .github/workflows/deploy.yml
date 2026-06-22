@@ -18,6 +18,11 @@ name: Deploy
         required: false
         type: boolean
         default: true
+      deploy_mgmt:
+        description: Deploy management resources?
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -128,6 +133,7 @@ jobs:
             --schema   config/libraries/schema.yaml
 
       - name: Deploy management
+        if: ${{ inputs.deploy_mgmt }}      
         run: ./deploy-mgmt/deploy-mgmt.sh
 
       - name: Build service images
