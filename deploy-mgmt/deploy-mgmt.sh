@@ -61,6 +61,8 @@ main() {
   log::h1 "OpenTofu Apply"
   tofu::run apply -auto-approve "$PLAN_FILE"
 
+  rm --force "$PLAN_FILE"
+
   log::h1 "Done"
 }
 
