@@ -32,5 +32,5 @@ variable "airlock_app_service_plan_sku" {
   type = string
 }
 variable "enable_malware_scanning" {
-  type = string
+  type = bool
 }

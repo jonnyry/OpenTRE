@@ -11,7 +11,7 @@ resource "azurerm_role_assignment" "resource_group_reader" {
 }
 
 resource "azurerm_role_assignment" "billing_reader" {
-  scope                = var.subscription_id
+  scope                = data.azurerm_subscription.subscription.id
   role_definition_name = "Billing Reader"
   principal_id         = azurerm_user_assigned_identity.api_identity.principal_id
 }

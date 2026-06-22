@@ -1,3 +1,7 @@
+data "azurerm_subscription" "subscription" {
+  subscription_id = var.subscription_id
+}
+
 data "azurerm_cosmosdb_account" "tre_db_account" {
   name                = reverse(split("/", var.cosmosdb_account_id))[0]
   resource_group_name = var.resource_group_name
