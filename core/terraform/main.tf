@@ -114,7 +114,7 @@ module "airlock" {
   queue_core_dns_zone_id                = module.network.queue_core_dns_zone_id
   table_core_dns_zone_id                = module.network.table_core_dns_zone_id
   eventgrid_dns_zone_id                 = module.network.eventgrid_dns_zone_id
-  enable_malware_scanning               = var.malware_scanning_enabled
+  enable_malware_scanning               = var.enable_malware_scanning
   log_analytics_workspace_id            = module.azure-monitor.log_analytics_workspace_id
   applicationinsights_connection_string = module.azure-monitor.app_insights_connection_string
   airlock_processor_image_repository    = "opentre/services/airlock-processor"

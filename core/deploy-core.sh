@@ -40,7 +40,7 @@ main() {
     CORE_ADDRESS_SPACE \
     FIREWALL_SKU \
     AIRLOCK_APP_SERVICE_PLAN_SKU \
-    MALWARE_SCANNING_ENABLED
+    ENABLE_MALWARE_SCANNING
 
   log::h1 "OpenTofu Init"
   tofu::run init
