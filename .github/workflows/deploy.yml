@@ -133,7 +133,7 @@ jobs:
             --schema   config/libraries/schema.yaml
 
       - name: Deploy management
-        if: ${{ inputs.deploy_mgmt }}      
+        if: ${{ inputs.deploy_mgmt }}
         run: ./deploy-mgmt/deploy-mgmt.sh
 
       - name: Build service images
