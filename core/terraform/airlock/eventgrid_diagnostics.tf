@@ -9,9 +9,6 @@ resource "azurerm_monitor_diagnostic_setting" "airlock_notification_topic" {
   enabled_log {
     category = "PublishFailures"
   }
-  enabled_log {
-    category = "DataPlaneRequests"
-  }
 
   enabled_metric {
     category = "AllMetrics"
@@ -28,9 +25,6 @@ resource "azurerm_monitor_diagnostic_setting" "step_result_topic" {
   }
   enabled_log {
     category = "PublishFailures"
-  }
-  enabled_log {
-    category = "DataPlaneRequests"
   }
 
   enabled_metric {
@@ -49,9 +43,6 @@ resource "azurerm_monitor_diagnostic_setting" "status_changed_topic" {
   enabled_log {
     category = "PublishFailures"
   }
-  enabled_log {
-    category = "DataPlaneRequests"
-  }
 
   enabled_metric {
     category = "AllMetrics"
@@ -69,9 +60,6 @@ resource "azurerm_monitor_diagnostic_setting" "data_deletion_topic" {
   enabled_log {
     category = "PublishFailures"
   }
-  enabled_log {
-    category = "DataPlaneRequests"
-  }
 
   enabled_metric {
     category = "AllMetrics"
@@ -88,9 +76,6 @@ resource "azurerm_monitor_diagnostic_setting" "scan_result_topic" {
   }
   enabled_log {
     category = "PublishFailures"
-  }
-  enabled_log {
-    category = "DataPlaneRequests"
   }
 
   enabled_metric {
@@ -110,9 +95,6 @@ resource "azurerm_monitor_diagnostic_setting" "import_inprogress_blob_created" {
   enabled_log {
     category = "DeliveryFailures"
   }
-  enabled_log {
-    category = "DataPlaneRequests"
-  }
 
   enabled_metric {
     category = "AllMetrics"
@@ -126,9 +108,6 @@ resource "azurerm_monitor_diagnostic_setting" "import_rejected_blob_created" {
 
   enabled_log {
     category = "DeliveryFailures"
-  }
-  enabled_log {
-    category = "DataPlaneRequests"
   }
 
   enabled_metric {
@@ -144,9 +123,6 @@ resource "azurerm_monitor_diagnostic_setting" "import_blocked_blob_created" {
   enabled_log {
     category = "DeliveryFailures"
   }
-  enabled_log {
-    category = "DataPlaneRequests"
-  }
 
   enabled_metric {
     category = "AllMetrics"
@@ -160,9 +136,6 @@ resource "azurerm_monitor_diagnostic_setting" "export_approved_blob_created" {
 
   enabled_log {
     category = "DeliveryFailures"
-  }
-  enabled_log {
-    category = "DataPlaneRequests"
   }
 
   enabled_metric {
