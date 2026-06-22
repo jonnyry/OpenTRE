@@ -11,7 +11,7 @@ resource "azurerm_private_endpoint" "mgmtblobpe" {
 
   private_service_connection {
     name                           = "psc-mgmt-${var.opentreid}"
-    private_connection_resource_id = data.azurerm_storage_account.mgmt.id
+    private_connection_resource_id = var.deploy_storage_account_id
     is_manual_connection           = false
     subresource_names              = ["Blob"]
   }

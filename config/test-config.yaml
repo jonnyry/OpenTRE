@@ -1,0 +1,22 @@
+---
+github:
+  github_owner: jonnyry
+  github_repo: OpenTRE
+  github_env: dev
+opentreid: opentre
+azure:
+  azure_tenant_id: b01d19bc-c433-4979-8c22-0ab67698e484
+  azure_subscription_id: f2dc984e-2c1e-46b3-a4e4-8fec14928106
+  azure_location: uksouth
+deploy_mgmt:
+  deploy_resource_group_name: rg-opentre-deploy
+  deploy_storage_account_name: saopentredeploy
+  deploy_tfstate_container_name: tfstate
+  acr_name: acropentre
+opentre:
+  core_address_space: 10.1.0.0/22
+  firewall_sku: Basic
+  airlock_app_service_plan_sku: P0v4
+  enable_malware_scanning: true
+auto_generated:
+  azure_sp_client_id_github: 51dfa07a-5c89-499b-b28d-13aaa3c80160

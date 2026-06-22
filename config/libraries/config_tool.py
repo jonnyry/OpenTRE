@@ -142,17 +142,22 @@ def _parse_manifest(path: Path) -> dict:
 
 def _rehydrate(flat: dict, schema: dict) -> dict:
     key_to_section = {}
+    key_to_type = {}
     for section, defn in schema["properties"].items():
         if defn.get("type") == "object" and "properties" in defn:
-            for subkey in defn["properties"]:
+            for subkey, subdefn in defn["properties"].items():
                 key_to_section[subkey] = section
+                key_to_type[subkey] = subdefn.get("type")
         else:
             key_to_section[section] = None
+            key_to_type[section] = defn.get("type")
 
     config = {}
     for key, value in flat.items():
         if key not in key_to_section:
             continue
+        if key_to_type.get(key) == "boolean" and isinstance(value, str):
+            value = value.lower() == "true"
         section = key_to_section[key]
         if section is None:
             config[key] = value

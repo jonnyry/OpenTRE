@@ -13,10 +13,7 @@ variable "resource_group_name" {
 variable "resource_group_id" {
   type = string
 }
-variable "deploy_resource_group_name" {
-  type = string
-}
-variable "acr_name" {
+variable "acr_id" {
   type = string
 }
 variable "key_vault_id" {

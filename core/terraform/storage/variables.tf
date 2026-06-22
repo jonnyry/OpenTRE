@@ -10,7 +10,7 @@ variable "resource_group_name" {
 variable "deploy_resource_group_name" {
   type = string
 }
-variable "deploy_storage_account_name" {
+variable "deploy_storage_account_id" {
   type = string
 }
 variable "shared_subnet_id" {

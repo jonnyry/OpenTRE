@@ -7,13 +7,13 @@ variable "location" {
 variable "resource_group_name" {
   type = string
 }
-variable "deploy_resource_group_name" {
-  type = string
-}
 variable "airlock_app_service_plan_sku" {
   type = string
 }
-variable "acr_name" {
+variable "acr_id" {
+  type = string
+}
+variable "acr_url" {
   type = string
 }
 variable "servicebus_namespace_id" {

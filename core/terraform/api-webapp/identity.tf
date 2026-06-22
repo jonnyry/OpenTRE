@@ -11,13 +11,13 @@ resource "azurerm_role_assignment" "resource_group_reader" {
 }
 
 resource "azurerm_role_assignment" "billing_reader" {
-  scope                = data.azurerm_subscription.subscription.id
+  scope                = var.subscription_id
   role_definition_name = "Billing Reader"
   principal_id         = azurerm_user_assigned_identity.api_identity.principal_id
 }
 
 resource "azurerm_role_assignment" "acrpull_role" {
-  scope                = data.azurerm_container_registry.mgmt_acr.id
+  scope                = var.acr_id
   role_definition_name = "AcrPull"
   principal_id         = azurerm_user_assigned_identity.api_identity.principal_id
 }

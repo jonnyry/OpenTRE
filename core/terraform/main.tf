@@ -86,8 +86,8 @@ module "storage" {
   opentreid                    = var.opentreid
   location                     = var.azure_location
   resource_group_name          = azurerm_resource_group.core.name
+  deploy_storage_account_id    = data.azurerm_storage_account.mgmt_storage.id
   deploy_resource_group_name   = var.deploy_resource_group_name
-  deploy_storage_account_name  = var.deploy_storage_account_name
   shared_subnet_id             = module.network.shared_subnet_id
   resource_processor_subnet_id = module.network.resource_processor_subnet_id
   blob_core_dns_zone_id        = module.network.blob_core_dns_zone_id
@@ -102,8 +102,8 @@ module "airlock" {
   location                              = var.azure_location
   resource_group_name                   = azurerm_resource_group.core.name
   airlock_app_service_plan_sku          = var.airlock_app_service_plan_sku
-  deploy_resource_group_name            = azurerm_resource_group.core.name
-  acr_name                              = var.acr_name
+  acr_id                                = data.azurerm_container_registry.mgmt_acr.id
+  acr_url                               = data.azurerm_container_registry.mgmt_acr.login_server
   servicebus_namespace_id               = module.servicebus.servicebus_namespace_id
   servicebus_fqdn                       = module.servicebus.servicebus_fqdn
   airlock_processor_subnet_id           = module.network.airlock_processor_subnet_id
@@ -129,9 +129,8 @@ module "api-webapp" {
   subscription_id                                 = var.azure_subscription_id
   resource_group_name                             = azurerm_resource_group.core.name
   resource_group_id                               = azurerm_resource_group.core.id
-  deploy_resource_group_name                      = var.deploy_resource_group_name
   key_vault_id                                    = module.keyvault.key_vault_id
-  acr_name                                        = var.acr_name
+  acr_id                                          = data.azurerm_container_registry.mgmt_acr.id
   cosmosdb_account_id                             = module.cosmos.cosmosdb_account_id
   servicebus_namespace_id                         = module.servicebus.servicebus_namespace_id
   airlock_eventgrid_topic_status_changed_id       = module.airlock.airlock_eventgrid_topic_status_changed_id
@@ -140,5 +139,15 @@ module "api-webapp" {
   airlock_storage_account_import_in_progress_id   = module.airlock.airlock_storage_account_import_in_progress_id
   airlock_storage_account_export_approved_id      = module.airlock.airlock_storage_account_export_approved_id
 }
+
+# module "resource-processor" {
+#   source                       = "./resource-processor"
+#   opentreid                    = var.opentreid
+#   location                     = var.azure_location
+#   resource_group_name          = azurerm_resource_group.core.name
+#   acr_id                       = data.azurerm_container_registry.mgmt_acr.id
+#   resource_processor_subnet_id = module.network.resource_processor_subnet_id
+#   blob_core_dns_zone_id        = module.network.blob_core_dns_zone_id
+# }
 
 # ── Layer 5 — Other stuff ────────────────────────────────────────
