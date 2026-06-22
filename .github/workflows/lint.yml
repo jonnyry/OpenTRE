@@ -30,15 +30,6 @@ jobs:
         with:
           args: check
 
-  yaml:
-    name: YAML
-    runs-on: ubuntu-slim
-    steps:
-      - uses: actions/checkout@v6
-      - run: pip install yamllint --quiet
-      - run: |
-          yamllint -d '{extends: default, rules: {line-length: {max: 150}}}' .
-
   actionlint:
     name: GitHub Actions
     runs-on: ubuntu-slim
@@ -84,9 +75,25 @@ jobs:
       - uses: terraform-linters/setup-tflint@v6
       - run: tflint --recursive --config "$(pwd)/.github/linters/.tflint.hcl"
 
+  tofu-validate:
+    name: OpenTofu Validate
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v6
+      - run: common/scripts/tofu-validate.sh
+
   shell-exec-bit:
     name: Shell Executable Bit
     runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6
       - run: common/scripts/lint-shell-exec-bit.sh
+
+  yaml:
+    name: YAML
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v6
+      - run: pip install yamllint --quiet
+      - run: |
+          yamllint -d '{extends: default, rules: {line-length: {max: 150}}}' .

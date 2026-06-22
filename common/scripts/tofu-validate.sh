@@ -1,0 +1,55 @@
+#!/bin/bash
+set -o pipefail
+set -o nounset
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/../libraries/log.sh"
+source "${SCRIPT_DIR}/../libraries/tofu.sh"
+
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../../" && pwd)"
+
+main() {
+  local FAILED=()
+
+  local TF_DIRS
+  TF_DIRS=$(find "${REPO_ROOT}" -type d -name "terraform" | sort)
+
+  for TF_DIR in $TF_DIRS; do
+    if ! validate_dir "${TF_DIR}"; then
+      FAILED+=("${TF_DIR#"${REPO_ROOT}/"}")
+    fi
+  done
+
+  if [[ ${#FAILED[@]} -gt 0 ]]; then
+    log::h2 "--- failures ---"
+    for FAILURE in "${FAILED[@]}"; do
+      log::error "  ${FAILURE}"
+    done
+    exit 1
+  fi
+}
+
+validate_dir() {
+  local TF_DIR="${1}"
+  local REL="${TF_DIR#"${REPO_ROOT}/"}"
+
+  rm -rf "${TF_DIR}/.terraform"
+
+  export TF_REGISTRY_CLIENT_TIMEOUT="30"  # mitigate tofu init errors
+  export GODEBUG="http2client=0"          # mitigate tofu init errors
+
+  log::h2 "--- tofu validate ${REL} ---"
+  if ! tofu::run -chdir="${TF_DIR}" init -reconfigure -backend=false -input=false -no-color; then
+    log::error "tofu init failed: ${REL}"
+    return 1
+  fi
+
+  if ! tofu::run -chdir="${TF_DIR}" validate -no-color; then
+    echo "tofu validate failed: ${REL}"
+    return 1
+  fi
+
+  log::bold "tofu validate success: $REL"
+}
+
+main

@@ -16,10 +16,6 @@ log::h1 "--- ruff ---"
 ruff check --quiet .
 log::bold "[PASS]"
 
-log::h1 "--- yamllint ---"
-yamllint -d '{extends: default, rules: {line-length: {max: 150}}}' .
-log::bold "[PASS]"
-
 log::h1 "--- actionlint ---"
 actionlint
 log::bold "[PASS]"
@@ -28,7 +24,7 @@ log::h1 "--- hadolint ---"
 find . -name 'Dockerfile*' -print0 | xargs -0 hadolint
 log::bold "[PASS]"
 
-log::h1 "--- tofu fmt ---"
+log::h1 "--- tofu-fmt ---"
 tofu fmt -check -diff -recursive
 log::bold "[PASS]"
 
@@ -36,6 +32,14 @@ log::h1 "--- tflint ---"
 tflint --recursive --config "$(pwd)/.github/linters/.tflint.hcl"
 log::bold "[PASS]"
 
+log::h1 "--- tofu-validate ---"
+"${SCRIPT_DIR}/tofu-validate.sh"
+log::bold "[PASS]"
+
 log::h1 "--- shell executable bit ---"
 "${SCRIPT_DIR}/lint-shell-exec-bit.sh"
+log::bold "[PASS]"
+
+log::h1 "--- yamllint ---"
+yamllint -d '{extends: default, rules: {line-length: {max: 150}}}' .
 log::bold "[PASS]"
