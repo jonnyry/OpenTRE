@@ -31,6 +31,6 @@ variable "firewall_sku" {
 variable "airlock_app_service_plan_sku" {
   type = string
 }
-variable "malware_scanning_enabled" {
+variable "enable_malware_scanning" {
   type = string
 }
