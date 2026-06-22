@@ -28,3 +28,18 @@ variable "cosmosdb_account_id" {
 variable "servicebus_namespace_id" {
   type = string
 }
+variable "airlock_eventgrid_topic_status_changed_id" {
+  type = string
+}
+variable "airlock_eventgrid_topic_airlock_notification_id" {
+  type = string
+}
+variable "airlock_storage_account_import_external_id" {
+  type = string
+}
+variable "airlock_storage_account_import_in_progress_id" {
+  type = string
+}
+variable "airlock_storage_account_export_approved_id" {
+  type = string
+}

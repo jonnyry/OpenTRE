@@ -23,6 +23,8 @@ deploy_mgmt:
 opentre:
   core_address_space: 10.1.0.0/22
   firewall_sku: Basic
+  airlock_app_service_plan_sku: P0v4
+  enable_malware_scanning: true
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Setup outputs — populated automatically, do not edit

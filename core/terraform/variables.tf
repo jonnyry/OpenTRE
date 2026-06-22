@@ -1,39 +1,36 @@
 variable "opentreid" {
   type = string
 }
-
 variable "azure_tenant_id" {
   type = string
 }
-
 variable "azure_subscription_id" {
   type = string
 }
-
 variable "azure_location" {
   type = string
 }
-
 variable "deploy_resource_group_name" {
   type = string
 }
-
 variable "deploy_storage_account_name" {
   type = string
 }
-
 variable "deploy_tfstate_container_name" {
   type = string
 }
-
 variable "acr_name" {
   type = string
 }
-
 variable "core_address_space" {
   type = string
 }
-
 variable "firewall_sku" {
+  type = string
+}
+variable "airlock_app_service_plan_sku" {
+  type = string
+}
+variable "malware_scanning_enabled" {
   type = string
 }

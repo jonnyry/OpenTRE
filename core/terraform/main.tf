@@ -96,23 +96,49 @@ module "storage" {
 
 # ── Layer 3 — Application services ───────────────────────────────
 
-
+module "airlock" {
+  source                                = "./airlock"
+  opentreid                             = var.opentreid
+  location                              = var.azure_location
+  resource_group_name                   = azurerm_resource_group.core.name
+  airlock_app_service_plan_sku          = var.airlock_app_service_plan_sku
+  deploy_resource_group_name            = azurerm_resource_group.core.name
+  acr_name                              = var.acr_name
+  servicebus_namespace_id               = module.servicebus.servicebus_namespace_id
+  servicebus_fqdn                       = module.servicebus.servicebus_fqdn
+  airlock_processor_subnet_id           = module.network.airlock_processor_subnet_id
+  airlock_events_subnet_id              = module.network.airlock_events_subnet_id
+  airlock_storage_subnet_id             = module.network.airlock_storage_subnet_id
+  blob_core_dns_zone_id                 = module.network.blob_core_dns_zone_id
+  file_core_dns_zone_id                 = module.network.file_core_dns_zone_id
+  queue_core_dns_zone_id                = module.network.queue_core_dns_zone_id
+  table_core_dns_zone_id                = module.network.table_core_dns_zone_id
+  eventgrid_dns_zone_id                 = module.network.eventgrid_dns_zone_id
+  enable_malware_scanning               = var.malware_scanning_enabled
+  log_analytics_workspace_id            = module.azure-monitor.log_analytics_workspace_id
+  applicationinsights_connection_string = module.azure-monitor.app_insights_connection_string
+  airlock_processor_image_repository    = "opentre/services/airlock-processor"
+}
 
 # ── Layer 4 — Gateway ────────────────────────────────────────────
 
 module "api-webapp" {
-  source                     = "./api-webapp"
-  opentreid                  = var.opentreid
-  location                   = var.azure_location
-  subscription_id            = var.azure_subscription_id
-  resource_group_name        = azurerm_resource_group.core.name
-  resource_group_id          = azurerm_resource_group.core.id
-  deploy_resource_group_name = var.deploy_resource_group_name
-  key_vault_id               = module.keyvault.key_vault_id
-  acr_name                   = var.acr_name
-  cosmosdb_account_id        = module.cosmos.cosmosdb_account_id
-  servicebus_namespace_id    = module.servicebus.servicebus_namespace_id
+  source                                          = "./api-webapp"
+  opentreid                                       = var.opentreid
+  location                                        = var.azure_location
+  subscription_id                                 = var.azure_subscription_id
+  resource_group_name                             = azurerm_resource_group.core.name
+  resource_group_id                               = azurerm_resource_group.core.id
+  deploy_resource_group_name                      = var.deploy_resource_group_name
+  key_vault_id                                    = module.keyvault.key_vault_id
+  acr_name                                        = var.acr_name
+  cosmosdb_account_id                             = module.cosmos.cosmosdb_account_id
+  servicebus_namespace_id                         = module.servicebus.servicebus_namespace_id
+  airlock_eventgrid_topic_status_changed_id       = module.airlock.airlock_eventgrid_topic_status_changed_id
+  airlock_eventgrid_topic_airlock_notification_id = module.airlock.airlock_eventgrid_topic_airlock_notification_id
+  airlock_storage_account_import_external_id      = module.airlock.airlock_storage_account_import_external_id
+  airlock_storage_account_import_in_progress_id   = module.airlock.airlock_storage_account_import_in_progress_id
+  airlock_storage_account_export_approved_id      = module.airlock.airlock_storage_account_export_approved_id
 }
-
 
 # ── Layer 5 — Other stuff ────────────────────────────────────────

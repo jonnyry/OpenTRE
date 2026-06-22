@@ -46,26 +46,35 @@ resource "azurerm_role_assignment" "cosmos_contributor" {
   principal_id         = azurerm_user_assigned_identity.api_identity.principal_id
 }
 
-# resource "azurerm_role_assignment" "eventgrid_data_sender_status_changed" {
-#   scope                = azurerm_eventgrid_topic.status_changed.id
-#   role_definition_name = "EventGrid Data Sender"
-#   principal_id         = azurerm_user_assigned_identity.id.principal_id
-# }
+resource "azurerm_role_assignment" "eventgrid_data_sender_status_changed" {
+  scope                = var.airlock_eventgrid_topic_status_changed_id
+  role_definition_name = "EventGrid Data Sender"
+  principal_id         = azurerm_user_assigned_identity.api_identity.principal_id
+}
 
-# resource "azurerm_role_assignment" "eventgrid_data_sender_notification" {
-#   scope                = azurerm_eventgrid_topic.airlock_notification.id
-#   role_definition_name = "EventGrid Data Sender"
-#   principal_id         = azurerm_user_assigned_identity.id.principal_id
-# }
+resource "azurerm_role_assignment" "eventgrid_data_sender_notification" {
+  scope                = var.airlock_eventgrid_topic_airlock_notification_id
+  role_definition_name = "EventGrid Data Sender"
+  principal_id         = azurerm_user_assigned_identity.api_identity.principal_id
+}
 
-# # This might be considered redundent since we give Virtual Machine Contributor
-# # at the subscription level, but best to be explicit.
-# resource "azurerm_role_assignment" "api_sa_data_contributor" {
-#   count                = length(local.api_sa_data_contributor)
-#   scope                = local.api_sa_data_contributor[count.index]
-#   role_definition_name = "Storage Blob Data Contributor"
-#   principal_id         = azurerm_user_assigned_identity.id.principal_id
-# }
+resource "azurerm_role_assignment" "api_sa_data_contributor_export" {
+  scope                = var.airlock_storage_account_export_approved_id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = azurerm_user_assigned_identity.api_identity.principal_id
+}
+
+resource "azurerm_role_assignment" "api_sa_data_contributor_external" {
+  scope                = var.airlock_storage_account_import_external_id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = azurerm_user_assigned_identity.api_identity.principal_id
+}
+
+resource "azurerm_role_assignment" "api_sa_data_contributor_import" {
+  scope                = var.airlock_storage_account_import_in_progress_id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = azurerm_user_assigned_identity.api_identity.principal_id
+}
 
 resource "azurerm_cosmosdb_sql_role_assignment" "tre_db_contributor" {
   scope               = var.cosmosdb_account_id

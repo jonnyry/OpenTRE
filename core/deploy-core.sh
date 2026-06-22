@@ -38,7 +38,9 @@ main() {
     DEPLOY_TFSTATE_CONTAINER_NAME \
     ACR_NAME \
     CORE_ADDRESS_SPACE \
-    FIREWALL_SKU
+    FIREWALL_SKU \
+    AIRLOCK_APP_SERVICE_PLAN_SKU \
+    MALWARE_SCANNING_ENABLED
 
   log::h1 "OpenTofu Init"
   tofu::run init

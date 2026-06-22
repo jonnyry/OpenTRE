@@ -22,6 +22,7 @@
   - [X] Rename terraform directories back to tofu
   - [X] Add terraform validate
 
+  - [ ] rename resource_group_name to core_resource_group_name to make it clearer (in TF)
   - [ ] flatten common out into libraries and tools/scripts (as in move them up to the root)
   - [ ] move resource names into locals.tf
   - [ ] Create deploy-mgmt and core resource groups in config, and apply roles to these

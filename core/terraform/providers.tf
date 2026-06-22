@@ -18,7 +18,7 @@ terraform {
       version = "= 3.6.0"
     }
     azapi = {
-      source  = "Azure/azapi"
+      source  = "azure/azapi"
       version = "= 2.10.0"
     }
     # tflint-ignore: terraform_unused_required_providers

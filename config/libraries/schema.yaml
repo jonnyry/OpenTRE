@@ -111,6 +111,8 @@ properties:
     required:
       - core_address_space
       - firewall_sku
+      - airlock_app_service_plan_sku
+      - enable_malware_scanning
     additionalProperties: false
     properties:
       core_address_space:
@@ -124,6 +126,13 @@ properties:
           - Basic
           - Standard
           - Premium
+      airlock_app_service_plan_sku:
+        type: string
+        description: Airlock App Service Plan SKU
+        minLength: 1
+      enable_malware_scanning:
+        type: boolean
+        description: Malware scanning for files transiting the airlock
 
   auto_generated:
     type: object
