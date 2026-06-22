@@ -1,0 +1,217 @@
+#!/bin/bash
+set -o errexit
+set -o pipefail
+set -o nounset
+
+# =============================================================================
+# delete-opentre.sh
+#
+# Deletes the OpenTRE environment (management + core resource groups).
+# Handles locks, diagnostic settings, key vaults, log analytics linked storage,
+# and ACR repositories before deleting resource groups, so re-deployment on
+# the same name is possible.
+# =============================================================================
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/../libraries/az.sh"
+source "${SCRIPT_DIR}/../libraries/log.sh"
+source "${SCRIPT_DIR}/../libraries/az-acr-add-network-exception.sh"
+source "${SCRIPT_DIR}/../libraries/az-kv-add-network-exception.sh"
+
+MGMT_RG_NAME="rg-opentre-deploy"
+CORE_RG_NAME="rg-opentre-core"
+
+
+function main() {
+  log::banner "delete-opentre.sh" 
+
+  confirm
+
+  process_resource_group "$MGMT_RG_NAME"
+  process_resource_group "$CORE_RG_NAME"
+
+  log::h1 "Done"
+}
+
+function process_resource_group() {
+  local RG="${1:?RG not set}"
+
+  log::h1 "=== Processing resource group: ${RG} ==="
+
+  if ! az::run group show --name "${RG}" > /dev/null 2>&1; then
+    echo "Resource group ${RG} not found, skipping."
+    return
+  fi
+  
+  log::h2 "Deleting locks from ${RG}"
+  delete_locks "${RG}"
+
+  log::h2 "Deleting diagnostics from ${RG}"
+  delete_diagnostics "${RG}"
+
+  log::h2 "Deleting key vaults from ${RG}"
+  delete_key_vaults "${RG}"
+
+  log::h2 "Deleting log analytics storage from ${RG}"
+  delete_log_analytics_linked_storage "${RG}"
+
+  log::h2 "Deleting container registries from ${RG}"
+  purge_container_repositories "${RG}"
+
+  log::h2 "Deleting resource group ${RG}"
+  delete_resource_group "${RG}"
+}
+
+function confirm() {
+  echo ""
+  log::red "This will delete the following resource groups and all their contents:"
+  log::red "  - ${MGMT_RG_NAME}"
+  log::red "  - ${CORE_RG_NAME}"
+  echo ""
+  read -r -p "Are you sure you want to continue? (y/N) " REPLY
+  echo ""
+  if [[ ! "${REPLY}" =~ ^[Yy]$ ]]; then
+    echo "Aborted."
+    exit 0
+  fi
+}
+
+function delete_locks() {
+  local RG_NAME="${1:?RG_NAME not set}"
+  local LOCKS
+
+  LOCKS=$(az::run lock list --resource-group "${RG_NAME}" --query "[].id" --output tsv | tr -d \')
+
+  for LOCK in $LOCKS; do
+    echo "Deleting lock ${LOCK}..."
+    az::run lock delete --ids "${LOCK}"
+  done
+}
+
+function delete_diagnostics() {
+  local RG_NAME="${1:?RG_NAME not set}"
+  local RESOURCE_IDS
+
+  RESOURCE_IDS=$(az::run resource list --resource-group "${RG_NAME}" --query '[].[id]' --output tsv)
+
+  export -f delete_resource_diagnostics
+  printf '%s\n' "$RESOURCE_IDS" | xargs -P 10 -I {} bash -c 'delete_resource_diagnostics "$@"' _ {}
+}
+
+function delete_resource_diagnostics() {
+  local RESOURCE_ID="${1:?RESOURCE_ID not set}"
+  local DIAG_NAMES
+
+  echo "  Looking for diagnostic settings on ${RESOURCE_ID##*/}"
+  DIAG_NAMES=$(az monitor diagnostic-settings list --resource "${RESOURCE_ID}" \
+    --query "[].name" --output tsv 2>/dev/null || true)
+
+  for DIAG_NAME in $DIAG_NAMES; do
+    echo "Deleting diagnostic setting ${DIAG_NAME} on ${RESOURCE_ID}"
+    az monitor diagnostic-settings delete --resource "${RESOURCE_ID}" --name "${DIAG_NAME}"
+  done
+}
+
+function delete_key_vaults() {
+  local RG_NAME="${1:?RG_NAME not set}"
+  local KEY_VAULTS
+
+  KEY_VAULTS=$(az::run keyvault list --resource-group "${RG_NAME}" --query "[].name" --output tsv)
+
+  for KEY_VAULT in $KEY_VAULTS; do
+    kv::add_network_exception "$KEY_VAULT"
+
+    delete_key_vault_contents "${KEY_VAULT}" "${RG_NAME}"
+
+    local PURGE_PROTECTION
+    PURGE_PROTECTION=$(az::run keyvault show --name "${KEY_VAULT}" --resource-group "${RG_NAME}" --query "properties.enablePurgeProtection" -o tsv)
+
+    echo "Deleting keyvault: ${KEY_VAULT}"
+    az::run keyvault delete --name "${KEY_VAULT}" --resource-group "${RG_NAME}"
+
+    if [[ "${PURGE_PROTECTION}" != "true" ]]; then
+      echo "Purging keyvault: ${KEY_VAULT}"
+      az::run keyvault purge --name "${KEY_VAULT}"
+    fi
+  done
+}
+
+function delete_key_vault_contents() {
+  local KEY_VAULT="${1:?KEY_VAULT not set}"
+  local RG_NAME="${2:?RG_NAME not set}"
+
+  echo "Deleting key vault contents..."
+
+  local SECRETS KEYS CERTIFICATES ACCESS_POLICIES
+
+  SECRETS=$(az::run keyvault secret list --vault-name "${KEY_VAULT}" --query '[].id' --output tsv)
+  for SECRET_ID in $SECRETS; do
+    echo "Deleting secret ${SECRET_ID}"
+    az::run keyvault secret delete --id "${SECRET_ID}"
+  done
+
+  KEYS=$(az::run keyvault key list --vault-name "${KEY_VAULT}" --query '[].id' --output tsv)
+  for KEY_ID in $KEYS; do
+    echo "Deleting key ${KEY_ID}"
+    az::run keyvault key delete --id "${KEY_ID}"
+  done
+
+  CERTIFICATES=$(az::run keyvault certificate list --vault-name "${KEY_VAULT}" --query '[].id' --output tsv)
+  for CERTIFICATE_ID in $CERTIFICATES; do
+    echo "Deleting certificate ${CERTIFICATE_ID}"
+    az::run keyvault certificate delete --id "${CERTIFICATE_ID}"
+  done
+
+  ACCESS_POLICIES=$(az::run keyvault show --name "${KEY_VAULT}" --resource-group "${RG_NAME}" --query "properties.accessPolicies[].objectId" --output tsv)
+  for POLICY_ID in $ACCESS_POLICIES; do
+    echo "Deleting access policy ${POLICY_ID} from ${KEY_VAULT}"
+    az::run keyvault delete-policy --name "${KEY_VAULT}" --resource-group "${RG_NAME}" --object-id "${POLICY_ID}"
+  done
+}
+
+function delete_log_analytics_linked_storage() {
+  local RG_NAME="${1:?RG_NAME not set}"
+  local WORKSPACE_NAMES
+
+  WORKSPACE_NAMES=$(az::run monitor log-analytics workspace list --resource-group "${RG_NAME}" --query '[].name' --output tsv)
+
+  for WORKSPACE_NAME in $WORKSPACE_NAMES; do
+    echo "Deleting linked storage for log analytics workspace ${WORKSPACE_NAME}..."
+    local LINKED_STORAGE_IDS
+    LINKED_STORAGE_IDS=$(az::run monitor log-analytics workspace linked-storage list \
+      -g "${RG_NAME}" --workspace-name "${WORKSPACE_NAME}" --query '[].id' -o tsv 2>/dev/null)
+
+    for LINKED_STORAGE_ID in $LINKED_STORAGE_IDS; do
+      az rest --method delete --uri "${LINKED_STORAGE_ID}?api-version=2020-08-01"
+    done
+  done
+}
+
+function purge_container_repositories() {
+  local RG_NAME="${1:?RG_NAME not set}"
+  local ACRS
+
+  ACRS=$(az::run acr list --resource-group "${RG_NAME}" --query '[].name' --output tsv)
+
+  for ACR in $ACRS; do
+    echo "Found container registry ${ACR}, deleting repositories..."
+
+    acr::add_network_exception "$ACR"
+
+    local REPOSITORIES
+    REPOSITORIES=$(az::run acr repository list --name "${ACR}" --output tsv)
+
+    for REPOSITORY in $REPOSITORIES; do
+      echo "  Deleting: ${REPOSITORY}"
+      az::run acr repository delete --name "${ACR}" --repository "${REPOSITORY}" --yes --output none
+    done
+  done
+}
+
+function delete_resource_group() {
+  local RG_NAME="${1:?RG_NAME not set}"
+
+  az::run group delete --resource-group "${RG_NAME}" --yes
+}
+
+main

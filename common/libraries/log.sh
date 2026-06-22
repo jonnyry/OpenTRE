@@ -7,14 +7,15 @@ _LOG_GREEN='\033[0;32m'
 _LOG_RED='\033[0;31m'
 _LOG_DIM='\033[2m'
 
-log::h1()   { echo -e "\n${_LOG_BLUE}${_LOG_BOLD}$1${_LOG_RESET}"; }
-log::h2()   { echo -e "\n${_LOG_BLUE}$1${_LOG_RESET}"; }
-log::body() { echo -e " $1"; }
-log::run()  { echo -e " ${_LOG_DIM}> $1${_LOG_RESET}"; }
-log::prop() { echo -e "${_LOG_DIM}$1${_LOG_RESET}"; }
-log::skip() { log::body "$1 — already exists, skipping."; }
-log::bold() { echo -e "${_LOG_BOLD}$1${_LOG_RESET}"; }
-log::error() { echo -e "${_LOG_RED}$1{$_LOG_RESET}"; }
+log::h1()    { echo -e "\n${_LOG_BLUE}${_LOG_BOLD}$1${_LOG_RESET}"; }
+log::h2()    { echo -e "\n${_LOG_BLUE}$1${_LOG_RESET}"; }
+log::body()  { echo -e " $1"; }
+log::run()   { echo -e " ${_LOG_DIM}> $1${_LOG_RESET}"; }
+log::prop()  { echo -e "${_LOG_DIM}$1${_LOG_RESET}"; }
+log::skip()  { log::body "$1 — already exists, skipping."; }
+log::bold()  { echo -e "${_LOG_BOLD}$1${_LOG_RESET}"; }
+log::red()   { echo -e "${_LOG_RED}$1${_LOG_RESET}"; }
+log::error() { log::red "$1"; }
 
 log::banner() {
   local subtitle="${1:-}"
