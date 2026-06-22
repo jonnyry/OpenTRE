@@ -45,4 +45,9 @@ provider "azurerm" {
       recover_soft_deleted_keys                  = true
     }
   }
+
+  enhanced_validation {
+    resource_providers = false
+    locations          = false
+  }
 }

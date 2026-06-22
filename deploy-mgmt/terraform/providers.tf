@@ -13,4 +13,9 @@ provider "azurerm" {
   storage_use_azuread             = true
   resource_provider_registrations = "none"
   features {}
+
+  enhanced_validation {
+    resource_providers = false
+    locations          = false
+  }
 }
