@@ -44,7 +44,7 @@ validate_dir() {
     return 1
   fi
 
-  if ! tofu::run -chdir="${TF_DIR}" validate -no-color; then
+  if ! tofu::run -chdir="${TF_DIR}" validate; then
     echo "tofu validate failed: ${REL}"
     return 1
   fi
