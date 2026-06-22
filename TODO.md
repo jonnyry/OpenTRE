@@ -1,6 +1,6 @@
 # TODO
 
-High level:
+## Rewrite:
   - [X] Linting (some tweaks required)
   - [X] Configuration
   - [X] Management/deploy 
@@ -16,33 +16,22 @@ High level:
   - [ ] Airlock rewrite for Service Bus -> Queues change
   - [ ] Azure tags?
 
-## move resource names into locals.tf
+## Smaller things:
 
-## Create deploy-mgmt and core resource groups in config, and apply roles to these
+  - [X] Write delete TRE script
+  - [X] Rename terraform directories back to tofu
+  - [X] Add terraform validate
 
-## Rebuild resource processor without Porter
-
-## Rename terraform directories back to tofu
-- [DONE]
-
-## Turn on Defender for Cloud
-
-## Add terraform validate
-
-## Rename /deploy /mgmt
-
-## Consider switching log:: commands to stderr
-
-So that on GitHub actions stdout and stderr ordering doesn't mix up
-
-## Add security linters
-
-- [ ] Checkov
-- [ ] Bandit
-
-## Consider unification of linting install and run
-
-- [ ] GitHub actions and local linting are managed separately
+  - [ ] flatten common out into libraries and tools/scripts (as in move them up to the root)
+  - [ ] move resource names into locals.tf
+  - [ ] Create deploy-mgmt and core resource groups in config, and apply roles to these
+  - [ ] Rebuild resource processor without Porter
+  - [ ] Turn on Defender for Cloud
+  - [ ] Rename /deploy /mgmt
+  - [ ] Consider switching log:: commands to stderr So that on GitHub actions stdout and stderr ordering doesn't mix up
+  - [ ] Security linter Checkov
+  - [ ] Security linter Bandit
+  - [ ] Consider unification of linting install and run. GitHub actions and local linting are managed separately
 
 ## Passing TF Vars into OpenTofu
 
