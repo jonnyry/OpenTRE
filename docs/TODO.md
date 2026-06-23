@@ -21,14 +21,13 @@
   - [X] Write delete TRE script
   - [X] Rename terraform directories back to tofu
   - [X] Add terraform validate
-
   - [X] Fix stupid names of azure_sp vars in config
 
-- [ ] look into these three:
+  - [ ] look into these three:
 
-  enable_airlock_email_check                      = false
-  logging_level                                   = "WARNING"
-  user_management_enabled                         = false
+        enable_airlock_email_check                      = false
+        logging_level                                   = "WARNING"
+        user_management_enabled                         = false
 
   - [ ] sort out api client id & secret
     - [ ] either go to managed identity (passwordless)
