@@ -31,6 +31,16 @@ module "azure-monitor" {
   blob_core_dns_zone_id                    = module.network.blob_core_dns_zone_id
 }
 
+module "dns-policy" {
+  source                     = "./dns-policy"
+  opentreid                  = var.opentreid
+  location                   = var.azure_location
+  resource_group_id          = azurerm_resource_group.core.id
+  allowed_dns                = []
+  core_vnet_id               = module.network.core_vnet_id
+  log_analytics_workspace_id = module.azure-monitor.log_analytics_workspace_id
+}
+
 # ── Layer 2: Infrastructure services ─────────────────────────────
 
 module "firewall" {
