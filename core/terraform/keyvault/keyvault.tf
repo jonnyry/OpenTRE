@@ -1,5 +1,5 @@
 resource "azurerm_key_vault" "kv" {
-  name                          = "kv-${var.opentreid}"
+  name                          = "kv-${var.opentreid}-${var.location}" # temporarily suffix with region
   tenant_id                     = var.tenant_id
   location                      = var.location
   resource_group_name           = var.resource_group_name
