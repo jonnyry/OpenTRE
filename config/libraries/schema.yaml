@@ -109,15 +109,23 @@ properties:
     type: object
     description: OpenTRE configuration.
     required:
+      - tre_address_space
       - core_address_space
       - firewall_sku
+      - core_app_service_plan_sku
       - airlock_app_service_plan_sku
-      - enable_malware_scanning
+      - enable_airlock_malware_scanning
+      - deploy_bastion
+      - bastion_sku
     additionalProperties: false
     properties:
+      tre_address_space:
+        type: string
+        description: OpenTRE IP address space CIDR
+        pattern: "^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\/\\d{1,2}$"
       core_address_space:
         type: string
-        description: Core IP address space CIDR.
+        description: Core IP address space CIDR
         pattern: "^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\/\\d{1,2}$"
       firewall_sku:
         type: string
@@ -126,21 +134,44 @@ properties:
           - Basic
           - Standard
           - Premium
+      core_app_service_plan_sku:
+        type: string
+        description: Core App Service Plan SKU
+        minLength: 1
       airlock_app_service_plan_sku:
         type: string
         description: Airlock App Service Plan SKU
         minLength: 1
-      enable_malware_scanning:
+      enable_airlock_malware_scanning:
         type: boolean
         description: Malware scanning for files transiting the airlock
+      deploy_bastion:
+        type: boolean
+        description: Deploy an Azure Bastion to the core VNET
+      bastion_sku:
+        type: string
+        description: SKU of the Azure Bastion. Set to Basic or above to connect to workspace VMs
+        enum:
+          - Developer
+          - Basic
+          - Standard
+          - Premium        
 
   auto_generated:
     type: object
     description: Setup outputs — populated automatically, do not edit
     required:
-      - azure_sp_client_id_github
+      - gh_client_id
+      - api_client_id
+      - api_client_secret
     additionalProperties: false
     properties:
-      azure_sp_client_id_github:
+      gh_client_id:
         type: ["string", "null"]
-        description: Client ID of the Azure service principal used by GitHub Actions for OIDC authentication.
+        description: Client ID of the Azure service principal used by GitHub Actions for OIDC authentication
+      api_client_id:
+        type: ["string", "null"]
+        description: Client ID of the Azure service principal used by the OpenTRE API
+      api_client_secret:
+        type: ["string", "null"]
+        description: Client secret of the Azure service principal used by the OpenTRE API

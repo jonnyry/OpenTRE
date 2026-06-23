@@ -76,7 +76,7 @@ jobs:
     environment: ${{ inputs.environment }}
 
     env:
-      ARM_CLIENT_ID: ${{ secrets.AZURE_SP_CLIENT_ID_GITHUB }}
+      ARM_CLIENT_ID: ${{ secrets.GH_CLIENT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
       ARM_USE_OIDC: "true"
@@ -101,7 +101,7 @@ jobs:
       - name: Azure Login
         uses: azure/login@v3
         with:
-          client-id: ${{ secrets.AZURE_SP_CLIENT_ID_GITHUB }}
+          client-id: ${{ secrets.GH_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
@@ -115,15 +115,17 @@ jobs:
           AZURE_TENANT_ID=${{ secrets.AZURE_TENANT_ID }}
           AZURE_SUBSCRIPTION_ID=${{ secrets.AZURE_SUBSCRIPTION_ID }}
           AZURE_LOCATION=${{ secrets.AZURE_LOCATION }}
-          AZURE_SP_CLIENT_ID_GITHUB=${{ secrets.AZURE_SP_CLIENT_ID_GITHUB }}
+          GH_CLIENT_ID=${{ secrets.GH_CLIENT_ID }}
           DEPLOY_RESOURCE_GROUP_NAME=${{ secrets.DEPLOY_RESOURCE_GROUP_NAME }}
           DEPLOY_STORAGE_ACCOUNT_NAME=${{ secrets.DEPLOY_STORAGE_ACCOUNT_NAME }}
           DEPLOY_TFSTATE_CONTAINER_NAME=${{ secrets.DEPLOY_TFSTATE_CONTAINER_NAME }}
           ACR_NAME=${{ secrets.ACR_NAME }}
+          TRE_ADDRESS_SPACE=${{ secrets.TRE_ADDRESS_SPACE }}
           CORE_ADDRESS_SPACE=${{ secrets.CORE_ADDRESS_SPACE }}
           FIREWALL_SKU=${{ secrets.FIREWALL_SKU }}
+          CORE_APP_SERVICE_PLAN_SKU=${{ secrets.CORE_APP_SERVICE_PLAN_SKU }}
           AIRLOCK_APP_SERVICE_PLAN_SKU=${{ secrets.AIRLOCK_APP_SERVICE_PLAN_SKU }}
-          ENABLE_MALWARE_SCANNING=${{ secrets.ENABLE_MALWARE_SCANNING }}
+          ENABLE_AIRLOCK_MALWARE_SCANNING=${{ secrets.ENABLE_AIRLOCK_MALWARE_SCANNING }}
           DEPLOY_BASTION=${{ secrets.DEPLOY_BASTION }}
           BASTION_SKU=${{ secrets.BASTION_SKU }}
           EOF

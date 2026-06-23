@@ -70,6 +70,8 @@ module "keyvault" {
   log_analytics_workspace_id = module.azure-monitor.log_analytics_workspace_id
   shared_subnet_id           = module.network.shared_subnet_id
   vault_core_dns_zone_id     = module.network.vault_core_dns_zone_id
+  api_client_id              = var.api_client_id
+  api_client_secret          = var.api_client_secret
 }
 
 module "servicebus" {
@@ -140,10 +142,10 @@ module "airlock" {
   queue_core_dns_zone_id                = module.network.queue_core_dns_zone_id
   table_core_dns_zone_id                = module.network.table_core_dns_zone_id
   eventgrid_dns_zone_id                 = module.network.eventgrid_dns_zone_id
-  enable_malware_scanning               = var.enable_malware_scanning
+  enable_malware_scanning               = var.enable_airlock_malware_scanning
   log_analytics_workspace_id            = module.azure-monitor.log_analytics_workspace_id
   applicationinsights_connection_string = module.azure-monitor.app_insights_connection_string
-  airlock_processor_image_repository    = "opentre/services/airlock-processor"
+  airlock_processor_image_repository    = local.airlock_processor_image_repository
 }
 
 # ── Layer 4 — Gateway ────────────────────────────────────────────
@@ -153,17 +155,44 @@ module "api-webapp" {
   opentreid                                       = var.opentreid
   location                                        = var.azure_location
   subscription_id                                 = var.azure_subscription_id
+  tenant_id                                       = var.azure_tenant_id
   resource_group_name                             = azurerm_resource_group.core.name
   resource_group_id                               = azurerm_resource_group.core.id
-  key_vault_id                                    = module.keyvault.key_vault_id
+  core_app_service_plan_sku                       = var.core_app_service_plan_sku
+  opentre_address_space                           = var.tre_address_space
+  core_address_space                              = var.core_address_space
+  shared_subnet_id                                = module.network.shared_subnet_id
+  web_app_subnet_id                               = module.network.web_app_subnet_id
+  azurewebsites_dns_zone_id                       = module.network.azurewebsites_dns_zone_id
   acr_id                                          = data.azurerm_container_registry.mgmt_acr.id
+  api_image_repository                            = local.api_image_repository
+  acr_login_server                                = data.azurerm_container_registry.mgmt_acr.login_server
+  key_vault_id                                    = module.keyvault.key_vault_id
+  key_vault_uri                                   = module.keyvault.key_vault_uri
+  api_client_id_kv_secret_name                    = module.keyvault.api_client_id_kv_secret_name
+  api_client_id_kv_secret_version                 = module.keyvault.api_client_id_kv_secret_version
+  api_client_secret_kv_secret_name                = module.keyvault.api_client_secret_kv_secret_name
+  api_client_secret_kv_secret_version             = module.keyvault.api_client_secret_kv_secret_version
   cosmosdb_account_id                             = module.cosmos.cosmosdb_account_id
-  servicebus_namespace_id                         = module.servicebus.servicebus_namespace_id
+  cosmosdb_account_name                           = module.cosmos.cosmosdb_account_name
+  cosmosdb_account_endpoint                       = module.cosmos.cosmosdb_account_endpoint
   airlock_eventgrid_topic_status_changed_id       = module.airlock.airlock_eventgrid_topic_status_changed_id
   airlock_eventgrid_topic_airlock_notification_id = module.airlock.airlock_eventgrid_topic_airlock_notification_id
   airlock_storage_account_import_external_id      = module.airlock.airlock_storage_account_import_external_id
   airlock_storage_account_import_in_progress_id   = module.airlock.airlock_storage_account_import_in_progress_id
   airlock_storage_account_export_approved_id      = module.airlock.airlock_storage_account_export_approved_id
+  event_grid_status_changed_topic_endpoint        = module.airlock.event_grid_status_changed_topic_endpoint
+  event_grid_airlock_notification_topic_endpoint  = module.airlock.event_grid_airlock_notification_topic_endpoint
+  servicebus_namespace_id                         = module.servicebus.servicebus_namespace_id
+  service_bus_namespace_fqdn                      = module.servicebus.servicebus_fqdn
+  servicebus_workspace_queue_name                 = module.servicebus.servicebus_workspace_queue_name
+  servicebus_deployment_status_update_queue_name  = module.servicebus.servicebus_deployment_status_update_queue_name
+  servicebus_airlock_step_result_queue_name       = module.airlock.service_bus_step_result_queue_name
+  app_insights_connection_string                  = module.azure-monitor.app_insights_connection_string
+  log_analytics_workspace_id                      = module.azure-monitor.log_analytics_workspace_id
+  enable_airlock_email_check                      = false
+  logging_level                                   = "WARNING"
+  user_management_enabled                         = false
 }
 
 # module "resource-processor" {

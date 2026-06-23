@@ -10,7 +10,7 @@ source "${SCRIPT_DIR}/../common/libraries/az.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 
 CONFIG="$SCRIPT_DIR/config.yaml"
-AZURE_SP_CLIENT_ID_GITHUB=""
+GH_CLIENT_ID=""
 SCHEMA="$SCRIPT_DIR/libraries/schema.yaml"
 MANIFEST="$SCRIPT_DIR/$(manifest::get_manifest_filename)"
 CONFIG_TOOL="python3 $SCRIPT_DIR/libraries/config_tool.py"
@@ -76,30 +76,30 @@ create_service_principal() {
       --environment "$GITHUB_ENV" \
       --subscription "$AZURE_SUBSCRIPTION_ID")
 
-  AZURE_SP_CLIENT_ID_GITHUB=$(echo "$SP_OUTPUT" | grep '^CLIENT_ID=' | cut -d'=' -f2-)
+  GH_CLIENT_ID=$(echo "$SP_OUTPUT" | grep '^CLIENT_ID=' | cut -d'=' -f2-)
 
-  if [[ -z "$AZURE_SP_CLIENT_ID_GITHUB" ]]; then
+  if [[ -z "$GH_CLIENT_ID" ]]; then
     echo "Could not retrieve CLIENT_ID from service principal output" >&2
     exit 1
   fi
 
   log::h1 "Writing values back to ${CONFIG}"
-  set_value_in_config "$CONFIG" "auto_generated.azure_sp_client_id_github" "$AZURE_SP_CLIENT_ID_GITHUB"
+  set_value_in_config "$CONFIG" "auto_generated.gh_client_id" "$GH_CLIENT_ID"
 }
 
 assign_roles() {
   "$SCRIPT_DIR"/../common/scripts/azure-assign-role.sh \
-      --assignee "$AZURE_SP_CLIENT_ID_GITHUB" \
+      --assignee "$GH_CLIENT_ID" \
       --role "Owner" \
       --subscription "$AZURE_SUBSCRIPTION_ID"
 
   "$SCRIPT_DIR"/../common/scripts/azure-assign-role.sh \
-      --assignee "$AZURE_SP_CLIENT_ID_GITHUB" \
+      --assignee "$GH_CLIENT_ID" \
       --role "Storage Blob Data Contributor" \
       --subscription "$AZURE_SUBSCRIPTION_ID"
 
   "$SCRIPT_DIR"/../common/scripts/azure-assign-role.sh \
-      --assignee "$AZURE_SP_CLIENT_ID_GITHUB" \
+      --assignee "$GH_CLIENT_ID" \
       --role "Key Vault Administrator" \
       --subscription "$AZURE_SUBSCRIPTION_ID"
 }

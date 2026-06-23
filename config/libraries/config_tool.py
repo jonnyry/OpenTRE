@@ -250,7 +250,7 @@ def main():
     p = sub.add_parser("set", help="Write a value back into config.yaml")
     p.add_argument("--config", required=True, type=Path)
     p.add_argument("--key",    required=True,
-                   help="Dotted path, e.g. auto_generated.azure_sp_client_id_github")
+                   help="Dotted path, e.g. auto_generated.gh_client_id")
     p.add_argument("--value",  required=True)
 
     p = sub.add_parser(

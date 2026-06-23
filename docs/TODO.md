@@ -22,6 +22,17 @@
   - [X] Rename terraform directories back to tofu
   - [X] Add terraform validate
 
+  - [X] Fix stupid names of azure_sp vars in config
+
+- [ ] look into these three:
+
+  enable_airlock_email_check                      = false
+  logging_level                                   = "WARNING"
+  user_management_enabled                         = false
+
+  - [ ] sort out api client id & secret
+    - [ ] either go to managed identity (passwordless)
+    - [ ] or use ephemeral resources to keep the credentials out of state
   - [ ] rename resource_group_name to core_resource_group_name to make it clearer (in TF)
   - [ ] flatten common out into libraries and tools/scripts (as in move them up to the root)
   - [ ] move resource names into locals.tf

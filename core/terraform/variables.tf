@@ -22,16 +22,22 @@ variable "deploy_tfstate_container_name" {
 variable "acr_name" {
   type = string
 }
+variable "tre_address_space" {
+  type = string
+}
 variable "core_address_space" {
   type = string
 }
 variable "firewall_sku" {
   type = string
 }
+variable "core_app_service_plan_sku" {
+  type = string
+}
 variable "airlock_app_service_plan_sku" {
   type = string
 }
-variable "enable_malware_scanning" {
+variable "enable_airlock_malware_scanning" {
   type = bool
 }
 variable "deploy_bastion" {
@@ -39,4 +45,11 @@ variable "deploy_bastion" {
 }
 variable "bastion_sku" {
   type = string
+}
+variable "api_client_id" {
+  type = string
+}
+variable "api_client_secret" {
+  type      = string
+  sensitive = true
 }

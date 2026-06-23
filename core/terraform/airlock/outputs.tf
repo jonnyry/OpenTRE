@@ -1,19 +1,33 @@
 output "airlock_eventgrid_topic_status_changed_id" {
   value = azurerm_eventgrid_topic.status_changed.id
 }
-
 output "airlock_eventgrid_topic_airlock_notification_id" {
   value = azurerm_eventgrid_topic.airlock_notification.id
 }
-
 output "airlock_storage_account_import_external_id" {
   value = azurerm_storage_account.sa_import_external.id
 }
-
 output "airlock_storage_account_import_in_progress_id" {
   value = azurerm_storage_account.sa_import_in_progress.id
 }
-
 output "airlock_storage_account_export_approved_id" {
   value = azurerm_storage_account.sa_export_approved.id
+}
+output "event_grid_status_changed_topic_endpoint" {
+  value = azurerm_eventgrid_topic.status_changed.endpoint
+}
+output "event_grid_airlock_notification_topic_endpoint" {
+  value = azurerm_eventgrid_topic.airlock_notification.endpoint
+}
+output "service_bus_step_result_queue_name" {
+  value = azurerm_servicebus_queue.step_result.name
+}
+output "event_grid_status_changed_topic_resource_id" {
+  value = azurerm_eventgrid_topic.status_changed.id
+}
+output "event_grid_airlock_notification_topic_resource_id" {
+  value = azurerm_eventgrid_topic.airlock_notification.id
+}
+output "airlock_malware_scan_result_topic_name" {
+  value = local.scan_result_topic_name
 }

@@ -19,3 +19,9 @@ variable "shared_subnet_id" {
 variable "vault_core_dns_zone_id" {
   type = string
 }
+variable "api_client_id" {
+  type = string
+}
+variable "api_client_secret" {
+  type = string
+}

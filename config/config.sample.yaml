@@ -21,13 +21,19 @@ deploy_mgmt:
   acr_name: __REPLACE__
 
 opentre:
+  tre_address_space: 10.0.0.0/12
   core_address_space: 10.1.0.0/22
   firewall_sku: Basic
-  airlock_app_service_plan_sku: P0v4
-  enable_malware_scanning: true
-
+  core_app_service_plan_sku: P0v3
+  airlock_app_service_plan_sku: P0v3
+  enable_airlock_malware_scanning: true
+  deploy_bastion: true
+  bastion_sku: Developer
+  
 # ──────────────────────────────────────────────────────────────────────────────
 # Setup outputs — populated automatically, do not edit
 #
 auto_generated:
-  azure_sp_client_id_github:
+  gh_client_id:
+  api_client_id:
+  api_client_secret:
