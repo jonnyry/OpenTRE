@@ -80,6 +80,11 @@ resource "azurerm_storage_account" "sa_import_in_progress" {
   network_rules {
     default_action = "Deny"
     bypass         = ["AzureServices"]
+
+    private_link_access {
+      endpoint_resource_id = "/subscriptions/${var.subscription_id}/providers/Microsoft.Security/datascanners/StorageDataScanner"
+      endpoint_tenant_id   = var.tenant_id
+    }
   }
 }
 

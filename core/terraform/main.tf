@@ -110,6 +110,8 @@ module "airlock" {
   source                                = "./airlock"
   opentreid                             = var.opentreid
   location                              = var.azure_location
+  subscription_id                       = var.azure_subscription_id
+  tenant_id                             = var.azure_tenant_id
   resource_group_name                   = azurerm_resource_group.core.name
   airlock_app_service_plan_sku          = var.airlock_app_service_plan_sku
   acr_id                                = data.azurerm_container_registry.mgmt_acr.id
