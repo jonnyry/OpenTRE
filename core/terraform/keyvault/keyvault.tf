@@ -1,5 +1,5 @@
 resource "azurerm_key_vault" "kv" {
-  name                          = "kv-${var.opentreid}-${var.location}" # temporarily suffix with region
+  name                          = local.key_vault_name
   tenant_id                     = var.tenant_id
   location                      = var.location
   resource_group_name           = var.resource_group_name
@@ -22,7 +22,7 @@ resource "azurerm_key_vault" "kv" {
 }
 
 resource "azurerm_private_endpoint" "kvpe" {
-  name                = "pe-kv-${var.opentreid}"
+  name                = local.key_vault_private_endpoint_name
   location            = var.location
   resource_group_name = var.resource_group_name
   subnet_id           = var.shared_subnet_id
@@ -33,7 +33,7 @@ resource "azurerm_private_endpoint" "kvpe" {
   }
 
   private_service_connection {
-    name                           = "psc-kv-${var.opentreid}"
+    name                           = local.key_vault_private_service_connection_name
     private_connection_resource_id = azurerm_key_vault.kv.id
     is_manual_connection           = false
     subresource_names              = ["Vault"]
@@ -41,7 +41,7 @@ resource "azurerm_private_endpoint" "kvpe" {
 }
 
 resource "azurerm_monitor_diagnostic_setting" "kv" {
-  name                       = "diagnostics-kv-${var.opentreid}"
+  name                       = local.key_vault_diagnostic_setting_name
   target_resource_id         = azurerm_key_vault.kv.id
   log_analytics_workspace_id = var.log_analytics_workspace_id
 
