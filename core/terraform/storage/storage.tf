@@ -1,5 +1,5 @@
 resource "azurerm_storage_account" "sa_core" {
-  name                              = lower(replace("sa-${var.opentreid}", "-", ""))
+  name                              = local.storage_account_name
   resource_group_name               = var.resource_group_name
   location                          = var.location
   account_tier                      = "Standard"
@@ -12,7 +12,7 @@ resource "azurerm_storage_account" "sa_core" {
 }
 
 resource "azurerm_private_endpoint" "blobpe" {
-  name                = "pe-blob-sa-${var.opentreid}"
+  name                = local.storage_account_blob_pe_name
   location            = var.location
   resource_group_name = var.resource_group_name
   subnet_id           = var.shared_subnet_id
@@ -23,7 +23,7 @@ resource "azurerm_private_endpoint" "blobpe" {
   }
 
   private_service_connection {
-    name                           = "psc-blob-sa-${var.opentreid}"
+    name                           = local.storage_account_blob_psc_name
     private_connection_resource_id = azurerm_storage_account.sa_core.id
     is_manual_connection           = false
     subresource_names              = ["Blob"]
@@ -31,7 +31,7 @@ resource "azurerm_private_endpoint" "blobpe" {
 }
 
 resource "azurerm_private_endpoint" "filepe" {
-  name                = "pe-file-sa-${var.opentreid}"
+  name                = local.storage_account_file_pe_name
   location            = var.location
   resource_group_name = var.resource_group_name
   subnet_id           = var.shared_subnet_id
@@ -42,7 +42,7 @@ resource "azurerm_private_endpoint" "filepe" {
   }
 
   private_service_connection {
-    name                           = "psc-file-sa-${var.opentreid}"
+    name                           = local.storage_account_file_psc_name
     private_connection_resource_id = azurerm_storage_account.sa_core.id
     is_manual_connection           = false
     subresource_names              = ["file"]
