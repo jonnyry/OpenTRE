@@ -74,11 +74,6 @@ resource "azurerm_linux_web_app" "api" {
       docker_registry_url = "https://${var.acr_login_server}"
       docker_image_name   = "${var.api_image_repository}:${local.version}"
     }
-
-    cors {
-      allowed_origins = [
-      ]
-    }
   }
 
   logs {
