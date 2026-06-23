@@ -11,7 +11,7 @@ variable "subscription_id" {
   type = string
 }
 variable "tenant_id" {
-  type = string  
+  type = string
 }
 variable "airlock_app_service_plan_sku" {
   type = string

@@ -10,3 +10,9 @@ variable "resource_group_name" {
 variable "core_address_space" {
   type = string
 }
+variable "deploy_bastion" {
+  type = bool
+}
+variable "bastion_sku" {
+  type = string
+}

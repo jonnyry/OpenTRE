@@ -22,11 +22,6 @@ locals {
   # FREE = local.core_services_vnet_subnets[11] # .128 - .191
   # FREE = local.core_services_vnet_subnets[12] # .192 - .254
 
-  tre_core_tags = {
-    tre_id              = var.opentreid
-    tre_core_service_id = var.opentreid
-  }
-
   private_dns_zones_shared_services = toset([
     "privatelink.cognitiveservices.azure.com",
     "privatelink.database.windows.net",

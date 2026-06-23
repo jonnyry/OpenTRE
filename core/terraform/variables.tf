@@ -34,3 +34,9 @@ variable "airlock_app_service_plan_sku" {
 variable "enable_malware_scanning" {
   type = bool
 }
+variable "deploy_bastion" {
+  type = bool
+}
+variable "bastion_sku" {
+  type = string
+}
