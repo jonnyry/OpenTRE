@@ -155,7 +155,7 @@ properties:
           - Developer
           - Basic
           - Standard
-          - Premium        
+          - Premium
 
   auto_generated:
     type: object

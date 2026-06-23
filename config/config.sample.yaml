@@ -29,7 +29,7 @@ opentre:
   enable_airlock_malware_scanning: true
   deploy_bastion: true
   bastion_sku: Developer
-  
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Setup outputs — populated automatically, do not edit
 #
