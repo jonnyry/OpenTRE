@@ -1,4 +1,4 @@
-.PHONY: help config deploy-mgmt deploy-core build-services build-templates lint
+.PHONY: help config deploy-mgmt deploy-core build-services build-templates lint destroy-all
 
 ## Show this help
 help:
@@ -27,3 +27,7 @@ build-templates:
 ## Lint
 lint:
 	@./common/scripts/lint.sh
+
+## Destroy an OpenTRE instance
+destroy-all:
+	@./common/scripts/delete-opentre.sh
