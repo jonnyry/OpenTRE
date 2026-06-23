@@ -115,7 +115,6 @@ jobs:
           AZURE_TENANT_ID=${{ secrets.AZURE_TENANT_ID }}
           AZURE_SUBSCRIPTION_ID=${{ secrets.AZURE_SUBSCRIPTION_ID }}
           AZURE_LOCATION=${{ secrets.AZURE_LOCATION }}
-          GH_CLIENT_ID=${{ secrets.GH_CLIENT_ID }}
           DEPLOY_RESOURCE_GROUP_NAME=${{ secrets.DEPLOY_RESOURCE_GROUP_NAME }}
           DEPLOY_STORAGE_ACCOUNT_NAME=${{ secrets.DEPLOY_STORAGE_ACCOUNT_NAME }}
           DEPLOY_TFSTATE_CONTAINER_NAME=${{ secrets.DEPLOY_TFSTATE_CONTAINER_NAME }}
@@ -128,6 +127,9 @@ jobs:
           ENABLE_AIRLOCK_MALWARE_SCANNING=${{ secrets.ENABLE_AIRLOCK_MALWARE_SCANNING }}
           DEPLOY_BASTION=${{ secrets.DEPLOY_BASTION }}
           BASTION_SKU=${{ secrets.BASTION_SKU }}
+          GH_CLIENT_ID=${{ secrets.GH_CLIENT_ID }}
+          API_CLIENT_ID=${{ secrets.API_CLIENT_ID }}
+          API_CLIENT_SECRET=${{ secrets.API_CLIENT_SECRET }}
           EOF
 
       - name: Validate manifest

@@ -7,8 +7,10 @@ resource "azurerm_resource_group" "core" {
   }
 }
 
-
+# ─────────────────────────────────────────────────────────────────
 # ── Layer 0: Foundation ──────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────────
+
 module "network" {
   source              = "./network"
   opentreid           = var.opentreid
@@ -19,7 +21,10 @@ module "network" {
   bastion_sku         = var.bastion_sku
 }
 
+# ─────────────────────────────────────────────────────────────────
 # ── Layer 1: Platform primitives ─────────────────────────────────
+# ─────────────────────────────────────────────────────────────────
+
 module "azure-monitor" {
   source                                   = "./azure-monitor"
   opentreid                                = var.opentreid
@@ -33,7 +38,9 @@ module "azure-monitor" {
   blob_core_dns_zone_id                    = module.network.blob_core_dns_zone_id
 }
 
+# ─────────────────────────────────────────────────────────────────
 # ── Layer 2: Infrastructure services ─────────────────────────────
+# ─────────────────────────────────────────────────────────────────
 
 module "dns-policy" {
   source                     = "./dns-policy"
@@ -120,7 +127,9 @@ module "mgmt" {
   acr_dns_zone_id              = module.network.azurecr_dns_zone_id
 }
 
+# ─────────────────────────────────────────────────────────────────
 # ── Layer 3 — Application services ───────────────────────────────
+# ─────────────────────────────────────────────────────────────────
 
 module "airlock" {
   source                                = "./airlock"
@@ -148,7 +157,9 @@ module "airlock" {
   airlock_processor_image_repository    = local.airlock_processor_image_repository
 }
 
+# ─────────────────────────────────────────────────────────────────
 # ── Layer 4 — Gateway ────────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────────
 
 module "api-webapp" {
   source                                          = "./api-webapp"
@@ -205,4 +216,6 @@ module "api-webapp" {
 #   blob_core_dns_zone_id        = module.network.blob_core_dns_zone_id
 # }
 
+# ─────────────────────────────────────────────────────────────────
 # ── Layer 5 — Other stuff ────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────────
