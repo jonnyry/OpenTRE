@@ -126,12 +126,14 @@ jobs:
           FIREWALL_SKU=${{ secrets.FIREWALL_SKU }}
           CORE_APP_SERVICE_PLAN_SKU=${{ secrets.CORE_APP_SERVICE_PLAN_SKU }}
           AIRLOCK_APP_SERVICE_PLAN_SKU=${{ secrets.AIRLOCK_APP_SERVICE_PLAN_SKU }}
+          RESOURCE_PROCESSOR_VM_SIZE=${{ secrets.RESOURCE_PROCESSOR_VM_SIZE }}
           ENABLE_AIRLOCK_MALWARE_SCANNING=${{ secrets.ENABLE_AIRLOCK_MALWARE_SCANNING }}
           DEPLOY_BASTION=${{ secrets.DEPLOY_BASTION }}
           BASTION_SKU=${{ secrets.BASTION_SKU }}
           GH_CLIENT_ID=${{ secrets.GH_CLIENT_ID }}
           API_CLIENT_ID=${{ secrets.API_CLIENT_ID }}
           API_CLIENT_SECRET=${{ secrets.API_CLIENT_SECRET }}
+          UI_CLIENT_ID=${{ secrets.UI_CLIENT_ID }}
           EOF
 
       - name: Validate manifest
