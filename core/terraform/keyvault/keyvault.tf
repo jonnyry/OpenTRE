@@ -9,7 +9,7 @@ resource "azurerm_key_vault" "kv" {
   public_network_access_enabled = true
 
   network_acls {
-    default_action = "Allow"    // this is updated by az-kv-add-network-exception.sh outside of TF
+    default_action = "Allow" // this is updated by az-kv-add-network-exception.sh outside of TF
     bypass         = "AzureServices"
   }
 
