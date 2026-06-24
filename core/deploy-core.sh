@@ -28,7 +28,7 @@ main() {
   sa::add_network_exception "$MGMT_STORAGE_ACCOUNT_NAME"
 
   log::h1 "Add key vault network exception"
-  kv::add_network_exception "$COREKEY_VAULT_NAME"
+  kv::add_network_exception "$CORE_KEYVAULT_NAME"
 
   cd "${TOFU_DIR}"
 
