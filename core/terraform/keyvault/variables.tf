@@ -10,7 +10,7 @@ variable "tenant_id" {
 variable "resource_group_name" {
   type = string
 }
-variable "core_key_vault_name" {
+variable "core_keyvault_name" {
   type = string
 }
 variable "log_analytics_workspace_id" {

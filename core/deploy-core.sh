@@ -28,7 +28,7 @@ main() {
   sa::add_network_exception "$MGMT_STORAGE_ACCOUNT_NAME"
 
   log::h1 "Add key vault network exception"
-  kv::add_network_exception "$CORE_KEY_VAULT_NAME"
+  kv::add_network_exception "$COREKEY_VAULT_NAME"
 
   cd "${TOFU_DIR}"
 
@@ -41,7 +41,7 @@ main() {
     MGMT_STORAGE_ACCOUNT_NAME \
     MGMT_TFSTATE_CONTAINER_NAME \
     ACR_NAME \
-    CORE_KEY_VAULT_NAME \
+    CORE_KEYVAULT_NAME \
     TRE_ADDRESS_SPACE \
     CORE_ADDRESS_SPACE \
     FIREWALL_SKU \
