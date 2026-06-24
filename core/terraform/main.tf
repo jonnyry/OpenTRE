@@ -129,7 +129,7 @@ module "mgmt" {
 }
 
 # ─────────────────────────────────────────────────────────────────
-# ── Layer 3 — Application services ───────────────────────────────
+# ── Layer 3 — Airlock ────────────────────────────────────────────
 # ─────────────────────────────────────────────────────────────────
 
 module "airlock" {
@@ -159,7 +159,7 @@ module "airlock" {
 }
 
 # ─────────────────────────────────────────────────────────────────
-# ── Layer 4 — Gateway ────────────────────────────────────────────
+# ── Layer 4 — API & Resource Processor ───────────────────────────
 # ─────────────────────────────────────────────────────────────────
 
 module "api-webapp" {
@@ -207,6 +207,8 @@ module "api-webapp" {
   user_management_enabled                         = false
 }
 
+
+
 # module "resource-processor" {
 #   source                       = "./resource-processor"
 #   opentreid                    = var.opentreid
@@ -218,5 +220,19 @@ module "api-webapp" {
 # }
 
 # ─────────────────────────────────────────────────────────────────
-# ── Layer 5 — Other stuff ────────────────────────────────────────
+# ── Layer 5 — App Gateway ────────────────────────────────────────
 # ─────────────────────────────────────────────────────────────────
+
+module "app-gateway" {
+  source                     = "./app-gateway"
+  opentreid                  = var.opentreid
+  location                   = var.azure_location
+  resource_group_name        = azurerm_resource_group.core.name
+  app_gateway_sku            = var.app_gateway_sku
+  app_gw_subnet_id           = module.network.app_gw_subnet_id
+  shared_subnet_id           = module.network.shared_subnet_id
+  static_web_dns_zone_id     = module.network.static_web_dns_zone_id
+  api_fqdn                   = module.api-webapp.api_fqdn
+  key_vault_id               = module.keyvault.key_vault_id
+  log_analytics_workspace_id = module.azure-monitor.log_analytics_workspace_id
+}

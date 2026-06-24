@@ -23,9 +23,10 @@
   - [X] Fix stupid names of azure_sp vars in config
   - [X] Rename /deploy /mgmt
 
+  - [ ] See whether zones can be taken out of ignore lifecycle
   - [ ] Auto injection of tfvars?
   - [ ] Move keyvault to mgmt resource group?
-  
+
   - [ ] look into these three:
 
         enable_airlock_email_check                      = false

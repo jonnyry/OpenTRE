@@ -1,6 +1,9 @@
 # the zones defined in this file aren't used by the core system,
 # but are a preperation for shared/workspace services deployment.
 
+# please note there is additionally a nexus private dns zone that lives
+# in the app gateway module due to having a dependency on the app_gateway_fqdn
+
 
 # shared services require a DNS zone and a core vnet link
 #

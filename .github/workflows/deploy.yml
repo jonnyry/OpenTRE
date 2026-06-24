@@ -122,6 +122,7 @@ jobs:
           CORE_KEYVAULT_NAME=${{ secrets.CORE_KEYVAULT_NAME }}
           TRE_ADDRESS_SPACE=${{ secrets.TRE_ADDRESS_SPACE }}
           CORE_ADDRESS_SPACE=${{ secrets.CORE_ADDRESS_SPACE }}
+          APP_GATEWAY_SKU=${{ secrets.APP_GATEWAY_SKU }}
           FIREWALL_SKU=${{ secrets.FIREWALL_SKU }}
           CORE_APP_SERVICE_PLAN_SKU=${{ secrets.CORE_APP_SERVICE_PLAN_SKU }}
           AIRLOCK_APP_SERVICE_PLAN_SKU=${{ secrets.AIRLOCK_APP_SERVICE_PLAN_SKU }}

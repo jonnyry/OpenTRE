@@ -18,7 +18,7 @@ source "${SCRIPT_DIR}/../libraries/log.sh"
 source "${SCRIPT_DIR}/../libraries/az-acr-add-network-exception.sh"
 source "${SCRIPT_DIR}/../libraries/az-kv-add-network-exception.sh"
 
-MGMT_RG_NAME="rg-opentre-deploy"
+MGMT_RG_NAME="rg-opentre-mgmt"
 CORE_RG_NAME="rg-opentre-core"
 
 

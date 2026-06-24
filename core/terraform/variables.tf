@@ -56,3 +56,6 @@ variable "api_client_secret" {
   type      = string
   sensitive = true
 }
+variable "app_gateway_sku" {
+  type = string
+}
