@@ -10,13 +10,13 @@ variable "azure_subscription_id" {
 variable "azure_location" {
   type = string
 }
-variable "deploy_resource_group_name" {
+variable "mgmt_resource_group_name" {
   type = string
 }
-variable "deploy_storage_account_name" {
+variable "mgmt_storage_account_name" {
   type = string
 }
-variable "deploy_tfstate_container_name" {
+variable "mgmt_tfstate_container_name" {
   type = string
 }
 variable "acr_name" {

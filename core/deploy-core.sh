@@ -24,7 +24,7 @@ main() {
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
 
   log::h1 "Add storage account network exception"
-  sa::add_network_exception "$DEPLOY_STORAGE_ACCOUNT_NAME"
+  sa::add_network_exception "$MGMT_STORAGE_ACCOUNT_NAME"
 
   cd "${TOFU_DIR}"
 
@@ -33,9 +33,9 @@ main() {
     AZURE_TENANT_ID \
     AZURE_SUBSCRIPTION_ID \
     AZURE_LOCATION \
-    DEPLOY_RESOURCE_GROUP_NAME \
-    DEPLOY_STORAGE_ACCOUNT_NAME \
-    DEPLOY_TFSTATE_CONTAINER_NAME \
+    MGMT_RESOURCE_GROUP_NAME \
+    MGMT_STORAGE_ACCOUNT_NAME \
+    MGMT_TFSTATE_CONTAINER_NAME \
     ACR_NAME \
     TRE_ADDRESS_SPACE \
     CORE_ADDRESS_SPACE \

@@ -116,9 +116,9 @@ module "mgmt" {
   source                       = "./mgmt"
   opentreid                    = var.opentreid
   location                     = var.azure_location
-  resource_group_name          = var.deploy_resource_group_name
-  deploy_storage_account_id    = data.azurerm_storage_account.mgmt_storage.id
-  deploy_resource_group_name   = var.deploy_resource_group_name
+  resource_group_name          = var.mgmt_resource_group_name
+  mgmt_storage_account_id      = data.azurerm_storage_account.mgmt_storage.id
+  mgmt_resource_group_name     = var.mgmt_resource_group_name
   acr_name                     = data.azurerm_container_registry.mgmt_acr.name
   acr_id                       = data.azurerm_container_registry.mgmt_acr.id
   resource_processor_subnet_id = module.network.resource_processor_subnet_id

@@ -1,5 +1,5 @@
-resource "azurerm_resource_group" "deploy" {
-  name     = var.deploy_resource_group_name
+resource "azurerm_resource_group" "mgmt" {
+  name     = var.mgmt_resource_group_name
   location = var.azure_location
 
   tags = {
@@ -9,9 +9,9 @@ resource "azurerm_resource_group" "deploy" {
 }
 
 resource "azurerm_storage_account" "tfstate" {
-  name                              = var.deploy_storage_account_name
-  resource_group_name               = azurerm_resource_group.deploy.name
-  location                          = azurerm_resource_group.deploy.location
+  name                              = var.mgmt_storage_account_name
+  resource_group_name               = azurerm_resource_group.mgmt.name
+  location                          = azurerm_resource_group.mgmt.location
   account_tier                      = "Standard"
   account_replication_type          = "LRS"
   cross_tenant_replication_enabled  = false
@@ -31,23 +31,18 @@ resource "azurerm_storage_account" "tfstate" {
   blob_properties {
     versioning_enabled = true
   }
-
-  tags = {
-    opentre_id = var.opentreid
-    managed_by = "opentofu"
-  }
 }
 
 resource "azurerm_storage_container" "tfstate" {
-  name                  = var.deploy_tfstate_container_name
+  name                  = var.mgmt_tfstate_container_name
   storage_account_id    = azurerm_storage_account.tfstate.id
   container_access_type = "private"
 }
 
 resource "azurerm_container_registry" "shared_acr" {
   name                          = var.acr_name
-  resource_group_name           = azurerm_resource_group.deploy.name
-  location                      = azurerm_resource_group.deploy.location
+  resource_group_name           = azurerm_resource_group.mgmt.name
+  location                      = azurerm_resource_group.mgmt.location
   sku                           = "Premium"
   admin_enabled                 = false
   anonymous_pull_enabled        = false
@@ -56,10 +51,5 @@ resource "azurerm_container_registry" "shared_acr" {
 
   network_rule_set {
     default_action = "Deny"
-  }
-
-  tags = {
-    opentre_id = var.opentreid
-    managed_by = "opentofu"
   }
 }

@@ -24,16 +24,16 @@ main() {
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
 
   log::h1 "Creating Azure resource group"
-  create_azure_resource_group "$DEPLOY_RESOURCE_GROUP_NAME"
+  create_azure_resource_group "$MGMT_RESOURCE_GROUP_NAME"
 
   log::h1 "Creating Azure storage account"
-  create_azure_storage_account "$DEPLOY_RESOURCE_GROUP_NAME" "$DEPLOY_STORAGE_ACCOUNT_NAME"
+  create_azure_storage_account "$MGMT_RESOURCE_GROUP_NAME" "$MGMT_STORAGE_ACCOUNT_NAME"
 
   log::h1 "Add storage account network exception"
-  sa::add_network_exception "$DEPLOY_STORAGE_ACCOUNT_NAME"
+  sa::add_network_exception "$MGMT_STORAGE_ACCOUNT_NAME"
 
   log::h1 "Creating Azure storage container"
-  create_azure_storage_container "$DEPLOY_STORAGE_ACCOUNT_NAME" "$DEPLOY_TFSTATE_CONTAINER_NAME"
+  create_azure_storage_container "$MGMT_STORAGE_ACCOUNT_NAME" "$MGMT_TFSTATE_CONTAINER_NAME"
 
   cd "${TOFU_DIR}"
 
@@ -41,16 +41,16 @@ main() {
     OPENTREID \
     AZURE_SUBSCRIPTION_ID \
     AZURE_LOCATION \
-    DEPLOY_RESOURCE_GROUP_NAME \
-    DEPLOY_STORAGE_ACCOUNT_NAME \
-    DEPLOY_TFSTATE_CONTAINER_NAME \
+    MGMT_RESOURCE_GROUP_NAME \
+    MGMT_STORAGE_ACCOUNT_NAME \
+    MGMT_TFSTATE_CONTAINER_NAME \
     ACR_NAME
 
   log::h1 "OpenTofu Init"
   tofu::run init
 
   log::h1 "OpenTofu Import"
-  import_resources "$AZURE_SUBSCRIPTION_ID" "$DEPLOY_RESOURCE_GROUP_NAME" "$DEPLOY_STORAGE_ACCOUNT_NAME" "$DEPLOY_TFSTATE_CONTAINER_NAME"
+  import_resources "$AZURE_SUBSCRIPTION_ID" "$MGMT_RESOURCE_GROUP_NAME" "$MGMT_STORAGE_ACCOUNT_NAME" "$MGMT_TFSTATE_CONTAINER_NAME"
 
   TS=$(date +"%s")
   local PLAN_FILE="${TS}-opentre-deploy.tfplan"
@@ -131,10 +131,10 @@ import_resources() {
   local STATE_LIST
   STATE_LIST=$(tofu::run state list)
 
-  if echo "$STATE_LIST" | grep --quiet "^azurerm_resource_group\.deploy$"; then
-    log::skip "azurerm_resource_group.deploy"
+  if echo "$STATE_LIST" | grep --quiet "^azurerm_resource_group\.mgmt$"; then
+    log::skip "azurerm_resource_group.mgmt"
   else
-    tofu::run import azurerm_resource_group.deploy \
+    tofu::run import azurerm_resource_group.mgmt \
       "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RG_NAME}"
   fi
 

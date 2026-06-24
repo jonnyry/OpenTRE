@@ -7,10 +7,10 @@ variable "location" {
 variable "resource_group_name" {
   type = string
 }
-variable "deploy_resource_group_name" {
+variable "mgmt_resource_group_name" {
   type = string
 }
-variable "deploy_storage_account_id" {
+variable "mgmt_storage_account_id" {
   type = string
 }
 variable "acr_name" {

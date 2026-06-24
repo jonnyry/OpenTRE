@@ -1,7 +1,7 @@
 resource "azurerm_private_endpoint" "mgmtblobpe" {
   name                = "pe-blob-sa${var.opentreid}mgmt"
   location            = var.location
-  resource_group_name = var.deploy_resource_group_name
+  resource_group_name = var.mgmt_resource_group_name
   subnet_id           = var.resource_processor_subnet_id
 
   private_dns_zone_group {
@@ -11,7 +11,7 @@ resource "azurerm_private_endpoint" "mgmtblobpe" {
 
   private_service_connection {
     name                           = "psc-mgmt-sa${var.opentreid}mgmt"
-    private_connection_resource_id = var.deploy_storage_account_id
+    private_connection_resource_id = var.mgmt_storage_account_id
     is_manual_connection           = false
     subresource_names              = ["Blob"]
   }

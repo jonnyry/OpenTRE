@@ -22,27 +22,27 @@ variable "azure_subscription_id" {
   }
 }
 
-variable "deploy_resource_group_name" {
+variable "mgmt_resource_group_name" {
   type = string
   validation {
-    condition     = length(var.deploy_resource_group_name) > 0
-    error_message = "deploy_resource_group_name must not be empty."
+    condition     = length(var.mgmt_resource_group_name) > 0
+    error_message = "mgmt_resource_group_name must not be empty."
   }
 }
 
-variable "deploy_storage_account_name" {
+variable "mgmt_storage_account_name" {
   type = string
   validation {
-    condition     = length(var.deploy_storage_account_name) > 0
-    error_message = "deploy_storage_account_name must not be empty."
+    condition     = length(var.mgmt_storage_account_name) > 0
+    error_message = "mgmt_storage_account_name must not be empty."
   }
 }
 
-variable "deploy_tfstate_container_name" {
+variable "mgmt_tfstate_container_name" {
   type = string
   validation {
-    condition     = length(var.deploy_tfstate_container_name) > 0
-    error_message = "deploy_tfstate_container_name must not be empty."
+    condition     = length(var.mgmt_tfstate_container_name) > 0
+    error_message = "mgmt_tfstate_container_name must not be empty."
   }
 }
 
