@@ -1,5 +1,6 @@
 locals {
   core_services_vnet_subnets = cidrsubnets(var.core_address_space, 4, 4, 4, 4, 2, 4, 4, 4, 4, 4, 4, 4, 4)
+
   # Addresses examples are based on /22 CIDR
   # .0
   firewall_subnet_address_space = local.core_services_vnet_subnets[0] # .0 - .63
@@ -21,6 +22,8 @@ locals {
   firewall_management_subnet_address_prefix = local.core_services_vnet_subnets[10] # .64 - .127
   # FREE = local.core_services_vnet_subnets[11] # .128 - .191
   # FREE = local.core_services_vnet_subnets[12] # .192 - .254
+
+  is_bastion_developer_sku = (var.bastion_sku == "Developer")
 
   private_dns_zones_shared_services = toset([
     "privatelink.cognitiveservices.azure.com",
