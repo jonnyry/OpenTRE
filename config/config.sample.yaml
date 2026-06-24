@@ -15,10 +15,11 @@ azure:
   azure_location: __REPLACE__
 
 deploy_mgmt:
-  mgmt_resource_group_name: __REPLACE__
-  mgmt_storage_account_name: __REPLACE__
-  mgmt_tfstate_container_name: tfstate
-  acr_name: __REPLACE__
+  mgmt_resource_group_name: __REPLACE__           # suggest rg-<opentreid>-mgmt
+  mgmt_storage_account_name: __REPLACE__          # suggest sa<opentreid>mgmt
+  mgmt_tfstate_container_name: tfstate            # suggest tfstate
+  acr_name: __REPLACE__                           # suggest acr<opentreid>
+  core_keyvault_name: __REPLACE__                 # suggest kv-<opentreid>-<location>
 
 opentre:
   tre_address_space: 10.0.0.0/12

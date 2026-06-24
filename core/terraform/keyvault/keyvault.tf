@@ -1,5 +1,5 @@
 resource "azurerm_key_vault" "kv" {
-  name                          = local.key_vault_name
+  name                          = var.core_key_vault_name
   tenant_id                     = var.tenant_id
   location                      = var.location
   resource_group_name           = var.resource_group_name

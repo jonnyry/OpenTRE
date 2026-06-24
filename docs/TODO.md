@@ -4,8 +4,7 @@
   - [X] Linting (some tweaks required)
   - [X] Configuration
   - [X] Management/deploy 
-    - [ ] Potential rename outstanding
-    - [ ] Auto injection of tfvars?
+    - [X] Potential rename outstanding
   - [X] Image builds
     - [ ] Allow individual image to be built seperately
     - [ ] Allow selection of images in GHA
@@ -22,6 +21,9 @@
   - [X] Rename terraform directories back to tofu
   - [X] Add terraform validate
   - [X] Fix stupid names of azure_sp vars in config
+  - [X] Rename /deploy /mgmt
+
+  - [ ] Auto injection of tfvars?
 
   - [ ] look into these three:
 
@@ -38,7 +40,6 @@
   - [ ] Create deploy-mgmt and core resource groups in config, and apply roles to these
   - [ ] Rebuild resource processor without Porter
   - [ ] Turn on Defender for Cloud
-  - [ ] Rename /deploy /mgmt
   - [ ] Consider switching log:: commands to stderr So that on GitHub actions stdout and stderr ordering doesn't mix up
   - [ ] Security linter Checkov
   - [ ] Security linter Bandit

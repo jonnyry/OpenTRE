@@ -74,6 +74,7 @@ module "keyvault" {
   location                   = var.azure_location
   tenant_id                  = var.azure_tenant_id
   resource_group_name        = azurerm_resource_group.core.name
+  core_key_vault_name        = var.core_key_vault_name
   log_analytics_workspace_id = module.azure-monitor.log_analytics_workspace_id
   shared_subnet_id           = module.network.shared_subnet_id
   vault_core_dns_zone_id     = module.network.vault_core_dns_zone_id

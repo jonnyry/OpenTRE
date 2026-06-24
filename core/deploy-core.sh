@@ -7,6 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOFU_DIR="${SCRIPT_DIR}/terraform"
 
 source "${SCRIPT_DIR}/../common/libraries/az.sh"
+source "${SCRIPT_DIR}/../common/libraries/az-kv-add-network-exception.sh"
 source "${SCRIPT_DIR}/../common/libraries/az-sa-add-network-exception.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
@@ -26,6 +27,9 @@ main() {
   log::h1 "Add storage account network exception"
   sa::add_network_exception "$MGMT_STORAGE_ACCOUNT_NAME"
 
+  log::h1 "Add key vault network exception"
+  kv::add_network_exception "$CORE_KEY_VAULT_NAME"
+
   cd "${TOFU_DIR}"
 
   tofu::set_vars \
@@ -37,6 +41,7 @@ main() {
     MGMT_STORAGE_ACCOUNT_NAME \
     MGMT_TFSTATE_CONTAINER_NAME \
     ACR_NAME \
+    CORE_KEY_VAULT_NAME \
     TRE_ADDRESS_SPACE \
     CORE_ADDRESS_SPACE \
     FIREWALL_SKU \

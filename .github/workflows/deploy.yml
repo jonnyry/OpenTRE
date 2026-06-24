@@ -119,6 +119,7 @@ jobs:
           MGMT_STORAGE_ACCOUNT_NAME=${{ secrets.MGMT_STORAGE_ACCOUNT_NAME }}
           MGMT_TFSTATE_CONTAINER_NAME=${{ secrets.MGMT_TFSTATE_CONTAINER_NAME }}
           ACR_NAME=${{ secrets.ACR_NAME }}
+          CORE_KEY_VAULT_NAME=${{ secrets.CORE_KEY_VAULT_NAME }}
           TRE_ADDRESS_SPACE=${{ secrets.TRE_ADDRESS_SPACE }}
           CORE_ADDRESS_SPACE=${{ secrets.CORE_ADDRESS_SPACE }}
           FIREWALL_SKU=${{ secrets.FIREWALL_SKU }}
