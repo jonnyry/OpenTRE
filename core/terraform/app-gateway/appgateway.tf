@@ -109,7 +109,7 @@ resource "azurerm_application_gateway" "agw" {
     # It also avoids incurring the Azure Management API calls to resource processor
     # when not needed (which can cause throttling)
     path                = "/api/ping"
-    timeout             = "30"
+    timeout             = "15"
     unhealthy_threshold = "3"
 
     match {
