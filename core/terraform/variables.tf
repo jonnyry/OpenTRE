@@ -31,7 +31,13 @@ variable "tre_address_space" {
 variable "core_address_space" {
   type = string
 }
+variable "app_gateway_sku" {
+  type = string
+}
 variable "firewall_sku" {
+  type = string
+}
+variable "resource_processor_vm_size" {
   type = string
 }
 variable "core_app_service_plan_sku" {
@@ -56,6 +62,6 @@ variable "api_client_secret" {
   type      = string
   sensitive = true
 }
-variable "app_gateway_sku" {
+variable "ui_client_id" {
   type = string
 }
