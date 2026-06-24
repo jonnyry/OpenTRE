@@ -136,8 +136,8 @@ properties:
         type: string
         description: App Gatewau SKU.  OpenTRE does not support SKU Basic
         enum:
-          - Standard_V2
-          - WAF_V2
+          - Standard_v2
+          - WAF_v2
       firewall_sku:
         type: string
         description: Azure Firewall SKU

@@ -21,8 +21,8 @@
   - [X] Rename terraform directories back to tofu
   - [X] Add terraform validate
   - [X] Fix stupid names of azure_sp vars in config
-  - [X] Rename /deploy /mgmt
-
+  - [ ] Rename /deploy /mgmt
+  - [ ] Add mgmt_resource_names and core_resource_names to config.yaml
   - [ ] See whether zones can be taken out of ignore lifecycle
   - [ ] Auto injection of tfvars?
   - [ ] Move keyvault to mgmt resource group?
