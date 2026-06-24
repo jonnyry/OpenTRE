@@ -177,7 +177,7 @@ properties:
         description: Client ID of the Azure service principal used by GitHub Actions for OIDC authentication
       api_client_id:
         type: ["string", "null"]
-        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+#        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
         description: Client ID of the Azure service principal used by the OpenTRE API
       api_client_secret:
         type: ["string", "null"]
