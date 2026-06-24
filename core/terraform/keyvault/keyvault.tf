@@ -9,7 +9,7 @@ resource "azurerm_key_vault" "kv" {
   public_network_access_enabled = true
 
   network_acls {
-    default_action = "Deny"
+    default_action = "Allow"    // this is updated by az-kv-add-network-exception.sh outside of TF
     bypass         = "AzureServices"
   }
 
@@ -17,7 +17,7 @@ resource "azurerm_key_vault" "kv" {
   #
   provisioner "local-exec" {
     when    = create
-    command = "az keyvault update --name ${azurerm_key_vault.kv.name} --public-network-access Enabled --default-action Deny --bypass AzureServices --output none"
+    command = "az keyvault update --name ${azurerm_key_vault.kv.name} --public-network-access Enabled --default-action Allow --bypass AzureServices --output none"
   }
 }
 
