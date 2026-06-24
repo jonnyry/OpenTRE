@@ -26,13 +26,21 @@
   - [ ] See whether zones can be taken out of ignore lifecycle
   - [ ] Auto injection of tfvars?
   - [ ] Move keyvault to mgmt resource group?
+  - [ ] Convert RP VM to use SSH key
+  - [ ] Look at identities
+    - [ ] ui_client_id
+    - [ ] api_client_id
+    - [ ] application_admin - what's this?
 
   - [ ] look into these three:
 
         enable_airlock_email_check                      = false
         logging_level                                   = "WARNING"
         user_management_enabled                         = false
-
+        rp_bundle_values                                 = {}
+        enable_airlock_malware_scanning                  = var.enable_airlock_malware_scanning
+        auto_grant_workspace_consent                     = true
+        
   - [ ] sort out api client id & secret
     - [ ] either go to managed identity (passwordless)
     - [ ] or use ephemeral resources to keep the credentials out of state
