@@ -24,7 +24,8 @@
   - [X] Rename /deploy /mgmt
 
   - [ ] Auto injection of tfvars?
-
+  - [ ] Move keyvault to mgmt resource group?
+  
   - [ ] look into these three:
 
         enable_airlock_email_check                      = false
