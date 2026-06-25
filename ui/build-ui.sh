@@ -11,6 +11,7 @@ source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/npm.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 
+STATIC_WEB_STORAGE_ACOUNT_NAME=sawebopentre
 
 main() {
 
@@ -28,6 +29,33 @@ main() {
   cd "${SCRIPT_DIR}/app"
 
   log::h1 "Creating UI config"
+  create_ui_config
+
+  log::h1 "Install UI packages"
+  npm::run install
+
+  log::h1 "Build UI"
+  npm::run run build
+
+  log::h1 "Upload UI to static web storage account '$STATIC_WEB_STORAGE_ACOUNT_NAME'"
+
+  local STATIC_WEB_STORAGE_ACOUNT_NAME="saweb${OPENTREID}"
+  local CONTENT_DIR="${SCRIPT_DIR}/app/dist"
+
+  # shellcheck disable=SC2016
+  az storage blob upload-batch \
+      --account-name "${STATIC_WEB_STORAGE_ACOUNT_NAME}" \
+      --auth-mode login \
+      --destination '$web' \
+      --source "${CONTENT_DIR}" \
+      --no-progress \
+      --only-show-errors \
+      --overwrite
+
+  log::h1 "Done"
+}
+
+function create_ui_config() {
 
   local UI_VERSION
   UI_VERSION=$(jq -r '.version' package.json)
@@ -47,27 +75,6 @@ main() {
   --arg uiFooterText "${UI_FOOTER_TEXT:-}" \
   '. + $ARGS.named' ./src/config.source.json > ./src/config.json
 
-  log::h1 "Install UI packages"
-  npm::run install
-
-  log::h1 "Build UI"
-  npm::run run build
-
-  log::h1 "Upload UI to static web storage account '$STATIC_WEB_STORAGE_ACOUNT_NAME'"
-
-  local CONTENT_DIR="${SCRIPT_DIR}/app/dist"
-
-  # shellcheck disable=SC2016
-  az storage blob upload-batch \
-      --account-name "${STATIC_WEB_STORAGE_ACOUNT_NAME}" \
-      --auth-mode login \
-      --destination '$web' \
-      --source "${CONTENT_DIR}" \
-      --no-progress \
-      --only-show-errors \
-      --overwrite
-
-  log::h1 "Done"
 }
 
 main

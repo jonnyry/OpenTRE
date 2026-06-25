@@ -21,6 +21,7 @@
   - [X] Rename terraform directories back to tofu
   - [X] Add terraform validate
   - [X] Fix stupid names of azure_sp vars in config
+  - [ ] Put web storage account name into config.yaml so it can be read by ui build
   - [ ] Rename /deploy /mgmt
   - [ ] Add mgmt_resource_names and core_resource_names to config.yaml
   - [ ] See whether zones can be taken out of ignore lifecycle
