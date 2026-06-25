@@ -31,6 +31,7 @@ RUN apt-get update \
 
 ARG DOCKER_REPO=bookworm
 ARG AZ_REPO=bookworm
+ARG NODE_REPO=node_24.x
 
 # Azure CLI
 RUN mkdir -p /etc/apt/keyrings \
@@ -55,6 +56,12 @@ RUN mkdir -p /etc/apt/keyrings \
         | tee /etc/apt/sources.list.d/opentofu.list > /dev/null \
     && chmod a+r /etc/apt/sources.list.d/opentofu.list
 
+# Node
+RUN mkdir -p /etc/apt/keyrings \
+    && curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg \
+    && chmod a+r /etc/apt/keyrings/nodesource.gpg \
+    && echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/${NODE_REPO} nodistro main" > /etc/apt/sources.list.d/nodesource.list
+
 # ------------------------------------------------------------------------------
 # Install APT packages
 # ------------------------------------------------------------------------------
@@ -64,6 +71,7 @@ ARG OPENTOFU_VER=1.12.2
 ARG DOCKER_CE_CLI_VER="5:29.5.2-1~debian.12~bookworm"
 ARG DOCKER_BUILDX_PLUGIN_VER="0.34.0-1~debian.12~bookworm"
 ARG DOCKER_COMPOSE_PLUGIN_VER="5.1.4-1~debian.12~bookworm"
+ARG NODE_VER="24.18.0-1nodesource1"
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -72,6 +80,7 @@ RUN apt-get update \
         docker-ce-cli=${DOCKER_CE_CLI_VER} \
         docker-buildx-plugin=${DOCKER_BUILDX_PLUGIN_VER} \
         docker-compose-plugin=${DOCKER_COMPOSE_PLUGIN_VER} \
+        nodejs=${NODE_VER} \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 

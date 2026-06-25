@@ -8,7 +8,7 @@
   - [X] Image builds
     - [ ] Allow individual image to be built seperately
     - [ ] Allow selection of images in GHA
-  - [ ] Core deploy
+  - [X] Core deploy
   - [ ] UI build
   - [ ] Resource processor rewrite for Porter removal
   - [ ] Cosmos replacement
