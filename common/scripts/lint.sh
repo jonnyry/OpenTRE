@@ -24,16 +24,16 @@ log::h1 "--- hadolint ---"
 find . -name 'Dockerfile*' -print0 | xargs -0 hadolint
 log::bold "[PASS]"
 
-log::h1 "--- tofu-fmt ---"
-tofu fmt -check -diff -recursive
-log::bold "[PASS]"
-
 log::h1 "--- tofu-validate ---"
 "${SCRIPT_DIR}/tofu-validate.sh"
 log::bold "[PASS]"
 
 log::h1 "--- tflint ---"
 tflint --recursive --config "$(pwd)/.github/linters/.tflint.hcl"
+log::bold "[PASS]"
+
+log::h1 "--- tofu-fmt ---"
+tofu fmt -check -diff -recursive
 log::bold "[PASS]"
 
 log::h1 "--- eslint ---"
