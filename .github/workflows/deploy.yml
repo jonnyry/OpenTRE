@@ -120,6 +120,7 @@ jobs:
           MGMT_TFSTATE_CONTAINER_NAME=${{ secrets.MGMT_TFSTATE_CONTAINER_NAME }}
           ACR_NAME=${{ secrets.ACR_NAME }}
           CORE_KEYVAULT_NAME=${{ secrets.CORE_KEYVAULT_NAME }}
+          WEB_STORAGE_ACCOUNT_NAME=${{ secrets.WEB_STORAGE_ACCOUNT_NAME }}
           TRE_ADDRESS_SPACE=${{ secrets.TRE_ADDRESS_SPACE }}
           CORE_ADDRESS_SPACE=${{ secrets.CORE_ADDRESS_SPACE }}
           APP_GATEWAY_SKU=${{ secrets.APP_GATEWAY_SKU }}
@@ -156,3 +157,7 @@ jobs:
 
       - name: Deploy core
         run: ./core/deploy-core.sh
+      
+      - name: Build UI
+        run: ./ui/build-ui.sh
+
