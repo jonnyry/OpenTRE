@@ -85,6 +85,7 @@ properties:
       - mgmt_tfstate_container_name
       - acr_name
       - core_keyvault_name
+      - web_storage_account_name
     additionalProperties: false
     properties:
       mgmt_resource_group_name:
@@ -109,6 +110,10 @@ properties:
         type: string
         description: Key Vault used for deployment secrets. Must be 3–24 alphanumeric and hyphen characters. Suggest kv-<opentreid>-<location>
         pattern: "^[a-zA-Z][a-zA-Z0-9-]{1,22}[a-zA-Z0-9]$"
+      web_storage_account_name:
+        type: string
+        description: Storage account used for serving the UI. Must be 3–24 lowercase alphanumeric characters. Suggest saweb<opentreid>
+        pattern: "^[a-z0-9]{3,24}$"
 
   opentre:
     type: object

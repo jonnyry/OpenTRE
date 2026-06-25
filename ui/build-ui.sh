@@ -11,8 +11,6 @@ source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/npm.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 
-STATIC_WEB_STORAGE_ACOUNT_NAME=sawebopentre
-
 main() {
 
   log::banner "ui/build-ui.sh"
@@ -24,7 +22,7 @@ main() {
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
 
   log::h1 "Add storage account network exception"
-  sa::add_network_exception "$STATIC_WEB_STORAGE_ACOUNT_NAME"
+  sa::add_network_exception "$WEB_STORAGE_ACCOUNT_NAME"
 
   cd "${SCRIPT_DIR}/app"
 
@@ -37,14 +35,13 @@ main() {
   log::h1 "Build UI"
   npm::run run build
 
-  log::h1 "Upload UI to static web storage account '$STATIC_WEB_STORAGE_ACOUNT_NAME'"
+  log::h1 "Upload UI to static web storage account '$WEB_STORAGE_ACCOUNT_NAME'"
 
-  local STATIC_WEB_STORAGE_ACOUNT_NAME="saweb${OPENTREID}"
   local CONTENT_DIR="${SCRIPT_DIR}/app/dist"
 
   # shellcheck disable=SC2016
   az storage blob upload-batch \
-      --account-name "${STATIC_WEB_STORAGE_ACOUNT_NAME}" \
+      --account-name "${WEB_STORAGE_ACCOUNT_NAME}" \
       --auth-mode login \
       --destination '$web' \
       --source "${CONTENT_DIR}" \

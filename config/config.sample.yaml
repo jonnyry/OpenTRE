@@ -20,6 +20,7 @@ deploy_mgmt:
   mgmt_tfstate_container_name: tfstate            # suggest tfstate
   acr_name: __REPLACE__                           # suggest acr<opentreid>
   core_keyvault_name: __REPLACE__                 # suggest kv-<opentreid>-<location>
+  web_storage_acount_name: __REPLACE__            # suggest saweb<opentre>
 
 opentre:
   tre_address_space: 10.0.0.0/12
