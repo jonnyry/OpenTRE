@@ -10,7 +10,7 @@ resource "azurerm_storage_account" "staticweb" {
   cross_tenant_replication_enabled  = false
   shared_access_key_enabled         = false
   local_user_enabled                = false
-  public_network_access_enabled     = false
+  public_network_access_enabled     = true
   infrastructure_encryption_enabled = true
 
   network_rules {
