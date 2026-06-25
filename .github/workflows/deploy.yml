@@ -157,7 +157,6 @@ jobs:
 
       - name: Deploy core
         run: ./core/deploy-core.sh
-      
+
       - name: Build UI
         run: ./ui/build-ui.sh
-
