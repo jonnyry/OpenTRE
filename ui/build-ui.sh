@@ -6,6 +6,7 @@ set -o nounset
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 source "${SCRIPT_DIR}/../common/libraries/az.sh"
+source "${SCRIPT_DIR}/../common/libraries/az-sa-add-network-exception.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/npm.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
@@ -21,13 +22,18 @@ main() {
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
 
+  log::h1 "Add storage account network exception"
+  sa::add_network_exception "$STATIC_WEB_STORAGE_ACOUNT_NAME"
+
   cd "${SCRIPT_DIR}/app"
 
   log::h1 "Creating UI config"
 
+  local UI_VERSION
   UI_VERSION=$(jq -r '.version' package.json)
-  ACTIVE_DIRECTORY_URI="https://login.microsoftonline.com"
-  TRE_URL="/api"
+
+  local ACTIVE_DIRECTORY_URI="https://login.microsoftonline.com"
+  local TRE_URL="/api"
 
   jq --arg rootClientId "${UI_CLIENT_ID}" \
   --arg rootTenantId "${AZURE_TENANT_ID}" \
@@ -47,10 +53,21 @@ main() {
   log::h1 "Build UI"
   npm::run run build
 
-  # popd
+  log::h1 "Upload UI to static web storage account '$STATIC_WEB_STORAGE_ACOUNT_NAME'"
 
-  # CONTENT_DIR="$DIR/../../ui/app/dist" "$DIR/upload_static_web.sh"
+  local CONTENT_DIR="${SCRIPT_DIR}/app/dist"
+
+  # shellcheck disable=SC2016
+  az storage blob upload-batch \
+      --account-name "${STATIC_WEB_STORAGE_ACOUNT_NAME}" \
+      --auth-mode login \
+      --destination '$web' \
+      --source "${CONTENT_DIR}" \
+      --no-progress \
+      --only-show-errors \
+      --overwrite
+
+  log::h1 "Done"
 }
-
 
 main

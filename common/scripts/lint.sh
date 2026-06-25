@@ -37,7 +37,7 @@ tflint --recursive --config "$(pwd)/.github/linters/.tflint.hcl"
 log::bold "[PASS]"
 
 log::h1 "--- eslint ---"
-(cd ui/app && npm ci && npm run lint)
+(cd ui/app && [ -d node_modules ] || npm ci && npm run lint)
 log::bold "[PASS]"
 
 log::h1 "--- shell executable bit ---"
