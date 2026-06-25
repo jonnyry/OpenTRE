@@ -1,4 +1,4 @@
-.PHONY: help config deploy-mgmt deploy-core build-services build-templates lint destroy-all
+.PHONY: help config deploy-mgmt deploy-core build-services build-templates build-ui lint destroy-all
 
 ## Show this help
 help:
@@ -23,6 +23,10 @@ build-services:
 ## Build templates
 build-templates:
 	@./templates/build-templates.sh
+
+## Build templates
+build-ui:
+	@./ui/build-ui.sh
 
 ## Lint
 lint:

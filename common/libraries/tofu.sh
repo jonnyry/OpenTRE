@@ -6,10 +6,10 @@ source "$(tofu::get_script_dir)/log.sh"
 
 tofu::set_vars() {
   log::h2 "Injecting OpenTofu variables"
-  for var_name in "$@"; do
-    local tf_var="TF_VAR_${var_name,,}"
-    export "${tf_var}=${!var_name}"
-    log::prop "  ${tf_var}=${!var_name}"
+  for VAR_NAME in "$@"; do
+    local TF_VAR="TF_VAR_${VAR_NAME,,}"
+    export "${TF_VAR}=${!VAR_NAME}"
+    log::prop "  ${TF_VAR}=${!VAR_NAME}"
   done
 }
 

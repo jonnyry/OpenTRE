@@ -7,6 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 source "${SCRIPT_DIR}/../common/libraries/az.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
+source "${SCRIPT_DIR}/../common/libraries/npm.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 
 
@@ -20,7 +21,7 @@ main() {
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
 
-  cd app
+  cd "${SCRIPT_DIR}/app"
 
   log::h1 "Creating UI config"
 
@@ -41,10 +42,10 @@ main() {
   '. + $ARGS.named' ./src/config.source.json > ./src/config.json
 
   log::h1 "Install UI packages"
-  npm install
+  npm::run install
 
   log::h1 "Build UI"
-  npm run build
+  npm::run run build
 
   # popd
 
