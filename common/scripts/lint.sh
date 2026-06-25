@@ -36,10 +36,14 @@ log::h1 "--- tflint ---"
 tflint --recursive --config "$(pwd)/.github/linters/.tflint.hcl"
 log::bold "[PASS]"
 
+log::h1 "--- eslint ---"
+(cd ui/app && npm ci && npm run lint)
+log::bold "[PASS]"
+
 log::h1 "--- shell executable bit ---"
 "${SCRIPT_DIR}/lint-shell-exec-bit.sh"
 log::bold "[PASS]"
 
 log::h1 "--- yamllint ---"
-yamllint -d '{extends: default, rules: {line-length: {max: 150}}}' .
+yamllint -d '{extends: default, ignore: "node_modules/", rules: {line-length: {max: 150}}}' .
 log::bold "[PASS]"
