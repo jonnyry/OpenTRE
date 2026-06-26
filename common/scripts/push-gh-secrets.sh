@@ -1,4 +1,8 @@
-#!/usr/bin/env bash
+#!/bin/bash
+set -o errexit
+set -o pipefail
+set -o nounset
+
 #
 # push-gh-secrets.sh
 #
@@ -28,7 +32,6 @@
 #   AZ_SUBSCRIPTION=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 #   ...
 
-set -euo pipefail
 
 # ---------------------------------------------------------------------------
 # Args

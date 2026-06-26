@@ -11,7 +11,7 @@ source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 
 CONFIG="$SCRIPT_DIR/config.yaml"
 GH_CLIENT_ID=""
-SCHEMA="$SCRIPT_DIR/libraries/schema.yaml"
+SCHEMA="$SCRIPT_DIR/schema/schema.yaml"
 MANIFEST="$SCRIPT_DIR/$(manifest::get_manifest_filename)"
 CONFIG_TOOL="python3 $SCRIPT_DIR/schema/config_tool.py"
 
