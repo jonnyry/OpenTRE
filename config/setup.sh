@@ -13,7 +13,7 @@ CONFIG="$SCRIPT_DIR/config.yaml"
 GH_CLIENT_ID=""
 SCHEMA="$SCRIPT_DIR/libraries/schema.yaml"
 MANIFEST="$SCRIPT_DIR/$(manifest::get_manifest_filename)"
-CONFIG_TOOL="python3 $SCRIPT_DIR/libraries/config_tool.py"
+CONFIG_TOOL="python3 $SCRIPT_DIR/schema/config_tool.py"
 
 # ── Main ─────────────────────────────────────────────────────────────────────
 
@@ -113,7 +113,7 @@ set_value_in_config() {
 }
 
 push_secrets() {
-  local push_cmd="$SCRIPT_DIR/libraries/push-gh-secrets.sh push --manifest $MANIFEST --repo ${GITHUB_OWNER}/${GITHUB_REPO} --env ${GITHUB_ENV}"
+  local push_cmd="$SCRIPT_DIR/../common/scripts/push-gh-secrets.sh push --manifest $MANIFEST --repo ${GITHUB_OWNER}/${GITHUB_REPO} --env ${GITHUB_ENV}"
 
   log::h1 "Push secrets to GitHub?"
   echo ""

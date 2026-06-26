@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 """
-libraries/config_tool.py
+config_tool.py
 
 Manages the bootstrap configuration lifecycle.
 
@@ -13,11 +13,11 @@ Commands:
     validate-manifest  Rehydrate and validate manifest.generated.env in one step (used in CI)
 
 Usage:
-    python libraries/config_tool.py validate --config <path> --schema <path>
-    python libraries/config_tool.py set --config <path> --key <dotted.key> --value <value>
-    python libraries/config_tool.py to-manifest --config <path> --output <path>
-    python libraries/config_tool.py from-manifest --manifest <path> --schema <path> --output <path>
-    python libraries/config_tool.py validate-manifest --manifest <path> --schema <path>
+    python config_tool.py validate --config <path> --schema <path>
+    python config_tool.py set --config <path> --key <dotted.key> --value <value>
+    python config_tool.py to-manifest --config <path> --output <path>
+    python config_tool.py from-manifest --manifest <path> --schema <path> --output <path>
+    python config_tool.py validate-manifest --manifest <path> --schema <path>
 """
 
 import argparse

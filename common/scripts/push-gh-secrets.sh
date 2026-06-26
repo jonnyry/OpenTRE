@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# libraries/push-gh-secrets.sh
+# push-gh-secrets.sh
 #
 # Pushes or clears GitHub Actions environment variables and secrets.
 # Reads sections from manifest.generated.env — no key names are hardcoded here.
