@@ -1,5 +1,5 @@
 resource "azurerm_storage_account" "staticweb" {
-  name                              = local.staticweb_storage_name
+  name                              = var.web_storage_account_name
   resource_group_name               = var.resource_group_name
   location                          = var.location
   account_kind                      = "StorageV2"
@@ -26,7 +26,7 @@ resource "azurerm_storage_account_static_website" "staticweb_site" {
 }
 
 resource "azurerm_private_endpoint" "webpe" {
-  name                = "pe-web-${local.staticweb_storage_name}"
+  name                = "pe-web-${var.web_storage_account_name}"
   location            = var.location
   resource_group_name = var.resource_group_name
   subnet_id           = var.shared_subnet_id
@@ -37,7 +37,7 @@ resource "azurerm_private_endpoint" "webpe" {
   }
 
   private_service_connection {
-    name                           = "psc-web-${local.staticweb_storage_name}"
+    name                           = "psc-web-${var.web_storage_account_name}"
     private_connection_resource_id = azurerm_storage_account.staticweb.id
     is_manual_connection           = false
     subresource_names              = ["web"]

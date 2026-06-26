@@ -258,5 +258,6 @@ module "app-gateway" {
   static_web_dns_zone_id     = module.network.static_web_dns_zone_id
   api_fqdn                   = module.api-webapp.api_fqdn
   key_vault_id               = module.keyvault.key_vault_id
+  web_storage_account_name   = var.web_storage_account_name
   log_analytics_workspace_id = module.azure-monitor.log_analytics_workspace_id
 }

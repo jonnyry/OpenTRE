@@ -9,7 +9,7 @@
     - [ ] Allow individual image to be built seperately
     - [ ] Allow selection of images in GHA
   - [X] Core deploy
-  - [ ] UI build
+  - [X] UI build
   - [ ] Resource processor rewrite for Porter removal
   - [ ] Cosmos replacement
   - [ ] Airlock rewrite for Service Bus -> Queues change
@@ -21,9 +21,10 @@
   - [X] Rename terraform directories back to tofu
   - [X] Add terraform validate
   - [X] Fix stupid names of azure_sp vars in config
-  - [ ] Put web storage account name into config.yaml so it can be read by ui build
+  - [X] Put web storage account name into config.yaml so it can be read by ui build
+  - [X] Add mgmt_resource_names and core_resource_names to config.yaml
+
   - [ ] Rename /deploy /mgmt
-  - [ ] Add mgmt_resource_names and core_resource_names to config.yaml
   - [ ] See whether zones can be taken out of ignore lifecycle
   - [ ] Auto injection of tfvars?
   - [ ] Move keyvault to mgmt resource group?

@@ -25,6 +25,9 @@ variable "acr_name" {
 variable "core_keyvault_name" {
   type = string
 }
+variable "web_storage_account_name" {
+  type = string
+}
 variable "tre_address_space" {
   type = string
 }

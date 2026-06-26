@@ -22,6 +22,9 @@ variable "static_web_dns_zone_id" {
 variable "api_fqdn" {
   type = string
 }
+variable "web_storage_account_name" {
+  type = string
+}
 variable "key_vault_id" {
   type = string
 }

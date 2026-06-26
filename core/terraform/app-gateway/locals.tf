@@ -1,8 +1,4 @@
-# tflint-ignore-file
-
 locals {
-  staticweb_storage_name = lower(replace("saweb${var.opentreid}", "-", ""))
-
   staticweb_backend_pool_name = "beap-staticweb"
   api_backend_pool_name       = "beap-api"
   app_path_map_name           = "upm-application"
