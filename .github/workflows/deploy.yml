@@ -141,7 +141,7 @@ jobs:
         run: |
           python3 config/schema/config_tool.py validate-manifest \
             --manifest config/manifest.generated.env \
-            --schema   config/libraries/schema.yaml
+            --schema   config/schema/schema.yaml
 
       - name: Deploy management
         if: ${{ inputs.deploy_mgmt }}
