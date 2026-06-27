@@ -227,6 +227,11 @@ set_var() {
   local KEY=$1
   local VALUE=$2
 
+  if [[ -z "$VALUE" ]]; then
+    echo "  $KEY (skipped — empty)"
+    return
+  fi
+
   echo "  $KEY"
   gh variable set "$KEY" --body "$VALUE" --env "$ENV" --repo "$REPO"
 }
@@ -234,6 +239,11 @@ set_var() {
 set_secret() {
   local KEY=$1
   local VALUE=$2
+
+  if [[ -z "$VALUE" ]]; then
+    echo "  $KEY (skipped — empty)"
+    return
+  fi
 
   echo "  $KEY"
   gh secret set "$KEY" --body "$VALUE" --env "$ENV" --repo "$REPO"

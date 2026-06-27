@@ -1,0 +1,31 @@
+{
+  "displayName": "${uxAppName}",
+  "signInAudience": "AzureADMyOrg",
+  "requiredResourceAccess": [
+    {
+        "resourceAppId": "${msGraphAppId}",
+        "resourceAccess": [
+            {
+                "id": "${scope_email}",
+                "type": "Scope"
+            },
+            {
+                "id": "${scope_offline_access}",
+                "type": "Scope"
+            }
+        ]
+    },
+    {
+        "resourceAppId": "${appId}",
+        "resourceAccess": [
+            {
+                "id": "${userImpersonationScopeId}",
+                "type": "Scope"
+            }
+        ]
+    }
+  ],
+  "spa": {
+      "redirectUris": []
+  }
+}

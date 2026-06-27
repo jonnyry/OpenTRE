@@ -5,15 +5,20 @@ set -o nounset
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/az.sh"
+source "${SCRIPT_DIR}/../common/libraries/bash.sh"
+source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 
 CONFIG="$SCRIPT_DIR/config.yaml"
-GH_CLIENT_ID=""
 SCHEMA="$SCRIPT_DIR/schema/schema.yaml"
 MANIFEST="$SCRIPT_DIR/$(manifest::get_manifest_filename)"
 CONFIG_TOOL="python3 $SCRIPT_DIR/schema/config_tool.py"
+
+GH_CLIENT_ID=""
+API_CLIENT_ID=""
+API_CLIENT_SECRET=""
+UI_CLIENT_ID=""
 
 # ── Main ─────────────────────────────────────────────────────────────────────
 
@@ -29,21 +34,21 @@ main() {
   log::h1 "Loading manifest"
   manifest::load_manifest
 
+  log::h1 "Checking az cli is logged in"
+  az::check_subscription "$AZURE_SUBSCRIPTION_ID"
+
+  log::h1 "Setting up Entra authentication"
+  setup_entra_authentication
+
   log::h1 "Azure service principal (OIDC) for GitHub"
 
-  local GITHUB_IN_USE=false
-
   if log::user_confirm "Set up GitHub service principal for CI/CD? (No if deploying locally only)"; then
-  
-    GITHUB_IN_USE=true
-    log::h1 "Checking az cli is logged in"
-    az::check_subscription "$AZURE_SUBSCRIPTION_ID"
 
     log::h1 "Creating Azure service principal (OIDC) for GitHub"
-    create_service_principal
+    create_github_service_principal
 
     log::h1 "Assigning Azure roles to service principal"
-    assign_roles
+    assign_roles_to_gh_service_principal
   else
     log::body "Skipped GitHub service principal setup."
   fi
@@ -51,9 +56,7 @@ main() {
   log::h1 "Re-generating manifest"
   generate_manifest
 
-  if [[ $GITHUB_IN_USE == "true" ]]; then
-    push_secrets
-  fi
+  push_secrets
 
   log::h1 "Done"
 }
@@ -68,26 +71,82 @@ generate_manifest() {
   $CONFIG_TOOL to-manifest --config "$CONFIG" --output "$MANIFEST"
 }
 
-create_service_principal() {
+setup_entra_authentication() {
+  if [[ -n "$API_CLIENT_ID" && -n "$API_CLIENT_SECRET" && -n "$UI_CLIENT_ID"
+        && -n "$APPLICATION_ADMIN_CLIENT_ID" && -n "$APPLICATION_ADMIN_CLIENT_SECRET" ]]; then
+    if ! log::user_confirm "Entra identities are already populated in config.yaml, re-run again?"; then
+      log::body "Skipped Entra authentication setup."
+      return
+    fi
+  fi
+
+  local RESET_PASSWORD="false"
+  [[ -z "$API_CLIENT_SECRET" || -z "$APPLICATION_ADMIN_CLIENT_SECRET" ]] && RESET_PASSWORD="true"
+
+  if [[ -n "$API_CLIENT_SECRET" && -n "$APPLICATION_ADMIN_CLIENT_SECRET" ]]; then
+    if log::user_confirm "Would you like to reset the service principal secrets?"; then
+      RESET_PASSWORD="true"
+    fi
+  fi
+
+  log::h1 "Creating API and UI Applications"
+  create_api_and_ui_apps
+
+  log::h1 "Creating Application Administrator"
+  create_app_admin
+}
+
+function create_app_admin() {
+
   local SP_OUTPUT
-  SP_OUTPUT=$("$SCRIPT_DIR"/../common/scripts/azure-create-sp-for-github.sh \
+  SP_OUTPUT=$("$SCRIPT_DIR"/../common/scripts/entra/entra-create-application-admin.sh \
+      --name "${OPENTREID}" \
+      --admin-consent \
+      --reset-password "$RESET_PASSWORD" \
+      --auto-workspace-group-creation "${AUTO_WORKSPACE_GROUP_CREATION}" \
+      --auto-grant-workspace-consent "${AUTO_GRANT_WORKSPACE_CONSENT}")
+
+  APPLICATION_ADMIN_CLIENT_ID=$(bash::parse_output "APPLICATION_ADMIN_CLIENT_ID" "$SP_OUTPUT" true)
+  APPLICATION_ADMIN_CLIENT_SECRET=$(bash::parse_output "APPLICATION_ADMIN_CLIENT_SECRET" "$SP_OUTPUT" "$RESET_PASSWORD")
+
+  log::h1 "Writing values back to ${CONFIG}"
+  set_value_in_config "$CONFIG" "auto_generated.application_admin_client_id" "$APPLICATION_ADMIN_CLIENT_ID"
+  [[ -z "$APPLICATION_ADMIN_CLIENT_SECRET" ]] || set_value_in_config "$CONFIG" "auto_generated.application_admin_client_secret" "$APPLICATION_ADMIN_CLIENT_SECRET"
+}
+
+create_api_and_ui_apps() {
+  local SP_OUTPUT
+  SP_OUTPUT=$("$SCRIPT_DIR"/../common/scripts/entra/entra-create-api-and-ux-apps.sh \
+      --name "${OPENTREID}" \
+      --tre-url "https://${OPENTREID}.${AZURE_LOCATION}.cloudapp.azure.com" \
+      --admin-consent \
+      --reset-password "$RESET_PASSWORD")
+
+  API_CLIENT_ID=$(bash::parse_output "API_CLIENT_ID" "$SP_OUTPUT" true)
+  API_CLIENT_SECRET=$(bash::parse_output "API_CLIENT_SECRET" "$SP_OUTPUT" "$RESET_PASSWORD")
+  UI_CLIENT_ID=$(bash::parse_output "UI_CLIENT_ID" "$SP_OUTPUT" true)
+
+  log::h1 "Writing values back to ${CONFIG}"
+  set_value_in_config "$CONFIG" "auto_generated.api_client_id" "$API_CLIENT_ID"
+  [[ -z "$API_CLIENT_SECRET" ]] || set_value_in_config "$CONFIG" "auto_generated.api_client_secret" "$API_CLIENT_SECRET"
+  set_value_in_config "$CONFIG" "auto_generated.ui_client_id" "$UI_CLIENT_ID"
+}
+
+create_github_service_principal() {
+  local SP_OUTPUT
+  SP_OUTPUT=$("$SCRIPT_DIR"/../common/scripts/entra/entra-create-sp-for-github.sh \
       --name "sp-${OPENTREID}-github-${GITHUB_ENV}" \
       --repo "$GITHUB_OWNER/$GITHUB_REPO" \
       --environment "$GITHUB_ENV" \
       --subscription "$AZURE_SUBSCRIPTION_ID")
 
-  GH_CLIENT_ID=$(echo "$SP_OUTPUT" | grep '^CLIENT_ID=' | cut -d'=' -f2-)
-
-  if [[ -z "$GH_CLIENT_ID" ]]; then
-    echo "Could not retrieve CLIENT_ID from service principal output" >&2
-    exit 1
-  fi
+  GH_CLIENT_ID=$(bash::parse_output "GH_CLIENT_ID" "$SP_OUTPUT" true)
 
   log::h1 "Writing values back to ${CONFIG}"
   set_value_in_config "$CONFIG" "auto_generated.gh_client_id" "$GH_CLIENT_ID"
 }
 
-assign_roles() {
+assign_roles_to_gh_service_principal() {
   "$SCRIPT_DIR"/../common/scripts/azure-assign-role.sh \
       --assignee "$GH_CLIENT_ID" \
       --role "Owner" \

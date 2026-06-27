@@ -1,0 +1,8 @@
+{
+    "displayName": "${appName}",
+    "signInAudience": "AzureADMyOrg",
+    "requiredResourceAccess": [{
+        "resourceAppId": "${msGraphAppId}",
+        "resourceAccess": []
+    }]
+}

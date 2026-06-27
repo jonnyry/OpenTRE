@@ -31,7 +31,6 @@ az::acr_login() {
   az::run acr login --name "${ACR_NAME}"
 }
 
-
 az::check_subscription() {
   local EXPECTED_SUBSCRIPTION_ID="${1:?check_subscription requires a subscription ID}"
 

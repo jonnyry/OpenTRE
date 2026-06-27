@@ -49,8 +49,6 @@ appId=""
 spId=""
 spPassword=""
 currentUserId=""
-msGraphUri=""
-msGraphAppId="00000003-0000-0000-c000-000000000000"
 msGraphObjectId=""
 applicationPermissionIds=()
 roleApplicationPermissions=()
@@ -123,6 +121,8 @@ init_context() {
   appName="${APP_NAME} Application Admin"
 
   currentUserId=$(az ad signed-in-user show --query 'id' --output tsv --only-show-errors)
+
+  local msGraphUri
   msGraphUri="$(entra::get_msgraph_url)"
 
   local tenant
@@ -137,14 +137,18 @@ init_context() {
   log "Permissions  : ${permissions[*]}"
   log "Admin consent: $([[ "${GRANT_ADMIN_CONSENT}" -eq 1 ]] && echo yes || echo no)"
 
-  msGraphObjectId=$(az ad sp show --id "${msGraphAppId}" --query "id" --output tsv --only-show-errors)
+  log "Fetching Microsoft Graph service principal..."
+  local msGraphSp
+  msGraphSp=$(entra::get_msgraph_sp)
+  msGraphObjectId=$(echo "${msGraphSp}" | jq -r '.id')
 
   log "Resolving application permission IDs..."
   local permission
   for permission in "${permissions[@]}"; do
-    applicationPermissionIds+=("$(az ad sp show --id "${msGraphAppId}" \
-      --query "appRoles[?value=='${permission}'].id" --output tsv --only-show-errors)")
-    roleApplicationPermissions+=("$(entra::get_msgraph_role "${permission}")")
+    local permId
+    permId=$(entra::get_msgraph_role_id_from_sp "${msGraphSp}" "${permission}")
+    applicationPermissionIds+=("${permId}")
+    roleApplicationPermissions+=("$(jq -cn --arg id "${permId}" '{"id": $id, "type": "Role"}')")
   done
   roleApplicationPermissionsJson=$(printf '%s\n' "${roleApplicationPermissions[@]}" | jq -sc '.')
 }
@@ -164,6 +168,12 @@ create_app() {
   if [[ -n "${existingApp}" ]]; then
     appObjectId=$(echo "${existingApp}" | jq -r '.id')
   fi
+
+  local msGraphAppId
+  msGraphAppId=$(entra::get_msgraph_appid)
+
+  local msGraphUri
+  msGraphUri="$(entra::get_msgraph_url)"
 
   local appDefinition
   appDefinition=$(

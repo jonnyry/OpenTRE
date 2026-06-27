@@ -37,7 +37,9 @@ function entra::get_msgraph_role_id() {
 function entra::get_msgraph_sp() {
     local msGraphAppId
     msGraphAppId=$(entra::get_msgraph_appid)
-    az ad sp show --id "${msGraphAppId}" -o json --only-show-errors
+    az ad sp show --id "${msGraphAppId}" \
+      --query "{id: id, appRoles: appRoles, oauth2PermissionScopes: oauth2PermissionScopes}" \
+      -o json --only-show-errors
 }
 
 function entra::get_msgraph_role_id_from_sp() {

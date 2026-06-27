@@ -127,6 +127,9 @@ properties:
       - enable_airlock_malware_scanning
       - deploy_bastion
       - bastion_sku
+      - auto_workspace_group_creation
+      - auto_grant_workspace_consent
+      - custom_domain
     additionalProperties: false
     properties:
       tre_address_space:
@@ -176,6 +179,20 @@ properties:
           - Basic
           - Standard
           - Premium
+      auto_workspace_group_creation:
+        type: boolean
+        description: |
+          Automatically create Entra groups per workspace.
+          Grants the App Admin identity the Group.Create permission
+      auto_grant_workspace_consent:
+        type: boolean
+        description: |
+          Remove the need for users to manually grant consent when creating new workspaces.
+          Grants the App Admin identity the Application.ReadWrite.All and
+          DelegatedPermissionGrant.ReadWrite.All permissions
+      custom_domain:
+        type: ["string", "null"]
+        description: Support a custom domain for the TRE URL
 
   auto_generated:
     type: object
@@ -185,6 +202,8 @@ properties:
       - api_client_id
       - api_client_secret
       - ui_client_id
+      - application_admin_client_id
+      - application_admin_client_secret
     additionalProperties: false
     properties:
       gh_client_id:
@@ -193,10 +212,19 @@ properties:
         description: Client ID of the Azure service principal used by GitHub Actions for OIDC authentication
       api_client_id:
         type: ["string", "null"]
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
         description: Client ID of the Azure service principal used by the OpenTRE API
       api_client_secret:
         type: ["string", "null"]
         description: Client secret of the Azure service principal used by the OpenTRE API
       ui_client_id:
         type: ["string", "null"]
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
         description: Client ID of the Azure service principal used by the OpenTRE UI
+      application_admin_client_id:
+        type: ["string", "null"]
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        description: Client ID of the Azure service principal used to create and update workspaces
+      application_admin_client_secret:
+        type: ["string", "null"]
+        description: Client secret of the Azure service principal used to create and update workspaces

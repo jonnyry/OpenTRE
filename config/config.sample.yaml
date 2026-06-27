@@ -33,6 +33,9 @@ opentre:
   enable_airlock_malware_scanning: true
   deploy_bastion: true
   bastion_sku: Developer
+  auto_workspace_group_creation: false
+  auto_grant_workspace_consent: false
+  custom_domain:
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Setup outputs — populated automatically, do not edit
@@ -41,3 +44,6 @@ auto_generated:
   gh_client_id:
   api_client_id:
   api_client_secret:
+  ui_client_id:
+  application_admin_client_id:
+  application_admin_client_secret:
