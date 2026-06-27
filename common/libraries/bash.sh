@@ -21,3 +21,34 @@ function bash::get_my_ip() {
   MY_IP=$(curl -s "ipecho.net/plain"; echo)
   echo "$MY_IP"
 }
+
+function bash::get_uuid() {
+  cat /proc/sys/kernel/random/uuid
+}
+
+function bash::require_cmd() {
+  local CMD_NAME="${1:?CMD_NAME not set}"
+
+  command -v "$CMD_NAME" &>/dev/null || die "'$CMD_NAME' is required but not installed."
+}
+
+function bash::parse_output() {
+  local KEY="${1:?KEY not set}"
+  local OUTPUT="${2:?OUTPUT not set}"
+  local REQUIRE_VALUE="${3:-false}"
+
+  local VALUE
+  VALUE=$(grep "^${KEY}=" <<< "$OUTPUT" | cut -d'=' -f2- | tr -d '"')
+
+  if [[ ! "$OUTPUT" =~ (^|$'\n')"${KEY}"= ]]; then
+    echo "parse_output: key '${KEY}' not found" >&2
+    exit 1
+  fi
+
+  if [[ "$REQUIRE_VALUE" == "true" && -z "$VALUE" ]]; then
+    echo "parse_output: key '${KEY}' was found but has an empty value" >&2
+    exit 1
+  fi
+
+  echo "$VALUE"
+}
