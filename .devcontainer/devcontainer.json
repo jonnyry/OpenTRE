@@ -15,7 +15,9 @@
         "charliermarsh.ruff",
         "timonwong.shellcheck",
         "opentofu.vscode-opentofu",
-        "github.vscode-github-actions"
+        "github.vscode-github-actions",
+        "editorconfig.editorconfig",
+        "dbaeumer.vscode-eslint"
       ],
       "settings": {
         "shellcheck.customArgs": ["-x"]
