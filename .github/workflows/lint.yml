@@ -113,6 +113,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
         working-directory: ui/app
+      - name: Copy config
+        run: cp src/config.source.json src/config.json
+        working-directory: ui/app
       - name: Lint
         run: npm run typecheck
         working-directory: ui/app

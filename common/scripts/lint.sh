@@ -48,7 +48,7 @@ log::h1 "--- eslint ---"
 log::bold "[PASS]"
 
 log::h1 "--- tsc ---"
-(cd ui/app && ([ -d node_modules ] || npm ci) && npm run typecheck)
+(cd ui/app && ([ -d node_modules ] || npm ci) && ([ -f src/config.json ] || cp src/config.source.json src/config.json) && npm run typecheck)
 log::bold "[PASS]"
 
 log::h1 "--- shell executable bit ---"
