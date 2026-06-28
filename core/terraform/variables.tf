@@ -55,9 +55,6 @@ variable "enable_airlock_malware_scanning" {
 variable "deploy_bastion" {
   type = bool
 }
-variable "auto_workspace_group_creation" {
-  type = bool
-}
 variable "auto_grant_workspace_consent" {
   type = bool
 }
