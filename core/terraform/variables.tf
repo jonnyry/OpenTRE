@@ -55,6 +55,12 @@ variable "enable_airlock_malware_scanning" {
 variable "deploy_bastion" {
   type = bool
 }
+variable "auto_workspace_group_creation" {
+  type = bool
+}
+variable "auto_grant_workspace_consent" {
+  type = bool
+}
 variable "bastion_sku" {
   type = string
 }
@@ -67,4 +73,11 @@ variable "api_client_secret" {
 }
 variable "ui_client_id" {
   type = string
+}
+variable "application_admin_client_id" {
+  type = string
+}
+variable "application_admin_client_secret" {
+  type      = string
+  sensitive = true
 }
