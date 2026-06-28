@@ -43,9 +43,11 @@ async def create_service_bus_status(credential) -> Tuple[StatusEnum, str]:
             async with receiver:
                 pass
     except ServiceBusConnectionError:
+        logger.exception("Service Bus connection error")
         status = StatusEnum.not_ok
         message = strings.SERVICE_BUS_NOT_RESPONDING
     except ServiceBusAuthenticationError:
+        logger.exception("Service Bus authentication error")
         status = StatusEnum.not_ok
         message = strings.SERVICE_BUS_AUTHENTICATION_ERROR
     except Exception:
