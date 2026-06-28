@@ -5,11 +5,11 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # ------------------------------------------------------------------------------
 # Install pre-req packages
 # ------------------------------------------------------------------------------
-    
+
 # hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        ca-certificates \ 
+        ca-certificates \
         curl \
         dnsutils \
         git \
@@ -49,7 +49,7 @@ RUN mkdir -p /etc/apt/keyrings \
 # ------------------------------------------------------------------------------
 
 ARG AZ_VER=2.87.0
-ARG OPENTOFU_VER=1.12.2
+ARG OPENTOFU_VER=1.12.3
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -59,7 +59,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # ------------------------------------------------------------------------------
-# 
+#
 # ------------------------------------------------------------------------------
 COPY lib/ /lib/
 

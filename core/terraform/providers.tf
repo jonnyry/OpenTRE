@@ -1,9 +1,9 @@
 terraform {
-  required_version = "1.12.2"
+  required_version = "1.12.3"
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "= 4.78.0"
+      version = "= 4.79.0"
     }
     random = {
       source  = "hashicorp/random"
@@ -21,7 +21,6 @@ terraform {
       source  = "azure/azapi"
       version = "= 2.10.0"
     }
-    # tflint-ignore: terraform_unused_required_providers
     cloudinit = {
       source  = "hashicorp/cloudinit"
       version = "= 2.4.0"

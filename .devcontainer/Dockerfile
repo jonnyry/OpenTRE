@@ -5,11 +5,11 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # ------------------------------------------------------------------------------
 # Install pre-req packages
 # ------------------------------------------------------------------------------
-    
+
 # hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        ca-certificates \ 
+        ca-certificates \
         curl \
         dnsutils \
         git \
@@ -67,7 +67,7 @@ RUN mkdir -p /etc/apt/keyrings \
 # ------------------------------------------------------------------------------
 
 ARG AZ_VER=2.87.0
-ARG OPENTOFU_VER=1.12.2
+ARG OPENTOFU_VER=1.12.3
 ARG DOCKER_CE_CLI_VER="5:29.5.2-1~debian.12~bookworm"
 ARG DOCKER_BUILDX_PLUGIN_VER="0.34.0-1~debian.12~bookworm"
 ARG DOCKER_COMPOSE_PLUGIN_VER="5.1.4-1~debian.12~bookworm"
