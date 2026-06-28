@@ -28,6 +28,9 @@
     - [X] api_client_id
     - [X] application_admin - what's this?
 
+  - [ ] Upgrade UI packages
+  - [ ] Reskin UI
+  - [ ] Do we need something to restart the API and RP on deploy?
   - [ ] Rename /deploy /mgmt
   - [ ] See whether zones can be taken out of ignore lifecycle
   - [ ] Auto injection of tfvars?
