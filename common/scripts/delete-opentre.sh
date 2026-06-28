@@ -147,19 +147,19 @@ function delete_key_vault_contents() {
   SECRETS=$(az::run keyvault secret list --vault-name "${KEY_VAULT}" --query '[].id' --output tsv)
   for SECRET_ID in $SECRETS; do
     echo "Deleting secret ${SECRET_ID}"
-    az::run keyvault secret delete --id "${SECRET_ID}"
+    az::run keyvault secret delete --id "${SECRET_ID}" --output none
   done
 
   KEYS=$(az::run keyvault key list --vault-name "${KEY_VAULT}" --query '[].id' --output tsv)
   for KEY_ID in $KEYS; do
     echo "Deleting key ${KEY_ID}"
-    az::run keyvault key delete --id "${KEY_ID}"
+    az::run keyvault key delete --id "${KEY_ID}" --output none
   done
 
   CERTIFICATES=$(az::run keyvault certificate list --vault-name "${KEY_VAULT}" --query '[].id' --output tsv)
   for CERTIFICATE_ID in $CERTIFICATES; do
     echo "Deleting certificate ${CERTIFICATE_ID}"
-    az::run keyvault certificate delete --id "${CERTIFICATE_ID}"
+    az::run keyvault certificate delete --id "${CERTIFICATE_ID}" --output none
   done
 
   ACCESS_POLICIES=$(az::run keyvault show --name "${KEY_VAULT}" --resource-group "${RG_NAME}" --query "properties.accessPolicies[].objectId" --output tsv)
