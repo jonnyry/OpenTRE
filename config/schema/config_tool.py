@@ -13,7 +13,7 @@ Commands:
     validate-manifest  Rehydrate and validate manifest.generated.env in one step (used in CI)
 
 Usage:
-    python config_tool.py validate --config <path> --schema <path>
+    python config_tool.py validate --config <path> --schema <path> [--ignore-auto-generated]
     python config_tool.py set --config <path> --key <dotted.key> --value <value>
     python config_tool.py to-manifest --config <path> --output <path>
     python config_tool.py from-manifest --manifest <path> --schema <path> --output <path>
@@ -64,6 +64,12 @@ def cmd_validate(args):
     print(f"Loading schema : {args.schema}")
     config = load_yaml(args.config)
     schema = load_yaml(args.schema)
+
+    if args.ignore_auto_generated:
+        config = {k: v for k, v in config.items() if k != "auto_generated"}
+        schema = dict(schema)
+        schema["required"] = [r for r in schema.get("required", []) if r != "auto_generated"]
+
     print("Validating... ", end="", flush=True)
     _validate(config, schema)
     print("OK")
@@ -246,6 +252,8 @@ def main():
         "validate", help="Validate config.yaml against schema.yaml")
     p.add_argument("--config", required=True, type=Path)
     p.add_argument("--schema", required=True, type=Path)
+    p.add_argument("--ignore-auto-generated", action="store_true", default=False,
+                   help="Skip validation of the auto_generated section (useful before setup is complete)")
 
     p = sub.add_parser("set", help="Write a value back into config.yaml")
     p.add_argument("--config", required=True, type=Path)

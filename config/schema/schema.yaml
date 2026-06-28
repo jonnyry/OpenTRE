@@ -211,20 +211,20 @@ properties:
         pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
         description: Client ID of the Azure service principal used by GitHub Actions for OIDC authentication
       api_client_id:
-        type: ["string", "null"]
+        type: ["string"]
         pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
         description: Client ID of the Azure service principal used by the OpenTRE API
       api_client_secret:
-        type: ["string", "null"]
+        type: ["string"]
         description: Client secret of the Azure service principal used by the OpenTRE API
       ui_client_id:
-        type: ["string", "null"]
+        type: ["string"]
         pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
         description: Client ID of the Azure service principal used by the OpenTRE UI
       application_admin_client_id:
-        type: ["string", "null"]
+        type: ["string"]
         pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
         description: Client ID of the Azure service principal used to create and update workspaces
       application_admin_client_secret:
-        type: ["string", "null"]
+        type: ["string"]
         description: Client secret of the Azure service principal used to create and update workspaces

@@ -26,7 +26,7 @@ main() {
   log::banner "config/setup.sh"
 
   log::h1 "Validate config against schema"
-  schema_validate_config
+  schema_validate_config_ignore_auto_generated
 
   log::h1 "Generating manifest"
   generate_manifest
@@ -53,6 +53,9 @@ main() {
     log::body "Skipped GitHub service principal setup."
   fi
 
+  log::h1 "Validate config against schema"
+  schema_validate_config
+
   log::h1 "Re-generating manifest"
   generate_manifest
 
@@ -65,6 +68,10 @@ main() {
 
 schema_validate_config() {
   $CONFIG_TOOL validate --config "$CONFIG" --schema "$SCHEMA"
+}
+
+schema_validate_config_ignore_auto_generated() {
+  $CONFIG_TOOL validate --config "$CONFIG" --schema "$SCHEMA" --ignore-auto-generated
 }
 
 generate_manifest() {
