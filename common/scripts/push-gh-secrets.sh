@@ -228,8 +228,7 @@ set_var() {
   local VALUE=$2
 
   if [[ -z "$VALUE" ]]; then
-    echo "  $KEY (skipped — empty)"
-    return
+    VALUE=" " # empty variables not allowed
   fi
 
   echo "  $KEY"
@@ -241,8 +240,7 @@ set_secret() {
   local VALUE=$2
 
   if [[ -z "$VALUE" ]]; then
-    echo "  $KEY (skipped — empty)"
-    return
+    VALUE=" " # empty secrets not allowed
   fi
 
   echo "  $KEY"

@@ -48,7 +48,7 @@ main() {
   create_app_registration
   create_service_principal
   create_federated_credential
-  echo "CLIENT_ID=${APP_ID}"
+  echo "GH_CLIENT_ID=${APP_ID}"
 }
 
 # ---------------------------------------------------------------------------
