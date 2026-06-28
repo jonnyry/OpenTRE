@@ -23,7 +23,8 @@ set -o nounset
 #   --help                      Show this help message
 #
 # Examples:
-#   ./entra-create-api-and-ux-apps.sh --name TRE --tre-url https://mytre.region.cloudapp.azure.com --admin-consent
+#   ./entra-create-api-and-ux-apps.sh --name TRE \
+#      --tre-url https://mytre.region.cloudapp.azure.com --admin-consent
 # ---------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

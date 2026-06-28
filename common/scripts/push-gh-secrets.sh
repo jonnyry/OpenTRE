@@ -3,7 +3,7 @@ set -o errexit
 set -o pipefail
 set -o nounset
 
-#
+# ---------------------------------------------------------------------------
 # push-gh-secrets.sh
 #
 # Pushes or clears GitHub Actions environment variables and secrets.
@@ -31,7 +31,7 @@ set -o nounset
 #   AZ_TENANT=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 #   AZ_SUBSCRIPTION=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 #   ...
-
+# ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
 # Args

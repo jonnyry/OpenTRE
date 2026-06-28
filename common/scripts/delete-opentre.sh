@@ -3,14 +3,14 @@ set -o errexit
 set -o pipefail
 set -o nounset
 
-# =============================================================================
+# ---------------------------------------------------------------------------
 # delete-opentre.sh
 #
 # Deletes the OpenTRE environment (management + core resource groups).
 # Handles locks, diagnostic settings, key vaults, log analytics linked storage,
 # and ACR repositories before deleting resource groups, so re-deployment on
 # the same name is possible.
-# =============================================================================
+# ---------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../libraries/az.sh"
@@ -23,7 +23,7 @@ CORE_RG_NAME="rg-opentre-core"
 
 
 function main() {
-  log::banner "delete-opentre.sh" 
+  log::banner "delete-opentre.sh"
 
   confirm
 
@@ -42,7 +42,7 @@ function process_resource_group() {
     echo "Resource group ${RG} not found, skipping."
     return
   fi
-  
+
   log::h2 "Deleting locks from ${RG}"
   delete_locks "${RG}"
 

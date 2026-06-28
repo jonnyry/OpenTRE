@@ -3,7 +3,7 @@ set -o errexit
 set -o pipefail
 set -o nounset
 
-# =============================================================================
+# ---------------------------------------------------------------------------
 # clear-github-workflow-runs.sh
 #
 # Clears GitHub Actions workflow runs and/or deployments for a given repo.
@@ -13,7 +13,7 @@ set -o nounset
 # Requirements: gh CLI — install with: apt install gh
 #
 # Usage: ./clear-github.sh org-name/repo-name
-# =============================================================================
+# ---------------------------------------------------------------------------
 
 if ! command -v gh &> /dev/null; then
     echo "gh cli is not installed. Please install with: apt install gh"

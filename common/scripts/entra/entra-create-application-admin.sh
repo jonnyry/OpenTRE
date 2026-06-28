@@ -25,7 +25,8 @@ set -o nounset
 #
 # Examples:
 #   ./entra-create-application-admin.sh --name TRE --admin-consent
-#   ./entra-create-application-admin.sh --name TRE --admin-consent --auto-workspace-group-creation true
+#   ./entra-create-application-admin.sh --name TRE --admin-consent \
+#                                       --auto-workspace-group-creation true
 # ---------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

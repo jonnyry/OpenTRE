@@ -3,7 +3,14 @@ set -o errexit
 set -o pipefail
 set -o nounset
 
+# ---------------------------------------------------------------------------
+# lint-shell-exec-bit.sh
+#
 # Checks that all .sh files tracked by git have the executable bit set.
+# Exits non-zero and lists any offending files if the bit is missing.
+#
+# Fix missing bits with: git update-index --chmod=+x <file>
+# ---------------------------------------------------------------------------
 
 
 MISSING=$(git ls-files --stage '*.sh' | grep -v '^100755' | cut -f2 || true)

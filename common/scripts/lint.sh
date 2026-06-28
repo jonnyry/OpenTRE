@@ -3,6 +3,13 @@ set -o errexit
 set -o pipefail
 set -o nounset
 
+# ---------------------------------------------------------------------------
+# lint.sh
+#
+# Runs all project linters in sequence
+# Fails fast on the first linter that reports an error.
+# ---------------------------------------------------------------------------
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../libraries/log.sh"
 

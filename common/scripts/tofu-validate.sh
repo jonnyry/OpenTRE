@@ -3,6 +3,14 @@ set -o errexit
 set -o pipefail
 set -o nounset
 
+# ---------------------------------------------------------------------------
+# tofu-validate.sh
+#
+# Runs `tofu init` and `tofu validate` against every terraform/ directory
+# found in the repository. Collects all failures and reports them together
+# at the end rather than stopping on the first error.
+# ---------------------------------------------------------------------------
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../libraries/log.sh"
 source "${SCRIPT_DIR}/../libraries/tofu.sh"
