@@ -23,16 +23,16 @@
   - [X] Fix stupid names of azure_sp vars in config
   - [X] Put web storage account name into config.yaml so it can be read by ui build
   - [X] Add mgmt_resource_names and core_resource_names to config.yaml
+  - [X] Look at identities
+    - [X] ui_client_id
+    - [X] api_client_id
+    - [X] application_admin - what's this?
 
   - [ ] Rename /deploy /mgmt
   - [ ] See whether zones can be taken out of ignore lifecycle
   - [ ] Auto injection of tfvars?
   - [ ] Move keyvault to mgmt resource group?
   - [ ] Convert RP VM to use SSH key
-  - [ ] Look at identities
-    - [ ] ui_client_id
-    - [ ] api_client_id
-    - [ ] application_admin - what's this?
 
   - [ ] look into these three:
 
