@@ -202,6 +202,7 @@ module "api-webapp" {
   servicebus_workspace_queue_name                 = module.servicebus.servicebus_workspace_queue_name
   servicebus_deployment_status_update_queue_name  = module.servicebus.servicebus_deployment_status_update_queue_name
   servicebus_airlock_step_result_queue_name       = module.airlock.service_bus_step_result_queue_name
+  resource_processor_vm_name                      = module.resource-processor.resource_processor_vm_name
   app_insights_connection_string                  = module.azure-monitor.app_insights_connection_string
   log_analytics_workspace_id                      = module.azure-monitor.log_analytics_workspace_id
   enable_airlock_email_check                      = false

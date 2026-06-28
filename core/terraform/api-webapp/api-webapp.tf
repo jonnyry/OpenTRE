@@ -34,6 +34,7 @@ resource "azurerm_linux_web_app" "api" {
     "SERVICE_BUS_RESOURCE_REQUEST_QUEUE"             = var.servicebus_workspace_queue_name
     "SERVICE_BUS_DEPLOYMENT_STATUS_UPDATE_QUEUE"     = var.servicebus_deployment_status_update_queue_name
     "SERVICE_BUS_STEP_RESULT_QUEUE"                  = var.servicebus_airlock_step_result_queue_name
+    "RESOURCE_PROCESSOR_VM_NAME"                     = var.resource_processor_vm_name
     "MANAGED_IDENTITY_CLIENT_ID"                     = azurerm_user_assigned_identity.api_identity.client_id
     "TRE_ID"                                         = var.opentreid
     "RESOURCE_LOCATION"                              = var.location

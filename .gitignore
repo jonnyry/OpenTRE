@@ -2,6 +2,7 @@
 .terraform.lock.hcl
 .ruff_cache/
 *.tfplan
+__pycache__/
 
 config/manifest.generated.env
 config/config.yaml
