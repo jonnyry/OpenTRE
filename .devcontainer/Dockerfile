@@ -68,9 +68,9 @@ RUN mkdir -p /etc/apt/keyrings \
 
 ARG AZ_VER=2.87.0
 ARG OPENTOFU_VER=1.12.3
-ARG DOCKER_CE_CLI_VER="5:29.5.2-1~debian.12~bookworm"
-ARG DOCKER_BUILDX_PLUGIN_VER="0.34.0-1~debian.12~bookworm"
-ARG DOCKER_COMPOSE_PLUGIN_VER="5.1.4-1~debian.12~bookworm"
+ARG DOCKER_CE_CLI_VER="5:29.6.1-1~debian.12~bookworm"
+ARG DOCKER_BUILDX_PLUGIN_VER="0.35.0-1~debian.12~bookworm"
+ARG DOCKER_COMPOSE_PLUGIN_VER="5.2.0-1~debian.12~bookworm"
 ARG NODE_VER="24.18.0-1nodesource1"
 
 RUN apt-get update \
@@ -106,7 +106,7 @@ RUN curl -sL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLIN
 # Install hadolint
 # ------------------------------------------------------------------------------
 
-ARG HADOLINT_VER=2.12.0
+ARG HADOLINT_VER=2.14.0
 
 RUN curl -sL "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VER}/hadolint-Linux-x86_64" \
     -o /usr/local/bin/hadolint \
@@ -116,7 +116,7 @@ RUN curl -sL "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT
 # Install tflint
 # ------------------------------------------------------------------------------
 
-ARG TFLINT_VER=0.55.0
+ARG TFLINT_VER=0.63.1
 
 RUN curl -sL "https://github.com/terraform-linters/tflint/releases/download/v${TFLINT_VER}/tflint_linux_amd64.zip" \
     -o /tmp/tflint.zip \
