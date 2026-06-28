@@ -44,7 +44,11 @@ tofu fmt -check -diff -recursive
 log::bold "[PASS]"
 
 log::h1 "--- eslint ---"
-(cd ui/app && [ -d node_modules ] || npm ci && npm run lint)
+(cd ui/app && ([ -d node_modules ] || npm ci) && npm run lint)
+log::bold "[PASS]"
+
+log::h1 "--- tsc ---"
+(cd ui/app && ([ -d node_modules ] || npm ci) && npm run typecheck)
 log::bold "[PASS]"
 
 log::h1 "--- shell executable bit ---"
