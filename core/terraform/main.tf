@@ -69,17 +69,19 @@ module "firewall" {
 }
 
 module "keyvault" {
-  source                     = "./keyvault"
-  opentreid                  = var.opentreid
-  location                   = var.azure_location
-  tenant_id                  = var.azure_tenant_id
-  resource_group_name        = azurerm_resource_group.core.name
-  core_keyvault_name         = var.core_keyvault_name
-  log_analytics_workspace_id = module.azure-monitor.log_analytics_workspace_id
-  shared_subnet_id           = module.network.shared_subnet_id
-  vault_core_dns_zone_id     = module.network.vault_core_dns_zone_id
-  api_client_id              = var.api_client_id
-  api_client_secret          = var.api_client_secret
+  source                          = "./keyvault"
+  opentreid                       = var.opentreid
+  location                        = var.azure_location
+  tenant_id                       = var.azure_tenant_id
+  resource_group_name             = azurerm_resource_group.core.name
+  core_keyvault_name              = var.core_keyvault_name
+  log_analytics_workspace_id      = module.azure-monitor.log_analytics_workspace_id
+  shared_subnet_id                = module.network.shared_subnet_id
+  vault_core_dns_zone_id          = module.network.vault_core_dns_zone_id
+  api_client_id                   = var.api_client_id
+  api_client_secret               = var.api_client_secret
+  application_admin_client_id     = var.application_admin_client_id
+  application_admin_client_secret = var.application_admin_client_secret
 }
 
 module "servicebus" {
