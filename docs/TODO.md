@@ -28,6 +28,7 @@
     - [X] api_client_id
     - [X] application_admin - what's this?
 
+  - [ ] Sort out UI unit tests
   - [ ] Upgrade UI packages
   - [ ] Reskin UI
   - [ ] Do we need something to restart the API and RP on deploy?
