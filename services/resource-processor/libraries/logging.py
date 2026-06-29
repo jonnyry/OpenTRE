@@ -90,7 +90,7 @@ def initialize_logging() -> logging.Logger:
         set_logging_format=True,
         inject_trace_context=True,
         log_level=logging_level,
-        tracer_provider=tracer._real_tracer
+        tracer_provider=tracer._real_tracer  # type: ignore[attr-defined]
     )
 
     return logger

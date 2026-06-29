@@ -23,6 +23,10 @@ log::h1 "--- ruff ---"
 ruff check --quiet .
 log::bold "[PASS]"
 
+log::h1 "--- pyright (services/resource-processor only) ---"
+pyright "${SCRIPT_DIR}/../../services/resource-processor"
+log::bold "[PASS]"
+
 log::h1 "--- actionlint ---"
 actionlint
 log::bold "[PASS]"

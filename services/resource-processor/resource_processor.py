@@ -3,6 +3,7 @@ import json
 import asyncio
 import sys
 from collections.abc import Callable
+from typing import Any
 from multiprocessing import Process
 from contextlib import asynccontextmanager
 from azure.identity.aio import DefaultAzureCredential
@@ -89,7 +90,7 @@ async def receive_message(service_bus_client: ServiceBusClient, config: Config, 
 
 
 async def send_status(sb_client: ServiceBusClient, message: ResourceRequestMessage, status: str, message_text: str, config: Config, outputs: list | None = None) -> None:
-    body = {
+    body: dict[str, Any] = {
         "operationId": message.operationId,
         "stepId":      message.stepId,
         "id":          message.id,

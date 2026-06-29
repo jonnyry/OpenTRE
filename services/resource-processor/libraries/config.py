@@ -2,7 +2,7 @@ import os
 from dataclasses import dataclass
 from azure.identity import DefaultAzureCredential, ManagedIdentityCredential
 from azure.keyvault.secrets import SecretClient
-from _version import __VERSION__
+from _version import __version__
 
 
 @dataclass(frozen=True)
@@ -44,7 +44,7 @@ def get_config() -> Config:
         application_admin_client_secret = os.environ["APPLICATION_ADMIN_CLIENT_SECRET"]
 
     return Config(
-        resource_processor_version      = __VERSION__,
+        resource_processor_version      = __version__,
         vm_msi_id                       = vm_msi_id,
         number_processes                = try_int(os.environ.get("NUMBER_PROCESSES", "1"), 1),
         service_bus_namespace           = os.environ["SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE"],
@@ -88,7 +88,9 @@ def _require_secret(kv: SecretClient, name: str) -> str:
 
 
 def try_int(value: str | None, default: int) -> int:
+    if value is None:
+        return default
     try:
         return int(value)
-    except (ValueError, TypeError):
+    except ValueError:
         return default

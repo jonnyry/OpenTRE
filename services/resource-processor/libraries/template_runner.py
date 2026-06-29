@@ -178,4 +178,5 @@ async def _run_command(cmd: list[str], description: str) -> tuple[int, str | Non
     else:
         logger.debug(f"{description} completed successfully")
 
+    assert proc.returncode is not None
     return proc.returncode, stdout_text, stderr_text

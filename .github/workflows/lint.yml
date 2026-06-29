@@ -30,6 +30,15 @@ jobs:
         with:
           args: check
 
+  pyright:
+    name: Pyright
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jakebailey/pyright-action@v3
+        with:
+          working-directory: services/resource-processor
+
   actionlint:
     name: GitHub Actions
     runs-on: ubuntu-slim
