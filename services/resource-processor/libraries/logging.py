@@ -88,6 +88,7 @@ def initialize_logging() -> logging.Logger:
 
     LoggingInstrumentor().instrument(
         set_logging_format=True,
+        inject_trace_context=True,
         log_level=logging_level,
         tracer_provider=tracer._real_tracer
     )
