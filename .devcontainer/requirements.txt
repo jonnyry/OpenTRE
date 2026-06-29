@@ -3,7 +3,8 @@ ruamel.yaml==0.19.1
 jsonschema==4.26.0
 ruff==0.15.20
 yamllint==1.38.0
-azure-servicebus==7.14.3
 azure-identity==1.25.3
+azure-keyvault-secrets==4.11.0
 azure-monitor-opentelemetry==1.8.8
+azure-servicebus==7.14.3
 opentelemetry-instrumentation-logging==0.61b0
