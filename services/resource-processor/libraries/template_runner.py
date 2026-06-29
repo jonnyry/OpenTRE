@@ -4,6 +4,7 @@ import os
 import tempfile
 import yaml
 from dataclasses import dataclass, field
+from typing import Any
 from libraries.logging import logger
 from libraries.messages import ResourceRequestMessage
 from libraries.config import Config
@@ -13,7 +14,7 @@ from libraries.config import Config
 class ActionResult:
     success: bool
     message: str
-    outputs: list = field(default_factory=list)
+    outputs: list[dict] = field(default_factory=list)
 
 
 async def invoke_action(message: ResourceRequestMessage, config: Config) -> ActionResult:
@@ -49,7 +50,7 @@ async def invoke_action(message: ResourceRequestMessage, config: Config) -> Acti
 
 async def _read_template_params(image: str) -> list[str] | None:
     returncode, stdout, _ = await _run_command(
-        ["docker", "run", "--rm", image, "cat", "/template.yaml"],
+        ["docker", "run", "--rm", "--entrypoint", "cat", image, "/template.yaml"],
         f"Read template.yaml from {image}",
     )
     if returncode != 0 or not stdout:
@@ -103,14 +104,14 @@ async def _run_container(
     return returncode, stderr
 
 
-def _build_env(message: ResourceRequestMessage, param_names: list[str], pool: dict) -> dict:
+def _build_env(message: ResourceRequestMessage, param_names: list[str], pool: dict[str, Any]) -> dict[str, str]:
     env = {"ACTION": message.action}
     for name in param_names:
         env[name.upper()] = str(pool[name])
     return env
 
 
-def _build_values_pool(message: ResourceRequestMessage, config: Config) -> dict:
+def _build_values_pool(message: ResourceRequestMessage, config: Config) -> dict[str, Any]:
     pool = {
         # Infrastructure from config
         "tfstate_resource_group_name":     config.tfstate_resource_group_name,
@@ -136,12 +137,14 @@ def _build_values_pool(message: ResourceRequestMessage, config: Config) -> dict:
         "parent_service_id":               message.parentWorkspaceServiceId or "",
         "owner_id":                        message.ownerId or "",
     }
-    # User-supplied parameters — take priority over anything above with the same name
-    pool.update(message.parameters)
+    # User-supplied parameters — only fill values not already provided by config
+    for k, v in message.parameters.items():
+        if k not in pool:
+            pool[k] = v
     return pool
 
 
-def _read_outputs(outputs_dir: str) -> list:
+def _read_outputs(outputs_dir: str) -> list[dict]:
     outputs_file = os.path.join(outputs_dir, "outputs.json")
     if not os.path.exists(outputs_file):
         return []

@@ -1,8 +1,8 @@
-import inspect
 import time
 import json
 import asyncio
 import sys
+from collections.abc import Callable
 from multiprocessing import Process
 from contextlib import asynccontextmanager
 from azure.identity.aio import DefaultAzureCredential
@@ -17,7 +17,7 @@ from libraries.messages import ResourceRequestMessage
 from libraries import statuses
 
 
-async def receive_message(service_bus_client: ServiceBusClient, config: Config, keep_running=lambda: True):
+async def receive_message(service_bus_client: ServiceBusClient, config: Config, keep_running: Callable[[], bool] = lambda: True) -> None:
     """
     This method is run per process. Each process will connect to service bus and try to establish a session.
     If messages are there, the process will continue to receive all the messages associated with that session.
@@ -88,7 +88,7 @@ async def receive_message(service_bus_client: ServiceBusClient, config: Config, 
             logger.exception("Unknown exception. Will retry...")
 
 
-async def send_status(sb_client: ServiceBusClient, message: ResourceRequestMessage, status: str, message_text: str, config: Config, outputs: list | None = None):
+async def send_status(sb_client: ServiceBusClient, message: ResourceRequestMessage, status: str, message_text: str, config: Config, outputs: list | None = None) -> None:
     body = {
         "operationId": message.operationId,
         "stepId":      message.stepId,
@@ -99,12 +99,12 @@ async def send_status(sb_client: ServiceBusClient, message: ResourceRequestMessa
     if outputs:
         body["outputs"] = outputs
 
-    sb_sender = sb_client.get_queue_sender(queue_name=config.deployment_status_queue)
-    await sb_sender.send_messages(ServiceBusMessage(
-        body=json.dumps(body),
-        correlation_id=message.id,
-        session_id=message.operationId,
-    ))
+    async with sb_client.get_queue_sender(queue_name=config.deployment_status_queue) as sb_sender:
+        await sb_sender.send_messages(ServiceBusMessage(
+            body=json.dumps(body),
+            correlation_id=message.id,
+            session_id=message.operationId,
+        ))
     logger.info(f"Sent status {status} for {message.id}")
 
 
@@ -117,20 +117,20 @@ def set_up_config() -> Config:
 
 
 @asynccontextmanager
-async def default_credentials(msi_id):
-    credential = DefaultAzureCredential(managed_identity_client_id=msi_id) if msi_id else DefaultAzureCredential()
+async def default_credentials(msi_id: str | None):
+    credential = DefaultAzureCredential(managed_identity_client_id=msi_id)
     yield credential
     await credential.close()
 
 
-async def runner(process_number: int, config: Config):
-    with tracer.start_as_current_span(process_number):
+async def runner(process_number: int, config: Config) -> None:
+    with tracer.start_as_current_span(f"runner-{process_number}"):
         async with default_credentials(config.vm_msi_id) as credential:
             service_bus_client = ServiceBusClient(config.service_bus_namespace, credential)
             await receive_message(service_bus_client, config)
 
 
-async def check_runners(processes: list, httpserver: Process, keep_running=lambda: True):
+async def check_runners(processes: list[Process], httpserver: Process, keep_running: Callable[[], bool] = lambda: True) -> None:
     logger.info("Starting runners check...")
 
     while keep_running():
@@ -138,11 +138,7 @@ async def check_runners(processes: list, httpserver: Process, keep_running=lambd
         if all(not process.is_alive() for process in processes):
             logger.error("All runner processes have failed!")
 
-            kill_method = httpserver.kill
-            if inspect.iscoroutinefunction(kill_method) or hasattr(kill_method, '__await__'):
-                await kill_method()
-            else:
-                kill_method()
+            httpserver.kill()
 
 
 if __name__ == "__main__":

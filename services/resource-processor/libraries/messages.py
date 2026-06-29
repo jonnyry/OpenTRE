@@ -1,6 +1,7 @@
 import dataclasses
-from dataclasses import dataclass
 import json
+from dataclasses import dataclass
+from typing import Any
 
 @dataclass
 class ResourceRequestMessage:
@@ -10,7 +11,7 @@ class ResourceRequestMessage:
     action: str
     name: str
     version: str
-    parameters: dict
+    parameters: dict[str, Any]
     workspaceId: str | None = None
     ownerId: str | None = None
     parentWorkspaceServiceId: str | None = None

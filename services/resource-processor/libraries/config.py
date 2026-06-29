@@ -5,7 +5,7 @@ from azure.keyvault.secrets import SecretClient
 from _version import __VERSION__
 
 
-@dataclass
+@dataclass(frozen=True)
 class Config:
     resource_processor_version: str
     vm_msi_id: str | None
@@ -74,13 +74,20 @@ def get_config() -> Config:
 def _fetch_aad_credentials_from_kv(vm_msi_id: str | None, key_vault_url: str) -> tuple[str, str, str]:
     credential = ManagedIdentityCredential(client_id=vm_msi_id) if vm_msi_id else DefaultAzureCredential()
     with SecretClient(vault_url=key_vault_url, credential=credential) as kv:
-        aad_tenant_id                   = kv.get_secret("auth-tenant-id").value
-        application_admin_client_id     = kv.get_secret("application-admin-client-id").value
-        application_admin_client_secret = kv.get_secret("application-admin-client-secret").value
+        aad_tenant_id                   = _require_secret(kv, "auth-tenant-id")
+        application_admin_client_id     = _require_secret(kv, "application-admin-client-id")
+        application_admin_client_secret = _require_secret(kv, "application-admin-client-secret")
     return aad_tenant_id, application_admin_client_id, application_admin_client_secret
 
 
-def try_int(value, default):
+def _require_secret(kv: SecretClient, name: str) -> str:
+    value = kv.get_secret(name).value
+    if value is None:
+        raise ValueError(f"Key Vault secret '{name}' has no value")
+    return value
+
+
+def try_int(value: str | None, default: int) -> int:
     try:
         return int(value)
     except (ValueError, TypeError):
