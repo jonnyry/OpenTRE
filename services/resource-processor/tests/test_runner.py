@@ -1,6 +1,6 @@
 from azure.servicebus import ServiceBusSessionFilter
 from azure.servicebus.aio import ServiceBusClient
-from vmss_porter.runner import (
+from runner import (
     set_up_config, receive_message, invoke_porter_action, get_porter_outputs, check_runners, runner, run_porter
 )
 import json
@@ -16,30 +16,30 @@ sys.path.insert(0, str(project_root))
 
 @pytest.fixture
 def mock_service_bus_client():
-    with patch("vmss_porter.runner.ServiceBusClient") as mock:
+    with patch("runner.ServiceBusClient") as mock:
         yield mock
 
 
 @pytest.fixture
 def mock_default_credential():
-    with patch("vmss_porter.runner.default_credentials") as mock:
+    with patch("runner.default_credentials") as mock:
         yield mock
 
 
 @pytest.fixture
 def mock_auto_lock_renewer():
-    with patch("vmss_porter.runner.AutoLockRenewer") as mock:
+    with patch("runner.AutoLockRenewer") as mock:
         yield mock
 
 
 @pytest.fixture
 def mock_logger():
-    with patch("vmss_porter.runner.logger") as mock:
+    with patch("runner.logger") as mock:
         yield mock
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.get_config", return_value={"resource_request_queue": "test_queue", "service_bus_namespace": "test_namespace", "vmss_msi_id": "test_msi_id", "porter_env": {}})
+@patch("runner.get_config", return_value={"resource_request_queue": "test_queue", "service_bus_namespace": "test_namespace", "vmss_msi_id": "test_msi_id", "porter_env": {}})
 async def test_set_up_config(mock_get_config):
     """Test setting up configuration."""
     config = set_up_config()
@@ -54,7 +54,7 @@ async def setup_service_bus_client_and_credential(mock_service_bus_client, mock_
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.receive_message")
+@patch("runner.receive_message")
 async def test_runner(mock_receive_message, mock_service_bus_client, mock_default_credential):
     """Test runner with valid MSI ID."""
     mock_service_bus_client_instance, mock_credential = await setup_service_bus_client_and_credential(mock_service_bus_client, mock_default_credential, 'test_msi_id')
@@ -69,7 +69,7 @@ async def test_runner(mock_receive_message, mock_service_bus_client, mock_defaul
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.receive_message")
+@patch("runner.receive_message")
 async def test_runner_no_msi_id(mock_receive_message, mock_service_bus_client, mock_default_credential):
     """Test runner with no MSI ID."""
     mock_service_bus_client_instance, mock_credential = await setup_service_bus_client_and_credential(mock_service_bus_client, mock_default_credential, None)
@@ -84,7 +84,7 @@ async def test_runner_no_msi_id(mock_receive_message, mock_service_bus_client, m
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.receive_message")
+@patch("runner.receive_message")
 async def test_runner_exception(mock_receive_message, mock_service_bus_client, mock_default_credential):
     """Test runner with an exception."""
     mock_service_bus_client_instance, mock_credential = await setup_service_bus_client_and_credential(mock_service_bus_client, mock_default_credential, 'test_msi_id')
@@ -101,7 +101,7 @@ async def test_runner_exception(mock_receive_message, mock_service_bus_client, m
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.invoke_porter_action", return_value=True)
+@patch("runner.invoke_porter_action", return_value=True)
 async def test_receive_message(mock_invoke_porter_action, mock_service_bus_client, mock_auto_lock_renewer):
     mock_service_bus_client_instance = mock_service_bus_client.return_value
 
@@ -151,15 +151,15 @@ async def test_receive_message_unknown_exception(mock_auto_lock_renewer, mock_se
 
     config = {"resource_request_queue": "test_queue"}
 
-    with patch("vmss_porter.runner.receive_message", side_effect=Exception("Test Exception")):
+    with patch("runner.receive_message", side_effect=Exception("Test Exception")):
         await receive_message(mock_service_bus_client_instance, config, keep_running=run_once)
         mock_logger.exception.assert_any_call("Unknown exception. Will retry...")
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.build_porter_command", return_value=["porter install"])
-@patch("vmss_porter.runner.run_porter", return_value=(0, "stdout", "stderr"))
-@patch("vmss_porter.runner.service_bus_message_generator", return_value="test_message")
+@patch("runner.build_porter_command", return_value=["porter install"])
+@patch("runner.run_porter", return_value=(0, "stdout", "stderr"))
+@patch("runner.service_bus_message_generator", return_value="test_message")
 async def test_invoke_porter_action(mock_service_bus_message_generator, mock_run_porter, mock_build_porter_command, mock_service_bus_client):
     """Test invoking a porter action."""
     mock_sb_sender = AsyncMock()
@@ -175,9 +175,9 @@ async def test_invoke_porter_action(mock_service_bus_message_generator, mock_run
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.build_porter_command", return_value=[["porter", "install"]])
-@patch("vmss_porter.runner.run_porter", return_value=(1, "", "error"))
-@patch("vmss_porter.runner.service_bus_message_generator", return_value="test_message")
+@patch("runner.build_porter_command", return_value=[["porter", "install"]])
+@patch("runner.run_porter", return_value=(1, "", "error"))
+@patch("runner.service_bus_message_generator", return_value="test_message")
 async def test_invoke_porter_action_failure(mock_service_bus_message_generator, mock_run_porter, mock_build_porter_command, mock_service_bus_client):
     """Test invoking a porter action with failure."""
     mock_sb_client = AsyncMock(spec=ServiceBusClient)
@@ -194,9 +194,9 @@ async def test_invoke_porter_action_failure(mock_service_bus_message_generator, 
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.build_porter_command", return_value=[["porter", "install"]])
-@patch("vmss_porter.runner.run_porter", side_effect=[(1, "", "could not find installation"), (0, "", "")])
-@patch("vmss_porter.runner.service_bus_message_generator", return_value="test_message")
+@patch("runner.build_porter_command", return_value=[["porter", "install"]])
+@patch("runner.run_porter", side_effect=[(1, "", "could not find installation"), (0, "", "")])
+@patch("runner.service_bus_message_generator", return_value="test_message")
 async def test_invoke_porter_action_upgrade_failure_install_success(mock_service_bus_message_generator, mock_run_porter, mock_build_porter_command, mock_service_bus_client):
     """Test invoking a porter action with upgrade failure and install success."""
     mock_sb_client = AsyncMock(spec=ServiceBusClient)
@@ -213,9 +213,9 @@ async def test_invoke_porter_action_upgrade_failure_install_success(mock_service
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.build_porter_command", return_value=[["porter", "install"]])
-@patch("vmss_porter.runner.run_porter", side_effect=[(1, "", "could not find installation"), (1, "", "installation failed")])
-@patch("vmss_porter.runner.service_bus_message_generator", return_value="test_message")
+@patch("runner.build_porter_command", return_value=[["porter", "install"]])
+@patch("runner.run_porter", side_effect=[(1, "", "could not find installation"), (1, "", "installation failed")])
+@patch("runner.service_bus_message_generator", return_value="test_message")
 async def test_invoke_porter_action_upgrade_failure_install_failure(mock_service_bus_message_generator, mock_run_porter, mock_build_porter_command, mock_service_bus_client):
     """Test invoking a porter action with upgrade and install failure."""
     mock_sb_client = AsyncMock(spec=ServiceBusClient)
@@ -232,9 +232,9 @@ async def test_invoke_porter_action_upgrade_failure_install_failure(mock_service
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.build_porter_command", return_value=[["porter", "install"]])
-@patch("vmss_porter.runner.run_porter", return_value=(1, "", "could not find installation"))
-@patch("vmss_porter.runner.service_bus_message_generator", return_value="test_message")
+@patch("runner.build_porter_command", return_value=[["porter", "install"]])
+@patch("runner.run_porter", return_value=(1, "", "could not find installation"))
+@patch("runner.service_bus_message_generator", return_value="test_message")
 async def test_invoke_porter_action_uninstall_failure(mock_service_bus_message_generator, mock_run_porter, mock_build_porter_command, mock_service_bus_client):
     """Test invoking a porter action with uninstall failure."""
     mock_sb_client = AsyncMock(spec=ServiceBusClient)
@@ -251,9 +251,9 @@ async def test_invoke_porter_action_uninstall_failure(mock_service_bus_message_g
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.build_porter_command", return_value=[["porter", "custom-action"]])
-@patch("vmss_porter.runner.run_porter", return_value=(0, "stdout", "stderr"))
-@patch("vmss_porter.runner.service_bus_message_generator", return_value="test_message")
+@patch("runner.build_porter_command", return_value=[["porter", "custom-action"]])
+@patch("runner.run_porter", return_value=(0, "stdout", "stderr"))
+@patch("runner.service_bus_message_generator", return_value="test_message")
 async def test_invoke_porter_action_custom_action(mock_service_bus_message_generator, mock_run_porter, mock_build_porter_command, mock_service_bus_client):
     """Test invoking a porter custom action."""
     mock_sb_client = AsyncMock(spec=ServiceBusClient)
@@ -270,7 +270,7 @@ async def test_invoke_porter_action_custom_action(mock_service_bus_message_gener
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.run_command_helper")
+@patch("runner.run_command_helper")
 async def test_run_porter_success(mock_run_command_helper):
     """Test run_porter function with successful command execution for all steps."""
     config = {
@@ -300,7 +300,7 @@ async def test_run_porter_success(mock_run_command_helper):
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.run_command_helper")
+@patch("runner.run_command_helper")
 async def test_run_porter_azure_login_failure(mock_run_command_helper):
     """Test run_porter function with Azure login failure."""
     config = {
@@ -326,7 +326,7 @@ async def test_run_porter_azure_login_failure(mock_run_command_helper):
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.run_command_helper")
+@patch("runner.run_command_helper")
 async def test_run_porter_acr_login_failure(mock_run_command_helper):
     """Test run_porter function with ACR login failure."""
     config = {
@@ -357,7 +357,7 @@ async def test_run_porter_acr_login_failure(mock_run_command_helper):
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.run_command_helper")
+@patch("runner.run_command_helper")
 async def test_run_porter_porter_credentials_failure(mock_run_command_helper):
     """Test run_porter function with Porter credentials failure."""
     config = {
@@ -389,7 +389,7 @@ async def test_run_porter_porter_credentials_failure(mock_run_command_helper):
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.run_command_helper")
+@patch("runner.run_command_helper")
 async def test_run_porter_command_injection_prevention(mock_run_command_helper):
     """Test that run_porter prevents command injection by using split commands."""
     config = {
@@ -426,8 +426,8 @@ async def test_run_porter_command_injection_prevention(mock_run_command_helper):
 
 
 @pytest.mark.asyncio
-@patch("vmss_porter.runner.build_porter_command_for_outputs", return_value=[["porter", "installations", "output", "list"]])
-@patch("vmss_porter.runner.run_porter", return_value=(0, json.dumps([{"name": "output1", "value": "value1"}]), "stderr"))
+@patch("runner.build_porter_command_for_outputs", return_value=[["porter", "installations", "output", "list"]])
+@patch("runner.run_porter", return_value=(0, json.dumps([{"name": "output1", "value": "value1"}]), "stderr"))
 async def test_get_porter_outputs(mock_run_porter, mock_build_porter_command_for_outputs):
     """Test getting porter outputs."""
     config = {}

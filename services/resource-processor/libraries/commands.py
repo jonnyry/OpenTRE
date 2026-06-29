@@ -4,7 +4,7 @@ import base64
 import logging
 from urllib.parse import urlparse
 
-from shared.logging import logger, shell_output_logger
+from libraries.logging import logger, shell_output_logger
 
 
 async def run_command_helper(cmd_parts: list, config: dict, description: str):

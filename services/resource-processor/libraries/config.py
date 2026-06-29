@@ -1,6 +1,6 @@
 import os
 from _version import __version__
-from shared.logging import logger, tracer
+from libraries.logging import logger, tracer
 
 
 VERSION = __version__

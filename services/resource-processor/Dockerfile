@@ -1,54 +1,77 @@
-# syntax=docker/dockerfile:1
 FROM python:3.12-slim-bookworm
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-RUN rm -f /etc/apt/apt.conf.d/docker-clean; echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache
+# ------------------------------------------------------------------------------
+# Install pre-req packages
+# ------------------------------------------------------------------------------
 
-# Install Azure CLI
-ARG AZURE_CLI_VERSION=2.81.0-1~bookworm
-# COPY scripts/azure-cli.sh /tmp/
-# RUN --mount=type=cache,target=/var/cache/apt --mount=type=cache,target=/var/lib/apt \
-#     export AZURE_CLI_VERSION=${AZURE_CLI_VERSION} \
-#     && /tmp/azure-cli.sh
-
-ARG PORTER_HOME_V1=/root/.porter/
-ARG PORTER_VERSION=v1.4.0
-ARG PORTER_TERRAFORM_MIXIN_VERSION=v1.0.8
-ARG PORTER_AZ_MIXIN_VERSION=v1.0.7
-ARG PORTER_AZURE_PLUGIN_VERSION=v1.2.4
-# COPY scripts/porter-v1.sh /tmp/
-# RUN export PORTER_VERSION=${PORTER_VERSION} \
-#     PORTER_TERRAFORM_MIXIN_VERSION=${PORTER_TERRAFORM_MIXIN_VERSION} \
-#     PORTER_AZ_MIXIN_VERSION=${PORTER_AZ_MIXIN_VERSION} \
-#     PORTER_AZURE_PLUGIN_VERSION=${PORTER_AZURE_PLUGIN_VERSION} \
-#     PORTER_HOME=${PORTER_HOME_V1} \
-#     && /tmp/porter-v1.sh
-
-ENV PATH=${PORTER_HOME_V1}:$PATH
-
-# Install Docker
-ARG DOCKER_CE_VERSION="5:29.1.3-1~debian.12~bookworm"
-ARG DOCKER_CE_CLI_VERSION="5:29.1.3-1~debian.12~bookworm"
-ARG DOCKER_CONTAINERD_VERSION="2.2.1-1~debian.12~bookworm"
 # hadolint ignore=DL3008
-RUN --mount=type=cache,target=/var/cache/apt --mount=type=cache,target=/var/lib/apt \
-    apt-get update && apt-get install -y apt-transport-https ca-certificates curl gnupg lsb-release --no-install-recommends \
-    && curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg \
-    && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/debian $(lsb_release -cs) stable" \
-    | tee /etc/apt/sources.list.d/docker.list > /dev/null \
-    && apt-get update && apt-get install -y docker-ce="$DOCKER_CE_VERSION" docker-ce-cli="$DOCKER_CE_CLI_VERSION" containerd.io="$DOCKER_CONTAINERD_VERSION" --no-install-recommends
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        gnupg \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY ./vmss_porter/config.yaml ${PORTER_HOME_V1}/
+# ------------------------------------------------------------------------------
+# Add APT repositories
+# ------------------------------------------------------------------------------
+
+ARG DOCKER_REPO=bookworm
+ARG AZ_REPO=bookworm
+
+# Azure CLI
+RUN mkdir -p /etc/apt/keyrings \
+    && curl -sLS https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor | tee /etc/apt/keyrings/microsoft.gpg > /dev/null \
+    && chmod go+r /etc/apt/keyrings/microsoft.gpg \
+    && printf "Types: deb\nURIs: https://packages.microsoft.com/repos/azure-cli/\nSuites: %s\nComponents: main\nArchitectures: %s\nSigned-by: /etc/apt/keyrings/microsoft.gpg\n" "${AZ_REPO}" "$(dpkg --print-architecture)" \
+        | tee /etc/apt/sources.list.d/azure-cli.sources
+
+# Docker CLI
+RUN mkdir -p /etc/apt/keyrings \
+    && curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg \
+    && chmod a+r /etc/apt/keyrings/docker.gpg \
+    && printf "Types: deb\nURIs: https://download.docker.com/linux/debian\nSuites: %s\nComponents: stable\nArchitectures: %s\nSigned-by: /etc/apt/keyrings/docker.gpg\n" "${DOCKER_REPO}" "$(dpkg --print-architecture)" \
+        | tee /etc/apt/sources.list.d/docker.sources
+
+# ------------------------------------------------------------------------------
+# Install APT packages
+# ------------------------------------------------------------------------------
+
+ARG AZ_VER=2.87.0
+ARG DOCKER_CE_CLI_VER="5:29.6.1-1~debian.12~bookworm"
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        azure-cli=${AZ_VER}-1~${AZ_REPO} \
+        docker-ce-cli=${DOCKER_CE_CLI_VER} \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# ------------------------------------------------------------------------------
+# Install python packages
+# ------------------------------------------------------------------------------
+
+COPY ./requirements.txt /tmp/
+
+RUN python3 -m pip install --break-system-packages --no-cache-dir "pip==26.1.2" \
+    && python3 -m pip install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
 
 ENV PYTHONPATH=.
 
-COPY ./vmss_porter/requirements.txt /tmp/
-RUN pip3 --no-cache-dir install -r /tmp/requirements.txt
+# ------------------------------------------------------------------------------
+# Copy app
+# ------------------------------------------------------------------------------
 
 COPY . /app
 
 WORKDIR /app/
+
+# ------------------------------------------------------------------------------
+# Set startup
+# ------------------------------------------------------------------------------
 
 EXPOSE 8080
 

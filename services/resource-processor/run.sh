@@ -8,4 +8,4 @@ set -o nounset
 
 # Launch the runner
 echo "Starting resource processor..."
-python -u vmss_porter/runner.py
+python -u runner.py

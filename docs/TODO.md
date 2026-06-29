@@ -11,6 +11,8 @@
   - [X] Core deploy
   - [X] UI build
   - [ ] Resource processor rewrite for Porter removal
+
+## v1.1:
   - [ ] Cosmos replacement
   - [ ] Airlock rewrite for Service Bus -> Queues change
   - [ ] Azure tags?
@@ -28,15 +30,26 @@
     - [X] api_client_id
     - [X] application_admin - what's this?
 
-  - [ ] Sort out UI unit tests
-  - [ ] Upgrade UI packages
-  - [ ] Reskin UI
-  - [ ] Do we need something to restart the API and RP on deploy?
+
+  - UI
+    - [ ] Sort out UI unit tests
+    - [ ] Upgrade UI packages
+    - [ ] Reskin UI
+  - Build
+    - [ ] Do we need something to restart the API and RP on deploy?
+    - [ ] Add user permissions check for make config - and possibly other build steps?
+  - Terraform
+    - [ ] See whether zones can be taken out of ignore lifecycle
+    - [ ] Auto injection of tfvars?
+    - [ ] Convert RP VM to use SSH key
+  - Linters
+    - [ ] Security linter Checkov
+    - [ ] Security linter Bandit
+    - [ ] Consider unification of linting install and run. GitHub actions and local linting are managed separately
+    - [ ] Config for Ruff to add more rules
+
   - [ ] Rename /deploy /mgmt
-  - [ ] See whether zones can be taken out of ignore lifecycle
-  - [ ] Auto injection of tfvars?
   - [ ] Move keyvault to mgmt resource group?
-  - [ ] Convert RP VM to use SSH key
 
   - [ ] look into these three:
 
@@ -54,12 +67,8 @@
   - [ ] flatten common out into libraries and tools/scripts (as in move them up to the root)
   - [ ] move resource names into locals.tf
   - [ ] Create deploy-mgmt and core resource groups in config, and apply roles to these
-  - [ ] Rebuild resource processor without Porter
   - [ ] Turn on Defender for Cloud
   - [ ] Consider switching log:: commands to stderr So that on GitHub actions stdout and stderr ordering doesn't mix up
-  - [ ] Security linter Checkov
-  - [ ] Security linter Bandit
-  - [ ] Consider unification of linting install and run. GitHub actions and local linting are managed separately
 
 ## Passing TF Vars into OpenTofu
 

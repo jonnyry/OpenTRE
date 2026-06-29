@@ -4,13 +4,11 @@ from multiprocessing import Process
 import json
 import asyncio
 import sys
-from helpers.commands import azure_acr_login_command, azure_login_command, build_porter_command, build_porter_command_for_outputs, apply_porter_credentials_sets_command, run_command_helper
-from shared.config import get_config
-from helpers.httpserver import start_server
-
-from shared.logging import initialize_logging, logger, tracer
-from shared.config import VERSION
-from helpers import statuses
+from libraries.commands import azure_acr_login_command, azure_login_command, build_porter_command, build_porter_command_for_outputs, apply_porter_credentials_sets_command, run_command_helper
+from libraries.config import get_config, VERSION
+from libraries.httpserver import start_server
+from libraries.logging import initialize_logging, logger, tracer
+from libraries import statuses
 from contextlib import asynccontextmanager
 from azure.servicebus import ServiceBusMessage, NEXT_AVAILABLE_SESSION
 from azure.servicebus.exceptions import OperationTimeoutError, ServiceBusConnectionError

@@ -2,12 +2,12 @@ import json
 import asyncio
 import pytest
 from unittest.mock import patch, AsyncMock
-from helpers.commands import azure_login_command, apply_porter_credentials_sets_command, azure_acr_login_command, build_porter_command, build_porter_command_for_outputs, get_porter_parameter_keys, run_command_helper, get_special_porter_param_value
+from libraries.commands import azure_login_command, apply_porter_credentials_sets_command, azure_acr_login_command, build_porter_command, build_porter_command_for_outputs, get_porter_parameter_keys, run_command_helper, get_special_porter_param_value
 
 
 @pytest.fixture
 def mock_get_porter_parameter_keys():
-    with patch("helpers.commands.get_porter_parameter_keys", new_callable=AsyncMock) as mock:
+    with patch("libraries.commands.get_porter_parameter_keys", new_callable=AsyncMock) as mock:
         yield mock
 
 
@@ -157,7 +157,7 @@ async def test_build_porter_command_with_complex_parameters(mock_get_porter_para
 
 
 @pytest.mark.asyncio
-@patch("helpers.commands.run_command_helper")
+@patch("libraries.commands.run_command_helper")
 async def test_get_porter_parameter_keys(mock_run_command_helper):
     """Test get_porter_parameter_keys function."""
     config = {"registry_server": "myregistry.azurecr.io", "azure_environment": "AzureCloud", "porter_env": {}, "arm_client_id": "client_id", "arm_client_secret": "client_secret", "arm_tenant_id": "tenant_id"}
@@ -232,7 +232,7 @@ async def test_run_command_helper_error():
 
 
 @pytest.mark.asyncio
-@patch("helpers.commands.run_command_helper")
+@patch("libraries.commands.run_command_helper")
 async def test_get_porter_parameter_keys_command_splitting(mock_run_command_helper):
     """Test that commands are properly split for security in get_porter_parameter_keys."""
     config = {
