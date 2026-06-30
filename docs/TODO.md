@@ -11,6 +11,7 @@
   - [X] Core deploy
   - [X] UI build
   - [ ] Resource processor rewrite for Porter removal
+    - [ ] Credential masking — Porter redacted credential-set values from logs/explain output; the Docker rewrite has no equivalent for secrets in the values pool (`arm_client_secret`, `application_admin_client_secret`, etc.) in `template_runner.py`
 
 ## v1.1:
   - [ ] Cosmos replacement
@@ -47,6 +48,9 @@
     - [ ] Security linter Bandit
     - [ ] Consider unification of linting install and run. GitHub actions and local linting are managed separately
     - [ ] Config for Ruff to add more rules
+  - Workspace
+    - [ ] Add private endpoints to backup vault
+
 
   - [ ] Rename /deploy /mgmt
   - [ ] Move keyvault to mgmt resource group?
