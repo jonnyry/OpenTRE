@@ -17,7 +17,7 @@ parameters:
       - azure_client_secret
   - source: pipeline
     names:
-      - tre_resource_id # => this was id
+      - tre_resource_id  # => this was id
   - source: rp
     names:
       - tre_id
