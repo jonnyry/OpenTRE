@@ -62,9 +62,6 @@ variable "storage_account_redundancy" {
 variable "enable_backup" {
   type = bool
 }
-variable "enable_dns_policy" {
-  type = bool
-}
 variable "workspace_owner_object_id" {
   type = string
 }
