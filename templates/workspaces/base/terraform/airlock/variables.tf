@@ -1,13 +1,25 @@
-variable "tre_id" {
+variable "location" {
   type = string
 }
-variable "location" {
+variable "core_resource_group_name" {
   type = string
 }
 variable "ws_resource_group_name" {
   type = string
 }
 variable "short_workspace_id" {
+  type = string
+}
+variable "api_msi_name" {
+  type = string
+}
+variable "airlock_msi_name" {
+  type = string
+}
+variable "sb_name" {
+  type = string
+}
+variable "workspace_resource_name_suffix" {
   type = string
 }
 variable "services_subnet_id" {
@@ -22,3 +34,7 @@ variable "enable_airlock_malware_scanning" {
 variable "airlock_malware_scan_result_topic_name" {
   type = string
 }
+variable "blob_created_topic_name" {
+  type = string
+}
+

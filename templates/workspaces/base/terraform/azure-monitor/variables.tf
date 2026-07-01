@@ -1,9 +1,3 @@
-variable "tre_id" {
-  type = string
-}
-variable "tre_resource_id" {
-  type = string
-}
 variable "location" {
   type = string
 }
@@ -11,6 +5,9 @@ variable "ws_resource_group_name" {
   type = string
 }
 variable "ws_resource_group_id" {
+  type = string
+}
+variable "workspace_resource_name_suffix" {
   type = string
 }
 variable "workspace_subnet_id" {

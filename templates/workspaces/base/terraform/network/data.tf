@@ -1,41 +1,41 @@
 
 data "azurerm_virtual_network" "core" {
-  name                = local.core_vnet
+  name                = var.core_vnet_name
   resource_group_name = var.core_resource_group_name
 }
 
 data "azurerm_subnet" "core_webapps" {
   name                 = "WebAppSubnet"
-  virtual_network_name = "vnet-${var.tre_id}"
-  resource_group_name  = "rg-${var.tre_id}"
+  virtual_network_name = var.core_vnet_name
+  resource_group_name  = var.core_resource_group_id
 }
 
 data "azurerm_subnet" "shared" {
   resource_group_name  = var.core_resource_group_name
-  virtual_network_name = local.core_vnet
+  virtual_network_name = var.core_vnet_name
   name                 = "SharedSubnet"
 }
 
 data "azurerm_subnet" "bastion" {
   resource_group_name  = var.core_resource_group_name
-  virtual_network_name = local.core_vnet
+  virtual_network_name = var.core_vnet_name
   name                 = "AzureBastionSubnet"
 }
 
 data "azurerm_subnet" "resourceprocessor" {
   resource_group_name  = var.core_resource_group_name
-  virtual_network_name = local.core_vnet
+  virtual_network_name = var.core_vnet_name
   name                 = "ResourceProcessorSubnet"
 }
 
 data "azurerm_subnet" "airlockprocessor" {
   resource_group_name  = var.core_resource_group_name
-  virtual_network_name = local.core_vnet
+  virtual_network_name = var.core_vnet_name
   name                 = "AirlockProcessorSubnet"
 }
 
 data "azurerm_route_table" "rt" {
-  name                = "rt-${var.tre_id}"
+  name                = var.core_route_table_name
   resource_group_name = var.core_resource_group_name
 }
 
@@ -125,7 +125,7 @@ data "azurerm_private_dns_zone" "databricks" {
 }
 
 data "azurerm_public_ip" "app_gateway_ip" {
-  name                = "pip-agw-${var.tre_id}"
+  name                = var.core_app_gw_pip_name
   resource_group_name = var.core_resource_group_name
 }
 

@@ -1,5 +1,5 @@
 resource "azurerm_storage_account" "stg" {
-  name                              = local.storage_name
+  name                              = lower(replace("sa${substr(var.workspace_resource_name_suffix, -8, -1)}", "-", ""))
   resource_group_name               = var.ws_resource_group_name
   location                          = var.azure_location
   account_tier                      = "Standard"
@@ -28,7 +28,7 @@ resource "azurerm_storage_account" "stg" {
 # Using AzAPI as AzureRM uses shared account key for Azure files operations
 resource "azapi_resource" "shared_storage" {
   type      = "Microsoft.Storage/storageAccounts/fileServices/shares@2023-05-01"
-  name      = local.shared_storage_name
+  name      = "vm-shared-storage"
   parent_id = "${azurerm_storage_account.stg.id}/fileServices/default"
   body = {
     properties = {

@@ -1,26 +1,37 @@
-variable "auth_tenant_id" {
+variable "tre_id" {
   type = string
-}
-variable "auth_client_id" {
-  type = string
-}
-variable "auth_client_secret" {
-  type      = string
-  sensitive = true
 }
 variable "tre_resource_id" {
   type = string
 }
-variable "tre_id" {
-  type = string
-}
-variable "azure_location" {
+variable "azure_tenant_id" {
   type = string
 }
 variable "azure_subscription_id" {
   type = string
 }
+variable "azure_client_id" {
+  type = string
+}
+variable "azure_location" {
+  type = string
+}
 variable "core_resource_group_name" {
+  type = string
+}
+variable "mgmt_resource_group_name" {
+  type = string
+}
+variable "mgmt_storage_account_name" {
+  type = string
+}
+variable "mgmt_tfstate_container_name" {
+  type = string
+}
+variable "api_client_id" {
+  type = string
+}
+variable "ui_client_id" {
   type = string
 }
 variable "auto_grant_workspace_consent" {
@@ -32,10 +43,7 @@ variable "enable_airlock_malware_scanning" {
 variable "airlock_malware_scan_result_topic_name" {
   type = string
 }
-variable "core_api_client_id" {
-  type = string
-}
-variable "ui_client_id" {
+variable "workspace_owner_object_id" {
   type = string
 }
 variable "address_spaces" {
@@ -62,6 +70,6 @@ variable "storage_account_redundancy" {
 variable "enable_backup" {
   type = bool
 }
-variable "workspace_owner_object_id" {
-  type = string
+variable "enable_dns_policy" {
+  type = bool
 }

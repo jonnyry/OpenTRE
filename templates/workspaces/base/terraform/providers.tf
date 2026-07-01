@@ -17,7 +17,10 @@ terraform {
 }
 
 provider "azurerm" {
+  client_id                       = var.azure_client_id
+  tenant_id                       = var.azure_tenant_id
   subscription_id                 = var.azure_subscription_id
+  use_msi                         = true
   storage_use_azuread             = true
   resource_provider_registrations = "none"
 
@@ -44,10 +47,13 @@ provider "azurerm" {
 }
 
 provider "azuread" {
-  client_id     = var.auth_client_id
-  client_secret = var.auth_client_secret
-  tenant_id     = var.auth_tenant_id
+  client_id = var.azure_client_id
+  tenant_id = var.azure_tenant_id
+  use_msi   = true
 }
 
 provider "azapi" {
+  client_id = var.azure_client_id
+  tenant_id = var.azure_tenant_id
+  use_msi   = true
 }

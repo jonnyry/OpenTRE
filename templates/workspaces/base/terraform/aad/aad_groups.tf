@@ -4,7 +4,7 @@ resource "azuread_group" "workspace_owners" {
 
   owners = [
     var.workspace_owner_object_id,
-    data.azuread_service_principal.core_api.object_id,
+    data.azuread_service_principal.api.object_id,
     data.azuread_client_config.current.object_id
   ]
 
@@ -19,7 +19,7 @@ resource "azuread_group" "workspace_researchers" {
 
   owners = [
     var.workspace_owner_object_id,
-    data.azuread_service_principal.core_api.object_id,
+    data.azuread_service_principal.api.object_id,
     data.azuread_client_config.current.object_id
   ]
 
@@ -34,7 +34,7 @@ resource "azuread_group" "workspace_airlock_managers" {
 
   owners = [
     var.workspace_owner_object_id,
-    data.azuread_service_principal.core_api.object_id,
+    data.azuread_service_principal.api.object_id,
     data.azuread_client_config.current.object_id
   ]
 

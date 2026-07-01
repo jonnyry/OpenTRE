@@ -1,25 +1,16 @@
 locals {
-  core_resource_group_name       = "rg-${var.tre_id}"
-  workspace_resource_name_suffix = "${var.tre_id}-ws-${var.short_workspace_id}"
+  import_approved_sys_topic_name   = "evgt-airlock-import-approved-${var.workspace_resource_name_suffix}"
+  export_inprogress_sys_topic_name = "evgt-airlock-export-inprog-${var.workspace_resource_name_suffix}"
+  export_rejected_sys_topic_name   = "evgt-airlock-export-rejected-${var.workspace_resource_name_suffix}"
+  export_blocked_sys_topic_name    = "evgt-airlock-export-blocked-${var.workspace_resource_name_suffix}"
 
-  import_approved_sys_topic_name   = "evgt-airlock-import-approved-${local.workspace_resource_name_suffix}"
-  export_inprogress_sys_topic_name = "evgt-airlock-export-inprog-${local.workspace_resource_name_suffix}"
-  export_rejected_sys_topic_name   = "evgt-airlock-export-rejected-${local.workspace_resource_name_suffix}"
-  export_blocked_sys_topic_name    = "evgt-airlock-export-blocked-${local.workspace_resource_name_suffix}"
+  storage_account_suffix = lower(replace(substr(var.workspace_resource_name_suffix, -8, -1), "-", ""))
 
-  blob_created_topic_name                = "airlock-blob-created"
-  airlock_malware_scan_result_topic_name = var.airlock_malware_scan_result_topic_name
-
-  # STorage AirLock IMport APProved
-  import_approved_storage_name = lower(replace("stalimapp${substr(local.workspace_resource_name_suffix, -8, -1)}", "-", ""))
-  # STorage AirLock EXport INTernal
-  export_internal_storage_name = lower(replace("stalexint${substr(local.workspace_resource_name_suffix, -8, -1)}", "-", ""))
-  # STorage AirLock EXport InProgress
-  export_inprogress_storage_name = lower(replace("stalexip${substr(local.workspace_resource_name_suffix, -8, -1)}", "-", ""))
-  # STorage AirLock EXport REJected
-  export_rejected_storage_name = lower(replace("stalexrej${substr(local.workspace_resource_name_suffix, -8, -1)}", "-", ""))
-  # STorage AirLock EXport BLOCKED
-  export_blocked_storage_name = lower(replace("stalexblocked${substr(local.workspace_resource_name_suffix, -8, -1)}", "-", ""))
+  import_approved_storage_name   = "saairlockimportappr${local.storage_account_suffix}"
+  export_internal_storage_name   = "saairlockexportint${local.storage_account_suffix}"
+  export_inprogress_storage_name = "saairlockexportip${local.storage_account_suffix}"
+  export_rejected_storage_name   = "saairlockexportrej${local.storage_account_suffix}"
+  export_blocked_storage_name    = "saairlockexportblocked${local.storage_account_suffix}"
 
   airlock_blob_data_contributor = [
     azurerm_storage_account.sa_import_approved.id,

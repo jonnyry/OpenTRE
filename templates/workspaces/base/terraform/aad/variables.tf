@@ -1,3 +1,6 @@
+variable "core_resource_group_name" {
+  type = string
+}
 variable "ws_resource_group_id" {
   type = string
 }
@@ -7,10 +10,7 @@ variable "workspace_resource_name_suffix" {
 variable "workspace_owner_object_id" {
   type = string
 }
-variable "api_principal_id" {
-  type = string
-}
-variable "core_api_client_id" {
+variable "api_client_id" {
   type = string
 }
 variable "ui_client_id" {
@@ -24,4 +24,7 @@ variable "create_aad_groups" {
 }
 variable "auto_grant_workspace_consent" {
   type = bool
+}
+variable "api_msi_name" {
+  type = string
 }

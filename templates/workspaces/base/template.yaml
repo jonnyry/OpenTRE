@@ -6,37 +6,26 @@ version: 1.0.0
 description: "OpenTRE base workspace"
 
 parameters:
-  - source: rp-credentials
-    names:
-      - auth_client_id
-      - auth_client_secret
-      - auth_tenant_id
-      - azure_tenant_id
-      - azure_subscription_id
-      - azure_client_id
-      - azure_client_secret
-  - source: pipeline
-    names:
-      - tre_resource_id  # => this was id
   - source: rp
     names:
       - tre_id
-      - azure_environment
-      - azure_location
+      - tre_resource_id  # special - injected by the pipeline
+      - azure_tenant_id
       - azure_subscription_id
-      - tfstate_resource_group_name
-      - tfstate_storage_account_name
-      - tfstate_container_name
-      - arm_use_msi
-      - arm_environment
-      - enable_cmk_encryption
-      - key_store_id
+      - azure_client_id
+      - azure_location
+      - core_resource_group_name
+      - mgmt_resource_group_name
+      - mgmt_storage_account_name
+      - mgmt_tfstate_container_name
+      - rp_msi_name
+      - api_msi_name
+      - api_client_id
+      - ui_client_id
       - auto_grant_workspace_consent
       - enable_airlock_malware_scanning
       - airlock_malware_scan_result_topic_name
-      - core_api_client_id
-      - ui_client_id
-      - enable_local_debugging
+      - workspace_owner_object_id  # special - injected by the api
   - source: ui
     names:
       - address_spaces
@@ -48,22 +37,17 @@ parameters:
       - storage_account_redundancy
       - enable_backup
       - enable_dns_policy
-  - source: api
-    names:
-      - register_aad_application
-      - workspace_owner_object_id
-  - source: not-needed-manual-mode-only
-    names:
-      - client_id
-      - client_secret
-      - scope_id
-      - sp_id
-      - app_role_id_workspace_owner
-      - app_role_id_workspace_researcher
-      - app_role_id_workspace_airlock_manager
 
 outputs:
   - name: app_role_id_workspace_owner
     applyTo: [install, upgrade]
   - name: client_id
     applyTo: [install, upgrade]
+
+actions:
+  - name: install
+    script: install.sh
+  - name: upgrade
+    script: upgrade.sh
+  - name: uninstall
+    script: uninstall.sh

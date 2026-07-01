@@ -4,6 +4,9 @@ variable "location" {
 variable "azure_tenant_id" {
   type = string
 }
+variable "core_resource_group_name" {
+  type = string
+}
 variable "ws_resource_group_name" {
   type = string
 }
@@ -25,6 +28,6 @@ variable "workspace_client_id" {
 variable "workspace_client_secret" {
   type = string
 }
-variable "resource_processor_vm_principal_id" {
+variable "rp_msi_name" {
   type = string
 }

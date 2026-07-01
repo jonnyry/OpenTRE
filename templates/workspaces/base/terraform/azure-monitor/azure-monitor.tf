@@ -1,5 +1,5 @@
 resource "azurerm_log_analytics_workspace" "workspace" {
-  name                       = "log-${var.tre_id}-ws-${local.short_workspace_id}"
+  name                       = "log-${var.workspace_resource_name_suffix}"
   resource_group_name        = var.ws_resource_group_name
   location                   = var.location
   retention_in_days          = 30
@@ -8,7 +8,7 @@ resource "azurerm_log_analytics_workspace" "workspace" {
 }
 
 resource "azurerm_storage_account" "app_insights" {
-  name                              = lower(replace("stai${var.tre_id}ws${local.short_workspace_id}", "-", ""))
+  name                              = lower(replace("stai${var.workspace_resource_name_suffix}", "-", ""))
   resource_group_name               = var.ws_resource_group_name
   location                          = var.location
   account_kind                      = "StorageV2"
@@ -53,7 +53,7 @@ resource "azurerm_log_analytics_linked_storage_account" "workspace_storage_custo
 
 resource "azapi_resource" "ampls_workspace" {
   type      = "microsoft.insights/privateLinkScopes@2021-07-01-preview"
-  name      = "ampls-${var.tre_id}-ws-${local.short_workspace_id}"
+  name      = "ampls-${var.workspace_resource_name_suffix}"
   parent_id = var.ws_resource_group_id
   location  = "global"
 
@@ -101,7 +101,7 @@ resource "azurerm_monitor_private_link_scoped_service" "ampls_log_anaytics" {
 
 resource "azapi_resource" "appinsights" {
   type      = "Microsoft.Insights/components@2020-02-02"
-  name      = local.app_insights_name
+  name      = "appi-${var.workspace_resource_name_suffix}"
   parent_id = var.ws_resource_group_id
   location  = var.location
 
@@ -133,14 +133,14 @@ resource "azurerm_monitor_private_link_scoped_service" "ampls_app_insights" {
 }
 
 resource "azurerm_private_endpoint" "azure_monitor_private_endpoint" {
-  name                = "pe-ampls-${var.tre_id}-ws-${local.short_workspace_id}"
+  name                = "pe-ampls-${var.workspace_resource_name_suffix}"
   resource_group_name = var.ws_resource_group_name
   location            = var.location
   subnet_id           = var.workspace_subnet_id
 
   private_service_connection {
     private_connection_resource_id = azapi_resource.ampls_workspace.id
-    name                           = "psc-ampls-${var.tre_id}-ws-${local.short_workspace_id}"
+    name                           = "psc-ampls-${var.workspace_resource_name_suffix}"
     subresource_names              = ["azuremonitor"]
     is_manual_connection           = false
   }
@@ -165,7 +165,7 @@ resource "azurerm_private_endpoint" "azure_monitor_private_endpoint" {
 # We don't really need this, but if not present the RG will not be empty and won't be destroyed
 # TODO: remove when this is resolved: https://github.com/hashicorp/terraform-provider-azurerm/issues/18026
 resource "azurerm_monitor_action_group" "failure_anomalies" {
-  name                = "${local.app_insights_name}-failure-anomalies-action-group"
+  name                = "${azapi_resource.appinsights.name}-failure-anomalies-action-group"
   resource_group_name = var.ws_resource_group_name
   short_name          = "Failures"
   depends_on = [
@@ -177,7 +177,7 @@ resource "azurerm_monitor_action_group" "failure_anomalies" {
 # We don't really need this, but if not present the RG will not be empty and won't be destroyed
 # TODO: remove when this is resolved: https://github.com/hashicorp/terraform-provider-azurerm/issues/18026
 resource "azurerm_monitor_smart_detector_alert_rule" "failure_anomalies" {
-  name                = "Failure Anomalies - ${local.app_insights_name}"
+  name                = "Failure Anomalies - ${azapi_resource.appinsights.name}"
   resource_group_name = var.ws_resource_group_name
   severity            = "Sev3"
   scope_resource_ids = [
