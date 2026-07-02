@@ -6,6 +6,3 @@ __pycache__/
 
 config/manifest.generated.env
 config/config.yaml
-core/old
-
-AzureTRE-Old/

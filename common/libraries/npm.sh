@@ -3,7 +3,7 @@
 npm::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 source "$(npm::get_script_dir)/log.sh"
 
-npm::run() {
+function npm::run() {
   local QUIET=false
 
   if [[ "${1:-}" == "--quiet" ]]; then

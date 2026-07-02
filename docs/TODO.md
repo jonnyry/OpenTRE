@@ -39,6 +39,7 @@
   - Build
     - [ ] Do we need something to restart the API and RP on deploy?
     - [ ] Add user permissions check for make config - and possibly other build steps?
+    - [ ] Shift tre_url to config, currently calculated in common/libraries/opentre.sh
   - Terraform
     - [ ] See whether zones can be taken out of ignore lifecycle
     - [ ] Auto injection of tfvars?

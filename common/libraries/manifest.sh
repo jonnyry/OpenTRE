@@ -11,14 +11,14 @@ manifest::load_manifest() {
   local SCRIPT_DIR
   local MANIFEST_FILE_NAME
   local MANIFEST
-  
+
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   MANIFEST_FILE_NAME=$(manifest::get_manifest_filename)
   MANIFEST_REL_PATH="config/${MANIFEST_FILE_NAME}"
   MANIFEST="${SCRIPT_DIR}/../../$MANIFEST_REL_PATH"
 
   if [[ ! -f "${MANIFEST}" ]]; then
-    echo "error: ${MANIFEST_REL_PATH} not found. Run ./config/setup.sh first." >&2
+    echo "error: ${MANIFEST_REL_PATH} not found. Run ./config/apply-config.sh first." >&2
     exit 1
   fi
 
@@ -26,11 +26,11 @@ manifest::load_manifest() {
   source "${MANIFEST}"
 
   local LINE
-  
+
   while IFS= read -r LINE; do
     [[ "$LINE" =~ ^[[:space:]]*(#|$) ]] && continue
     log::prop "$LINE"
-  done < "${MANIFEST}"  
+  done < "${MANIFEST}"
 }
 
 manifest::require_var() {

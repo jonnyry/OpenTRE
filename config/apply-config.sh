@@ -9,6 +9,7 @@ source "${SCRIPT_DIR}/../common/libraries/az.sh"
 source "${SCRIPT_DIR}/../common/libraries/bash.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
+source "${SCRIPT_DIR}/../common/libraries/opentre.sh"
 
 CONFIG="$SCRIPT_DIR/config.yaml"
 SCHEMA="$SCRIPT_DIR/schema/schema.yaml"
@@ -23,7 +24,7 @@ UI_CLIENT_ID=""
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 main() {
-  log::banner "config/setup.sh"
+  log::banner "config/apply-config.sh"
 
   log::h1 "Validate config against schema"
   schema_validate_config_ignore_auto_generated
@@ -122,10 +123,13 @@ function create_app_admin() {
 }
 
 create_api_and_ui_apps() {
+  local OPENTRE_URL
+  OPENTRE_URL=$(opentre::determine_tre_url "$OPENTREID" "$AZURE_LOCATION")
+
   local SP_OUTPUT
   SP_OUTPUT=$("$SCRIPT_DIR"/../common/scripts/entra/entra-create-api-and-ux-apps.sh \
       --name "${OPENTREID}" \
-      --tre-url "https://${OPENTREID}.${AZURE_LOCATION}.cloudapp.azure.com" \
+      --tre-url "${OPENTRE_URL}" \
       --admin-consent \
       --reset-password "$RESET_PASSWORD")
 

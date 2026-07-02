@@ -1,12 +1,12 @@
-.PHONY: help config deploy-mgmt deploy-core build-services build-templates build-ui lint destroy-all
+.PHONY: help apply-config deploy-mgmt deploy-core build-services build-templates build-ui check-api-health lint destroy-all
 
 ## Show this help
 help:
 	@awk '/^## /{desc=substr($$0,4)} /^[a-z][a-z-]+:/{printf "  %-15s %s\n", substr($$1,1,length($$1)-1), desc}' $(MAKEFILE_LIST)
 
 ## Set up configuration
-config:
-	@./config/setup.sh
+apply-config:
+	@./config/apply-config.sh
 
 ## Deploy management
 deploy-mgmt:
@@ -24,9 +24,13 @@ build-services:
 build-templates:
 	@./templates/build-templates.sh
 
-## Build templates
+## Build UI
 build-ui:
 	@./ui/build-ui.sh
+
+## Check API health
+check-api-health:
+	@./services/check-api-health.sh
 
 ## Lint
 lint:

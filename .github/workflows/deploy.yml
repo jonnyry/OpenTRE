@@ -165,3 +165,6 @@ jobs:
 
       - name: Build UI
         run: ./ui/build-ui.sh
+
+      - name: Check API health
+        run: ./services/check-api-health.sh
