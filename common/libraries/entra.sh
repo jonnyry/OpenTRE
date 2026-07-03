@@ -1,6 +1,6 @@
 #!/bin/bash
 
-entra::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+function entra::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 source "$(entra::get_script_dir)/az.sh"
 
 function entra::get_msgraph_url() {

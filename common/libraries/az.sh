@@ -1,9 +1,9 @@
 #!/bin/bash
 
-az::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+function az::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 source "$(az::get_script_dir)/log.sh"
 
-az::run() {
+function az::run() {
   local QUIET=false
 
   if [[ "${1:-}" == "--quiet" ]]; then
@@ -17,7 +17,7 @@ az::run() {
   az "$@"
 }
 
-az::determine_acr_fqdn() {
+function az::determine_acr_fqdn() {
   local ACR_NAME="${1:?ACR_NAME not set}"
 
   local ACR_DOMAIN_SUFFIX
@@ -25,13 +25,13 @@ az::determine_acr_fqdn() {
   echo "${ACR_NAME,,}${ACR_DOMAIN_SUFFIX}"
 }
 
-az::acr_login() {
+function az::acr_login() {
   local ACR_NAME="${1:?ACR_NAME not set}"
 
   az::run acr login --name "${ACR_NAME}"
 }
 
-az::check_subscription() {
+function az::check_subscription() {
   local EXPECTED_SUBSCRIPTION_ID="${1:?check_subscription requires a subscription ID}"
 
   local ACCOUNT
@@ -58,7 +58,7 @@ az::check_subscription() {
   az::print_banner "${EXPECTED_SUBSCRIPTION_ID}" "${SUBSCRIPTION_NAME}" "${TENANT_ID}" "${TENANT_NAME}"
 }
 
-az::print_banner() {
+function az::print_banner() {
   local SUBSCRIPTION_ID="${1:?SUBSCRIPTION_ID not found}"
   local SUBSCRIPTION_NAME="${2:?SUBSCRIPTION_NAME not found}"
   local TENANT_ID="${3:?TENANT_ID not found}"

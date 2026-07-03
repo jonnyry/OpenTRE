@@ -1,6 +1,6 @@
 #!/bin/bash
 
-npm::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+function npm::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 source "$(npm::get_script_dir)/log.sh"
 
 function npm::run() {

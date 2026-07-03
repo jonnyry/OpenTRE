@@ -1,13 +1,13 @@
 #!/bin/bash
 
-sa::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
-source "$(sa::get_script_dir)/log.sh"
+function manifest::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+source "$(manifest::get_script_dir)/log.sh"
 
-manifest::get_manifest_filename() {
+function manifest::get_manifest_filename() {
   echo "manifest.generated.env"
 }
 
-manifest::load_manifest() {
+function manifest::load_manifest() {
   local SCRIPT_DIR
   local MANIFEST_FILE_NAME
   local MANIFEST
@@ -33,7 +33,7 @@ manifest::load_manifest() {
   done < "${MANIFEST}"
 }
 
-manifest::require_var() {
+function manifest::require_var() {
   local NAME="$1"
 
   if [[ -z "${!NAME+x}" ]]; then
@@ -42,7 +42,7 @@ manifest::require_var() {
   fi
 }
 
-manifest::require_vars() {
+function manifest::require_vars() {
   local VAR
 
   for VAR in "$@"; do

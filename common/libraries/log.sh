@@ -7,17 +7,17 @@ _LOG_GREEN='\033[0;32m'
 _LOG_RED='\033[0;31m'
 _LOG_DIM='\033[2m'
 
-log::h1()    { echo -e "\n${_LOG_BLUE}${_LOG_BOLD}$1${_LOG_RESET}"; }
-log::h2()    { echo -e "\n${_LOG_BLUE}$1${_LOG_RESET}"; }
-log::body()  { echo -e " $1"; }
-log::run()   { echo -e " ${_LOG_DIM}> $1${_LOG_RESET}"; }
-log::prop()  { echo -e "${_LOG_DIM}$1${_LOG_RESET}"; }
-log::skip()  { log::body "$1 — already exists, skipping."; }
-log::bold()  { echo -e "${_LOG_BOLD}$1${_LOG_RESET}"; }
-log::red()   { echo -e "${_LOG_RED}$1${_LOG_RESET}"; }
-log::error() { log::red "$1"; }
+function log::h1()    { echo -e "\n${_LOG_BLUE}${_LOG_BOLD}$1${_LOG_RESET}"; }
+function log::h2()    { echo -e "\n${_LOG_BLUE}$1${_LOG_RESET}"; }
+function log::body()  { echo -e " $1"; }
+function log::run()   { echo -e " ${_LOG_DIM}> $1${_LOG_RESET}"; }
+function log::prop()  { echo -e "${_LOG_DIM}$1${_LOG_RESET}"; }
+function log::skip()  { log::body "$1 — already exists, skipping."; }
+function log::bold()  { echo -e "${_LOG_BOLD}$1${_LOG_RESET}"; }
+function log::red()   { echo -e "${_LOG_RED}$1${_LOG_RESET}"; }
+function log::error() { log::red "$1"; }
 
-log::banner() {
+function log::banner() {
   local subtitle="${1:-}"
   echo -e "${_LOG_BLUE}${_LOG_BOLD}"
   echo -e "  ___                   _____ ____  _____ "
@@ -30,7 +30,7 @@ log::banner() {
   echo -e "${_LOG_RESET}"
 }
 
-log::user_confirm() {
+function log::user_confirm() {
   local PROMPT="${1:?confirm requires a prompt}"
   local REPLY
   echo ""

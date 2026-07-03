@@ -1,6 +1,6 @@
 #!/bin/bash
 
-ssh-keygen::generate_keypair() {
+function ssh-keygen::generate_keypair() {
     local -n PUB_REF=$1
     local -n PRIV_REF=$2
     local KEY_FILE
@@ -10,7 +10,7 @@ ssh-keygen::generate_keypair() {
 
     # shellcheck disable=SC2034
     PUB_REF="$(<"${KEY_FILE}.pub")"
-    
+
     # shellcheck disable=SC2034
     PRIV_REF="$(<"$KEY_FILE")"
 

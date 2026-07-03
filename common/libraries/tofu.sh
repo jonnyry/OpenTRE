@@ -1,10 +1,10 @@
 #!/bin/bash
 
-tofu::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+function tofu::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 source "$(tofu::get_script_dir)/log.sh"
 
 
-tofu::set_vars() {
+function tofu::set_vars() {
   log::h2 "Injecting OpenTofu variables"
   for VAR_NAME in "$@"; do
     local TF_VAR="TF_VAR_${VAR_NAME,,}"
@@ -13,7 +13,7 @@ tofu::set_vars() {
   done
 }
 
-tofu::run() {
+function tofu::run() {
   local QUIET=false
 
   if [[ "${1:-}" == "--quiet" ]]; then

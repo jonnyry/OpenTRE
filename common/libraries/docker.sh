@@ -1,9 +1,9 @@
 #!/bin/bash
 
-docker::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+function docker::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 source "$(docker::get_script_dir)/log.sh"
 
-docker::run() {
+function docker::run() {
   local QUIET=false
 
   if [[ "${1:-}" == "--quiet" ]]; then

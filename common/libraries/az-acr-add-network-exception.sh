@@ -10,7 +10,7 @@
 # Source this library at the top of your script alongside other libraries.
 # ---------------------------------------------------------------------------
 
-acr::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+function acr::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 source "$(acr::get_script_dir)/bash.sh"
 source "$(acr::get_script_dir)/log.sh"
 
