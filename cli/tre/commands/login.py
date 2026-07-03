@@ -76,7 +76,7 @@ def login_device_code(base_url: str, client_id: str, aad_tenant_id: str, api_sco
 
     # Load metadata from API if required
     if not have_aad_tenant_etc:
-        metadata = ApiClient.get_api_metadata(base_url)
+        metadata = ApiClient.get_api_metadata(base_url, verify)
         if not metadata:
             click.echo("Unable to query API metadata endpoint - please pass --aad-tenant-id and --api-scope")
             sys.exit(1)
@@ -196,7 +196,7 @@ def login_client_credentials(
 
     # Load metadata from API if required
     if not have_aad_tenant_etc:
-        metadata = ApiClient.get_api_metadata(base_url)
+        metadata = ApiClient.get_api_metadata(base_url, verify)
         if not metadata:
             click.echo("Unable to query API metadata endpoint - please pass --aad-tenant-id and --api-scope")
             sys.exit(1)
@@ -277,7 +277,7 @@ def login_interactive(base_url: str, verify: bool):
             raise click.ClickException("No --base-url specified and no existing configuration found. Please specify --base-url.")
 
     # Load metadata from API
-    metadata = ApiClient.get_api_metadata(base_url)
+    metadata = ApiClient.get_api_metadata(base_url, verify)
     if not metadata:
         raise click.ClickException("Unable to query API metadata endpoint")
     client_id = metadata["api_client_id"]

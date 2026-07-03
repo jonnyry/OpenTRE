@@ -84,8 +84,8 @@ class ApiClient:
             raise click.ClickException(f"Unhandled login method: {login_method}")
 
     @staticmethod
-    def get_api_metadata(api_base_url: str) -> "Union[dict[str, str], None]":
-        with Client() as client:
+    def get_api_metadata(api_base_url: str, verify: bool = True) -> "Union[dict[str, str], None]":
+        with Client(verify=verify) as client:
             url = f"{api_base_url}/api/.metadata"
 
             response = client.get(url)

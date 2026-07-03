@@ -29,7 +29,11 @@ function manifest::load_manifest() {
 
   while IFS= read -r LINE; do
     [[ "$LINE" =~ ^[[:space:]]*(#|$) ]] && continue
-    log::prop "$LINE"
+    if [[ "$LINE" =~ ^([^=]*SECRET[^=]*)= ]]; then
+      log::prop "${BASH_REMATCH[1]}=[REDACTED]"
+    else
+      log::prop "$LINE"
+    fi
   done < "${MANIFEST}"
 }
 
