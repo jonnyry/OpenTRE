@@ -1,4 +1,4 @@
-.PHONY: help apply-config deploy-mgmt deploy-core build-services build-templates build-ui check-api-health lint destroy-all
+.PHONY: help apply-config deploy-mgmt deploy-core build-services build-templates build-ui check-api-health install-cli lint destroy-all
 
 ## Show this help
 help:
@@ -31,6 +31,10 @@ build-ui:
 ## Check API health
 check-api-health:
 	@./services/check-api-health.sh
+
+## Install Open TRE CLI
+install-cli:
+	@./cli/install-cli.sh
 
 ## Lint
 lint:

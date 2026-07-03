@@ -6,3 +6,7 @@ __pycache__/
 
 config/manifest.generated.env
 config/config.yaml
+
+cli/opentre_cli.egg-info/
+cli/build/
+cli/dist/
