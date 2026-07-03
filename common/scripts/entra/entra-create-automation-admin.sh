@@ -166,6 +166,10 @@ create_service_principal() {
   log "--- Service Principal ---"
 
   spPassword=$(entra::create_or_update_service_principal "${appId}" "${RESET_PASSWORD}")
+
+  local spId
+  spId=$(az ad sp list --filter "appId eq '${appId}'" --query '[0].id' --output tsv --only-show-errors)
+  log "Service principal — Object ID: ${spId}"
 }
 
 # ---------------------------------------------------------------------------

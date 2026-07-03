@@ -1,0 +1,9 @@
+[
+  {
+    "resourceAppId": "${appId}",
+    "resourceAccess": [
+      { "id": "${userImpersonationScopeId}", "type": "Scope" },
+      { "id": "${adminRoleId}", "type": "Role" }
+    ]
+  }
+]

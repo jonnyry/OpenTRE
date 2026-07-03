@@ -81,7 +81,8 @@ generate_manifest() {
 
 setup_entra_authentication() {
   if [[ -n "$API_CLIENT_ID" && -n "$API_CLIENT_SECRET" && -n "$UI_CLIENT_ID"
-        && -n "$APPLICATION_ADMIN_CLIENT_ID" && -n "$APPLICATION_ADMIN_CLIENT_SECRET" ]]; then
+        && -n "$APPLICATION_ADMIN_CLIENT_ID" && -n "$APPLICATION_ADMIN_CLIENT_SECRET"
+        && -n "$AUTOMATION_ADMIN_CLIENT_ID" && -n "$AUTOMATION_ADMIN_CLIENT_SECRET" ]]; then
     if ! log::user_confirm "Entra identities are already populated in config.yaml, re-run again?"; then
       log::body "Skipped Entra authentication setup."
       return
@@ -89,22 +90,22 @@ setup_entra_authentication() {
   fi
 
   local RESET_PASSWORD="false"
-  [[ -z "$API_CLIENT_SECRET" || -z "$APPLICATION_ADMIN_CLIENT_SECRET" ]] && RESET_PASSWORD="true"
+  [[ -z "$API_CLIENT_SECRET" || -z "$APPLICATION_ADMIN_CLIENT_SECRET" || -z "$AUTOMATION_ADMIN_CLIENT_SECRET" ]] && RESET_PASSWORD="true"
 
-  if [[ -n "$API_CLIENT_SECRET" && -n "$APPLICATION_ADMIN_CLIENT_SECRET" ]]; then
+  if [[ -n "$API_CLIENT_SECRET" && -n "$APPLICATION_ADMIN_CLIENT_SECRET" && -n "$AUTOMATION_ADMIN_CLIENT_SECRET" ]]; then
     if log::user_confirm "Would you like to reset the service principal secrets?"; then
       RESET_PASSWORD="true"
     fi
   fi
+
+  log::h1 "Creating Application Administrator"
+  create_application_admin
 
   log::h1 "Creating Automation Administrator"
   create_automation_admin
 
   log::h1 "Creating API and UI Applications"
   create_api_and_ui_apps
-
-  log::h1 "Creating Application Administrator"
-  create_application_admin
 }
 
 function create_application_admin() {
@@ -140,7 +141,6 @@ function create_automation_admin() {
   [[ -z "$AUTOMATION_ADMIN_CLIENT_SECRET" ]] || set_value_in_config "$CONFIG" "auto_generated.automation_admin_client_secret" "$AUTOMATION_ADMIN_CLIENT_SECRET"
 }
 
-
 create_api_and_ui_apps() {
   local OPENTRE_URL
   OPENTRE_URL=$(opentre::determine_tre_url "$OPENTREID" "$AZURE_LOCATION")
@@ -150,6 +150,7 @@ create_api_and_ui_apps() {
       --name "${OPENTREID}" \
       --tre-url "${OPENTRE_URL}" \
       --admin-consent \
+      --automation-clientid "${AUTOMATION_ADMIN_CLIENT_ID}" \
       --reset-password "$RESET_PASSWORD")
 
   API_CLIENT_ID=$(bash::parse_output "API_CLIENT_ID" "$SP_OUTPUT" true)

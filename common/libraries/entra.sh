@@ -82,6 +82,38 @@ JSON
     fi
 }
 
+# Merges a new requiredResourceAccess entry for `resourceAppId` into an existing
+# app's requiredResourceAccess array. Any prior entry for that resource is replaced
+# (idempotent); entries for all other resources are preserved.
+function entra::update_resource_access() {
+    local existingObjectId="${1:?existingObjectId not set}"
+    local resourceAppId="${2:?resourceAppId not set}"
+    local requiredResourceAccessArray="${3:?requiredResourceAccessArray not set}"
+
+    local msGraphUri
+    msGraphUri="$(entra::get_msgraph_url)"
+
+    # Fetch the app's current requiredResourceAccess, minus any existing entry for
+    # this resourceAppId, so the merge below is idempotent.
+    local existingResourceAccess
+    existingResourceAccess=$(az rest --method GET \
+      --uri "${msGraphUri}/applications/${existingObjectId}" \
+      --headers Content-Type=application/json -o json \
+      | jq -r --arg resourceAppId "${resourceAppId}" \
+        'del(.requiredResourceAccess[] | select(.resourceAppId==$resourceAppId)) | .requiredResourceAccess')
+
+    local requiredResourceAccess
+    requiredResourceAccess=$(jq -n \
+      --argjson new "${requiredResourceAccessArray}" \
+      --argjson existing "${existingResourceAccess}" \
+      '{requiredResourceAccess: ($new + $existing)}')
+
+    az rest --method PATCH \
+      --uri "${msGraphUri}/applications/${existingObjectId}" \
+      --headers Content-Type=application/json \
+      --body "${requiredResourceAccess}"
+}
+
 
 function entra::wait_for_new_app_registration() {
   local clientId="${1:?clientId not set}"
@@ -94,17 +126,17 @@ function entra::wait_for_new_app_registration() {
 
   while [[ -z $objectId && $counter -lt $retries ]]; do
       counter=$((counter+1))
-      echo "Waiting for app registration with ID ${clientId} to show up (${counter}/${retries})..."
+      echo "Waiting for app registration with ID ${clientId} to show up (${counter}/${retries})..." >&2
       sleep 5
       objectId=$(az ad app list --filter "appId eq '${clientId}'" --query '[0].id' --output tsv --only-show-errors)
   done
 
   if [[ -z $objectId ]]; then
-      echo "Failed"
+      echo "Failed" >&2
       exit 1
   fi
 
-  echo "App registration \"${clientId}\" found."
+  echo "App registration \"${clientId}\" found." >&2
 }
 
 function entra::wait_for_new_service_principal() {
@@ -120,17 +152,17 @@ function entra::wait_for_new_service_principal() {
 
   while [[ -z $output && $counter -lt $retries ]]; do
       counter=$((counter+1))
-      echo "Waiting for service principal with ID ${servicePrincipalId} to show up (${counter}/${retries})..."
+      echo "Waiting for service principal with ID ${servicePrincipalId} to show up (${counter}/${retries})..." >&2
       sleep 5
       output=$(az rest --method GET --uri "${msGraphUri}/servicePrincipals/${servicePrincipalId}" 2>/dev/null || true)
   done
 
   if [[ -z $output ]]; then
-      echo "Failed"
+      echo "Failed" >&2
       exit 1
   fi
 
-  echo "Service principal with ID ${servicePrincipalId} found"
+  echo "Service principal with ID ${servicePrincipalId} found" >&2
 }
 
 
@@ -145,6 +177,27 @@ function entra::get_existing_app_by_name() {
 
   if [[ "${number_of_apps}" -gt 1 ]]; then
     echo "There are more than one applications with the name \"$appName\" already." >&2
+    return 1
+  fi
+
+  if [[ "${number_of_apps}" -eq 1 ]]; then
+    echo "${existingApiApps}" | jq -c '.[0]'
+  fi
+
+  return 0
+}
+
+function entra::get_existing_app_by_id() {
+  local appId="${1:?appId not set}"
+
+  local existingApiApps
+  local number_of_apps
+
+  existingApiApps=$(az ad app list --app-id "$appId" -o json --only-show-errors)
+  number_of_apps=$(echo "${existingApiApps}" | jq 'length')
+
+  if [[ "${number_of_apps}" -gt 1 ]]; then
+    echo "There are more than one applications with the app ID \"$appId\" already." >&2
     return 1
   fi
 

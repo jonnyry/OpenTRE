@@ -20,11 +20,15 @@ set -o nounset
 #   --admin-consent             Grant admin consent (requires directory admin)
 #   --reset-password            Reset the service principal password (true|false)
 #   --custom-domain             Custom domain for additional redirect URLs
+#   --automation-clientid       App ID of an automation admin (see
+#                                entra-create-automation-admin.sh) to grant TREAdmin
+#                                access to the API app, for client-credentials login
 #   --help                      Show this help message
 #
 # Examples:
 #   ./entra-create-api-and-ux-apps.sh --name TRE \
-#      --tre-url https://mytre.region.cloudapp.azure.com --admin-consent
+#      --tre-url https://mytre.region.cloudapp.azure.com --admin-consent \
+#      --automation-clientid "$AUTOMATION_ADMIN_CLIENT_ID"
 # ---------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -40,6 +44,7 @@ TRE_URL=""
 RESET_PASSWORD=false
 GRANT_ADMIN_CONSENT=0
 CUSTOM_DOMAIN=""
+AUTOMATION_CLIENT_ID=""
 
 # ---------------------------------------------------------------------------
 # Computed state
@@ -55,6 +60,7 @@ currentUserId=""
 msGraphSp=""
 msGraphObjectId=""
 userImpersonationScopeId=""
+adminRoleId=""
 
 # ---------------------------------------------------------------------------
 # main
@@ -76,6 +82,7 @@ main() {
   create_api_app
   create_api_service_principal
   grant_api_permissions
+  grant_automation_admin_access
 
   create_ux_app
   create_ux_service_principal
@@ -107,6 +114,7 @@ parse_args() {
       --tre-url)                  TRE_URL=$2;             shift 2 ;;
       --reset-password)           RESET_PASSWORD=$2;      shift 2 ;;
       --custom-domain)            CUSTOM_DOMAIN=$2;       shift 2 ;;
+      --automation-clientid)      AUTOMATION_CLIENT_ID=$2; shift 2 ;;
       --help)                     usage ;;
       *) die "Unknown argument: $1. Run with --help for usage." ;;
     esac
@@ -155,7 +163,6 @@ create_api_app() {
   log "--- API App Registration ---"
 
   local userRoleId
-  local adminRoleId
   userRoleId=$(bash::get_uuid)
   adminRoleId=$(bash::get_uuid)
   userImpersonationScopeId=$(bash::get_uuid)
@@ -249,6 +256,44 @@ grant_api_permissions() {
     userReadAllId=$(entra::get_msgraph_role_id_from_sp "${msGraphSp}" "User.Read.All")
     entra::grant_admin_consent "${spId}" "${msGraphObjectId}" "${directoryReadAllId}"
     entra::grant_admin_consent "${spId}" "${msGraphObjectId}" "${userReadAllId}"
+    log "Admin consent granted."
+  fi
+}
+
+grant_automation_admin_access() {
+  [[ -z "${AUTOMATION_CLIENT_ID}" ]] && return 0
+
+  log ""
+  log "--- Automation Admin Access ---"
+
+  local existingAutomationApp
+  existingAutomationApp=$(entra::get_existing_app_by_id "${AUTOMATION_CLIENT_ID}")
+  [[ -z "${existingAutomationApp}" ]] && die "No app registration found with App ID '${AUTOMATION_CLIENT_ID}'"
+
+  local automationAppObjectId
+  local automationAppName
+  automationAppObjectId=$(echo "${existingAutomationApp}" | jq -r '.id')
+  automationAppName=$(echo "${existingAutomationApp}" | jq -r '.displayName')
+  log "Found \"${automationAppName}\" — Object ID: ${automationAppObjectId}"
+
+  local automationApiAccess
+  automationApiAccess=$(
+    export appId userImpersonationScopeId adminRoleId
+    envsubst < "${SCRIPT_DIR}/app-definitions/automation-admin-resource-access.json" | jq -c .
+  )
+
+  log "Granting \"${automationAppName}\" access to \"${appName}\" (user_impersonation, TREAdmin)..."
+  entra::update_resource_access "${automationAppObjectId}" "${appId}" "${automationApiAccess}"
+
+  if [[ "${GRANT_ADMIN_CONSENT}" -eq 1 ]]; then
+    log "Granting admin consent for \"${automationAppName}\"..."
+    local automationSpId
+    automationSpId=$(az ad sp list --filter "appId eq '${AUTOMATION_CLIENT_ID}'" --query '[0].id' --output tsv --only-show-errors)
+    [[ -z "${automationSpId}" ]] && die "No service principal found for App ID '${AUTOMATION_CLIENT_ID}'"
+
+    entra::grant_admin_consent "${automationSpId}" "${spId}" "${adminRoleId}"
+    az ad app permission grant --id "${automationSpId}" --api "${appId}" \
+      --scope "user_impersonation" --output none --only-show-errors
     log "Admin consent granted."
   fi
 }
