@@ -204,6 +204,8 @@ properties:
       - ui_client_id
       - application_admin_client_id
       - application_admin_client_secret
+      - automation_admin_client_id
+      - automation_admin_client_secret
     additionalProperties: false
     properties:
       gh_client_id:
@@ -228,3 +230,10 @@ properties:
       application_admin_client_secret:
         type: ["string"]
         description: Client secret of the Azure service principal used to create and update workspaces
+      automation_admin_client_id:
+        type: ["string"]
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        description: Client ID of the Azure service principal used for the automation admin
+      automation_admin_client_secret:
+        type: ["string"]
+        description: Client secret of the Azure service principal used for the automation admin

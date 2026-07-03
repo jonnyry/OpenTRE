@@ -97,14 +97,17 @@ setup_entra_authentication() {
     fi
   fi
 
+  log::h1 "Creating Automation Administrator"
+  create_automation_admin
+
   log::h1 "Creating API and UI Applications"
   create_api_and_ui_apps
 
   log::h1 "Creating Application Administrator"
-  create_app_admin
+  create_application_admin
 }
 
-function create_app_admin() {
+function create_application_admin() {
 
   local SP_OUTPUT
   SP_OUTPUT=$("$SCRIPT_DIR"/../common/scripts/entra/entra-create-application-admin.sh \
@@ -121,6 +124,22 @@ function create_app_admin() {
   set_value_in_config "$CONFIG" "auto_generated.application_admin_client_id" "$APPLICATION_ADMIN_CLIENT_ID"
   [[ -z "$APPLICATION_ADMIN_CLIENT_SECRET" ]] || set_value_in_config "$CONFIG" "auto_generated.application_admin_client_secret" "$APPLICATION_ADMIN_CLIENT_SECRET"
 }
+
+function create_automation_admin() {
+
+  local SP_OUTPUT
+  SP_OUTPUT=$("$SCRIPT_DIR"/../common/scripts/entra/entra-create-automation-admin.sh \
+      --name "${OPENTREID}" \
+      --reset-password "$RESET_PASSWORD")
+
+  AUTOMATION_ADMIN_CLIENT_ID=$(bash::parse_output "AUTOMATION_ADMIN_CLIENT_ID" "$SP_OUTPUT" true)
+  AUTOMATION_ADMIN_CLIENT_SECRET=$(bash::parse_output "AUTOMATION_ADMIN_CLIENT_SECRET" "$SP_OUTPUT" "$RESET_PASSWORD")
+
+  log::h1 "Writing values back to ${CONFIG}"
+  set_value_in_config "$CONFIG" "auto_generated.automation_admin_client_id" "$AUTOMATION_ADMIN_CLIENT_ID"
+  [[ -z "$AUTOMATION_ADMIN_CLIENT_SECRET" ]] || set_value_in_config "$CONFIG" "auto_generated.automation_admin_client_secret" "$AUTOMATION_ADMIN_CLIENT_SECRET"
+}
+
 
 create_api_and_ui_apps() {
   local OPENTRE_URL

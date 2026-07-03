@@ -47,3 +47,5 @@ auto_generated:
   ui_client_id:
   application_admin_client_id:
   application_admin_client_secret:
+  automation_admin_client_id:
+  automation_admin_client_secret:
