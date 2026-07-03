@@ -94,3 +94,178 @@ For `outputs`: since Porter's internal output capture goes away too, the replace
 need its own explicit way to report outputs back to the runner (e.g. writing a JSON file that the
 runner reads after the script exits), as there's no existing "declared outputs" consumer to
 preserve from the current registration payload.
+
+## Draft replacement manifest (porter.yaml successor)
+
+Proposed shape — a slim manifest sitting alongside `template_schema.json` (not replacing it),
+scoped purely to what the deploy-time runner needs:
+
+```yaml
+schemaVersion: "1.0"
+name: workspaces/base
+templateType: workspace
+version: 1.0.0
+description: "OpenTRE base workspace"
+
+parameters:
+  - source: rp
+    names:
+      - tre_id
+      - tre_resource_id  # special - injected by the pipeline
+      - azure_tenant_id
+      - azure_subscription_id
+      - azure_client_id
+      - azure_location
+      - core_resource_group_name
+      - mgmt_resource_group_name
+      - mgmt_storage_account_name
+      - mgmt_tfstate_container_name
+      - rp_msi_name
+      - api_msi_name
+      - api_client_id
+      - ui_client_id
+      - auto_grant_workspace_consent
+      - enable_airlock_malware_scanning
+      - airlock_malware_scan_result_topic_name
+      - workspace_owner_object_id  # special - injected by the api
+  - source: ui
+    names:
+      - address_spaces
+      - shared_storage_quota
+      - create_aad_groups
+      - aad_redirect_uris
+      - app_service_plan_sku
+      - enable_airlock
+      - storage_account_redundancy
+      - enable_backup
+      - enable_dns_policy
+
+outputs:
+  - name: app_role_id_workspace_owner
+    applyTo: [install, upgrade]
+  - name: client_id
+    applyTo: [install, upgrade]
+
+actions:
+  - name: install
+    script: scripts/install.sh
+  - name: upgrade
+    script: scripts/upgrade.sh
+  - name: uninstall
+    script: scripts/uninstall.sh
+```
+
+This answers the earlier "one file or two" question directly: keep two files. This manifest is
+the deploy-time execution contract (system plumbing + which script runs which action);
+`template_schema.json` stays the user-facing/API contract (`properties`/`required`/`allOf`/
+`uiSchema`/`customActions`/`pipeline`).
+
+### Review of the draft
+
+**Good:**
+
+- `source: rp` / `source: ui` split cleanly maps onto the two-tier distinction below (platform
+  plumbing vs user-configured properties already owned by `template_schema.json`).
+- `templateType` replaces the `--bundle-type` CLI arg / `resourceType`.
+- `actions: name -> script` is a clean bare-docker equivalent of porter's mixin-based
+  install/upgrade/uninstall steps — the script itself now owns whatever multi-step sequencing
+  porter.yaml previously expressed across mixins (terraform, then az login, then exec a helper
+  script).
+- Dropping `mixins` and `credentials` as their own top-level sections is correct — mixins are a
+  porter-specific concept with no successor needed; credentials likely fold into the `rp` bucket
+  or a fixed universal env-var set (see below).
+
+**Gaps found in review:**
+
+1. **No `required`/`default` per entry — this was the actual point of keeping a parameters list.**
+   A bare list of names can't drive fail-fast validation. Needs at minimum a required/optional
+   split, e.g.:
+
+   ```yaml
+   parameters:
+     - source: rp
+       required:
+         - tre_id
+         - azure_tenant_id
+       optional:
+         azure_environment: AzureCloud
+         arm_use_msi: false
+   ```
+
+2. **The `ui` list must stay in sync with `template_schema.json` and the actual script — nothing
+   enforces this today.** The draft omits `auth_type`, `client_id`, `client_secret`,
+   `address_space_size`, `address_space`, `register_aad_application`,
+   `deploy_to_another_subscription`, `workspace_subscription_id`, all of which the current
+   `porter.yaml` install step passes as terraform vars. Same class of risk as the
+   `shared_storage_quota` default mismatch above — worth having registration-time tooling assert
+   `ui.names ⊆ template_schema.json.properties` at minimum.
+
+3. **Secrets (`auth_client_secret`, `azure_client_secret`) aren't placed anywhere in the draft.**
+   Decide explicitly: either `rp` entries marked `sensitive: true`, or — probably better — not
+   declared per-bundle at all, since every bundle needs Azure/AAD auth. The runner could just
+   always inject a fixed, universal set of secret env vars, mirroring what
+   `porter credentials apply` does today (`resource_processor/helpers/commands.py:59-71`), rather
+   than making it opt-in per bundle.
+
+4. **`actions` vs `template_schema.json`'s `customActions` relationship needs to be explicit.**
+   `customActions` is UI-facing (drives context-menu buttons, name+description only). This
+   manifest's `actions:` is the natural "name → script" execution mapping, which means it needs an
+   entry for every custom action too (e.g. a VM's `disable` action), not just
+   install/upgrade/uninstall.
+
+5. **Output-reporting mechanism is undefined.** The manifest declares *which* outputs are
+   expected, not *how* `scripts/install.sh` communicates them back — Porter had its own internal
+   capture. Needs a convention (e.g. script writes a JSON file to a fixed path on exit, or the
+   runner scrapes structured stdout) before this section is actionable.
+
+6. **`tre_resource_id`/`workspace_owner_object_id` are marked `# special` via comment only.**
+   A comment doesn't drive resolution logic. If these are genuinely resolved differently (from the
+   queue message root, not static resource_processor config), give them a real distinct `source`
+   (e.g. `pipeline`), or make sure the `rp` resolver has a defined fallback chain (config → message
+   root) matching what `build_porter_command` already does today (`commands.py:87-109`), rather
+   than leaving it implicit.
+
+### Types / sensitive / required — follow-up
+
+**Types: not needed.** Nothing in this design validates or coerces by declared type. For
+`ui`-sourced params, type already lives in `template_schema.json.properties[name].type`, and the
+resolved value arrives already-typed (bool/int/str/list/dict) from the stored resource document.
+For `rp`-sourced params, the resource_processor's own config is already native-typed. Porter needed
+`type` because CNAB's `--param` interface is stringly-typed and porter had to cast back — that
+round-trip doesn't exist when injecting straight into a subprocess env dict (keep the existing
+base64-encode-if-list-or-dict trick from `commands.py:113-118`, driven by `isinstance()` at
+injection time, not a declared schema type).
+
+**Sensitive: yes, but only need to add it for the `rp` bucket.** `ui`-sourced sensitivity is
+already declared once, correctly, in `template_schema.json.properties[name].sensitive` (that's
+what drives `mask_sensitive_properties` today) — don't redeclare it here, have the runner consult
+that file when deciding whether to mask a value in logs. The real gap is `rp`-sourced secrets
+(`auth_client_secret`, `azure_client_secret`), which have no other schema declaring them sensitive
+— see gap #3 above.
+
+**All required: too much, for a reason found by checking current behaviour, not just intuition.**
+`build_porter_command` (`commands.py:111-112`) skips passing `--param` for any value it can't
+resolve — *"porter will complain anyway about missing parameters."* That's load-bearing: **Porter
+substitutes its own declared `default` from `porter.yaml`** when the resource_processor supplies no
+value. That's why `porter.yaml` duplicates a `default:` for nearly every parameter — not just
+documentation, the actual fallback mechanism. Remove Porter and that fallback disappears unless
+something replaces it. So:
+
+- **`rp` bucket** — reasonable to mark (nearly) everything required, since the resource_processor
+  fully controls that source and can guarantee defaults are pre-populated in its own config before
+  the presence check runs.
+- **`ui` bucket** — do not mark everything required, for two distinct reasons:
+  1. Genuinely conditional properties (`client_id`/`client_secret` only when `auth_type: Manual`,
+     `address_space` only when `address_space_size: custom`, `workspace_subscription_id` only when
+     `deploy_to_another_subscription: true`, `airlock_review_config` only when review VMs are
+     configured) are legitimately absent depending on other fields — exactly what
+     `template_schema.json`'s `allOf`/`if`/`then` blocks encode. Flattening them to required would
+     reject every ordinary Automatic-auth workspace.
+  2. Properties with a plain schema default (`enable_airlock`, `storage_account_redundancy`,
+     `app_service_plan_sku`, etc.) aren't guaranteed present in the stored resource document
+     either — `_validate_resource_parameters` (`api_app/db/repositories/resources.py:50-51`) just
+     runs `jsonschema.validate()`, which does not backfill `default` into the instance. Today
+     Porter papers over this via its own fallback default. The replacement runner needs to: only
+     mark fields required that are unconditionally required per `template_schema.json`'s top-level
+     `required` array, and for everything else, fall back to that property's `default` from
+     `template_schema.json` when the value is absent, rather than treating "missing" as an error.
