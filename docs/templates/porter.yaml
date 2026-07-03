@@ -7,14 +7,12 @@ dockerfile: Dockerfile.tmpl
 registry: azuretre
 
 credentials:
-  # Credentials for interacting with the AAD Auth tenant
   - name: auth_client_id
     env: AUTH_CLIENT_ID
   - name: auth_client_secret
     env: AUTH_CLIENT_SECRET
   - name: auth_tenant_id
     env: AUTH_TENANT_ID
-  # Credentials for interacting with Azure
   - name: azure_tenant_id
     env: ARM_TENANT_ID
   - name: azure_subscription_id
@@ -117,7 +115,7 @@ parameters:
   - name: aad_redirect_uris
     type: string
     description: "List of redirect URIs in {name:value} format"
-    default: "W10=" # b64 for []
+    default: "W10="  # b64 for []
   - name: app_service_plan_sku
     type: string
     description: "The SKU used when deploying an Azure App Service Plan"
