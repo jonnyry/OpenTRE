@@ -55,6 +55,9 @@ function process_resource_group() {
   log::h2 "Deleting log analytics storage from ${RG}"
   delete_log_analytics_linked_storage "${RG}"
 
+  log::h2 "Removing private link scope associations from ${RG}"
+  delete_private_link_scope_associations "${RG}"
+
   log::h2 "Deleting log analytics workspaces from ${RG}"
   delete_log_analytics_workspaces "${RG}"
 
@@ -186,6 +189,26 @@ function delete_log_analytics_linked_storage() {
 
     for LINKED_STORAGE_ID in $LINKED_STORAGE_IDS; do
       az rest --method delete --uri "${LINKED_STORAGE_ID}?api-version=2020-08-01"
+    done
+  done
+}
+
+function delete_private_link_scope_associations() {
+  local RG_NAME="${1:?RG_NAME not set}"
+  local SCOPE_NAMES
+
+  SCOPE_NAMES=$(az::run monitor private-link-scope list --resource-group "${RG_NAME}" --query '[].name' --output tsv)
+
+  for SCOPE_NAME in $SCOPE_NAMES; do
+    echo "Removing scoped resources from private link scope ${SCOPE_NAME}..."
+    local SCOPED_RESOURCE_NAMES
+    SCOPED_RESOURCE_NAMES=$(az::run monitor private-link-scope scoped-resource list \
+      --resource-group "${RG_NAME}" --scope-name "${SCOPE_NAME}" --query '[].name' --output tsv)
+
+    for SCOPED_RESOURCE_NAME in $SCOPED_RESOURCE_NAMES; do
+      echo "  Deleting scoped resource ${SCOPED_RESOURCE_NAME}..."
+      az::run monitor private-link-scope scoped-resource delete \
+        --resource-group "${RG_NAME}" --scope-name "${SCOPE_NAME}" --name "${SCOPED_RESOURCE_NAME}" --yes
     done
   done
 }

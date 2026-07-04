@@ -1,10 +1,6 @@
 resource "azurerm_resource_group" "core" {
   location = var.azure_location
   name     = "rg-${var.opentreid}-core"
-  tags = {
-    opentre_id = var.opentreid
-    managed_by = "opentofu"
-  }
 }
 
 # ─────────────────────────────────────────────────────────────────
