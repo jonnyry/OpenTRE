@@ -55,6 +55,9 @@ function process_resource_group() {
   log::h2 "Deleting log analytics storage from ${RG}"
   delete_log_analytics_linked_storage "${RG}"
 
+  log::h2 "Deleting log analytics workspaces from ${RG}"
+  delete_log_analytics_workspaces "${RG}"
+
   log::h2 "Deleting container registries from ${RG}"
   purge_container_repositories "${RG}"
 
@@ -184,6 +187,18 @@ function delete_log_analytics_linked_storage() {
     for LINKED_STORAGE_ID in $LINKED_STORAGE_IDS; do
       az rest --method delete --uri "${LINKED_STORAGE_ID}?api-version=2020-08-01"
     done
+  done
+}
+
+function delete_log_analytics_workspaces() {
+  local RG_NAME="${1:?RG_NAME not set}"
+  local WORKSPACE_NAMES
+
+  WORKSPACE_NAMES=$(az::run monitor log-analytics workspace list --resource-group "${RG_NAME}" --query '[].name' --output tsv)
+
+  for WORKSPACE_NAME in $WORKSPACE_NAMES; do
+    echo "Deleting log analytics workspace ${WORKSPACE_NAME}..."
+    az::run monitor log-analytics workspace delete --resource-group "${RG_NAME}" --workspace-name "${WORKSPACE_NAME}" --yes --force
   done
 }
 

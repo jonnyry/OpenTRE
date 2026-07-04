@@ -43,6 +43,9 @@ provider "azurerm" {
       recover_soft_deleted_certificates          = true
       recover_soft_deleted_keys                  = true
     }
+    log_analytics_workspace {
+      permanently_delete_on_destroy = true
+    }
   }
 
   enhanced_validation {
