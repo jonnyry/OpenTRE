@@ -1,5 +1,5 @@
 ---
-name: Letsencrypt
+name: Lets Encrypt
 
 "on":
   workflow_dispatch:
