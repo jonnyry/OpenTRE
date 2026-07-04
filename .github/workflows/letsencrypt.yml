@@ -16,8 +16,6 @@ permissions:
   id-token: write
   contents: read
 
-env:
-
 jobs:
   letsencrypt:
     runs-on: ubuntu-slim
