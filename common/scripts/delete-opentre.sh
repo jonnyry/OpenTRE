@@ -14,21 +14,28 @@ set -o nounset
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../libraries/az.sh"
-source "${SCRIPT_DIR}/../libraries/log.sh"
 source "${SCRIPT_DIR}/../libraries/az-acr-add-network-exception.sh"
 source "${SCRIPT_DIR}/../libraries/az-kv-add-network-exception.sh"
-
-MGMT_RG_NAME="rg-opentre-mgmt"
-CORE_RG_NAME="rg-opentre-core"
+source "${SCRIPT_DIR}/../libraries/log.sh"
+source "${SCRIPT_DIR}/../libraries/manifest.sh"
 
 
 function main() {
   log::banner "delete-opentre.sh"
 
-  confirm
+  log::h1 "Loading manifest"
+  manifest::load_manifest
 
-  process_resource_group "$MGMT_RG_NAME"
-  process_resource_group "$CORE_RG_NAME"
+  manifest::require_vars \
+    "OPENTREID" \
+    "MGMT_RESOURCE_GROUP_NAME" \
+    "CORE_RESOURCE_GROUP_NAME"
+
+  log::h1 "Confirm deletion of ${OPENTREID} environment"
+  confirm "$MGMT_RESOURCE_GROUP_NAME" "$CORE_RESOURCE_GROUP_NAME"
+
+  process_resource_group "$MGMT_RESOURCE_GROUP_NAME"
+  process_resource_group "$CORE_RESOURCE_GROUP_NAME"
 
   log::h1 "Done"
 }
@@ -69,6 +76,9 @@ function process_resource_group() {
 }
 
 function confirm() {
+  local MGMT_RG_NAME="${1:?MGMT_RG_NAME not set}"
+  local CORE_RG_NAME="${2:?CORE_RG_NAME not set}"
+
   echo ""
   log::red "This will delete the following resource groups and all their contents:"
   log::red "  - ${MGMT_RG_NAME}"
