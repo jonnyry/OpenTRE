@@ -45,33 +45,26 @@ main() {
   build_base_template "$BASE_TEMPLATE_DIR" "$BASE_IMAGE_TAG"
 
   log::h1 "Build workspace templates"
+  build_templates "$BASE_IMAGE_TAG" "${WORKSPACE_TEMPLATES[@]}"
 
-  if [[ ${#WORKSPACE_TEMPLATES[@]} -eq 0 ]]; then
-    log::body "No workspace templates found"
+  log::h1 "Build workspace service templates"
+  build_templates "$BASE_IMAGE_TAG" "${WORKSPACE_SERVICE_TEMPLATES[@]}"
+
+  log::h1 "Build shared service templates"
+  build_templates "$BASE_IMAGE_TAG" "${SHARED_SERVICE_TEMPLATES[@]}"
+}
+
+build_templates() {
+  local BASE_IMAGE_TAG="${1:?BASE_IMAGE_TAG not set}"; shift
+  local TEMPLATES=("$@")
+
+
+  if [[ ${#TEMPLATES[@]} -eq 0 ]]; then
+    log::body "No templates found"
   fi
 
   local TEMPLATE
-  for TEMPLATE in "${WORKSPACE_TEMPLATES[@]}"; do
-    build_template "$TEMPLATE_ROOT_DIR/$TEMPLATE" "$BASE_IMAGE_TAG"
-  done
-
-  log::h1 "Build workspace service templates"
-
-  if [[ ${#WORKSPACE_SERVICE_TEMPLATES[@]} -eq 0 ]]; then
-    log::body "No workspace service templates found"
-  fi
-
-  for TEMPLATE in "${WORKSPACE_SERVICE_TEMPLATES[@]}"; do
-    build_template "$TEMPLATE_ROOT_DIR/$TEMPLATE" "$BASE_IMAGE_TAG"
-  done
-
-  log::h1 "Build shared service templates"
-
-  if [[ ${#SHARED_SERVICE_TEMPLATES[@]} -eq 0 ]]; then
-    log::body "No shared service templates found"
-  fi
-
-  for TEMPLATE in "${SHARED_SERVICE_TEMPLATES[@]}"; do
+  for TEMPLATE in "${TEMPLATES[@]}"; do
     build_template "$TEMPLATE_ROOT_DIR/$TEMPLATE" "$BASE_IMAGE_TAG"
   done
 }
