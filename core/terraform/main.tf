@@ -251,6 +251,7 @@ module "app-gateway" {
   opentreid                  = var.opentreid
   location                   = var.azure_location
   resource_group_name        = azurerm_resource_group.core.name
+  app_gateway_name           = var.core_app_gateway_name
   app_gateway_sku            = var.app_gateway_sku
   app_gw_subnet_id           = module.network.app_gw_subnet_id
   shared_subnet_id           = module.network.shared_subnet_id

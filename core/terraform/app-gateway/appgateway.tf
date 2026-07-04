@@ -1,5 +1,5 @@
 resource "azurerm_public_ip" "appgwpip" {
-  name                = "pip-agw-${var.opentreid}"
+  name                = "pip-${var.app_gateway_name}"
   resource_group_name = var.resource_group_name
   location            = var.location
   allocation_method   = "Static"
@@ -14,11 +14,11 @@ resource "azurerm_public_ip" "appgwpip" {
 resource "azurerm_user_assigned_identity" "agw_id" {
   resource_group_name = var.resource_group_name
   location            = var.location
-  name                = "id-agw-${var.opentreid}"
+  name                = "id-${var.app_gateway_name}"
 }
 
 resource "azurerm_application_gateway" "agw" {
-  name                = "agw-${var.opentreid}"
+  name                = var.app_gateway_name
   resource_group_name = var.resource_group_name
   location            = var.location
 
@@ -250,7 +250,7 @@ resource "azurerm_web_application_firewall_policy" "waf" {
 }
 
 resource "azurerm_monitor_diagnostic_setting" "agw" {
-  name                       = "diagnostics-agw-${var.opentreid}"
+  name                       = "diagnostics-${var.app_gateway_name}"
   target_resource_id         = azurerm_application_gateway.agw.id
   log_analytics_workspace_id = var.log_analytics_workspace_id
 

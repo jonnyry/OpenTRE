@@ -7,6 +7,9 @@ variable "location" {
 variable "resource_group_name" {
   type = string
 }
+variable "app_gateway_name" {
+  type = string
+}
 variable "app_gateway_sku" {
   type = string
 }

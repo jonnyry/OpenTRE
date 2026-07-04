@@ -28,6 +28,9 @@ variable "core_resource_group_name" {
 variable "core_keyvault_name" {
   type = string
 }
+variable "core_app_gateway_name" {
+  type = string
+}
 variable "web_storage_account_name" {
   type = string
 }

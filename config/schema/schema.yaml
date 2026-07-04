@@ -76,9 +76,9 @@ properties:
         pattern: "^[a-z0-9]+$"
         minLength: 1
 
-  management:
+  resource_names:
     type: object
-    description: Azure resources used for Terraform state and deployment management infrastructure.
+    description: Azure resource names used for deployment.
     required:
       - mgmt_resource_group_name
       - mgmt_storage_account_name
@@ -86,6 +86,7 @@ properties:
       - acr_name
       - core_resource_group_name
       - core_keyvault_name
+      - core_app_gateway_name
       - web_storage_account_name
     additionalProperties: false
     properties:
@@ -116,6 +117,10 @@ properties:
         type: string
         description: Key Vault used for deployment secrets. Must be 3–24 alphanumeric and hyphen characters. Suggest kv-<opentreid>-<location>
         pattern: "^[a-zA-Z][a-zA-Z0-9-]{1,22}[a-zA-Z0-9]$"
+      core_app_gateway_name:
+        type: string
+        description: Application Gateway used for routing traffic to the Open TRE. Must be 3–80 alphanumeric and hyphen characters. Suggest agw-<opentreid>
+        pattern: "^[a-zA-Z][a-zA-Z0-9-]{1,78}[a-zA-Z0-9]$"
       web_storage_account_name:
         type: string
         description: Storage account used for serving the UI. Must be 3–24 lowercase alphanumeric characters. Suggest saweb<opentreid>
