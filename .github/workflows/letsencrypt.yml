@@ -1,0 +1,60 @@
+---
+name: Letsencrypt
+
+"on":
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: The environment to run this workflow in
+        type: environment
+        default: CICD
+        required: true
+
+concurrency: letsencrypt
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+
+jobs:
+  letsencrypt:
+    runs-on: ubuntu-slim
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Azure Login
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.GH_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Write manifest
+        run: |
+          cat > config/manifest.generated.env << EOF
+          OPENTREID=${{ secrets.OPENTREID }}
+          AZURE_LOCATION=${{ secrets.AZURE_LOCATION }}
+          AZURE_SUBSCRIPTION_ID=${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          CORE_RESOURCE_GROUP_NAME=${{ secrets.CORE_RESOURCE_GROUP_NAME }}
+          CORE_KEYVAULT_NAME=${{ secrets.CORE_KEYVAULT_NAME }}
+          CORE_APP_GATEWAY_NAME=${{ secrets.CORE_APP_GATEWAY_NAME }}
+          WEB_STORAGE_ACCOUNT_NAME=${{ secrets.WEB_STORAGE_ACCOUNT_NAME }}
+          CUSTOM_DOMAIN=${{ secrets.CUSTOM_DOMAIN }}
+          EOF
+
+      - name: Install certbot
+        run: |
+          sudo apt-get install -y \
+            python3 \
+            python3-venv \
+            libaugeas0
+          python3 -m venv /opt/certbot-venv
+          /opt/certbot-venv/bin/pip install -r .devcontainer/requirements-certbot.txt
+          sudo ln -sf /opt/certbot-venv/bin/certbot /usr/local/bin/certbot
+
+      - name: Renew certificate
+        run: ./common/scripts/letsencrypt/letsencrypt.sh
