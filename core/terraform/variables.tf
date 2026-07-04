@@ -22,6 +22,9 @@ variable "mgmt_tfstate_container_name" {
 variable "acr_name" {
   type = string
 }
+variable "core_resource_group_name" {
+  type = string
+}
 variable "core_keyvault_name" {
   type = string
 }

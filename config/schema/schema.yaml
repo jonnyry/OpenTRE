@@ -84,6 +84,7 @@ properties:
       - mgmt_storage_account_name
       - mgmt_tfstate_container_name
       - acr_name
+      - core_resource_group_name
       - core_keyvault_name
       - web_storage_account_name
     additionalProperties: false
@@ -106,6 +107,11 @@ properties:
         type: string
         description: Azure Container Registry name. Must be 5–50 alphanumeric characters. Suggest acr<opentreid>
         pattern: "^[a-zA-Z0-9]{5,50}$"
+      core_resource_group_name:
+        type: string
+        description: Resource group that contains the core infrastructure. Suggest rg-<opentreid>-core
+        pattern: "^[a-zA-Z0-9_\\-\\.\\(\\)]+$"
+        minLength: 1
       core_keyvault_name:
         type: string
         description: Key Vault used for deployment secrets. Must be 3–24 alphanumeric and hyphen characters. Suggest kv-<opentreid>-<location>

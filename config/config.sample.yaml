@@ -19,6 +19,7 @@ management:
   mgmt_storage_account_name: __REPLACE__          # suggest samgmt<opentreid>
   mgmt_tfstate_container_name: tfstate            # suggest tfstate
   acr_name: __REPLACE__                           # suggest acr<opentreid>
+  core_resource_group_name: __REPLACE__           # suggest rg-<opentreid>-core
   core_keyvault_name: __REPLACE__                 # suggest kv-<opentreid>-<location>
   web_storage_account_name: __REPLACE__           # suggest saweb<opentreid>
 
