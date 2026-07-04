@@ -42,7 +42,7 @@ main() {
   local BASE_IMAGE_TAG
   local BASE_TEMPLATE_DIR="$TEMPLATE_ROOT_DIR/$BASE_TEMPLATE"
   BASE_IMAGE_TAG=$(construct_and_validate_image_tag "$BASE_TEMPLATE_DIR")
-  build_base_template "$BASE_TEMPLATE_DIR" "$BASE_IMAGE_TAG" 
+  build_base_template "$BASE_TEMPLATE_DIR" "$BASE_IMAGE_TAG"
 
   log::h1 "Build workspace templates"
 
@@ -126,7 +126,7 @@ build_image() {
   local BASE_IMAGE_TAG="${3:-}"
 
   local BUILD_ARG_FLAG=()
-  
+
   if [[ -n "${BASE_IMAGE_TAG}" ]]; then
     BUILD_ARG_FLAG=(
       --build-arg "BASE_IMAGE=${BASE_IMAGE_TAG%:*}"
@@ -145,7 +145,23 @@ build_image() {
 push_image() {
   local TAG="${1:?TAG not set}"
 
-  docker::run push "${TAG}"
+  local ATTEMPT=1
+  local MAX_ATTEMPTS=5
+
+  while true; do
+    if docker::run push "${TAG}"; then
+      return 0
+    fi
+
+    if [[ "${ATTEMPT}" -eq "${MAX_ATTEMPTS}" ]]; then
+      log::error "Failed to push ${TAG} after ${ATTEMPT}/${MAX_ATTEMPTS} attempts"
+      exit 1
+    fi
+
+    log::body "Push failed for ${TAG} (attempt ${ATTEMPT}/${MAX_ATTEMPTS}). Retrying in 10s..."
+    sleep 10
+    ((ATTEMPT++))
+  done
 }
 
 main
