@@ -1,3 +1,4 @@
+pip==26.1.2
 PyYAML==6.0.3
 ruamel.yaml==0.19.1
 jsonschema==4.26.0

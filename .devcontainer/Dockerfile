@@ -17,6 +17,7 @@ RUN apt-get update \
         lsb-release \
         python3 \
         python3-pip \
+        python3.11-venv \
         shellcheck \
         sudo \
         unzip \
@@ -128,9 +129,16 @@ RUN curl -sL "https://github.com/terraform-linters/tflint/releases/download/v${T
 # ------------------------------------------------------------------------------
 
 COPY requirements.txt /tmp/requirements.txt
+RUN python3 -m pip install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
 
-RUN python3 -m pip install --break-system-packages --no-cache-dir "pip==26.1.2" \
-    && python3 -m pip install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
+# ------------------------------------------------------------------------------
+# Install certbot
+# ------------------------------------------------------------------------------
+
+COPY requirements-certbot.txt /tmp/requirements-certbot.txt
+RUN python3 -m venv /opt/certbot-venv \
+    && /opt/certbot-venv/bin/pip install --no-cache-dir -r /tmp/requirements-certbot.txt \
+    && ln -sf /opt/certbot-venv/bin/certbot /usr/local/bin/certbot
 
 # ------------------------------------------------------------------------------
 # Set working directory
