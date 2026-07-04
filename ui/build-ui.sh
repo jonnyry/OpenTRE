@@ -8,8 +8,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../common/libraries/az.sh"
 source "${SCRIPT_DIR}/../common/libraries/az-sa-add-network-exception.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
-source "${SCRIPT_DIR}/../common/libraries/npm.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
+source "${SCRIPT_DIR}/../common/libraries/npm.sh"
+source "${SCRIPT_DIR}/../common/libraries/opentre.sh"
 
 main() {
 
@@ -23,6 +24,9 @@ main() {
 
   log::h1 "Add storage account network exception"
   sa::add_network_exception "$WEB_STORAGE_ACCOUNT_NAME"
+
+  local WEB_STORAGE_CONTAINER_NAME
+  WEB_STORAGE_CONTAINER_NAME=$(opentre::get_web_storage_container_name)
 
   cd "${SCRIPT_DIR}/app"
 
@@ -43,7 +47,7 @@ main() {
   az storage blob upload-batch \
       --account-name "${WEB_STORAGE_ACCOUNT_NAME}" \
       --auth-mode login \
-      --destination '$web' \
+      --destination "${WEB_STORAGE_CONTAINER_NAME}" \
       --source "${CONTENT_DIR}" \
       --no-progress \
       --only-show-errors \

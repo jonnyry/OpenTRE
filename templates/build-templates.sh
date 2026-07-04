@@ -58,7 +58,6 @@ build_templates() {
   local BASE_IMAGE_TAG="${1:?BASE_IMAGE_TAG not set}"; shift
   local TEMPLATES=("$@")
 
-
   if [[ ${#TEMPLATES[@]} -eq 0 ]]; then
     log::body "No templates found"
   fi

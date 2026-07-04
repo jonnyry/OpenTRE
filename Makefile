@@ -1,4 +1,4 @@
-.PHONY: help apply-config deploy-mgmt deploy-core build-services build-templates build-ui check-api-health install-cli lint destroy-all
+.PHONY: help apply-config deploy-mgmt deploy-core build-services build-templates build-ui check-api-health letsencrypt install-cli lint destroy-all
 
 ## Show this help
 help:
@@ -31,6 +31,10 @@ build-ui:
 ## Check API health
 check-api-health:
 	@./services/check-api-health.sh
+
+## Obtain Let's Encrypt certificate
+letsencrypt:
+	@./common/scripts/letsencrypt/letsencrypt.sh
 
 ## Install Open TRE CLI
 install-cli:

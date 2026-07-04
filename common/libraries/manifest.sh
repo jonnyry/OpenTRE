@@ -8,6 +8,7 @@ function manifest::get_manifest_filename() {
 }
 
 function manifest::load_manifest() {
+  local TERSE="${1:-}"
   local SCRIPT_DIR
   local MANIFEST_FILE_NAME
   local MANIFEST
@@ -24,6 +25,13 @@ function manifest::load_manifest() {
 
   # shellcheck disable="SC1090"
   source "${MANIFEST}"
+
+  if [[ "${TERSE}" == "terse" ]]; then
+    local VAR_COUNT
+    VAR_COUNT=$(grep -cvE '^[[:space:]]*(#|$)' "${MANIFEST}")
+    log::prop "${VAR_COUNT} variables imported"
+    return 0
+  fi
 
   local LINE
 
