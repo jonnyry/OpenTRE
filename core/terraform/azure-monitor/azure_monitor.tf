@@ -1,5 +1,5 @@
 resource "azurerm_log_analytics_workspace" "core" {
-  name                       = "log-${var.opentreid}-2"  // TEMPORARY WHILE LOCAL AZURE ISSUE IS FIXED
+  name                       = "log-${var.opentreid}-2" // TEMPORARY WHILE LOCAL AZURE ISSUE IS FIXED
   resource_group_name        = var.resource_group_name
   location                   = var.location
   retention_in_days          = 30
