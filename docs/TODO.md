@@ -37,6 +37,10 @@
   - [X] Rename /deploy /mgmt
 
 
+
+
+  - [ ] Fix this:  "log-${var.opentreid}-2"
+
   - UI
     - [ ] Sort out UI unit tests
     - [ ] Upgrade UI packages

@@ -1,5 +1,5 @@
 resource "azurerm_log_analytics_workspace" "core" {
-  name                       = "log-${var.opentreid}"
+  name                       = "log-${var.opentreid}-2"  // TEMPORARY WHILE LOCAL AZURE ISSUE IS FIXED
   resource_group_name        = var.resource_group_name
   location                   = var.location
   retention_in_days          = 30
@@ -79,7 +79,8 @@ resource "azurerm_private_endpoint" "azure_monitor_private_endpoint" {
   subnet_id           = var.shared_subnet_id
 
   depends_on = [
-    azurerm_monitor_private_link_scoped_service.ampls_app_insights,
+    azurerm_monitor_private_link_scoped_service.ampls_log_anaytics,
+    azurerm_monitor_private_link_scoped_service.ampls_app_insights
   ]
 
   private_service_connection {
