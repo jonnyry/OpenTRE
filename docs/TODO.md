@@ -10,6 +10,7 @@
     - [ ] Allow selection of images in GHA
   - [X] Core deploy
   - [X] UI build
+  - [X] Letsencrypt
   - [ ] Resource processor rewrite for Porter removal
     - [ ] Credential masking — Porter redacted credential-set values from logs/explain output; the Docker rewrite has no equivalent for secrets in the values pool (`arm_client_secret`, `application_admin_client_secret`, etc.) in `template_runner.py`
   - [ ] Templates
@@ -35,6 +36,11 @@
     - [X] api_client_id
     - [X] application_admin - what's this?
   - [X] Rename /deploy /mgmt
+  - [NO] Move keyvault to mgmt resource group?
+  - [X] rename resource_group_name to core_resource_group_name to make it clearer (in TF)
+  - [NO] move resource names into locals.tf
+  - [NO] Create deploy-mgmt and core resource groups in config, and apply roles to these
+
 
 
 
@@ -62,7 +68,6 @@
     - [ ] Add private endpoints to backup vault
 
 
-  - [ ] Move keyvault to mgmt resource group?
 
   - [ ] look into these three:
 
@@ -76,10 +81,7 @@
   - [ ] sort out api client id & secret
     - [ ] either go to managed identity (passwordless)
     - [ ] or use ephemeral resources to keep the credentials out of state
-  - [ ] rename resource_group_name to core_resource_group_name to make it clearer (in TF)
   - [ ] flatten common out into libraries and tools/scripts (as in move them up to the root)
-  - [ ] move resource names into locals.tf
-  - [ ] Create deploy-mgmt and core resource groups in config, and apply roles to these
   - [ ] Turn on Defender for Cloud
   - [ ] Consider switching log:: commands to stderr So that on GitHub actions stdout and stderr ordering doesn't mix up
 
