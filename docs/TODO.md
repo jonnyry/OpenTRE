@@ -12,6 +12,10 @@
   - [X] UI build
   - [ ] Resource processor rewrite for Porter removal
     - [ ] Credential masking — Porter redacted credential-set values from logs/explain output; the Docker rewrite has no equivalent for secrets in the values pool (`arm_client_secret`, `application_admin_client_secret`, etc.) in `template_runner.py`
+  - [ ] Templates
+    - [ ] base template
+    - [ ] interface definition
+    - [ ] template registration
 
 ## v1.1:
   - [ ] Cosmos replacement
@@ -30,6 +34,7 @@
     - [X] ui_client_id
     - [X] api_client_id
     - [X] application_admin - what's this?
+  - [X] Rename /deploy /mgmt
 
 
   - UI
@@ -53,7 +58,6 @@
     - [ ] Add private endpoints to backup vault
 
 
-  - [ ] Rename /deploy /mgmt
   - [ ] Move keyvault to mgmt resource group?
 
   - [ ] look into these three:
