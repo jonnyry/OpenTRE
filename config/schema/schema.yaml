@@ -8,7 +8,7 @@ required:
   - github
   - azure
   - opentre
-  - deploy_mgmt
+  - management
   - auto_generated
 
 additionalProperties: false
@@ -76,7 +76,7 @@ properties:
         pattern: "^[a-z0-9]+$"
         minLength: 1
 
-  deploy_mgmt:
+  management:
     type: object
     description: Azure resources used for Terraform state and deployment management infrastructure.
     required:
