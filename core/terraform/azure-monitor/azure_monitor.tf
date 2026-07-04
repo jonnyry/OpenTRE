@@ -1,5 +1,9 @@
+resource "random_id" "hex4" {
+  byte_length = 2
+}
+
 resource "azurerm_log_analytics_workspace" "core" {
-  name                       = "log-${var.opentreid}"
+  name                       = "log-${var.opentreid}-${random_id.hex4.hex}"  // required while la workspace auth issue persists
   resource_group_name        = var.resource_group_name
   location                   = var.location
   retention_in_days          = 30
