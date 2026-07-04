@@ -150,7 +150,7 @@ jobs:
 
       - name: Deploy management
         if: ${{ inputs.deploy_mgmt }}
-        run: ./deploy-mgmt/deploy-mgmt.sh
+        run: ./mgmt/deploy-mgmt.sh
 
       - name: Build service images
         if: ${{ inputs.build_images }}

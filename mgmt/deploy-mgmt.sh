@@ -15,7 +15,7 @@ source "${SCRIPT_DIR}/../common/libraries/tofu.sh"
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 main() {
-  log::banner "deploy-mgmt/deploy-mgmt.sh"
+  log::banner "mgmt/deploy-mgmt.sh"
 
   log::h1 "Loading environment variables from $(manifest::get_manifest_filename)"
   manifest::load_manifest
@@ -70,7 +70,7 @@ main() {
 
 create_azure_resource_group() {
   local RG_NAME="${1:?RG_NAME not set}"
-  
+
   if az::run --quiet group show --name "${RG_NAME}" --output none 2>/dev/null; then
     log::skip "Resource group ${RG_NAME}"
   else

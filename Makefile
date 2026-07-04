@@ -10,7 +10,7 @@ apply-config:
 
 ## Deploy management
 deploy-mgmt:
-	@./deploy-mgmt/deploy-mgmt.sh
+	@./mgmt/deploy-mgmt.sh
 
 ## Deploy core
 deploy-core:
