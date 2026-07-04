@@ -24,7 +24,7 @@ function main() {
   log::banner "delete-opentre.sh"
 
   log::h1 "Loading manifest"
-  manifest::load_manifest
+  manifest::load_manifest "terse"
 
   manifest::require_vars \
     "OPENTREID" \
