@@ -242,7 +242,7 @@ module "resource-processor" {
   logging_level                                    = "WARNING"
 
   depends_on = [
-    module.firewall  // Firewall must be in place or RP VM will fail to initialise
+    module.firewall // Firewall must be in place or RP VM will fail to initialise
   ]
 }
 
