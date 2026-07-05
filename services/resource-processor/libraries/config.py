@@ -18,7 +18,6 @@ class Config:
     arm_client_id: str
     arm_client_secret: str
     arm_tenant_id: str
-    aad_tenant_id: str | None
     application_admin_client_id: str | None
     application_admin_client_secret: str | None
     tfstate_container_name: str
@@ -37,9 +36,8 @@ def get_config() -> Config:
     key_vault_url = os.environ.get("KEY_VAULT_URL", os.environ.get("KEYVAULT_URI"))
 
     if use_msi and key_vault_url:
-        aad_tenant_id, application_admin_client_id, application_admin_client_secret = _fetch_aad_credentials_from_kv(vm_msi_id, key_vault_url)
+        application_admin_client_id, application_admin_client_secret = _fetch_aad_credentials_from_kv(vm_msi_id, key_vault_url)
     else:
-        aad_tenant_id                   = os.environ["AAD_TENANT_ID"]
         application_admin_client_id     = os.environ["APPLICATION_ADMIN_CLIENT_ID"]
         application_admin_client_secret = os.environ["APPLICATION_ADMIN_CLIENT_SECRET"]
 
@@ -55,7 +53,6 @@ def get_config() -> Config:
         arm_client_id                   = os.environ["ARM_CLIENT_ID"],
         arm_client_secret               = "" if use_msi else os.environ["ARM_CLIENT_SECRET"],
         arm_tenant_id                   = os.environ["AZURE_TENANT_ID"],
-        aad_tenant_id                   = aad_tenant_id,
         application_admin_client_id     = application_admin_client_id,
         application_admin_client_secret = application_admin_client_secret,
 
@@ -71,13 +68,12 @@ def get_config() -> Config:
     )
 
 
-def _fetch_aad_credentials_from_kv(vm_msi_id: str | None, key_vault_url: str) -> tuple[str, str, str]:
+def _fetch_aad_credentials_from_kv(vm_msi_id: str | None, key_vault_url: str) -> tuple[str, str]:
     credential = ManagedIdentityCredential(client_id=vm_msi_id) if vm_msi_id else DefaultAzureCredential()
     with SecretClient(vault_url=key_vault_url, credential=credential) as kv:
-        aad_tenant_id                   = _require_secret(kv, "auth-tenant-id")
         application_admin_client_id     = _require_secret(kv, "application-admin-client-id")
         application_admin_client_secret = _require_secret(kv, "application-admin-client-secret")
-    return aad_tenant_id, application_admin_client_id, application_admin_client_secret
+    return application_admin_client_id, application_admin_client_secret
 
 
 def _require_secret(kv: SecretClient, name: str) -> str:

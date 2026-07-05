@@ -125,7 +125,6 @@ def _build_values_pool(message: ResourceRequestMessage, config: Config) -> dict[
         "arm_client_id":                   config.arm_client_id,
         "arm_client_secret":               config.arm_client_secret,
         "arm_tenant_id":                   config.arm_tenant_id,
-        "aad_tenant_id":                   config.aad_tenant_id or "",
         "application_admin_client_id":     config.application_admin_client_id or "",
         "application_admin_client_secret": config.application_admin_client_secret or "",
         "registry_server":                 config.registry_server,
