@@ -168,7 +168,6 @@ module "resource-processor" {
   tenant_id                                        = var.azure_tenant_id
   resource_group_name                              = azurerm_resource_group.core.name
   resource_processor_subnet_id                     = module.network.resource_processor_subnet_id
-  blob_core_dns_zone_id                            = module.network.blob_core_dns_zone_id
   acr_id                                           = data.azurerm_container_registry.mgmt_acr.id
   resource_processor_image_repository              = local.resource_processor_image_repository
   acr_login_server                                 = data.azurerm_container_registry.mgmt_acr.login_server
@@ -252,7 +251,7 @@ module "api-webapp" {
 }
 
 # ─────────────────────────────────────────────────────────────────
-# ── Layer 5 — App Gateway ────────────────────────────────────────
+# ── Layer 6 — App Gateway ────────────────────────────────────────
 # ─────────────────────────────────────────────────────────────────
 
 module "app-gateway" {
