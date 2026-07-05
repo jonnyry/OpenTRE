@@ -29,16 +29,26 @@ function kv::add_network_exception() {
   az::run keyvault update --name "$KV_NAME" --public-network-access Enabled --default-action Allow --output none
 
   local ATTEMPT=1
-  local MAX_ATTEMPTS=10
+  local MAX_ATTEMPTS=15
+  local CONSECUTIVE_SUCCESSES=0
+  local REQUIRED_SUCCESSES=3
 
   while true; do
 
     local KV_OUTPUT
 
     if KV_OUTPUT=$(az::run keyvault secret list --vault-name "$KV_NAME" --query '[].name' --output tsv 2>&1); then
-      echo -e " Key vault $KV_NAME is now accessible"
-      break
+      CONSECUTIVE_SUCCESSES=$(( CONSECUTIVE_SUCCESSES + 1 ))
+      if [ $CONSECUTIVE_SUCCESSES -ge $REQUIRED_SUCCESSES ]; then
+        echo -e " Key vault $KV_NAME is now accessible"
+        break
+      fi
+      echo " Key vault $KV_NAME accessible ($CONSECUTIVE_SUCCESSES/$REQUIRED_SUCCESSES). Waiting for network rules to fully propagate..."
+      sleep 5
+      continue
     fi
+
+    CONSECUTIVE_SUCCESSES=0
 
     if [ $ATTEMPT -eq $MAX_ATTEMPTS ]; then
       echo -e "Could not add deployment network exception for $KV_NAME"
