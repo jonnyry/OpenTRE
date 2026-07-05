@@ -8,7 +8,7 @@ from _version import __version__
 @dataclass(frozen=True)
 class Config:
     resource_processor_version: str
-    vm_msi_id: str | None
+    vmss_msi_id: str | None
     number_processes: int
     service_bus_namespace: str
     resource_request_queue: str
@@ -32,18 +32,18 @@ class Config:
 
 def get_config() -> Config:
     use_msi = os.environ.get("ARM_USE_MSI", "false").lower() == "true"
-    vm_msi_id = os.environ.get("VM_MSI_ID")
+    vmss_msi_id = os.environ.get("VMSS_MSI_ID")
     key_vault_url = os.environ.get("KEY_VAULT_URL", os.environ.get("KEYVAULT_URI"))
 
     if use_msi and key_vault_url:
-        application_admin_client_id, application_admin_client_secret = _fetch_aad_credentials_from_kv(vm_msi_id, key_vault_url)
+        application_admin_client_id, application_admin_client_secret = _fetch_aad_credentials_from_kv(vmss_msi_id, key_vault_url)
     else:
         application_admin_client_id     = os.environ["APPLICATION_ADMIN_CLIENT_ID"]
         application_admin_client_secret = os.environ["APPLICATION_ADMIN_CLIENT_SECRET"]
 
     return Config(
         resource_processor_version      = __version__,
-        vm_msi_id                       = vm_msi_id,
+        vmss_msi_id                     = vmss_msi_id,
         number_processes                = try_int(os.environ.get("NUMBER_PROCESSES", "1"), 1),
         service_bus_namespace           = os.environ["SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE"],
         resource_request_queue          = os.environ["SERVICE_BUS_RESOURCE_REQUEST_QUEUE"],
@@ -68,8 +68,8 @@ def get_config() -> Config:
     )
 
 
-def _fetch_aad_credentials_from_kv(vm_msi_id: str | None, key_vault_url: str) -> tuple[str, str]:
-    credential = ManagedIdentityCredential(client_id=vm_msi_id) if vm_msi_id else DefaultAzureCredential()
+def _fetch_aad_credentials_from_kv(vmss_msi_id: str | None, key_vault_url: str) -> tuple[str, str]:
+    credential = ManagedIdentityCredential(client_id=vmss_msi_id) if vmss_msi_id else DefaultAzureCredential()
     with SecretClient(vault_url=key_vault_url, credential=credential) as kv:
         application_admin_client_id     = _require_secret(kv, "application-admin-client-id")
         application_admin_client_secret = _require_secret(kv, "application-admin-client-secret")

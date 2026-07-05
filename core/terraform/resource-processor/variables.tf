@@ -73,7 +73,7 @@ variable "ui_client_id" {
 variable "resource_processor_number_processes_per_instance" {
   type = string
 }
-variable "resource_processor_vm_size" {
+variable "resource_processor_vmss_sku" {
   type = string
 }
 variable "logging_level" {

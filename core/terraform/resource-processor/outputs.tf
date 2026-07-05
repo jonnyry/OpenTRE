@@ -1,3 +1,3 @@
-output "resource_processor_vm_name" {
-  value = azurerm_linux_virtual_machine.vm.name
+output "resource_processor_vmss_name" {
+  value = azurerm_linux_virtual_machine_scale_set.vm_linux.name
 }

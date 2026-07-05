@@ -17,7 +17,7 @@ data "cloudinit_config" "config" {
         service_bus_deployment_status_update_queue_name  = var.service_bus_deployment_status_update_queue_name
         service_bus_workspace_queue_name                 = var.service_bus_workspace_queue_name
         service_bus_namespace                            = var.service_bus_namespace_fqdn
-        vm_msi_id                                        = azurerm_user_assigned_identity.vm_msi.client_id
+        vmss_msi_id                                      = azurerm_user_assigned_identity.vmss_msi.client_id
         subscription_id                                  = var.subscription_id
         tenant_id                                        = var.tenant_id
         resource_processor_image_repository              = var.resource_processor_image_repository

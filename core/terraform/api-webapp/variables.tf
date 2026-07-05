@@ -106,7 +106,7 @@ variable "servicebus_deployment_status_update_queue_name" {
 variable "servicebus_airlock_step_result_queue_name" {
   type = string
 }
-variable "resource_processor_vm_name" {
+variable "resource_processor_vmss_name" {
   type = string
 }
 variable "app_insights_connection_string" {

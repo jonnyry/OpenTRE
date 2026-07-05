@@ -39,10 +39,10 @@ write_files:
       SERVICE_BUS_DEPLOYMENT_STATUS_UPDATE_QUEUE=${service_bus_deployment_status_update_queue_name}
       SERVICE_BUS_RESOURCE_REQUEST_QUEUE=${service_bus_workspace_queue_name}
       SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE=${service_bus_namespace}
-      VMSS_MSI_ID=${vm_msi_id}
-      AZURE_CLIENT_ID=${vm_msi_id}
+      VMSS_MSI_ID=${vmss_msi_id}
+      AZURE_CLIENT_ID=${vmss_msi_id}
       AZURE_SUBSCRIPTION_ID=${subscription_id}
-      ARM_CLIENT_ID=${vm_msi_id}
+      ARM_CLIENT_ID=${vmss_msi_id}
       AZURE_TENANT_ID=${tenant_id}
       ARM_USE_MSI=true
       APPLICATIONINSIGHTS_CONNECTION_STRING=${app_insights_connection_string}
@@ -79,7 +79,7 @@ runcmd:
   # the following line can't be split
   - printf '\nalias rpstatus='\''tmux new-session -d "watch docker ps"; tmux split-window -p 100 -v "docker logs --since 1m --follow resource_processor1"; tmux split-window -v -p 90; tmux -2 attach-session -d'\''\n' >> /etc/bash.bashrc  # yamllint disable-line rule:line-length
   - export DEBIAN_FRONTEND=noninteractive
-  - az login --identity --client-id ${vm_msi_id}
+  - az login --identity --client-id ${vmss_msi_id}
   - az acr login --name ${acr_login_server}
   - docker run -d -p 8080:8080 -v /var/run/docker.sock:/var/run/docker.sock
     --restart always --env-file .env

@@ -104,7 +104,7 @@ SERVICE_BUS_AUTHENTICATION_ERROR = "Cannot authenticate Service Bus"
 # Resource processor status
 RESOURCE_PROCESSOR = "Resource Processor"
 RESOURCE_PROCESSOR_GENERAL_ERROR_MESSAGE = "Resource Processor is not responding"
-RESOURCE_PROCESSOR_HEALTHY_MESSAGE = "PowerState/running"
+RESOURCE_PROCESSOR_HEALTHY_MESSAGE = "HealthState/healthy"
 
 # Error strings
 ACCESS_APP_IS_MISSING_ROLE = "The App is missing role"

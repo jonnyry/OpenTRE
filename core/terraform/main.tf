@@ -157,7 +157,52 @@ module "airlock" {
 }
 
 # ─────────────────────────────────────────────────────────────────
-# ── Layer 4 — API & Resource Processor ───────────────────────────
+# ── Layer 4 — Resource Processor ───────────────────────────
+# ─────────────────────────────────────────────────────────────────
+
+module "resource-processor" {
+  source                                           = "./resource-processor"
+  opentreid                                        = var.opentreid
+  location                                         = var.azure_location
+  subscription_id                                  = var.azure_subscription_id
+  tenant_id                                        = var.azure_tenant_id
+  resource_group_name                              = azurerm_resource_group.core.name
+  resource_processor_subnet_id                     = module.network.resource_processor_subnet_id
+  blob_core_dns_zone_id                            = module.network.blob_core_dns_zone_id
+  acr_id                                           = data.azurerm_container_registry.mgmt_acr.id
+  resource_processor_image_repository              = local.resource_processor_image_repository
+  acr_login_server                                 = data.azurerm_container_registry.mgmt_acr.login_server
+  service_bus_namespace_id                         = module.servicebus.servicebus_namespace_id
+  service_bus_namespace_fqdn                       = module.servicebus.servicebus_fqdn
+  service_bus_workspace_queue_name                 = module.servicebus.servicebus_workspace_queue_name
+  service_bus_deployment_status_update_queue_name  = module.servicebus.servicebus_deployment_status_update_queue_name
+  airlock_malware_scan_result_topic_name           = module.airlock.airlock_malware_scan_result_topic_name
+  mgmt_resource_group_name                         = var.mgmt_resource_group_name
+  mgmt_storage_account_id                          = data.azurerm_storage_account.mgmt_storage.id
+  mgmt_storage_account_name                        = var.mgmt_storage_account_name
+  mgmt_tfstate_container_name                      = var.mgmt_tfstate_container_name
+  app_insights_connection_string                   = module.azure-monitor.app_insights_connection_string
+  key_vault_id                                     = module.keyvault.key_vault_id
+  key_vault_name                                   = var.core_keyvault_name
+  key_vault_url                                    = module.keyvault.key_vault_uri
+  firewall_policy_id                               = module.firewall.firewall_policy_id
+  api_client_id                                    = var.api_client_id
+  ui_client_id                                     = var.ui_client_id
+  resource_processor_vmss_sku                      = var.resource_processor_vmss_sku
+  resource_processor_number_processes_per_instance = "1"
+  rp_bundle_values                                 = {}
+  enable_airlock_malware_scanning                  = var.enable_airlock_malware_scanning
+  auto_grant_workspace_consent                     = var.auto_grant_workspace_consent
+  logging_level                                    = "WARNING"
+
+  depends_on = [
+    module.firewall,
+    module.mgmt
+  ]
+}
+
+# ─────────────────────────────────────────────────────────────────
+# ── Layer 5 — App Gateway ────────────────────────────────────────
 # ─────────────────────────────────────────────────────────────────
 
 module "api-webapp" {
@@ -198,52 +243,12 @@ module "api-webapp" {
   servicebus_workspace_queue_name                 = module.servicebus.servicebus_workspace_queue_name
   servicebus_deployment_status_update_queue_name  = module.servicebus.servicebus_deployment_status_update_queue_name
   servicebus_airlock_step_result_queue_name       = module.airlock.service_bus_step_result_queue_name
-  resource_processor_vm_name                      = module.resource-processor.resource_processor_vm_name
+  resource_processor_vmss_name                    = module.resource-processor.resource_processor_vmss_name
   app_insights_connection_string                  = module.azure-monitor.app_insights_connection_string
   log_analytics_workspace_id                      = module.azure-monitor.log_analytics_workspace_id
   enable_airlock_email_check                      = false
   logging_level                                   = "WARNING"
   user_management_enabled                         = false
-}
-
-module "resource-processor" {
-  source                                           = "./resource-processor"
-  opentreid                                        = var.opentreid
-  location                                         = var.azure_location
-  subscription_id                                  = var.azure_subscription_id
-  tenant_id                                        = var.azure_tenant_id
-  resource_group_name                              = azurerm_resource_group.core.name
-  resource_processor_subnet_id                     = module.network.resource_processor_subnet_id
-  blob_core_dns_zone_id                            = module.network.blob_core_dns_zone_id
-  acr_id                                           = data.azurerm_container_registry.mgmt_acr.id
-  resource_processor_image_repository              = local.resource_processor_image_repository
-  acr_login_server                                 = data.azurerm_container_registry.mgmt_acr.login_server
-  service_bus_namespace_id                         = module.servicebus.servicebus_namespace_id
-  service_bus_namespace_fqdn                       = module.servicebus.servicebus_fqdn
-  service_bus_workspace_queue_name                 = module.servicebus.servicebus_workspace_queue_name
-  service_bus_deployment_status_update_queue_name  = module.servicebus.servicebus_deployment_status_update_queue_name
-  airlock_malware_scan_result_topic_name           = module.airlock.airlock_malware_scan_result_topic_name
-  mgmt_resource_group_name                         = var.mgmt_resource_group_name
-  mgmt_storage_account_id                          = data.azurerm_storage_account.mgmt_storage.id
-  mgmt_storage_account_name                        = var.mgmt_storage_account_name
-  mgmt_tfstate_container_name                      = var.mgmt_tfstate_container_name
-  app_insights_connection_string                   = module.azure-monitor.app_insights_connection_string
-  key_vault_id                                     = module.keyvault.key_vault_id
-  key_vault_name                                   = var.core_keyvault_name
-  key_vault_url                                    = module.keyvault.key_vault_uri
-  firewall_policy_id                               = module.firewall.firewall_policy_id
-  api_client_id                                    = var.api_client_id
-  ui_client_id                                     = var.ui_client_id
-  resource_processor_vm_size                       = var.resource_processor_vm_size
-  resource_processor_number_processes_per_instance = "1"
-  rp_bundle_values                                 = {}
-  enable_airlock_malware_scanning                  = var.enable_airlock_malware_scanning
-  auto_grant_workspace_consent                     = var.auto_grant_workspace_consent
-  logging_level                                    = "WARNING"
-
-  depends_on = [
-    module.firewall // Firewall must be in place or RP VM will fail to initialise
-  ]
 }
 
 # ─────────────────────────────────────────────────────────────────

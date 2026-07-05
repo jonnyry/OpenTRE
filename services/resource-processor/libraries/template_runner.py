@@ -64,8 +64,8 @@ async def _read_template_params(image: str) -> list[str] | None:
 
 
 async def _az_login(config: Config) -> bool:
-    if config.vm_msi_id:
-        cmd = ["az", "login", "--identity", "--client-id", config.vm_msi_id]
+    if config.vmss_msi_id:
+        cmd = ["az", "login", "--identity", "--client-id", config.vmss_msi_id]
     else:
         cmd = ["az", "login", "--service-principal",
                "--username", config.arm_client_id,

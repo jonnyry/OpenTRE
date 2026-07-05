@@ -61,20 +61,19 @@ async def create_resource_processor_status(credential) -> Tuple[StatusEnum, str]
     status = StatusEnum.ok
     message = ""
     try:
-        vm_name = config.RESOURCE_PROCESSOR_VM_NAME
+        vmss_name = config.RESOURCE_PROCESSOR_VMSS_NAME
         compute_client = ComputeManagementClient(credential=credential,
                                                  subscription_id=config.SUBSCRIPTION_ID,
                                                  base_url=config.RESOURCE_MANAGER_ENDPOINT,
                                                  credential_scopes=config.CREDENTIAL_SCOPES)
-        async with compute_client:
-            instance_view = await compute_client.virtual_machines.instance_view(config.RESOURCE_GROUP_NAME, vm_name)
-            power_state = next(
-                (s.code for s in instance_view.statuses if s.code.startswith("PowerState/")),
-                None
-            )
-            if power_state != strings.RESOURCE_PROCESSOR_HEALTHY_MESSAGE:
+        vmss_list = compute_client.virtual_machine_scale_set_vms.list(config.RESOURCE_GROUP_NAME, vmss_name)
+        async for vm in vmss_list:
+            instance_view = await compute_client.virtual_machine_scale_set_vms.get_instance_view(config.RESOURCE_GROUP_NAME, vmss_name, vm.instance_id)
+            health_status = instance_view.vm_health.status.code
+            if health_status != strings.RESOURCE_PROCESSOR_HEALTHY_MESSAGE:
                 status = StatusEnum.not_ok
                 message = strings.RESOURCE_PROCESSOR_GENERAL_ERROR_MESSAGE
+
     except Exception:
         logger.exception("Failed to query resource processor status")
         status = StatusEnum.not_ok

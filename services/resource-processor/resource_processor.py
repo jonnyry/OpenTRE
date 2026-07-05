@@ -126,7 +126,7 @@ async def default_credentials(msi_id: str | None):
 
 async def runner(process_number: int, config: Config) -> None:
     with tracer.start_as_current_span(f"runner-{process_number}"):
-        async with default_credentials(config.vm_msi_id) as credential:
+        async with default_credentials(config.vmss_msi_id) as credential:
             service_bus_client = ServiceBusClient(config.service_bus_namespace, credential)
             await receive_message(service_bus_client, config)
 

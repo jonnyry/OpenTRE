@@ -46,7 +46,7 @@ variable "app_gateway_sku" {
 variable "firewall_sku" {
   type = string
 }
-variable "resource_processor_vm_size" {
+variable "resource_processor_vmss_sku" {
   type = string
 }
 variable "core_app_service_plan_sku" {
