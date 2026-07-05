@@ -240,6 +240,10 @@ module "resource-processor" {
   enable_airlock_malware_scanning                  = var.enable_airlock_malware_scanning
   auto_grant_workspace_consent                     = var.auto_grant_workspace_consent
   logging_level                                    = "WARNING"
+
+  depends_on = [
+    module.firewall  // Firewall must be in place or RP VM will fail to initialise
+  ]
 }
 
 # ─────────────────────────────────────────────────────────────────
