@@ -110,7 +110,7 @@ properties:
         pattern: "^[a-zA-Z0-9]{5,50}$"
       core_resource_group_name:
         type: string
-        description: Resource group that contains the core infrastructure. Suggest rg-<opentreid>-core
+        description: Resource group that contains the core infrastructure. Suggest rg-<opentreid>
         pattern: "^[a-zA-Z0-9_\\-\\.\\(\\)]+$"
         minLength: 1
       core_keyvault_name:

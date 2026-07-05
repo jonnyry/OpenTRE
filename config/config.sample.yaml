@@ -19,7 +19,7 @@ resource_names:
   mgmt_storage_account_name: __REPLACE__          # suggest samgmt<opentreid>
   mgmt_tfstate_container_name: tfstate            # suggest tfstate
   acr_name: __REPLACE__                           # suggest acr<opentreid>
-  core_resource_group_name: __REPLACE__           # suggest rg-<opentreid>-core
+  core_resource_group_name: __REPLACE__           # suggest rg-<opentreid>
   core_keyvault_name: __REPLACE__                 # suggest kv-<opentreid>-<location>
   core_app_gateway_name: __REPLACE__              # suggest agw-<opentreid>
   web_storage_account_name: __REPLACE__           # suggest saweb<opentreid>
