@@ -6,6 +6,7 @@ _TEMPLATE_YAML="template.yaml"
 _TEMPLATE_SCHEMA_JSON="template_schema.json"
 _TEMPLATES_YAML="$(templates::get_script_dir)/../../templates/templates.yaml"
 
+
 function templates::get_template_name() {
   local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
 
