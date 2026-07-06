@@ -3,7 +3,7 @@ templates:
   base-template: base-template
   workspaces:
     - workspaces/base
-#    - workspaces/unrestricted
+    - workspaces/unrestricted
   workspace-services:
 #    - workspace-services/mysql
 #    - workspace-services/postgres

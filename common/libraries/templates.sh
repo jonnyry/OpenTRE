@@ -2,18 +2,16 @@
 
 function templates::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 
-_TEMPLATE_YAML="template.yaml"
-_TEMPLATE_SCHEMA_JSON="template_schema.json"
+readonly _TEMPLATE_YAML="template.yaml"
+readonly _TEMPLATE_SCHEMA_JSON="template_schema.json"
+readonly _VALID_TEMPLATE_TYPES=(workspace workspace_service user_resource shared_service)
 _TEMPLATES_YAML="$(templates::get_script_dir)/../../templates/templates.yaml"
 
 
 function templates::get_template_name() {
   local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
 
-  if [[ ! -f "${TEMPLATE_PATH}/${_TEMPLATE_YAML}" ]]; then
-    log::error "Template not found: ${TEMPLATE_PATH}/${_TEMPLATE_YAML}"
-    exit 1
-  fi
+  templates::ensure_template_yaml_exists "${TEMPLATE_PATH}"
 
   yq -r '.name' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}"
 }
@@ -21,48 +19,87 @@ function templates::get_template_name() {
 function templates::get_template_version() {
   local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
 
-  if [[ ! -f "${TEMPLATE_PATH}/${_TEMPLATE_YAML}" ]]; then
-    log::error "Template not found: ${TEMPLATE_PATH}/${_TEMPLATE_YAML}"
-    exit 1
-  fi
+  templates::ensure_template_yaml_exists "${TEMPLATE_PATH}"
 
   yq -r '.version' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}"
 }
 
-function templates::get_template_paths() {
-  local -n _OUT="${1:?OUT variable name not set}"
+function templates::get_template_type() {
+  local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
 
-  if [[ ! -f "${_TEMPLATES_YAML}" ]]; then
-    log::error "Templates YAML file not found: ${_TEMPLATES_YAML}"
-    exit 1
-  fi
+  templates::ensure_template_yaml_exists "${TEMPLATE_PATH}"
 
-  mapfile -t _OUT < <(yq -r '.templates.workspaces[], .templates.workspace-services[], .templates.shared-services[]' "${_TEMPLATES_YAML}")
+  local TEMPLATE_TYPE
+  TEMPLATE_TYPE=$(yq -r '.templateType' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}")
+
+  templates::validate_template_type "${TEMPLATE_TYPE}"
+
+  echo "${TEMPLATE_TYPE}"
 }
 
-function templates::get_base_template_path() {
-  if [[ ! -f "${_TEMPLATES_YAML}" ]]; then
-    log::error "Templates YAML file not found: ${_TEMPLATES_YAML}"
+function templates::ensure_template_yaml_exists() {
+  local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
+
+  if [[ ! -f "${TEMPLATE_PATH}/${_TEMPLATE_YAML}" ]]; then
+    log::error "Template not found: ${TEMPLATE_PATH}/${_TEMPLATE_YAML}" >&2;
     exit 1
   fi
+}
 
-  yq -r '.templates.base-template' "${_TEMPLATES_YAML}"
+function templates::ensure_template_schema_json_exists() {
+  local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
+
+  if [[ ! -f "${TEMPLATE_PATH}/${_TEMPLATE_SCHEMA_JSON}" ]]; then
+    log::error "Template schema not found: ${TEMPLATE_PATH}/${_TEMPLATE_SCHEMA_JSON}" >&2;
+    exit 1
+  fi
 }
 
 function templates::validate_template_type() {
   local TEMPLATE_TYPE="${1:?TEMPLATE_TYPE not set}"
 
-  local VALID_TEMPLATE_TYPES=(workspace workspace_service user_resource shared_service)
-
-  if [[ " ${VALID_TEMPLATE_TYPES[*]} " != *" $TEMPLATE_TYPE "* ]]; then
-    echo "Template type must be one of: ${VALID_TEMPLATE_TYPES[*]}, not '$TEMPLATE_TYPE'"
+  if [[ " ${_VALID_TEMPLATE_TYPES[*]} " != *" $TEMPLATE_TYPE "* ]]; then
+    echo "Template type must be one of: ${_VALID_TEMPLATE_TYPES[*]}, not '$TEMPLATE_TYPE'" >&2;
     exit 1
   fi
+}
+
+function templates::ensure_templates_yaml_exists() {
+  if [[ ! -f "${_TEMPLATES_YAML}" ]]; then
+    log::error "Templates YAML file not found: ${_TEMPLATES_YAML}" >&2;
+    exit 1
+  fi
+}
+
+function templates::get_template_paths() {
+  local -n _OUT="${1:?OUT variable name not set}"
+
+  templates::ensure_templates_yaml_exists
+
+  mapfile -t _OUT < <(yq -r '.templates.workspaces[], .templates.workspace-services[], .templates.shared-services[]' "${_TEMPLATES_YAML}")
+}
+
+function templates::get_base_template_path() {
+  templates::ensure_templates_yaml_exists
+
+  yq -r '.templates.base-template' "${_TEMPLATES_YAML}"
+}
+
+function templates::is_valid_template_path() {
+  local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
+
+  local TEMPLATE_PATHS
+  templates::get_template_paths TEMPLATE_PATHS
+
+  [[ " ${TEMPLATE_PATHS[*]} " == *" ${TEMPLATE_PATH} "* ]]
 }
 
 function templates::create_registration_template_json() {
   local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
   local TEMPLATE_TYPE="${2:?TEMPLATE_TYPE not set}"
+
+  templates::ensure_template_yaml_exists "${TEMPLATE_PATH}"
+  templates::ensure_template_schema_json_exists "${TEMPLATE_PATH}"
 
   local EXPLAIN_JSON
   EXPLAIN_JSON=$(templates::get_porter_explain_json "${TEMPLATE_PATH}/${_TEMPLATE_YAML}")

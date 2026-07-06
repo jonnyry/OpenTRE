@@ -13,8 +13,6 @@ source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 source "${SCRIPT_DIR}/../common/libraries/templates.sh"
 
 
-# ── Main ─────────────────────────────────────────────────────────────────────
-
 _ACR_FQDN=""
 _TEMPLATE="all"
 
@@ -28,12 +26,12 @@ function main() {
   local TEMPLATE_PATHS
   templates::get_template_paths TEMPLATE_PATHS
 
-  if [[ "$_TEMPLATE" != "all" ]] && [[ " ${TEMPLATE_PATHS[*]} " != *" ${_TEMPLATE} "* ]]; then
+  if [[ "$_TEMPLATE" != "all" ]] && ! templates::is_valid_template_path "$_TEMPLATE"; then
     log::error "'$_TEMPLATE' not recognised. Valid values: all ${TEMPLATE_PATHS[*]}"
     exit 1
   fi
 
-  log::h1 "Loading environment variables from $(manifest::get_manifest_filename)"
+  log::h1 "Loading manifest"
   manifest::load_manifest "terse"
 
   log::h1 "Checking az cli is logged in"
@@ -58,7 +56,7 @@ function main() {
   log::body "${BASE_IMAGE_TAG}"
 
   log::h1 "Build base template"
-  if [[ "$_TEMPLATE" == "all" || "$_TEMPLATE" == "$BASE_TEMPLATE_PATH" ]]; then
+  if [[ "$_TEMPLATE" == "all" ]]; then
     build_template "${SCRIPT_DIR}/${BASE_TEMPLATE_PATH}"
   fi
 
@@ -74,12 +72,14 @@ function main() {
     log::h2 "Build template $TEMPLATE_PATH"
     build_template "${SCRIPT_DIR}/${TEMPLATE_PATH}" "$BASE_IMAGE_TAG"
   done
+
+  log::h1 "Done"
 }
 
 function parse_args() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
-      --template) shift; _TEMPLATE="${1:?--template requires a value}" ;;
+      --template-path) shift; _TEMPLATE="${1:?--template-path requires a value}" ;;
       *) log::error "Unexpected argument: '$1'"; exit 1 ;;
     esac
     shift
