@@ -1,9 +1,9 @@
 ---
 schemaVersion: "1.0"
-name: workspaces/unrestricted
+name: opentre-workspace-unrestricted
 templateType: workspace
 version: 1.0.0
-description: "OpenTRE unrestricted workspace"
+description: "Open TRE unrestricted workspace"
 
 parameters:
   - name: opentre_id

@@ -1,42 +1,42 @@
 ---
 schemaVersion: "1.0"
-name: workspaces/base
+name: opentre-workspace-base
 templateType: workspace
-version: 1.0.0
-description: "OpenTRE base workspace"
+version: 1.0.4
+description: "Open TRE base workspace"
 
-parameters:
-  - source: rp
+inputs:
+  - source: tre
     names:
-      - tre_id
-      - tre_resource_id  # special - injected by the pipeline
-      - azure_tenant_id
-      - azure_subscription_id
-      - azure_client_id
-      - azure_location
-      - core_resource_group_name
-      - mgmt_resource_group_name
-      - mgmt_storage_account_name
-      - mgmt_tfstate_container_name
-      - rp_msi_name
-      - api_msi_name
-      - api_client_id
-      - ui_client_id
-      - auto_grant_workspace_consent
-      - enable_airlock_malware_scanning
-      - airlock_malware_scan_result_topic_name
-      - workspace_owner_object_id  # special - injected by the api
-  - source: ui
+      - name: tre_id
+      - name: tre_resource_id
+      - name: azure_tenant_id
+      - name: azure_subscription_id
+      - name: azure_client_id
+      - name: azure_location
+      - name: core_resource_group_name
+      - name: mgmt_resource_group_name
+      - name: mgmt_storage_account_name
+      - name: mgmt_tfstate_container_name
+      - name: rp_msi_name
+      - name: api_msi_name
+      - name: api_client_id
+      - name: ui_client_id
+      - name: auto_grant_workspace_consent
+      - name: enable_airlock_malware_scanning
+      - name: airlock_malware_scan_result_topic_name
+      - name: workspace_owner_object_id
+  - source: user
     names:
-      - address_spaces
-      - shared_storage_quota
-      - create_aad_groups
-      - aad_redirect_uris
-      - app_service_plan_sku
-      - enable_airlock
-      - storage_account_redundancy
-      - enable_backup
-      - enable_dns_policy
+      - name: shared_storage_quota
+      - name: enable_airlock
+      - name: app_service_plan_sku
+      - name: storage_account_redundancy
+      - name: address_spaces
+      - name: enable_backup
+      - name: enable_dns_policy
+      - name: create_aad_groups
+      - name: aad_redirect_uris
 
 outputs:
   - name: app_role_id_workspace_owner
@@ -46,8 +46,8 @@ outputs:
 
 actions:
   - name: install
-    script: install.sh
+    script: scripts/install.sh
   - name: upgrade
-    script: upgrade.sh
+    script: scripts/upgrade.sh
   - name: uninstall
-    script: uninstall.sh
+    script: scripts/uninstall.sh
