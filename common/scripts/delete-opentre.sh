@@ -31,6 +31,10 @@ function main() {
     "MGMT_RESOURCE_GROUP_NAME" \
     "CORE_RESOURCE_GROUP_NAME"
 
+
+  log::h1 "Checking az cli is logged in"
+  az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
+
   log::h1 "Confirm deletion of ${OPENTREID} environment"
   confirm "$MGMT_RESOURCE_GROUP_NAME" "$CORE_RESOURCE_GROUP_NAME"
 
