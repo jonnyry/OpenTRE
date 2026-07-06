@@ -167,7 +167,7 @@ jobs:
         run: ./templates/build-templates.sh
 
       - name: Install CLI
-        run: ./templates/install-cli.sh
+        run: ./cli/install-cli.sh
 
       - name: Register template images
         run: ./templates/register-templates.sh
