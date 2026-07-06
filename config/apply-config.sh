@@ -33,7 +33,7 @@ main() {
   generate_manifest
 
   log::h1 "Loading manifest"
-  manifest::load_manifest
+  manifest::load_manifest "verbose"
 
   log::h1 "Checking az cli is logged in"
   az::check_subscription "$AZURE_SUBSCRIPTION_ID"

@@ -19,7 +19,7 @@ main() {
   log::banner "core/deploy-core.sh"
 
   log::h1 "Loading environment variables from $(manifest::get_manifest_filename)"
-  manifest::load_manifest
+  manifest::load_manifest "verbose"
 
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
