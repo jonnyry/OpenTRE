@@ -1,0 +1,11 @@
+---
+templates:
+  base-template: templates/base-template
+  workspaces:
+    - templates/workspaces/base
+#    - templates/workspaces/unrestricted
+  workspace-services:
+#    - templates/workspaces-services/mysql
+#    - templates/workspaces-services/postgres
+  shared-services:
+#      - templates/shared-services/firewall

@@ -1,11 +1,11 @@
-.PHONY: help apply-config deploy-mgmt deploy-core build-services build-templates build-ui check-api-health letsencrypt install-cli lint destroy-all
+.PHONY: help config deploy-mgmt deploy-core build-services build-templates build-ui check-api-health letsencrypt install-cli lint destroy-all
 
 ## Show this help
 help:
 	@awk '/^## /{desc=substr($$0,4)} /^[a-z][a-z-]+:/{printf "  %-15s %s\n", substr($$1,1,length($$1)-1), desc}' $(MAKEFILE_LIST)
 
 ## Set up configuration
-apply-config:
+config:
 	@./config/apply-config.sh
 
 ## Deploy management

@@ -26,7 +26,7 @@ main() {
   log::banner "services/build-services.sh"
 
   log::h1 "Loading environment variables from $(manifest::get_manifest_filename)"
-  manifest::load_manifest
+  manifest::load_manifest "terse"
 
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
@@ -58,53 +58,27 @@ main() {
   fi
 }
 
-build_and_push_service_image() {
+function build_and_push_service_image() {
   local SERVICE="${1:?SERVICE not set}"
   local ACR_FQDN="${2:?ACR_FQDN not set}"
-  
+
   SERVICE_DIRECTORY="$SCRIPT_DIR/$SERVICE"
 
   local VERSION
   VERSION=$(get_service_version_number "$SERVICE_DIRECTORY")
 
   local IMAGE_TAG
-  IMAGE_TAG=$(get_image_tag "$ACR_FQDN" "$SERVICE" "$VERSION")
+  IMAGE_TAG=$(docker::get_service_image_tag "$ACR_FQDN" "$SERVICE" "$VERSION")
 
-  build_image "$IMAGE_TAG" "$SERVICE_DIRECTORY"
-  push_image "$IMAGE_TAG"
-
+  docker::build_image "$IMAGE_TAG" "$SERVICE_DIRECTORY"
+  docker::push_image "$IMAGE_TAG"
 }
 
-get_service_version_number() {
+function get_service_version_number() {
   local DIRECTORY="${1:?DIRECTORY not set}"
 
   local VERSION_FILE="$DIRECTORY/_version.py"
   sed -n 's/__version__ = "\(.*\)"/\1/p' "$VERSION_FILE"
-}
-
-get_image_tag() {
-  local ACR_FQDN="${1:?ACR_FQDN not set}"
-  local SERVICE="${2:?SERVICE not set}"
-  local VERSION="${3:?VERSION not set}"
-
-  echo "${ACR_FQDN}/opentre/services/${SERVICE}:${VERSION}"
-}
-
-build_image() {
-  local TAG="${1:?TAG not set}"
-  local CONTEXT="${2:?CONTEXT not set}"
-
-  docker::run build \
-    --build-arg BUILDKIT_DOCKERFILE_CHECK=skip=InvalidDefaultArgInFrom \
-    --build-arg BUILDKIT_INLINE_CACHE=1 \
-    --tag "${TAG}" \
-    "${CONTEXT}"
-}
-
-push_image() {
-  local TAG="${1:?TAG not set}"
-
-  docker::run push "${TAG}"
 }
 
 main "$@"
