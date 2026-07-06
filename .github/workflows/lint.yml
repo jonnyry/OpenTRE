@@ -149,4 +149,4 @@ jobs:
       - uses: actions/checkout@v7
       - run: pip install yamllint --quiet
       - run: |
-          yamllint -d '{extends: default, ignore: "node_modules/", rules: {line-length: {max: 150}}}' .
+          yamllint -c .github/linters/.yamllint.yml .

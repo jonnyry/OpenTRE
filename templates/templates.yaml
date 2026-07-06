@@ -5,7 +5,4 @@ templates:
     - workspaces/base
     - workspaces/unrestricted
   workspace-services:
-#    - workspace-services/mysql
-#    - workspace-services/postgres
   shared-services:
-#    - shared-services/firewall

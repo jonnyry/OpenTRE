@@ -60,5 +60,5 @@ log::h1 "--- shell executable bit ---"
 log::bold "[PASS]"
 
 log::h1 "--- yamllint ---"
-yamllint -d '{extends: default, ignore: "node_modules/", rules: {line-length: {max: 150}}}' .
+yamllint -c "$SCRIPT_DIR/../../.github/linters/.yamllint.yml" .
 log::bold "[PASS]"
