@@ -67,7 +67,7 @@
   - Workspace
     - [ ] Add private endpoints to backup vault
 
-
+  - [ ] Add something that checks available resource names during make apply-config
 
   - [ ] look into these three:
 

@@ -22,7 +22,6 @@ RUN apt-get update \
         sudo \
         unzip \
         wget \
-        yq \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
@@ -93,6 +92,14 @@ ARG GH_VER=2.96.0
 
 RUN curl -sL "https://github.com/cli/cli/releases/download/v${GH_VER}/gh_${GH_VER}_linux_amd64.tar.gz" \
     | tar -xz -C /usr/local/bin --strip-components=2 "gh_${GH_VER}_linux_amd64/bin/gh"
+
+# ------------------------------------------------------------------------------
+# Install yq
+# ------------------------------------------------------------------------------
+ARG YQ_VER=v4.53.3
+
+RUN curl -sL "https://github.com/mikefarah/yq/releases/download/${YQ_VER}/yq_linux_amd64" -o /usr/bin/yq \
+    && chmod +x /usr/bin/yq
 
 # ------------------------------------------------------------------------------
 # Install actionlint
