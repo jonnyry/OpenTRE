@@ -10,17 +10,28 @@ source "${SCRIPT_DIR}/../common/libraries/az-acr-add-network-exception.sh"
 source "${SCRIPT_DIR}/../common/libraries/docker.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
+source "${SCRIPT_DIR}/../common/libraries/templates.sh"
 
 
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 _ACR_FQDN=""
-_REPO_ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-_TEMPLATES_YAML="${SCRIPT_DIR}/templates.yaml"
-_TEMPLATE_YAML="template.yaml"
+_TEMPLATE="all"
 
 function main() {
   log::banner "templates/build-templates.sh"
+
+  parse_args "$@"
+
+  [[ "$_TEMPLATE" != "all" ]] && log::h1 "Building template: $_TEMPLATE"
+
+  local TEMPLATE_PATHS
+  templates::get_template_paths TEMPLATE_PATHS
+
+  if [[ "$_TEMPLATE" != "all" ]] && [[ " ${TEMPLATE_PATHS[*]} " != *" ${_TEMPLATE} "* ]]; then
+    log::error "'$_TEMPLATE' not recognised. Valid values: all ${TEMPLATE_PATHS[*]}"
+    exit 1
+  fi
 
   log::h1 "Loading environment variables from $(manifest::get_manifest_filename)"
   manifest::load_manifest "terse"
@@ -38,29 +49,40 @@ function main() {
   _ACR_FQDN=$(az::determine_acr_fqdn "${ACR_NAME}")
   echo "$_ACR_FQDN"
 
-  log::h1 "Build base template"
+  log::h1 "Derive base template image tag"
   local BASE_TEMPLATE_PATH
-  local BASE_IMAGE_TAG
+  BASE_TEMPLATE_PATH=$(templates::get_base_template_path)
 
-  BASE_TEMPLATE_PATH=$(yq -r '.templates.base-template' "${_TEMPLATES_YAML}")
-  BASE_IMAGE_TAG=$(construct_image_tag "${_REPO_ROOT_DIR}/${BASE_TEMPLATE_PATH}")
-  build_template "${_REPO_ROOT_DIR}/${BASE_TEMPLATE_PATH}"
+  local BASE_IMAGE_TAG
+  BASE_IMAGE_TAG=$(construct_image_tag "${SCRIPT_DIR}/${BASE_TEMPLATE_PATH}")
+  log::body "${BASE_IMAGE_TAG}"
+
+  log::h1 "Build base template"
+  if [[ "$_TEMPLATE" == "all" || "$_TEMPLATE" == "$BASE_TEMPLATE_PATH" ]]; then
+    build_template "${SCRIPT_DIR}/${BASE_TEMPLATE_PATH}"
+  fi
 
   log::h1 "Build templates"
-  local TEMPLATE_PATHS
-  mapfile -t TEMPLATE_PATHS < <(yq -r '.templates.workspaces[], .templates.workspace-services[], .templates.shared-services[]' "${_TEMPLATES_YAML}")
 
   local TEMPLATE_PATH
   for TEMPLATE_PATH in "${TEMPLATE_PATHS[@]}"; do
 
-    log::h2 "Build template $TEMPLATE_PATH"
-
-    if [[ ! -f "${_REPO_ROOT_DIR}/${TEMPLATE_PATH}/${_TEMPLATE_YAML}" ]]; then
-      log::error "Template not found: ${_REPO_ROOT_DIR}/${TEMPLATE_PATH}/${_TEMPLATE_YAML}"
-      exit 1
+    if [[ "$_TEMPLATE" != "all" && "$_TEMPLATE" != "$TEMPLATE_PATH" ]]; then
+      continue
     fi
 
-    build_template "${_REPO_ROOT_DIR}/${TEMPLATE_PATH}" "$BASE_IMAGE_TAG"
+    log::h2 "Build template $TEMPLATE_PATH"
+    build_template "${SCRIPT_DIR}/${TEMPLATE_PATH}" "$BASE_IMAGE_TAG"
+  done
+}
+
+function parse_args() {
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --template) shift; _TEMPLATE="${1:?--template requires a value}" ;;
+      *) log::error "Unexpected argument: '$1'"; exit 1 ;;
+    esac
+    shift
   done
 }
 
@@ -80,8 +102,8 @@ function construct_image_tag() {
 
   local IMAGE_NAME
   local IMAGE_VERSION
-  IMAGE_NAME=$(yq -r '.name' "${TEMPLATE_DIR}/${_TEMPLATE_YAML}")
-  IMAGE_VERSION=$(yq -r '.version' "${TEMPLATE_DIR}/${_TEMPLATE_YAML}")
+  IMAGE_NAME=$(templates::get_template_name "${TEMPLATE_DIR}")
+  IMAGE_VERSION=$(templates::get_template_version "${TEMPLATE_DIR}")
 
   docker::get_template_image_tag "$_ACR_FQDN" "$IMAGE_NAME" "$IMAGE_VERSION"
 }
@@ -103,5 +125,4 @@ function build_image() {
   docker::build_image "$TAG" "$CONTEXT" "${BUILD_ARG_FLAG[@]}"
 }
 
-
-main
+main "$@"

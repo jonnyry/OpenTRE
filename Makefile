@@ -1,4 +1,4 @@
-.PHONY: help config deploy-mgmt deploy-core build-services build-service build-templates build-ui check-api-health letsencrypt install-cli lint destroy-all
+.PHONY: help config deploy-mgmt deploy-core build-services build-service build-templates build-template build-ui check-api-health letsencrypt install-cli lint destroy-all
 
 ## Show this help
 help:
@@ -27,6 +27,10 @@ build-service:
 ## Build templates
 build-templates:
 	@./templates/build-templates.sh
+
+## Build a single template (make build-template TEMPLATE=workspaces/base)
+build-template:
+	@./templates/build-templates.sh --template $(TEMPLATE)
 
 ## Build UI
 build-ui:
