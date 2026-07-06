@@ -25,7 +25,7 @@ function main() {
   log::h1 "Checking API health"
 
   log::h1 "Loading environment variables from $(manifest::get_manifest_filename)"
-  manifest::load_manifest
+  manifest::load_manifest "terse"
 
   local TRE_URL
   TRE_URL=$(opentre::determine_tre_url "$OPENTREID" "$AZURE_LOCATION")
