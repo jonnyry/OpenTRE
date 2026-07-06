@@ -160,10 +160,6 @@ jobs:
         if: ${{ inputs.build_images }}
         run: ./services/build-services.sh
 
-      - name: Build template images
-        if: ${{ inputs.build_images }}
-        run: ./templates/build-templates.sh
-
       - name: Deploy core
         run: ./core/deploy-core.sh
 
@@ -172,3 +168,11 @@ jobs:
 
       - name: Check API health
         run: ./services/check-api-health.sh
+
+      - name: Build template images
+        if: ${{ inputs.build_images }}
+        run: ./templates/build-templates.sh
+
+      - name: Register template images
+        if: ${{ inputs.build_images }}
+        run: ./templates/register-templates.sh
