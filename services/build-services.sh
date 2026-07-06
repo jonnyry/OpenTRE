@@ -11,19 +11,15 @@ source "${SCRIPT_DIR}/../common/libraries/docker.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 
-# ── Main ─────────────────────────────────────────────────────────────────────
+readonly _SERVICES=("airlock-processor" "api" "resource-processor")
+_SERVICE="all"
 
-readonly SERVICES=("airlock-processor" "api" "resource-processor")
-
-main() {
-  local SERVICE="${1:-all}"
-
-  if [[ "$SERVICE" != "all" ]] && [[ " ${SERVICES[*]} " != *" $SERVICE "* ]]; then
-    log::error "'$SERVICE' not recognised. Valid values: all ${SERVICES[*]}"
-    exit 1
-  fi
-
+function main() {
   log::banner "services/build-services.sh"
+
+  parse_args "$@"
+
+  [[ "$_SERVICE" != "all" ]] && log::h1 "Building service: $_SERVICE"
 
   log::h1 "Loading environment variables from $(manifest::get_manifest_filename)"
   manifest::load_manifest "terse"
@@ -42,19 +38,34 @@ main() {
   ACR_FQDN=$(az::determine_acr_fqdn "${ACR_NAME}")
   echo "$ACR_FQDN"
 
-  if [[ "$SERVICE" == "all" || "$SERVICE" == "airlock-processor" ]]; then
+  if [[ "$_SERVICE" == "all" || "$_SERVICE" == "airlock-processor" ]]; then
     log::h1 "Build airlock-processor"
     build_and_push_service_image "airlock-processor" "$ACR_FQDN"
   fi
 
-  if [[ "$SERVICE" == "all" || "$SERVICE" == "api" ]]; then
+  if [[ "$_SERVICE" == "all" || "$_SERVICE" == "api" ]]; then
     log::h1 "Build api"
     build_and_push_service_image "api" "$ACR_FQDN"
   fi
 
-  if [[ "$SERVICE" == "all" || "$SERVICE" == "resource-processor" ]]; then
+  if [[ "$_SERVICE" == "all" || "$_SERVICE" == "resource-processor" ]]; then
     log::h1 "Build resource-processor"
     build_and_push_service_image "resource-processor" "$ACR_FQDN"
+  fi
+}
+
+function parse_args() {
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --service) shift; _SERVICE="${1:?--service requires a value}" ;;
+      *) log::error "Unexpected argument: '$1'"; exit 1 ;;
+    esac
+    shift
+  done
+
+  if [[ "$_SERVICE" != "all" ]] && [[ " ${_SERVICES[*]} " != *" $_SERVICE "* ]]; then
+    log::error "'$_SERVICE' not recognised. Valid values: all ${_SERVICES[*]}"
+    exit 1
   fi
 }
 

@@ -1,8 +1,8 @@
-.PHONY: help config deploy-mgmt deploy-core build-services build-templates build-ui check-api-health letsencrypt install-cli lint destroy-all
+.PHONY: help config deploy-mgmt deploy-core build-services build-service build-templates build-ui check-api-health letsencrypt install-cli lint destroy-all
 
 ## Show this help
 help:
-	@awk '/^## /{desc=substr($$0,4)} /^[a-z][a-z-]+:/{printf "  %-15s %s\n", substr($$1,1,length($$1)-1), desc}' $(MAKEFILE_LIST)
+	@awk '/^## /{desc=substr($$0,4)} /^[a-z][a-z-]+:/{printf "  %-18s %s\n", substr($$1,1,length($$1)-1), desc}' $(MAKEFILE_LIST)
 
 ## Set up configuration
 config:
@@ -19,6 +19,10 @@ deploy-core:
 ## Build services
 build-services:
 	@./services/build-services.sh
+
+## Build a single service (make build-service SERVICE=api)
+build-service:
+	@./services/build-services.sh --service $(SERVICE)
 
 ## Build templates
 build-templates:
