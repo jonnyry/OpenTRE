@@ -44,11 +44,12 @@ LOGGERS_FOR_ERRORS_ONLY = [
     "opentelemetry.attributes",
     "azure.servicebus._pyamqp.aio._management_link_async",
     "azure.servicebus._pyamqp.aio._cbs_async",
-    "azure.servicebus._pyamqp.aio._client_async"
+    "azure.servicebus._pyamqp.aio._client_async",
+    "urllib3.connectionpool"
 ]
 
-logger = logging.getLogger("azuretre_resource_processor")
-tracer = trace.get_tracer("azuretre_resource_processor")
+logger = logging.getLogger("opentre_resource_processor")
+tracer = trace.get_tracer("opentre_resource_processor")
 
 
 def configure_loggers():
@@ -76,7 +77,7 @@ def initialize_logging() -> logging.Logger:
 
     if os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING"):
         configure_azure_monitor(
-            logger_name="azuretre_resource_processor",
+            logger_name="opentre_resource_processor",
             instrumentation_options={
                 "azure_sdk": {"enabled": False},
                 "flask": {"enabled": False},
@@ -88,6 +89,7 @@ def initialize_logging() -> logging.Logger:
 
     LoggingInstrumentor().instrument(
         set_logging_format=True,
+        logging_format="%(asctime)s %(levelname)s [%(name)s] [%(filename)s:%(lineno)d] - %(message)s",
         inject_trace_context=True,
         log_level=logging_level,
         tracer_provider=tracer._real_tracer  # type: ignore[attr-defined]

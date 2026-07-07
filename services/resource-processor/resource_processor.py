@@ -29,6 +29,7 @@ async def receive_message(service_bus_client: ServiceBusClient, config: Config, 
 
     while keep_running():
         try:
+
             current_time = time.time()
             polling_count += 1
 
@@ -47,6 +48,12 @@ async def receive_message(service_bus_client: ServiceBusClient, config: Config, 
 
                     async for msg in receiver:
                         message: ResourceRequestMessage | None = None
+
+                        logger.debug("Received message:")
+                        try:
+                            logger.debug(json.dumps(json.loads(str(msg)), indent=2))
+                        except (json.JSONDecodeError, TypeError):
+                            logger.debug(msg)
 
                         try:
                             message = ResourceRequestMessage.from_json(str(msg))
