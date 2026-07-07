@@ -8,7 +8,7 @@ from typing import Any
 from libraries.logging import logger
 from libraries.messages import ResourceRequestMessage
 from libraries.config import Config
-from libraries.param_builder import build_param_pool
+from libraries.param_builder import build_template_params
 
 
 @dataclass
@@ -37,15 +37,12 @@ async def invoke_action(message: ResourceRequestMessage, config: Config) -> Acti
         if param_names is None:
             return ActionResult(success=False, message=f"Could not read /template.yaml from {image}")
 
-        logger.debug(f"Template parameters required by {image}:\n" + "\n".join(param_names))
+        logger.debug(f"Template parameters required by {image}: {param_names}")
 
-        pool = build_param_pool(param_names, message, config)
-        missing = [name for name in param_names if name not in pool]
-        if missing:
-            return ActionResult(success=False, message=f"Template declared parameters with no available value: {', '.join(missing)}")
+        params = build_template_params(param_names, message, config)
 
         with tempfile.TemporaryDirectory() as outputs_dir:
-            returncode, stderr = await _run_container(message, config, image, param_names, pool, outputs_dir)
+            returncode, stderr = await _run_container(message, config, image, param_names, params, outputs_dir)
 
             if returncode != 0:
                 return ActionResult(success=False, message=f"Container exited with code {returncode}: {stderr}")
@@ -92,15 +89,13 @@ async def _read_template_params(image: str) -> list[str] | None:
 
 async def _run_container(
     message: ResourceRequestMessage,
-    config: Config,
     image: str,
-    param_names: list[str],
-    pool: dict[str, Any],
+    params: dict[str, Any],
     outputs_dir: str,
 ) -> tuple[int, str | None]:
     env_args = []
-    for k, v in _build_env(message, param_names, pool).items():
-        env_args.extend(["-e", f"{k}={v}"])
+    for key, value in _build_env(message, params).items():
+        env_args.extend(["-e", f"{key}={value}"])
 
     cmd = [
         "docker", "run", "--rm",
@@ -113,10 +108,10 @@ async def _run_container(
     return returncode, stderr
 
 
-def _build_env(message: ResourceRequestMessage, param_names: list[str], pool: dict[str, Any]) -> dict[str, str]:
+def _build_env(message: ResourceRequestMessage, params: dict[str, Any]) -> dict[str, str]:
     env = {"TEMPLATE_ACTION": message.action}
-    for name in param_names:
-        env[name.upper()] = str(pool[name])
+    for name in params.keys():
+        env[name.upper()] = str(params[name])
     return env
 
 

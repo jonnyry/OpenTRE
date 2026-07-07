@@ -7,6 +7,7 @@ def build_template_params(param_names: list[str], message: ResourceRequestMessag
         raise ValueError("param_names cannot be None")
 
     result: dict[str, Any] = {}
+    missing: list[str] = []
 
     for param_name in param_names:
         # try to find the param in order of priorities:
@@ -28,7 +29,13 @@ def build_template_params(param_names: list[str], message: ResourceRequestMessag
         elif param_name.startswith("user_") and "user" in message.body and param_name[5:] in message.body["user"]:
             param_value = message.body["user"][param_name[5:]]
 
+        else:
+            missing.append(param_name)
+
         result[param_name] = param_value
+
+    if missing:
+        raise ValueError(f"Template declared parameters not found: {', '.join(missing)}")
 
     return result
 
