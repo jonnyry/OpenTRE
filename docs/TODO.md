@@ -40,6 +40,7 @@
   - [NO] move resource names into locals.tf
   - [NO] Create deploy-mgmt and core resource groups in config, and apply roles to these
   - [NO] Move keyvault to mgmt resource group?
+  - [X] check whether the resource processor is normally reimaged if cloudconfig changes
 
 
   - [ ] Fix this:  "log-${var.opentreid}-francecentral"

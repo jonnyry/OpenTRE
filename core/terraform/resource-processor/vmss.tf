@@ -97,3 +97,19 @@ resource "azurerm_linux_virtual_machine_scale_set" "vm_linux" {
     }
   }
 }
+
+# CustomData (e.g. image tag to run) changes will only take affect after vmss instances are reimaged.
+# https://docs.microsoft.com/en-us/azure/virtual-machines/custom-data#can-i-update-custom-data-after-the-vm-has-been-created
+resource "terraform_data" "vm_linux_reimage" {
+  provisioner "local-exec" {
+    command = "az vmss reimage --name ${azurerm_linux_virtual_machine_scale_set.vm_linux.name} --resource-group ${var.resource_group_name}"
+  }
+
+  triggers_replace = [
+    azurerm_linux_virtual_machine_scale_set.vm_linux.custom_data
+  ]
+
+  depends_on = [
+    azurerm_linux_virtual_machine_scale_set.vm_linux
+  ]
+}
