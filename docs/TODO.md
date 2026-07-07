@@ -16,7 +16,7 @@
   - [ ] Templates
     - [ ] base template
     - [ ] interface definition
-    - [ ] template registration
+    - [X] template registration
 
 ## v1.1:
   - [ ] Cosmos replacement
@@ -36,17 +36,14 @@
     - [X] api_client_id
     - [X] application_admin - what's this?
   - [X] Rename /deploy /mgmt
-  - [NO] Move keyvault to mgmt resource group?
   - [X] rename resource_group_name to core_resource_group_name to make it clearer (in TF)
   - [NO] move resource names into locals.tf
   - [NO] Create deploy-mgmt and core resource groups in config, and apply roles to these
+  - [NO] Move keyvault to mgmt resource group?
 
 
-
-
-
-  - [ ] Fix this:  "log-${var.opentreid}-2"
-
+  - [ ] Fix this:  "log-${var.opentreid}-francecentral"
+  - [ ] Check whether dependency tool picks up packages in cloudinit config
   - UI
     - [ ] Sort out UI unit tests
     - [ ] Upgrade UI packages
