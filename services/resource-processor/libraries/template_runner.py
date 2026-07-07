@@ -8,7 +8,7 @@ from typing import Any
 from libraries.logging import logger
 from libraries.messages import ResourceRequestMessage
 from libraries.config import Config
-from libraries.param_builder import _build_param_pool
+from libraries.param_builder import build_param_pool
 
 
 @dataclass
@@ -38,7 +38,7 @@ async def invoke_action(message: ResourceRequestMessage, config: Config) -> Acti
 
     logger.debug(f"Template parameters required by {image}:\n" + "\n".join(param_names))
 
-    pool = _build_param_pool(param_names, message, config)
+    pool = build_param_pool(param_names, message, config)
     missing = [name for name in param_names if name not in pool]
     if missing:
         return ActionResult(success=False, message=f"Template declared parameters with no available value: {', '.join(missing)}")
