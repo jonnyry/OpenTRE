@@ -50,7 +50,7 @@ async def invoke_action(message: ResourceRequestMessage, config: Config) -> Acti
 
 async def _read_template_params(image: str) -> list[str] | None:
     returncode, stdout, _ = await _run_command(
-        ["docker", "run", "--rm", "--entrypoint", "cat", image, "/template.yaml"],
+        ["docker", "run", "--rm", "--entrypoint", "/template/base/get_template_yaml.sh", image],
         f"Read template.yaml from {image}",
     )
     if returncode != 0 or not stdout:
@@ -59,7 +59,7 @@ async def _read_template_params(image: str) -> list[str] | None:
         data = yaml.safe_load(stdout)
         return [p["name"] for p in data.get("parameters", [])]
     except (yaml.YAMLError, KeyError, TypeError) as e:
-        logger.error(f"Failed to parse /template.yaml: {e}")
+        logger.error(f"Failed to parse template.yaml: {e}")
         return None
 
 
