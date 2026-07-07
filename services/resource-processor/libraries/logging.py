@@ -43,7 +43,7 @@ LOGGERS_FOR_ERRORS_ONLY = [
     "urllib3.connectionpool"
 ]
 
-LOGGER_NAME="opentre_resource_processor"
+LOGGER_NAME="opentre_rp"
 
 logger = logging.getLogger(LOGGER_NAME)
 tracer = trace.get_tracer(LOGGER_NAME)
