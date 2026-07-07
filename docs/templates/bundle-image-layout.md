@@ -2,62 +2,64 @@
 
 Where files from the base image and a leaf template image live inside the final container.
 
-## Base image (`templates/base-template`) owns `/opt/tre/lib/`
+## One root: `/tre`
+
+Everything — base-provided and leaf-provided — lives under a single namespace. No `/opt`, no bare
+root files, no separate `/bundle`.
 
 ```
-/opt/tre/lib/entrypoint.sh    ← ENTRYPOINT, dispatches to $BUNDLE_DIR/scripts/$ACTION.sh
-/opt/tre/lib/common.sh        ← sourced by every action script (az_login, tf_init, tf_capture_outputs)
-/usr/bin/az, /usr/bin/tofu    ← already on PATH via apt install, unchanged
-```
-
-`/opt` is the FHS-correct spot for add-on software that isn't OS-managed. Namespacing under `tre/`
-means nothing a leaf template copies in can ever collide with it.
-
-```dockerfile
-COPY lib/ /opt/tre/lib/
-ENTRYPOINT ["/opt/tre/lib/entrypoint.sh"]
-```
-
-Use the explicit path in `ENTRYPOINT`, not a bare command name — a bare name resolves via `PATH`,
-and `/opt/tre/lib` isn't on it.
-
-## Leaf template (e.g. `templates/workspaces/base`) owns `/template.yaml` + `/bundle/`
-
-```
-/template.yaml                          ← manifest; template_runner.py reads it from image root
-/bundle/scripts/install.sh
-/bundle/scripts/upgrade.sh
-/bundle/scripts/uninstall.sh
-/bundle/scripts/helpers/update_redirect_urls.sh
-/bundle/tf/*.tf
-```
-
-```dockerfile
-ARG BASE_IMAGE
-ARG BASE_IMAGE_VER
-FROM ${BASE_IMAGE}:${BASE_IMAGE_VER}
-
-COPY template.yaml /template.yaml
-COPY scripts/ /bundle/scripts/
-COPY tf/ /bundle/tf/
-```
-
-No `ENV BUNDLE_DIR` override needed — `/bundle` is already `entrypoint.sh`'s built-in default, so
-the leaf Dockerfile doesn't need to know or set anything about it.
-
-Source tree mirrors this 1:1:
-
-```
-templates/workspaces/base/
-├── template.yaml
-├── scripts/        (renamed from actions/)
+/tre/
+├── lib/                          ← from base image
+│   ├── entrypoint.sh
+│   └── common.sh
+├── template.yaml                 ← from leaf template (manifest)
+├── scripts/                      ← from leaf template
 │   ├── install.sh
 │   ├── upgrade.sh
 │   ├── uninstall.sh
-│   └── helpers/update_redirect_urls.sh
-└── tf/             (renamed from terraform/)
-    └── *.tf
+│   └── helpers/
+│       └── update_redirect_urls.sh
+├── terraform/                    ← from leaf template
+│   └── *.tf
+└── outputs/                      ← written at runtime, read back by the caller
+    └── outputs.json
 ```
 
-Summary: base image = generic dispatcher + tooling under `/opt/tre/lib`; leaf image = manifest at
-root + content under `/bundle`. Nothing else touches either namespace.
+## Base image
+
+```dockerfile
+COPY lib/ /tre/lib/
+ENTRYPOINT ["/tre/lib/entrypoint.sh"]
+```
+
+## Leaf template
+
+```dockerfile
+FROM ${BASE_IMAGE}:${BASE_IMAGE_VER}
+COPY template.yaml /tre/template.yaml
+COPY scripts/ /tre/scripts/
+COPY terraform/ /tre/terraform/
+```
+
+## Why this is simpler
+
+- **No `BUNDLE_DIR` env var at all.** Everything is a fixed, known path (`/tre/scripts/...`,
+  `/tre/terraform`), so there's nothing to configure or get out of sync. The one real use case for a
+  configurable path — local dev bind-mounting a template source over the image without rebuilding —
+  still works fine with a fixed path: bind-mount to `/tre` directly. An env var indirection wasn't
+  buying anything.
+- **`terraform/` stays fully spelled out**, not abbreviated to `tf/` — that abbreviation only
+  existed to match a pre-existing hardcoded string elsewhere, which isn't a constraint here.
+- **`template.yaml` isn't special-cased at the real filesystem root** — it sits alongside
+  `scripts/`/`terraform/` under the same `/tre/` namespace as everything else about the bundle,
+  rather than being the one file that lives somewhere different from its siblings.
+- **Outputs join the same namespace** (`/tre/outputs/outputs.json`) instead of a separate `/outputs`
+  mount point disconnected from everything else — one mental model: the bundle's entire world is
+  `/tre`.
+
+## Follow-on implication
+
+This layout means the resource processor's container invocation needs to point at these paths to
+match — e.g. reading the manifest from `/tre/template.yaml` instead of `/template.yaml`, and mounting
+outputs at `/tre/outputs` instead of `/outputs`. That's a change to make on the consumer side, not a
+constraint that shaped this layout.
