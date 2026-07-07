@@ -6,6 +6,10 @@ class RequestHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
         self.end_headers()
+        self._record_health_check()
+
+    def log_message(self, format, *args):
+        pass
 
 
 class ThreadedHTTPServer(ThreadingMixIn, HTTPServer):
