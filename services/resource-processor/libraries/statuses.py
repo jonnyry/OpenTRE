@@ -1,34 +1,27 @@
-from collections import defaultdict
+_FAILED_STATUS_FOR = {
+    "install": "deployment_failed",
+    "uninstall": "deleting_failed",
+    "upgrade": "updating_failed"
+}
 
-RESOURCE_STATUS_DEPLOYING = "deploying"
-RESOURCE_STATUS_DEPLOYED = "deployed"
-RESOURCE_STATUS_DEPLOYMENT_FAILED = "deployment_failed"
-RESOURCE_STATUS_DELETING = "deleting"
-RESOURCE_STATUS_DELETED = "deleted"
-RESOURCE_STATUS_DELETING_FAILED = "deleting_failed"
-RESOURCE_STATUS_UPDATING = "updating"
-RESOURCE_STATUS_UPDATED = "updated"
-RESOURCE_STATUS_UPDATING_FAILED = "updating_failed"
-RESOURCE_ACTION_STATUS_INVOKING = "invoking_action"
-RESOURCE_ACTION_STATUS_SUCCEEDED = "action_succeeded"
-RESOURCE_ACTION_STATUS_FAILED = "action_failed"
+_PASS_STATUS_FOR = {
+    "install": "deployed",
+    "uninstall": "deleted",
+    "upgrade": "updated"
+}
+
+_IN_PROGRESS_STATUS_FOR = {
+    "install": "deploying",
+    "uninstall": "deleting",
+    "upgrade": "updating"
+}
 
 
-failed_status_string_for = defaultdict(lambda: RESOURCE_ACTION_STATUS_FAILED, {
-    "install": RESOURCE_STATUS_DEPLOYMENT_FAILED,
-    "uninstall": RESOURCE_STATUS_DELETING_FAILED,
-    "upgrade": RESOURCE_STATUS_UPDATING_FAILED
-})
+def complete_status_for(action: str, success: bool) -> str:
+    if success:
+        return _PASS_STATUS_FOR.get(action, "action_succeeded")
+    return _FAILED_STATUS_FOR.get(action, "action_failed")
 
-pass_status_string_for = defaultdict(lambda: RESOURCE_ACTION_STATUS_SUCCEEDED, {
-    "install": RESOURCE_STATUS_DEPLOYED,
-    "uninstall": RESOURCE_STATUS_DELETED,
-    "upgrade": RESOURCE_STATUS_UPDATED
-})
 
-in_progress_status_string_for = defaultdict(lambda: RESOURCE_ACTION_STATUS_INVOKING, {
-    "install": RESOURCE_STATUS_DEPLOYING,
-    "uninstall": RESOURCE_STATUS_DELETING,
-    "upgrade": RESOURCE_STATUS_UPDATING
-})
-
+def in_progress_status_for(action: str) -> str:
+    return _IN_PROGRESS_STATUS_FOR.get(action, "invoking_action")

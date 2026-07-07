@@ -21,37 +21,41 @@ class ActionResult:
 async def invoke_action(message: ResourceRequestMessage, config: Config) -> ActionResult:
     logger.info(f"{message.action} action starting for {message.id}...")
 
-    image = f"{config.registry_server}/opentre/templates/{message.name}:{message.version}"
+    try:
+        image = f"{config.registry_server}/opentre/templates/{message.name}:{message.version}"
 
-    if not await _az_login(config):
-        return ActionResult(success=False, message="Azure login failed")
+        if not await _az_login(config):
+            return ActionResult(success=False, message="Azure login failed")
 
-    if not await _acr_login(config):
-        return ActionResult(success=False, message="ACR login failed")
+        if not await _acr_login(config):
+            return ActionResult(success=False, message="ACR login failed")
 
-    if not await _pull_image(image):
-        return ActionResult(success=False, message=f"Failed to pull image {image}")
+        if not await _pull_image(image):
+            return ActionResult(success=False, message=f"Failed to pull image {image}")
 
-    param_names = await _read_template_params(image)
-    if param_names is None:
-        return ActionResult(success=False, message=f"Could not read /template.yaml from {image}")
+        param_names = await _read_template_params(image)
+        if param_names is None:
+            return ActionResult(success=False, message=f"Could not read /template.yaml from {image}")
 
-    logger.debug(f"Template parameters required by {image}:\n" + "\n".join(param_names))
+        logger.debug(f"Template parameters required by {image}:\n" + "\n".join(param_names))
 
-    pool = build_param_pool(param_names, message, config)
-    missing = [name for name in param_names if name not in pool]
-    if missing:
-        return ActionResult(success=False, message=f"Template declared parameters with no available value: {', '.join(missing)}")
+        pool = build_param_pool(param_names, message, config)
+        missing = [name for name in param_names if name not in pool]
+        if missing:
+            return ActionResult(success=False, message=f"Template declared parameters with no available value: {', '.join(missing)}")
 
-    with tempfile.TemporaryDirectory() as outputs_dir:
-        returncode, stderr = await _run_container(message, config, image, param_names, pool, outputs_dir)
+        with tempfile.TemporaryDirectory() as outputs_dir:
+            returncode, stderr = await _run_container(message, config, image, param_names, pool, outputs_dir)
 
-        if returncode != 0:
-            return ActionResult(success=False, message=f"Container exited with code {returncode}: {stderr}")
+            if returncode != 0:
+                return ActionResult(success=False, message=f"Container exited with code {returncode}: {stderr}")
 
-        outputs = _read_outputs(outputs_dir)
+            outputs = _read_outputs(outputs_dir)
 
-    return ActionResult(success=True, message=f"{message.action} completed successfully", outputs=outputs)
+        return ActionResult(success=True, message=f"{message.action} completed successfully", outputs=outputs)
+    except Exception as e:
+        logger.exception(f"{message.action} action failed for {message.id}")
+        return ActionResult(success=False, message=f"{message.action} action failed: {e}")
 
 
 async def _az_login(config: Config) -> bool:

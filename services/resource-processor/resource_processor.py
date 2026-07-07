@@ -72,17 +72,17 @@ async def receive_message(service_bus_client: ServiceBusClient, config: Config, 
 
                             logger.info(f"Message received for resource_id={message.id}, operation_id={message.operationId}, step_id={message.stepId}")
 
-                            await send_status(service_bus_client, message, statuses.in_progress_status_string_for[message.action], "Job starting", config)
+                            await send_status(service_bus_client, message, statuses.in_progress_status_for(message.action), "Job starting", config)
 
                             result: ActionResult = await invoke_action(message, config)
-
-                            status = statuses.pass_status_string_for[message.action] if result.success else statuses.failed_status_string_for[message.action]
-                            await send_status(service_bus_client, message, status, result.message, config, result.outputs or None)
 
                             if result.success:
                                 logger.info(f"Resource request {message.id} is complete")
                             else:
-                                logger.error(f"Message processing failed: {message.raw}")
+                                logger.error(f"Message processing failed for {message.id}: {result.message}")
+
+                            status = statuses.complete_status_for(message.action, result.success)
+                            await send_status(service_bus_client, message, status, result.message, config, result.outputs or None)
 
                             await receiver.complete_message(msg)
 
