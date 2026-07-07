@@ -59,8 +59,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # ------------------------------------------------------------------------------
-#
+# Set up template files
 # ------------------------------------------------------------------------------
-COPY lib/ /lib/
+COPY base/ /template/base/
 
-ENTRYPOINT ["entrypoint.sh"]
+ENTRYPOINT ["/template/base/entrypoint.sh"]

@@ -7,15 +7,8 @@ tre_init() {
 }
 
 az_login() {
-    if [[ "${ARM_USE_MSI:-false}" == "true" ]]; then
-        az login --identity --username "${ARM_CLIENT_ID}"
-    else
-        az login --service-principal \
-            --username "${ARM_CLIENT_ID}" \
-            --password "${ARM_CLIENT_SECRET}" \
-            --tenant "${ARM_TENANT_ID}" >/dev/null
-    fi
-    az account set --subscription "${ARM_SUBSCRIPTION_ID}"
+  az login --identity --username "${ARM_CLIENT_ID}"
+  az account set --subscription "${ARM_SUBSCRIPTION_ID}"
 }
 
 tf_init() {
