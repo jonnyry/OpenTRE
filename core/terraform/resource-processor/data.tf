@@ -21,13 +21,13 @@ data "cloudinit_config" "config" {
         service_bus_resource_request_queue_name         = var.service_bus_workspace_queue_name
         service_bus_deployment_status_update_queue_name = var.service_bus_deployment_status_update_queue_name
         logging_level                                   = var.logging_level
-        application_insights_connection_string          = var.application_insights_connection_string
+        application_insights_connection_string          = var.app_insights_connection_string
 
         # additional variables used by templates
         tre_id                                 = var.opentreid
-        azure_tenant_id                        = var.azure_tenant_id
-        azure_subscription_id                  = var.azure_subscription_id
-        azure_location                         = var.azure_location
+        azure_tenant_id                        = var.tenant_id
+        azure_subscription_id                  = var.subscription_id
+        azure_location                         = var.location
         core_resource_group_name               = var.resource_group_name
         core_keyvault_name                     = var.key_vault_name
         mgmt_resource_group_name               = var.mgmt_resource_group_name
