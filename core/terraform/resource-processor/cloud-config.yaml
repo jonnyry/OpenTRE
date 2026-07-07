@@ -96,9 +96,17 @@ write_files:
 
       docker logs -f resource_processor1
     permissions: "0755"
+  - path: /opt/rp/cloud-init-logs.sh
+    content: |
+      #!/bin/bash
+
+      set -o errexit
+      set -o pipefail
+      set -o nounset
+
+      sudo tail -f -n 100 /var/log/cloud-init-output.log
+    permissions: "0755"
   - path: /etc/cron.hourly/docker-prune
-    # An hourly cron job to have docker free disk space. Running this frquently
-    # since disk might get full fast, but we prune only when free space is low.
     content: |
       #!/bin/bash
       set -o errexit
