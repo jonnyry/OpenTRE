@@ -1,5 +1,4 @@
-import dataclasses
-import json
+import json as json
 from dataclasses import dataclass
 from typing import Any
 
@@ -11,13 +10,19 @@ class ResourceRequestMessage:
     action: str
     name: str
     version: str
-    parameters: dict[str, Any]
-    workspaceId: str | None = None
-    ownerId: str | None = None
-    parentWorkspaceServiceId: str | None = None
-    raw: str | None = None
+    body: dict[str, Any]
+    raw: str
 
     @classmethod
     def from_json(cls, raw: str) -> "ResourceRequestMessage":
-        fields = {f.name for f in dataclasses.fields(cls)}
-        return cls(**{k: v for k, v in json.loads(raw).items() if k in fields}, raw=raw)
+        body: dict[str, Any] = json.loads(raw)
+        return ResourceRequestMessage(
+            id          = body.get("id", ""),
+            operationId = body.get("operationId", ""),
+            stepId      = body.get("stepId", ""),
+            action      = body.get("action", ""),
+            name        = body.get("name", ""),
+            version     = body.get("version", ""),
+            body        = body,
+            raw         = raw
+        )

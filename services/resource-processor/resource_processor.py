@@ -13,12 +13,12 @@ from azure.servicebus.aio import ServiceBusClient, AutoLockRenewer
 from libraries.httpserver import start_server
 from libraries.logging import initialize_logging, logger, tracer
 from libraries.template_runner import invoke_action, ActionResult
-from libraries.config import Config, get_config
+from libraries.config import AppConfig, get_config
 from libraries.messages import ResourceRequestMessage
 from libraries import statuses
 
 
-async def receive_message(service_bus_client: ServiceBusClient, config: Config, keep_running: Callable[[], bool] = lambda: True) -> None:
+async def receive_message(service_bus_client: ServiceBusClient, config: AppConfig, keep_running: Callable[[], bool] = lambda: True) -> None:
     """
     This method is run per process. Each process will connect to service bus and try to establish a session.
     If messages are there, the process will continue to receive all the messages associated with that session.
@@ -96,7 +96,7 @@ async def receive_message(service_bus_client: ServiceBusClient, config: Config, 
             logger.exception("Unknown exception. Will retry...")
 
 
-async def send_status(sb_client: ServiceBusClient, message: ResourceRequestMessage, status: str, message_text: str, config: Config, outputs: list | None = None) -> None:
+async def send_status(sb_client: ServiceBusClient, message: ResourceRequestMessage, status: str, message_text: str, config: AppConfig, outputs: list | None = None) -> None:
     body: dict[str, Any] = {
         "operationId": message.operationId,
         "stepId":      message.stepId,
@@ -116,7 +116,7 @@ async def send_status(sb_client: ServiceBusClient, message: ResourceRequestMessa
     logger.info(f"Sent status {status} for {message.id}")
 
 
-def set_up_config() -> Config:
+def set_up_config() -> AppConfig:
     try:
         return get_config()
     except KeyError as e:
@@ -131,7 +131,7 @@ async def default_credentials(msi_id: str | None):
     await credential.close()
 
 
-async def runner(process_number: int, config: Config) -> None:
+async def runner(process_number: int, config: AppConfig) -> None:
     with tracer.start_as_current_span(f"runner-{process_number}"):
         async with default_credentials(config.vmss_msi_id) as credential:
             service_bus_client = ServiceBusClient(config.service_bus_namespace, credential)

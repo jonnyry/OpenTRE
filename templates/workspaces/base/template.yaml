@@ -12,12 +12,12 @@ inputs:
       - name: tre_resource_id
       - name: azure_tenant_id
       - name: azure_subscription_id
-      - name: azure_client_id
       - name: azure_location
       - name: core_resource_group_name
       - name: mgmt_resource_group_name
       - name: mgmt_storage_account_name
       - name: mgmt_tfstate_container_name
+      - name: vmss_msi_id
       - name: api_client_id
       - name: ui_client_id
       - name: auto_grant_workspace_consent

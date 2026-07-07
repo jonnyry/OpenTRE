@@ -10,9 +10,6 @@ variable "azure_tenant_id" {
 variable "azure_subscription_id" {
   type = string
 }
-variable "azure_client_id" {
-  type = string
-}
 variable "azure_location" {
   type = string
 }
@@ -26,6 +23,9 @@ variable "mgmt_storage_account_name" {
   type = string
 }
 variable "mgmt_tfstate_container_name" {
+  type = string
+}
+variable "vmss_msi_id" {
   type = string
 }
 variable "api_client_id" {
