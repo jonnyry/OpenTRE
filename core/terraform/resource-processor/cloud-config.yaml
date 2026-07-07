@@ -1,5 +1,4 @@
 ---
-# cloud-config
 package_upgrade: true
 apt:
   sources:
@@ -20,17 +19,15 @@ packages:
   - [containerd.io, 2.2.1-1~ubuntu.22.04~jammy]
   - [azure-cli, 2.81.0-1~jammy]
 
-# create the docker group
 groups:
   - docker
 
-# add default auto created user to docker group
 system_info:
   default_user:
     groups: [docker]
 
 write_files:
-  - path: .env
+  - path: /opt/rp/.env
     content: |
       REGISTRY_SERVER=${acr_login_server}
       TERRAFORM_STATE_CONTAINER_NAME=${mgmt_tfstate_container_name}
@@ -57,6 +54,34 @@ write_files:
       OTEL_EXPERIMENTAL_RESOURCE_DETECTORS=azure_vm
       LOGGING_LEVEL=${logging_level}
       ${rp_bundle_values}
+  - path: /opt/rp/runrp.sh
+    content: |
+      #!/bin/bash
+
+      set -o errexit
+      set -o pipefail
+      set -o nounset
+
+      IMAGE_NAME="${acr_login_server}/${resource_processor_image_repository}:${resource_processor_image_tag}"
+      CONTAINER_NAME="resource_processor1"
+
+      az login --identity --client-id "${vmss_msi_id}"
+      az acr login --name "${acr_login_server}"
+
+      echo "Pulling $${IMAGE_NAME}..."
+      docker pull "$${IMAGE_NAME}"
+
+      echo "Stopping existing container (if any)..."
+      docker rm -f "$${CONTAINER_NAME}" >/dev/null 2>&1 || true
+
+      echo "Starting $${IMAGE_NAME}..."
+
+      docker run -d -p 8080:8080 -v /var/run/docker.sock:/var/run/docker.sock \
+        --restart always --env-file /opt/rp/.env \
+        --name "$${CONTAINER_NAME}" \
+        --log-driver local \
+        "$${IMAGE_NAME}"
+    permissions: "0755"
   - path: /etc/cron.hourly/docker-prune
     # An hourly cron job to have docker free disk space. Running this frquently
     # since disk might get full fast, but we prune only when free space is low.
@@ -79,10 +104,4 @@ runcmd:
   # the following line can't be split
   - printf '\nalias rpstatus='\''tmux new-session -d "watch docker ps"; tmux split-window -p 100 -v "docker logs --since 1m --follow resource_processor1"; tmux split-window -v -p 90; tmux -2 attach-session -d'\''\n' >> /etc/bash.bashrc  # yamllint disable-line rule:line-length
   - export DEBIAN_FRONTEND=noninteractive
-  - az login --identity --client-id ${vmss_msi_id}
-  - az acr login --name ${acr_login_server}
-  - docker run -d -p 8080:8080 -v /var/run/docker.sock:/var/run/docker.sock
-    --restart always --env-file .env
-    --name resource_processor1
-    --log-driver local
-    ${acr_login_server}/${resource_processor_image_repository}:${resource_processor_image_tag}
+  - /opt/rp/runrp.sh
