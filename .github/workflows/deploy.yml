@@ -18,6 +18,21 @@ name: Deploy
         required: false
         type: boolean
         default: true
+      build_service_images:
+        description: Build service images?
+        required: false
+        type: boolean
+        default: true
+      build_template_images:
+        description: Build template images?
+        required: false
+        type: boolean
+        default: true
+      build_ui:
+        description: Build UI?
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -152,18 +167,21 @@ jobs:
         run: ./mgmt/deploy-mgmt.sh
 
       - name: Build service images
+        if: ${{ inputs.build_service_images }}
         run: ./services/build-services.sh
 
       - name: Deploy core
         run: ./core/deploy-core.sh
 
       - name: Build UI
+        if: ${{ inputs.build_ui }}
         run: ./ui/build-ui.sh
 
       - name: Check API health
         run: ./services/check-api-health.sh
 
       - name: Build template images
+        if: ${{ inputs.build_template_images }}
         run: ./templates/build-templates.sh
 
       - name: Install CLI
