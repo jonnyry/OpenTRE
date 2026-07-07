@@ -18,8 +18,6 @@ inputs:
       - name: mgmt_resource_group_name
       - name: mgmt_storage_account_name
       - name: mgmt_tfstate_container_name
-      - name: rp_msi_name
-      - name: api_msi_name
       - name: api_client_id
       - name: ui_client_id
       - name: auto_grant_workspace_consent

@@ -1,75 +1,99 @@
 import os
 from dataclasses import dataclass
-from azure.identity import DefaultAzureCredential, ManagedIdentityCredential
+from azure.identity import ManagedIdentityCredential
 from azure.keyvault.secrets import SecretClient
 from _version import __version__
 
+@dataclass(frozen=True)
+class LoggingConfig:
+    logging_level: str
+    application_insights_connection_string: str | None
+    otel_resource_attributes: str | None
+    otel_experimental_resource_detectors: str | None
 
 @dataclass(frozen=True)
 class Config:
+    # required for operation of the resource processor
     resource_processor_version: str
-    vmss_msi_id: str | None
+    vmss_msi_id: str
     number_processes: int
+    key_vault_url: str
+    registry_server: str
     service_bus_namespace: str
     resource_request_queue: str
     deployment_status_queue: str
-    key_vault_url: str | None
-    registry_server: str
-    arm_client_id: str
-    arm_client_secret: str
-    arm_tenant_id: str
-    application_admin_client_id: str | None
-    application_admin_client_secret: str | None
-    tfstate_container_name: str
-    tfstate_resource_group_name: str
-    tfstate_storage_account_name: str
-    arm_environment: str
-    azure_environment: str
-    aad_authority_url: str
-    microsoft_graph_fqdn: str
-    arm_subscription_id: str
+
+    # additional variables used by templates
+    application_admin_client_id: str
+    application_admin_client_secret: str
+    tre_id: str
+    azure_tenant_id: str
+    azure_subscription_id: str
+    azure_location: str
+    core_resource_group_name: str
+    core_keyvault_name: str
+    mgmt_resource_group_name: str
+    mgmt_storage_account_name: str
+    mgmt_tfstate_container_name: str
+    api_client_id: str
+    ui_client_id: str
+    auto_grant_workspace_consent: str
+    enable_airlock_malware_scanning: str
+    airlock_malware_scan_result_topic_name: str
+
+
+def get_logging_config() -> LoggingConfig:
+    return LoggingConfig(
+        logging_level=os.getenv("LOGGING_LEVEL", "INFO"),
+        application_insights_connection_string=os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING", None),
+        otel_resource_attributes=os.getenv("OTEL_RESOURCE_ATTRIBUTES", None),
+        otel_experimental_resource_detectors=os.getenv("OTEL_EXPERIMENTAL_RESOURCE_DETECTORS", None)
+    )
 
 
 def get_config() -> Config:
-    use_msi = os.environ.get("ARM_USE_MSI", "false").lower() == "true"
-    vmss_msi_id = os.environ.get("VMSS_MSI_ID")
-    key_vault_url = os.environ.get("KEY_VAULT_URL", os.environ.get("KEYVAULT_URI"))
+    vmss_msi_id = _get_env_var("VMSS_MSI_ID")
+    key_vault_url = _get_env_var("KEY_VAULT_URL")
 
-    if use_msi and key_vault_url:
-        application_admin_client_id, application_admin_client_secret = _fetch_aad_credentials_from_kv(vmss_msi_id, key_vault_url)
-    else:
-        application_admin_client_id     = os.environ["APPLICATION_ADMIN_CLIENT_ID"]
-        application_admin_client_secret = os.environ["APPLICATION_ADMIN_CLIENT_SECRET"]
+    application_admin_client_id, application_admin_client_secret = _fetch_aad_credentials_from_kv(vmss_msi_id, key_vault_url)
 
     return Config(
         resource_processor_version      = __version__,
         vmss_msi_id                     = vmss_msi_id,
-        number_processes                = try_int(os.environ.get("NUMBER_PROCESSES", "1"), 1),
-        service_bus_namespace           = os.environ["SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE"],
-        resource_request_queue          = os.environ["SERVICE_BUS_RESOURCE_REQUEST_QUEUE"],
-        deployment_status_queue         = os.environ["SERVICE_BUS_DEPLOYMENT_STATUS_UPDATE_QUEUE"],
+        number_processes                = try_int(_get_env_var("NUMBER_PROCESSES"), 1),
         key_vault_url                   = key_vault_url,
-        registry_server                 = os.environ["REGISTRY_SERVER"],
-        arm_client_id                   = os.environ["ARM_CLIENT_ID"],
-        arm_client_secret               = "" if use_msi else os.environ["ARM_CLIENT_SECRET"],
-        arm_tenant_id                   = os.environ["AZURE_TENANT_ID"],
+        registry_server                 = _get_env_var("REGISTRY_SERVER"),
+        service_bus_namespace           = _get_env_var("SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE"),
+        resource_request_queue          = _get_env_var("SERVICE_BUS_RESOURCE_REQUEST_QUEUE"),
+        deployment_status_queue         = _get_env_var("SERVICE_BUS_DEPLOYMENT_STATUS_UPDATE_QUEUE"),
+
         application_admin_client_id     = application_admin_client_id,
         application_admin_client_secret = application_admin_client_secret,
-
-        # not directly used in the RP but used in templates
-        tfstate_container_name          = os.environ["TERRAFORM_STATE_CONTAINER_NAME"],
-        tfstate_resource_group_name     = os.environ["MGMT_RESOURCE_GROUP_NAME"],
-        tfstate_storage_account_name    = os.environ["MGMT_STORAGE_ACCOUNT_NAME"],
-        arm_environment                 = os.environ.get("ARM_ENVIRONMENT", "public"),
-        azure_environment               = os.environ.get("AZURE_ENVIRONMENT", "AzureCloud"),
-        aad_authority_url               = os.environ.get("AAD_AUTHORITY_URL", "https://login.microsoftonline.com"),
-        microsoft_graph_fqdn            = os.environ.get("MICROSOFT_GRAPH_FQDN", "graph.microsoft.com"),
-        arm_subscription_id             = os.environ["AZURE_SUBSCRIPTION_ID"],
+        tre_id                          = _get_env_var("TRE_ID"),
+        azure_tenant_id                 = _get_env_var("AZURE_TENANT_ID"),
+        azure_subscription_id           = _get_env_var("AZURE_SUBSCRIPTION_ID"),
+        azure_location                  = _get_env_var("AZURE_LOCATION"),
+        core_resource_group_name        = _get_env_var("CORE_RESOURCE_GROUP_NAME"),
+        core_keyvault_name              = _get_env_var("CORE_KEYVAULT_NAME"),
+        mgmt_resource_group_name        = _get_env_var("MGMT_RESOURCE_GROUP_NAME"),
+        mgmt_storage_account_name       = _get_env_var("MGMT_STORAGE_ACCOUNT_NAME"),
+        mgmt_tfstate_container_name     = _get_env_var("MGMT_TFSTATE_CONTAINER_NAME"),
+        api_client_id                   = _get_env_var("API_CLIENT_ID"),
+        ui_client_id                    = _get_env_var("UI_CLIENT_ID"),
+        auto_grant_workspace_consent    = _get_env_var("AUTO_GRANT_WORKSPACE_CONSENT"),
+        enable_airlock_malware_scanning = _get_env_var("ENABLE_AIRLOCK_MALWARE_SCANNING"),
+        airlock_malware_scan_result_topic_name = _get_env_var("AIRLOCK_MALWARE_SCAN_RESULT_TOPIC_NAME")
     )
 
 
-def _fetch_aad_credentials_from_kv(vmss_msi_id: str | None, key_vault_url: str) -> tuple[str, str]:
-    credential = ManagedIdentityCredential(client_id=vmss_msi_id) if vmss_msi_id else DefaultAzureCredential()
+def _get_env_var(key: str) -> str:
+    try:
+        return os.environ[key]
+    except KeyError:
+        raise KeyError(f"Environment variable {key} is not set correctly")
+
+def _fetch_aad_credentials_from_kv(vmss_msi_id: str, key_vault_url: str) -> tuple[str, str]:
+    credential = ManagedIdentityCredential(client_id=vmss_msi_id)
     with SecretClient(vault_url=key_vault_url, credential=credential) as kv:
         application_admin_client_id     = _require_secret(kv, "application-admin-client-id")
         application_admin_client_secret = _require_secret(kv, "application-admin-client-secret")

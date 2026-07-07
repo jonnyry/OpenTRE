@@ -4,11 +4,11 @@ import re
 from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from opentelemetry import trace
 from azure.monitor.opentelemetry import configure_azure_monitor
+from config import get_logging_config
 
 UNWANTED_LOGGERS = [
     "azure.core.pipeline.policies.http_logging_policy",
     "azure.eventhub._eventprocessor.event_processor",
-    # suppressing, have support case open
     "azure.servicebus._pyamqp.aio._session_async",
     "azure.identity.aio._credentials.managed_identity",
     "azure.identity.aio._credentials.environment",
@@ -16,11 +16,7 @@ UNWANTED_LOGGERS = [
     "azure.identity.aio._internal.decorators",
     "azure.identity.aio._credentials.chained",
     "azure.identity",
-    "msal.token_cache",
-    # Remove these once the following PR is merged:
-    # https://github.com/Azure/azure-sdk-for-python/pull/30832
-    # Issue: https://github.com/microsoft/AzureTRE/issues/3766
-    "azure.servicebus._pyamqp.aio._session_async"
+    "msal.token_cache"
 ]
 
 LOGGERS_FOR_ERRORS_ONLY = [
@@ -48,8 +44,10 @@ LOGGERS_FOR_ERRORS_ONLY = [
     "urllib3.connectionpool"
 ]
 
-logger = logging.getLogger("opentre_resource_processor")
-tracer = trace.get_tracer("opentre_resource_processor")
+LOGGER_NAME="opentre_resource_processor"
+
+logger = logging.getLogger(LOGGER_NAME)
+tracer = trace.get_tracer(LOGGER_NAME)
 
 
 def configure_loggers():
@@ -64,20 +62,20 @@ def initialize_logging() -> logging.Logger:
 
     configure_loggers()
 
-    logging_level = os.environ.get("LOGGING_LEVEL", "INFO")
+    config = get_logging_config()
 
-    if logging_level == "INFO":
-        logging_level = logging.INFO
-    elif logging_level == "DEBUG":
+    if config.logging_level == "DEBUG":
         logging_level = logging.DEBUG
-    elif logging_level == "WARNING":
+    elif config.logging_level == "INFO":
+        logging_level = logging.INFO
+    elif config.logging_level == "WARNING":
         logging_level = logging.WARNING
-    elif logging_level == "ERROR":
+    elif config.logging_level == "ERROR":
         logging_level = logging.ERROR
 
-    if os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING"):
+    if config.application_insights_connection_string:
         configure_azure_monitor(
-            logger_name="opentre_resource_processor",
+            logger_name=LOGGER_NAME,
             instrumentation_options={
                 "azure_sdk": {"enabled": False},
                 "flask": {"enabled": False},
@@ -102,7 +100,7 @@ def chunk_log_output(output: str, chunk_size: int = 30000):
     """
     Split the log output into smaller chunks and prefix each chunk with [Log chunk X of Y].
     """
-    total_chunks = (len(output) + chunk_size - 1) // chunk_size  # Calculate total number of chunks
+    total_chunks = (len(output) + chunk_size - 1) // chunk_size
     if total_chunks == 1:
         yield output
         return
