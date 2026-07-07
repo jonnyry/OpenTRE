@@ -43,7 +43,7 @@ LOGGERS_FOR_ERRORS_ONLY = [
     "urllib3.connectionpool"
 ]
 
-LOGGER_NAME="opentre_rp"
+LOGGER_NAME="opentre_resource_processor"
 
 logger = logging.getLogger(LOGGER_NAME)
 tracer = trace.get_tracer(LOGGER_NAME)
@@ -88,7 +88,7 @@ def initialize_logging() -> logging.Logger:
 
     LoggingInstrumentor().instrument(
         set_logging_format=True,
-        logging_format="%(asctime)s %(levelname)s [%(name)s] [%(filename)s:%(lineno)d] - %(message)s",
+        logging_format="%(asctime)s %(levelname)s [%(filename)s:%(lineno)d] - %(message)s",
         inject_trace_context=True,
         log_level=logging_level,
         tracer_provider=tracer._real_tracer  # type: ignore[attr-defined]
