@@ -63,6 +63,8 @@ def initialize_logging() -> logging.Logger:
 
     config = get_logging_config()
 
+    logging_level = logging.INFO
+
     if config.logging_level == "DEBUG":
         logging_level = logging.DEBUG
     elif config.logging_level == "INFO":
