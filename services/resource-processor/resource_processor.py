@@ -13,7 +13,7 @@ from azure.servicebus.aio import ServiceBusClient, AutoLockRenewer
 from libraries.httpserver import start_server
 from libraries.logging import initialize_logging, logger, tracer
 from libraries.template_runner import invoke_action, ActionResult
-from libraries.config import AppConfig, get_config
+from libraries.config import AppConfig, get_app_config
 from libraries.messages import ResourceRequestMessage
 from libraries import statuses
 
@@ -118,7 +118,7 @@ async def send_status(sb_client: ServiceBusClient, message: ResourceRequestMessa
 
 def set_up_config() -> AppConfig:
     try:
-        return get_config()
+        return get_app_config()
     except KeyError as e:
         logger.error(f"Environment variable {e} is not set correctly...Exiting")
         sys.exit(1)

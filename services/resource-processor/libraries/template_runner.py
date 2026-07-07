@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any
 from libraries.logging import logger
 from libraries.messages import ResourceRequestMessage
-from libraries.config import Config
+from libraries.config import AppConfig
 from libraries.param_builder import build_template_params
 
 
@@ -18,7 +18,7 @@ class ActionResult:
     outputs: list[dict] = field(default_factory=list)
 
 
-async def invoke_action(message: ResourceRequestMessage, config: Config) -> ActionResult:
+async def invoke_action(message: ResourceRequestMessage, config: AppConfig) -> ActionResult:
     logger.info(f"{message.action} action starting for {message.id}...")
 
     try:
@@ -37,12 +37,10 @@ async def invoke_action(message: ResourceRequestMessage, config: Config) -> Acti
         if param_names is None:
             return ActionResult(success=False, message=f"Could not read /template.yaml from {image}")
 
-        logger.debug(f"Template parameters required by {image}: {param_names}")
-
         params = build_template_params(param_names, message, config)
 
         with tempfile.TemporaryDirectory() as outputs_dir:
-            returncode, stderr = await _run_container(message, config, image, param_names, params, outputs_dir)
+            returncode, stderr = await _run_container(message, image, params, outputs_dir)
 
             if returncode != 0:
                 return ActionResult(success=False, message=f"Container exited with code {returncode}: {stderr}")
@@ -55,13 +53,13 @@ async def invoke_action(message: ResourceRequestMessage, config: Config) -> Acti
         return ActionResult(success=False, message=f"{message.action} action failed: {e}")
 
 
-async def _az_login(config: Config) -> bool:
+async def _az_login(config: AppConfig) -> bool:
     cmd = ["az", "login", "--identity", "--client-id", config.vmss_msi_id]
     returncode, _, _ = await _run_command(cmd, "Azure login")
     return returncode == 0
 
 
-async def _acr_login(config: Config) -> bool:
+async def _acr_login(config: AppConfig) -> bool:
     acr_name = config.registry_server.split(".")[0]
     returncode, _, _ = await _run_command(["az", "acr", "login", "--name", acr_name], "ACR login")
     return returncode == 0

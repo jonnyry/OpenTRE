@@ -22,8 +22,8 @@ def build_template_params(param_names: list[str], message: ResourceRequestMessag
             param_value = config.template_params[param_name]
 
         # 3. msg body root (e.g. id of the resource)
-        elif param_name in message.root_fields:
-            param_value = message.root_fields[param_name]
+        elif param_name in message.body:
+            param_value = message.body[param_name]
 
         # 4. if starts user_ then look in user object
         elif param_name.startswith("user_") and "user" in message.body and param_name[5:] in message.body["user"]:
