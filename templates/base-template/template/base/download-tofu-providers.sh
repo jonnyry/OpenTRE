@@ -9,17 +9,12 @@ function main() {
   local MAX_RETRIES=3
   local RETRY
 
-
   for RETRY in $(seq 1 $MAX_RETRIES); do
 
-    local OUTPUT
-
-    if OUTPUT=$(tofu -chdir="$TERRAFORM_DIR" init -upgrade 2>&1); then
-      echo "$OUTPUT"
+    if tofu -chdir="$TERRAFORM_DIR" init -upgrade -backend=false 2>&1; then
       exit 0
     fi
 
-    echo "$OUTPUT"
     echo "Tofu init error, retrying ($RETRY/$MAX_RETRIES)..."
     sleep 5
   done

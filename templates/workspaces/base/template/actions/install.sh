@@ -2,6 +2,11 @@
 
 function main() {
 
+  echo "-------------------------------------------"
+  echo "install.sh running, env vars:"
+  printenv
+  echo "-------------------------------------------"
+
   cd /template/terraform || exit 1
 
   # set up TF azurerm authentication vars
@@ -23,7 +28,7 @@ function main() {
   TS=$(date +"%s")
   local PLAN_FILE="${TS}-opentre-core.tfplan"
 
-  log "OpenTofu Plan"
+  echo "OpenTofu Plan"
   tofu plan -out "$PLAN_FILE"
 
 }
