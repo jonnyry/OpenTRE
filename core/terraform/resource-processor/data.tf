@@ -38,6 +38,7 @@ data "cloudinit_config" "config" {
         auto_grant_workspace_consent           = var.auto_grant_workspace_consent
         enable_airlock_malware_scanning        = var.enable_airlock_malware_scanning
         airlock_malware_scan_result_topic_name = var.airlock_malware_scan_result_topic_name
+        firewall_policy_id                     = var.firewall_policy_id
 
         # rp bundle values (also used by templates)
         rp_bundle_values = local.rp_bundle_values_formatted

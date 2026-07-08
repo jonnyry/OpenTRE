@@ -57,6 +57,7 @@ write_files:
       AUTO_GRANT_WORKSPACE_CONSENT=${auto_grant_workspace_consent}
       ENABLE_AIRLOCK_MALWARE_SCANNING=${enable_airlock_malware_scanning}
       AIRLOCK_MALWARE_SCAN_RESULT_TOPIC_NAME=${airlock_malware_scan_result_topic_name}
+      FIREWALL_POLICY_ID=${firewall_policy_id}
 
       # rp bundle values (also used by templates)
       ${rp_bundle_values}
