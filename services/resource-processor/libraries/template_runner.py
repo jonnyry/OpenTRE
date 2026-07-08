@@ -40,7 +40,7 @@ async def invoke_action(message: ResourceRequestMessage, config: AppConfig) -> A
         params = build_template_params(param_names, message, config)
 
         with tempfile.TemporaryDirectory() as outputs_dir:
-            returncode, stderr = await _run_container(message, image, params, outputs_dir)
+            returncode, stderr = await _run_container(image, params, outputs_dir)
 
             if returncode != 0:
                 return ActionResult(success=False, message=f"Container exited with code {returncode}: {stderr}")
