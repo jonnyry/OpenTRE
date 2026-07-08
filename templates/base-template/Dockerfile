@@ -69,7 +69,7 @@ COPY /template.yaml /template/template.base.yaml
 # Download tofu providers
 # ------------------------------------------------------------------------------
 
-RUN /template/base/download-tofu-providers.sh
+RUN /template/base/helpers/download-tofu-providers.sh
 
 # ------------------------------------------------------------------------------
 # Set entrypoint
