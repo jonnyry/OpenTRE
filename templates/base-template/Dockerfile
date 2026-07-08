@@ -65,11 +65,10 @@ RUN apt-get update \
 COPY template/ /template/
 
 # ------------------------------------------------------------------------------
-# Initialise terraform to fetch providers
+# Download tofu providers
 # ------------------------------------------------------------------------------
 
-RUN tofu -chdir=/template/terraform init -upgrade
-
+RUN /template/base/download-tofu-providers.sh /template/terraform
 
 # ------------------------------------------------------------------------------
 # Set entrypoint

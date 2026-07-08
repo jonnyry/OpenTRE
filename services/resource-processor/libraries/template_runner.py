@@ -71,7 +71,7 @@ async def _pull_image(image: str) -> bool:
 
 async def _read_template_params(image: str) -> list[str] | None:
     returncode, stdout, _ = await _run_command(
-        ["docker", "run", "--rm", "--entrypoint", "/template/base/get_template_yaml.sh", image],
+        ["docker", "run", "--rm", "--entrypoint", "/template/base/get-template-yaml.sh", image],
         f"Read template.yaml from {image}",
     )
     if returncode != 0 or not stdout:

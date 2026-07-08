@@ -22,9 +22,9 @@ function main() {
   echo "  Received TRE environment variables:"
   while IFS='=' read -r name value; do
       stripped="${name#TRE_VAR_}"
-      export "$stripped=$value"
+      export "$stripped=TF_VAR_$value"
       unset "$name"
-      echo "    $stripped=$value"
+      echo "    $stripped=value"
   done < <(printenv | grep ^TRE_VAR_)
 
   exec "${ACTION_SCRIPT}"
