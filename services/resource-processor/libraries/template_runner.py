@@ -2,7 +2,6 @@ import asyncio
 import json
 import os
 import tempfile
-import yaml
 from dataclasses import dataclass, field
 from typing import Any
 from libraries.logging import logger
@@ -34,7 +33,7 @@ async def invoke_action(message: ResourceRequestMessage, config: AppConfig) -> A
 
         param_names = await _read_template_params(image)
         if param_names is None:
-            return ActionResult(success=False, message=f"Could not read /template.yaml from {image}")
+            return ActionResult(success=False, message=f"Could not read template inputs from {image}")
 
         params = build_template_params(param_names, message, config)
 
@@ -71,17 +70,12 @@ async def _pull_image(image: str) -> bool:
 
 async def _read_template_params(image: str) -> list[str] | None:
     returncode, stdout, _ = await _run_command(
-        ["docker", "run", "--rm", "--entrypoint", "/template/base/get-template-yaml.sh", image],
-        f"Read template.yaml from {image}",
+        ["docker", "run", "--rm", "--entrypoint", "/template/base/get-template-inputs.sh", image],
+        f"Read template inputs from {image}",
     )
     if returncode != 0 or not stdout:
         return None
-    try:
-        data = yaml.safe_load(stdout)
-        return [entry["name"] for entry in data.get("inputs", [])]
-    except (yaml.YAMLError, KeyError, TypeError) as e:
-        logger.error(f"Failed to parse template.yaml: {e}")
-        return None
+    return [line for line in stdout.splitlines() if line.strip()]
 
 
 async def _run_container(image: str, action: str, params: dict[str, Any], outputs_dir: str) -> tuple[int, str | None]:

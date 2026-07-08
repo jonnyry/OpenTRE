@@ -17,9 +17,6 @@ function main() {
     exit 1
   fi
 
-  yq -r '.inputs[].name' "${TEMPLATE_YAML}"
-  yq -r '.inputs[].name' "${BASE_TEMPLATE_YAML}"
-
   PARAMS=$(yq -r '.inputs[].name' "${TEMPLATE_YAML}")
   PARAM_BASE=$(yq -r '.inputs[].name' "${BASE_TEMPLATE_YAML}")
 
