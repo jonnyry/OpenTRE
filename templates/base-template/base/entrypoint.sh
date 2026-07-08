@@ -4,11 +4,11 @@ set -o pipefail
 set -o nounset
 
 function main() {
-  local TEMPLATE_ACTION="${1:?TEMPLATE_ACTION not set}"   # install | upgrade | uninstall | <custom>
+  local ACTION="${1:?ACTION not set}"   # install | upgrade | uninstall | <custom>
 
-  echo "Received template action: ${TEMPLATE_ACTION}" >&2
+  echo "Received template action: ${ACTION}" >&2
 
-  local ACTION_SCRIPT="/template/actions/${TEMPLATE_ACTION}.sh"
+  local ACTION_SCRIPT="/template/actions/${ACTION}.sh"
 
   echo "Executing template action script: ${ACTION_SCRIPT}" >&2
 

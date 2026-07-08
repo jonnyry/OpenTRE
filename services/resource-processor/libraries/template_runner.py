@@ -8,7 +8,7 @@ from typing import Any
 from libraries.logging import logger
 from libraries.messages import ResourceRequestMessage
 from libraries.config import AppConfig
-from libraries.param_builder import build_template_params
+from libraries.param_builder import build_docker_env_vars, build_template_params
 
 
 @dataclass
@@ -85,15 +85,8 @@ async def _read_template_params(image: str) -> list[str] | None:
         return None
 
 
-async def _run_container(
-    message: ResourceRequestMessage,
-    image: str,
-    params: dict[str, Any],
-    outputs_dir: str,
-) -> tuple[int, str | None]:
-    env_args = []
-    for key, value in _build_env(message, params).items():
-        env_args.extend(["-e", f"{key}={value}"])
+async def _run_container(image: str, params: dict[str, Any], outputs_dir: str) -> tuple[int, str | None]:
+    env_args = build_docker_env_vars(params)
 
     cmd = [
         "docker", "run", "--rm",
@@ -104,13 +97,6 @@ async def _run_container(
 
     returncode, _, stderr = await _run_command(cmd, f"docker run {image}")
     return returncode, stderr
-
-
-def _build_env(message: ResourceRequestMessage, params: dict[str, Any]) -> dict[str, str]:
-    env = {"TEMPLATE_ACTION": message.action}
-    for name in params.keys():
-        env[name.upper()] = str(params[name])
-    return env
 
 
 def _read_outputs(outputs_dir: str) -> list[dict]:

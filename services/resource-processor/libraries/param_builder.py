@@ -9,6 +9,9 @@ def build_template_params(param_names: list[str], message: ResourceRequestMessag
     result: dict[str, Any] = {}
     missing: list[str] = []
 
+    # always include the action in order to execute the correct action in the template
+    result["action"] = message.action
+
     for param_name in param_names:
         # try to find the param in order of priorities:
         param_value = ""
@@ -40,6 +43,12 @@ def build_template_params(param_names: list[str], message: ResourceRequestMessag
     return result
 
 
+def build_docker_env_vars(params: dict[str, Any]) -> dict[str, str]:
+    env_args = []
+    for key, value in params.items():
+        env_args.extend(["-e", f"{key.upper()}={value}"])
+    return env_args
+
 
 # example service bus message for a workspace install operation:
 #
@@ -47,7 +56,7 @@ def build_template_params(param_names: list[str], message: ResourceRequestMessag
 #   "operationId": "456027cb-011f-425f-906b-c159aa16861d",
 #   "stepId": "a4199217-961f-4019-b96a-53d11980e079",
 #   "action": "install",
-#   "id": "305c52d7-7602-4249-836b-bd87af506b20",
+#   "id": "305c52d7-0000-0000-836b-bd87af506b20",
 #   "name": "opentre-workspace-base",
 #   "version": "1.0.4",
 #   "parameters": {
@@ -68,9 +77,9 @@ def build_template_params(param_names: list[str], message: ResourceRequestMessag
 #     "configure_review_vms": false,
 #     "address_space": "10.1.21.0/24",
 #     "register_aad_application": true,
-#     "workspace_owner_object_id": "a369d2cc-4c9d-4beb-955a-ddc8b1e349ce",
+#     "workspace_owner_object_id": "a369d2cc-0000-0000-0000-ddc8b1e34000",
 #     "tre_id": "opentre",
-#     "azure_location": "francecentral",
-#     "workspace_id": "6b20"
+#     "azure_location": "uksouth",
+#     "workspace_id": "0001"
 #   }
 # }
