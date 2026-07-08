@@ -16,15 +16,6 @@ variable "azure_location" {
 variable "core_resource_group_name" {
   type = string
 }
-variable "mgmt_resource_group_name" {
-  type = string
-}
-variable "mgmt_storage_account_name" {
-  type = string
-}
-variable "mgmt_tfstate_container_name" {
-  type = string
-}
 variable "vmss_msi_id" {
   type = string
 }
