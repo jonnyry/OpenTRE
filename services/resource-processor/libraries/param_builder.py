@@ -43,8 +43,8 @@ def build_template_params(param_names: list[str], message: ResourceRequestMessag
     return result
 
 
-def build_docker_env_vars(params: dict[str, Any]) -> dict[str, str]:
-    env_args = []
+def build_docker_env_vars(params: dict[str, Any]) -> list[str]:
+    env_args: list[str] = []
     for key, value in params.items():
         env_args.extend(["-e", f"{key.upper()}={value}"])
     return env_args
