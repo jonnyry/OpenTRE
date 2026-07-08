@@ -12,6 +12,6 @@ cli/opentre_cli.egg-info/
 cli/build/
 cli/dist/
 
-/templates/**/providers_base.tf
+/templates/shared-services/**/providers_base.tf
 /templates/workspace-services/**/providers_base.tf
 /templates/workspaces/**/providers_base.tf
