@@ -3,6 +3,14 @@ set -o errexit
 set -o pipefail
 set -o nounset
 
+# ---------------------------------------------------------------------------
+# download-tofu-providers.sh
+#
+# Downloads the terraform providers for the base template. This is needed
+# because the base template is used in a docker build and there is no network
+# connectivity when the template is run. This script is called as part of the
+# docker build to download the providers and cache them in the image.
+# ---------------------------------------------------------------------------
 
 function main() {
   local TERRAFORM_DIR="/template/terraform"

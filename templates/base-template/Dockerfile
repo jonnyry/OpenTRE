@@ -74,4 +74,4 @@ RUN /template/base/download-tofu-providers.sh
 # Set entrypoint
 # ------------------------------------------------------------------------------
 
-ENTRYPOINT ["/template/base/entrypoint.sh"]
+ENTRYPOINT ["/template/base/run-template.sh"]

@@ -21,7 +21,7 @@ TOFU_BASE_PROVIDERS_FILENAME="providers_base.tf"
 TOFU_BASE_PROVIDERS="${REPO_ROOT}/templates/base-template/template/terraform/${TOFU_BASE_PROVIDERS_FILENAME}"
 
 
-main() {
+function main() {
   export TF_REGISTRY_CLIENT_TIMEOUT="30"  # mitigate tofu init errors
   export GODEBUG="http2client=0"          # mitigate tofu init errors
   export TF_PLUGIN_CACHE_DIR="${REPO_ROOT}/.terraform_cache"
@@ -47,7 +47,7 @@ main() {
   fi
 }
 
-validate_dir() {
+function validate_dir() {
   local TF_DIR="${1:?TF_DIR not set}"
   local REL="${TF_DIR#"${REPO_ROOT}/"}"
 
