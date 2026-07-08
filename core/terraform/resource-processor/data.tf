@@ -33,6 +33,7 @@ data "cloudinit_config" "config" {
         mgmt_resource_group_name               = var.mgmt_resource_group_name
         mgmt_storage_account_name              = var.mgmt_storage_account_name
         mgmt_tfstate_container_name            = var.mgmt_tfstate_container_name
+        acr_name                               = var.acr_name
         api_client_id                          = var.api_client_id
         ui_client_id                           = var.ui_client_id
         auto_grant_workspace_consent           = var.auto_grant_workspace_consent

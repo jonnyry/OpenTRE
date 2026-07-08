@@ -14,6 +14,7 @@
       "type": "integer",
       "title": "Shared Storage Quota",
       "description": "Quota (in GB) to set for the VM Shared Storage.",
+      "default": 50,
       "updateable": true
     },
     "enable_airlock": {

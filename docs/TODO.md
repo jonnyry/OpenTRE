@@ -24,6 +24,7 @@
     - [ ] Sort out UI unit tests
     - [ ] Upgrade UI packages
     - [ ] Reskin UI
+    - [ ] Show template version in UI when adding/updating
   - Build
     - [ ] Do we need something to restart the API and RP on deploy?
     - [ ] Add user permissions check for make config - and possibly other build steps?

@@ -10,7 +10,6 @@ from libraries.messages import ResourceRequestMessage
 from libraries.config import AppConfig
 from libraries.param_builder import build_docker_env_vars, build_template_params
 
-
 @dataclass
 class ActionResult:
     success: bool
@@ -40,7 +39,7 @@ async def invoke_action(message: ResourceRequestMessage, config: AppConfig) -> A
         params = build_template_params(param_names, message, config)
 
         with tempfile.TemporaryDirectory() as outputs_dir:
-            returncode, stderr = await _run_container(image, params, outputs_dir)
+            returncode, stderr = await _run_container(image, message.action, params, outputs_dir)
 
             if returncode != 0:
                 return ActionResult(success=False, message=f"Container exited with code {returncode}: {stderr}")
@@ -54,7 +53,7 @@ async def invoke_action(message: ResourceRequestMessage, config: AppConfig) -> A
 
 
 async def _az_login(config: AppConfig) -> bool:
-    cmd = ["az", "login", "--identity", "--client-id", config.vmss_msi_id]
+    cmd = ["az", "login", "--identity", "--client-id", config.vmss_msi_id, "--output", "table"]
     returncode, _, _ = await _run_command(cmd, "Azure login")
     return returncode == 0
 
@@ -85,7 +84,7 @@ async def _read_template_params(image: str) -> list[str] | None:
         return None
 
 
-async def _run_container(image: str, params: dict[str, Any], outputs_dir: str) -> tuple[int, str | None]:
+async def _run_container(image: str, action: str, params: dict[str, Any], outputs_dir: str) -> tuple[int, str | None]:
     env_args = build_docker_env_vars(params)
 
     cmd = [
@@ -93,6 +92,7 @@ async def _run_container(image: str, params: dict[str, Any], outputs_dir: str) -
         "-v", f"{outputs_dir}:/outputs",
         *env_args,
         image,
+        action,
     ]
 
     returncode, _, stderr = await _run_command(cmd, f"docker run {image}")

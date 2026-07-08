@@ -9,33 +9,37 @@ def build_template_params(param_names: list[str], message: ResourceRequestMessag
     result: dict[str, Any] = {}
     missing: list[str] = []
 
-    # always include the action in order to execute the correct action in the template
-    result["action"] = message.action
-
     for param_name in param_names:
         # try to find the param in order of priorities:
         param_value = ""
+        found = False
 
         # 1. message.parameters
         if param_name in message.body["parameters"]:
             param_value = message.body["parameters"][param_name]
+            found = True
 
         # 2. config.template_params
         elif param_name in config.template_params:
             param_value = config.template_params[param_name]
+            found = True
 
-        # 3. msg body root (e.g. id of the resource)
-        elif param_name in message.body:
-            param_value = message.body[param_name]
-
-        # 4. if starts user_ then look in user object
+        # 3. if starts user_ then look in user object
         elif param_name.startswith("user_") and "user" in message.body and param_name[5:] in message.body["user"]:
             param_value = message.body["user"][param_name[5:]]
+            found = True
 
+        # 4. msg body root (e.g. id of the resource)
+        else:
+            if param_name == "tre_resource_id":
+                param_value = message.id
+                found = True
+
+        if found:
+            result[param_name] = param_value
         else:
             missing.append(param_name)
 
-        result[param_name] = param_value
 
     if missing:
         raise ValueError(f"Template declared parameters not found: {', '.join(missing)}")
