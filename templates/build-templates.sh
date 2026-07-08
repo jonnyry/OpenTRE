@@ -79,7 +79,7 @@ function main() {
 function parse_args() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
-      --template-path) shift; _TEMPLATE="${1:?--template-path requires a value}" ;;
+      --template) shift; _TEMPLATE="${1:?--template requires a value}" ;;
       *) log::error "Unexpected argument: '$1'"; exit 1 ;;
     esac
     shift

@@ -29,19 +29,19 @@ build-service:
 build-templates:
 	@./templates/build-templates.sh
 
-## Build a single template (make build-template TEMPLATE_PATH=workspaces/base)
+## Build a single template (make build-template TEMPLATE=workspaces/base)
 build-template:
-	$(if $(TEMPLATE_PATH),,$(error TEMPLATE_PATH is required, e.g. make build-template TEMPLATE_PATH=workspaces/base))
-	@./templates/build-templates.sh --template-path $(TEMPLATE_PATH)
+	$(if $(TEMPLATE),,$(error TEMPLATE is required, e.g. make build-template TEMPLATE=workspaces/base))
+	@./templates/build-templates.sh --template $(TEMPLATE)
 
 ## Register templates
 register-templates:
 	@./templates/register-templates.sh
 
-## Register a single template (make register-template TEMPLATE_PATH=workspaces/base)
+## Register a single template (make register-template TEMPLATE=workspaces/base)
 register-template:
-	$(if $(TEMPLATE_PATH),,$(error TEMPLATE_PATH is required, e.g. make register-template TEMPLATE_PATH=workspaces/base))
-	@./templates/register-templates.sh --template-path $(TEMPLATE_PATH)
+	$(if $(TEMPLATE),,$(error TEMPLATE is required, e.g. make register-template TEMPLATE=workspaces/base))
+	@./templates/register-templates.sh --template $(TEMPLATE)
 
 ## Build UI
 build-ui:
