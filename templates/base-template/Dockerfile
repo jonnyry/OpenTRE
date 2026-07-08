@@ -62,7 +62,7 @@ RUN apt-get update \
 # Set up template files
 # ------------------------------------------------------------------------------
 
-COPY template/ /template/
+COPY / /template/
 
 # ------------------------------------------------------------------------------
 # Download tofu providers

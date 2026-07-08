@@ -1,0 +1,16 @@
+---
+schemaVersion: "1.0"
+name: base-template
+version: 1.0.0
+description: "Open TRE base template"
+
+inputs:
+  - name: tre_id
+  - name: tre_resource_id
+  - name: azure_tenant_id
+  - name: azure_subscription_id
+  - name: azure_location
+  - name: mgmt_resource_group_name
+  - name: mgmt_storage_account_name
+  - name: mgmt_tfstate_container_name
+  - name: vmss_msi_id

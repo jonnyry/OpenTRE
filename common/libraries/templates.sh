@@ -2,8 +2,8 @@
 
 function templates::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 
-readonly _TEMPLATE_YAML="template/template.yaml"
-readonly _TEMPLATE_SCHEMA_JSON="template/template_schema.json"
+readonly _TEMPLATE_YAML="template.yaml"
+readonly _TEMPLATE_SCHEMA_JSON="template_schema.json"
 readonly _VALID_TEMPLATE_TYPES=(workspace workspace_service user_resource shared_service)
 _TEMPLATES_YAML="$(templates::get_script_dir)/../../templates/templates.yaml"
 
