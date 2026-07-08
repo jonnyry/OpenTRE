@@ -19,6 +19,9 @@ variable "resource_processor_subnet_id" {
 variable "acr_id" {
   type = string
 }
+variable "acr_name" {
+  type = string
+}
 variable "resource_processor_image_repository" {
   type = string
 }

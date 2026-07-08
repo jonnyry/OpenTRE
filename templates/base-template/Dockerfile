@@ -68,7 +68,7 @@ COPY template/ /template/
 # Download tofu providers
 # ------------------------------------------------------------------------------
 
-RUN /template/base/download-tofu-providers.sh /template/terraform
+RUN /template/base/download-tofu-providers.sh
 
 # ------------------------------------------------------------------------------
 # Set entrypoint

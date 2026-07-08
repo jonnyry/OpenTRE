@@ -1,3 +1,5 @@
+import base64
+import json
 from typing import Any
 from libraries.messages import ResourceRequestMessage
 from libraries.config import AppConfig
@@ -36,7 +38,7 @@ def build_template_params(param_names: list[str], message: ResourceRequestMessag
                 found = True
 
         if found:
-            result[param_name] = param_value
+            result[param_name] = format_param_value(param_value)
         else:
             missing.append(param_name)
 
@@ -47,10 +49,20 @@ def build_template_params(param_names: list[str], message: ResourceRequestMessag
     return result
 
 
+def format_param_value(value: Any) -> str:
+    if isinstance(value, bool):
+        return str(value).lower()
+
+    if isinstance(value, (list, dict)):
+        return base64.b64encode(json.dumps(value).encode()).decode()
+
+    return str(value)
+
+
 def build_template_env_vars(params: dict[str, Any]) -> list[str]:
     env_args: list[str] = []
     for key, value in params.items():
-        env_args.extend(["-e", f"TRE_VAR_{key.upper()}={value}"])
+        env_args.extend(["-e", f"TRE_VAR_{key}={value}"])
     return env_args
 
 

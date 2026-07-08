@@ -169,6 +169,7 @@ module "resource-processor" {
   resource_group_name                              = azurerm_resource_group.core.name
   resource_processor_subnet_id                     = module.network.resource_processor_subnet_id
   acr_id                                           = data.azurerm_container_registry.mgmt_acr.id
+  acr_name                                         = data.azurerm_container_registry.mgmt_acr.name
   resource_processor_image_repository              = local.resource_processor_image_repository
   acr_login_server                                 = data.azurerm_container_registry.mgmt_acr.login_server
   service_bus_namespace_id                         = module.servicebus.servicebus_namespace_id
