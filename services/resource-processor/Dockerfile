@@ -67,8 +67,6 @@ ENV PYTHONPATH=.
 
 COPY . /app
 
-RUN chmod +x /app/run.sh
-
 WORKDIR /app/
 
 # ------------------------------------------------------------------------------
