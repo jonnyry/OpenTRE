@@ -5,7 +5,7 @@ templateType: workspace
 version: 1.0.0
 description: "Open TRE unrestricted workspace"
 
-parameters:
+inputs:
   - name: opentre_id
   - name: azure_location
   - name: tfstate_resource_group_name

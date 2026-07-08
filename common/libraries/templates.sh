@@ -127,7 +127,7 @@ function templates::get_porter_explain_json() {
     "description": .description,
     "version": (.version | tostring),
     "porterVersion": "",
-    "parameters": [(.inputs // [])[] | .names[] | {"name": .name, "type": "string", "default": null, "applyTo": "All Actions", "description": "", "required": false, "sensitive": false}],
+    "parameters": [(.inputs // [])[] | {"name": .name, "type": "string", "default": null, "applyTo": "All Actions", "description": "", "required": false, "sensitive": false}],
     "credentials": [],
     "outputs": [(.outputs // [])[] | {"name": .name, "type": "string", "applyTo": (.applyTo | join(",")), "description": ""}],
     "mixins": []

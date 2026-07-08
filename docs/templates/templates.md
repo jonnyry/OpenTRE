@@ -57,7 +57,7 @@ templateType: workspace       # workspace | workspace-service | shared-service
 version: 1.0.0
 description: "..."
 
-parameters:
+inputs:
   - name: opentre_id
   - name: azure_location
 

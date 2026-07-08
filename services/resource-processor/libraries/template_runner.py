@@ -78,7 +78,7 @@ async def _read_template_params(image: str) -> list[str] | None:
         return None
     try:
         data = yaml.safe_load(stdout)
-        return [entry["name"] for group in data.get("inputs", []) for entry in group.get("names", [])]
+        return [entry["name"] for entry in data.get("inputs", [])]
     except (yaml.YAMLError, KeyError, TypeError) as e:
         logger.error(f"Failed to parse template.yaml: {e}")
         return None
