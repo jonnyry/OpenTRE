@@ -12,13 +12,20 @@ set -o nounset
 # Fix missing bits with: git update-index --chmod=+x <file>
 # ---------------------------------------------------------------------------
 
+function main() {
+  local MISSING
+  MISSING=$(git ls-files --stage '*.sh' | grep -v '^100755' | cut -f2 || true)
 
-MISSING=$(git ls-files --stage '*.sh' | grep -v '^100755' | cut -f2 || true)
+  if [[ -n "$MISSING" ]]; then
+    echo "ERROR: Missing executable bit on:"
+    echo "  ${MISSING//$'\n'/$'\n'  }"
+    echo ""
+    local PREFIX="  git update-index --chmod=+x "
+    echo "Fix with:"
+    echo "${PREFIX}${MISSING//$'\n'/$'\n'${PREFIX}}"
+    exit 1
+  fi
 
-if [[ -n "$MISSING" ]]; then
-  echo "ERROR: Missing executable bit on:"
-  echo "  ${MISSING//$'\n'/$'\n'  }"
-  echo ""
-  echo "Fix with: git update-index --chmod=+x <file>"
-  exit 1
-fi
+}
+
+main "$@"
