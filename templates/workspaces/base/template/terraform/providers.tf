@@ -1,26 +1,4 @@
-terraform {
-  required_version = "1.12.3"
-  required_providers {
-    azurerm = {
-      source  = "hashicorp/azurerm"
-      version = "= 4.80.0"
-    }
-    azapi = {
-      source  = "azure/azapi"
-      version = "= 2.10.0"
-    }
-    azuread = {
-      source  = "hashicorp/azuread"
-      version = "= 3.9.0"
-    }
-  }
-}
-
 provider "azurerm" {
-  client_id                       = var.vmss_msi_id
-  tenant_id                       = var.azure_tenant_id
-  subscription_id                 = var.azure_subscription_id
-  use_msi                         = true
   storage_use_azuread             = true
   resource_provider_registrations = "none"
 

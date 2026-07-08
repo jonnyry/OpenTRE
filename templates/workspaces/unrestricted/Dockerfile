@@ -3,3 +3,5 @@ ARG BASE_IMAGE_VER
 
 FROM ${BASE_IMAGE}:${BASE_IMAGE_VER}
 
+COPY template/ /template/
+

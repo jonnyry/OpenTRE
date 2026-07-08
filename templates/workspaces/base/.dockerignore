@@ -1,4 +1,3 @@
-Dockerfile
 **/.git
 **/.terraform
-**/.terraform.local.hcl
+**/.terraform.lock.hcl
