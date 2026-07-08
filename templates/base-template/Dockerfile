@@ -63,6 +63,7 @@ RUN apt-get update \
 # ------------------------------------------------------------------------------
 
 COPY / /template/
+COPY /template.yaml /template/template.base.yaml
 
 # ------------------------------------------------------------------------------
 # Download tofu providers

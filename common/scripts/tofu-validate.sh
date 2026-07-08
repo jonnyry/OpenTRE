@@ -18,7 +18,7 @@ source "${SCRIPT_DIR}/../libraries/tofu.sh"
 
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../" && pwd)"
 TOFU_BASE_PROVIDERS_FILENAME="providers_base.tf"
-TOFU_BASE_PROVIDERS="${REPO_ROOT}/templates/base-template/template/terraform/${TOFU_BASE_PROVIDERS_FILENAME}"
+TOFU_BASE_PROVIDERS="${REPO_ROOT}/templates/base-template/terraform/${TOFU_BASE_PROVIDERS_FILENAME}"
 
 
 function main() {
