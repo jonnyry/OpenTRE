@@ -1,3 +1,4 @@
 **/.git
 **/.terraform
 **/.terraform.lock.hcl
+**/providers_base.tf

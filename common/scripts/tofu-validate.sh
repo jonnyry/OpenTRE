@@ -16,8 +16,15 @@ source "${SCRIPT_DIR}/../libraries/log.sh"
 source "${SCRIPT_DIR}/../libraries/tofu.sh"
 
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../" && pwd)"
+TOFU_BASE_PROVIDERS="${REPO_ROOT}/templates/base-template/template/terraform/providers_base.tf"
+
 
 main() {
+  export TF_REGISTRY_CLIENT_TIMEOUT="30"  # mitigate tofu init errors
+  export GODEBUG="http2client=0"          # mitigate tofu init errors
+  export TF_PLUGIN_CACHE_DIR="${REPO_ROOT}/.terraform_cache"
+  mkdir -p "$TF_PLUGIN_CACHE_DIR"
+
   local FAILED=()
 
   local TF_DIRS
@@ -39,16 +46,19 @@ main() {
 }
 
 validate_dir() {
-  local TF_DIR="${1}"
+  local TF_DIR="${1:?TF_DIR not set}"
   local REL="${TF_DIR#"${REPO_ROOT}/"}"
 
   rm -rf "${TF_DIR}/.terraform"
 
-  export TF_REGISTRY_CLIENT_TIMEOUT="30"  # mitigate tofu init errors
-  export GODEBUG="http2client=0"          # mitigate tofu init errors
-
   log::h2 "--- tofu validate ${REL} ---"
-  if ! tofu::run -chdir="${TF_DIR}" init -reconfigure -backend=false -input=false -no-color; then
+
+  if [[ "$REL" == templates/* && "$REL" != templates/base-template/* ]]; then
+    log::prop "(detected template dir, copying providers_base.tf to ${TF_DIR})"
+    copy_providers_base "${TF_DIR}"
+  fi
+
+  if ! tofu::run -chdir="${TF_DIR}" init -upgrade -reconfigure -backend=false -input=false -no-color; then
     log::error "tofu init failed: ${REL}"
     return 1
   fi
@@ -59,6 +69,17 @@ validate_dir() {
   fi
 
   log::bold "tofu validate success: $REL"
+}
+
+function copy_providers_base() {
+  TF_DIR="${1:?TF_DIR not set}"
+
+  if [[ ! -f "$TOFU_BASE_PROVIDERS" ]]; then
+    echo "Error: providers_base.tf not found at $TOFU_BASE_PROVIDERS"
+    exit 1
+  fi
+
+  cp "${TOFU_BASE_PROVIDERS}" "${TF_DIR}/"
 }
 
 main
