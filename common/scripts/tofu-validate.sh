@@ -12,11 +12,13 @@ set -o nounset
 # ---------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/../libraries/bash.sh"
 source "${SCRIPT_DIR}/../libraries/log.sh"
 source "${SCRIPT_DIR}/../libraries/tofu.sh"
 
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../" && pwd)"
-TOFU_BASE_PROVIDERS="${REPO_ROOT}/templates/base-template/template/terraform/providers_base.tf"
+TOFU_BASE_PROVIDERS_FILENAME="providers_base.tf"
+TOFU_BASE_PROVIDERS="${REPO_ROOT}/templates/base-template/template/terraform/${TOFU_BASE_PROVIDERS_FILENAME}"
 
 
 main() {
@@ -54,8 +56,9 @@ validate_dir() {
   log::h2 "--- tofu validate ${REL} ---"
 
   if [[ "$REL" == templates/* && "$REL" != templates/base-template/* ]]; then
-    log::prop "(detected template dir, copying providers_base.tf to ${TF_DIR})"
+    log::prop "(detected template dir, copying ${TOFU_BASE_PROVIDERS_FILENAME} to ${TF_DIR})"
     copy_providers_base "${TF_DIR}"
+    bash::add_exit_trap "rm -f ${TF_DIR}/${TOFU_BASE_PROVIDERS_FILENAME}"
   fi
 
   if ! tofu::run -chdir="${TF_DIR}" init -upgrade -reconfigure -backend=false -input=false -no-color; then
