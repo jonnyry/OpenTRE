@@ -6,7 +6,7 @@ set -o nounset
 _SCRIPT_NAME="$(basename "${BASH_SOURCE[0]}")"
 _SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-source "${_SOURCE_DIR}/helpers/inputs.sh"
+source "${_SOURCE_DIR}/libraries/inputs.sh"
 
 
 function main() {
