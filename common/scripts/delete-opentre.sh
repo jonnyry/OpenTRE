@@ -35,8 +35,14 @@ function main() {
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
 
+  WORKSPACE_RG_NAMES=$(find_workspace_resource_groups "${CORE_RESOURCE_GROUP_NAME}")
+
   log::h1 "Confirm deletion of ${OPENTREID} environment"
-  confirm "$MGMT_RESOURCE_GROUP_NAME" "$CORE_RESOURCE_GROUP_NAME"
+  confirm "$MGMT_RESOURCE_GROUP_NAME" "$CORE_RESOURCE_GROUP_NAME" "$WORKSPACE_RG_NAMES"
+
+  for WORKSPACE_RG_NAME in $WORKSPACE_RG_NAMES; do
+    process_resource_group "$WORKSPACE_RG_NAME"
+  done
 
   process_resource_group "$MGMT_RESOURCE_GROUP_NAME"
   process_resource_group "$CORE_RESOURCE_GROUP_NAME"
@@ -82,11 +88,13 @@ function process_resource_group() {
 function confirm() {
   local MGMT_RG_NAME="${1:?MGMT_RG_NAME not set}"
   local CORE_RG_NAME="${2:?CORE_RG_NAME not set}"
+  local WORKSPACE_RG_NAMES="${3:?WORKSPACE_RG_NAMES not set}"
 
   echo ""
   log::red "This will delete the following resource groups and all their contents:"
   log::red "  - ${MGMT_RG_NAME}"
   log::red "  - ${CORE_RG_NAME}"
+  log::red "  - ${WORKSPACE_RG_NAMES//$'\n'/$'\n'"  - "}"
   echo ""
   read -r -p "Are you sure you want to continue? (y/N) " REPLY
   echo ""
@@ -94,6 +102,12 @@ function confirm() {
     echo "Aborted."
     exit 0
   fi
+}
+
+function find_workspace_resource_groups() {
+  local CORE_RG_NAME="${1:?CORE_RG_NAME not set}"
+
+  az::run --quiet group list --query "[?starts_with(name, '${CORE_RG_NAME}-ws-')].[name]" --output tsv | sort -r
 }
 
 function delete_locks() {
