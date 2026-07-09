@@ -16,6 +16,7 @@
 
   - [ ] Fix this:  "log-${var.opentreid}-francecentral"
   - [ ] Check whether dependency tool picks up packages in cloudinit config
+  - [ ] Change shell script variable names to lowercase where not env vars
 
   - Config
     - [ ] Add something that checks available resource names during make apply-config
