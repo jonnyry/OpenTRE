@@ -2,4 +2,4 @@
 **/.terraform
 **/.terraform.lock.hcl
 **/terraform.tfstate
-**/providers_base.tf
+**/*_base.tf

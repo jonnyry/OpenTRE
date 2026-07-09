@@ -16,6 +16,9 @@ variable "azure_location" {
 variable "core_resource_group_name" {
   type = string
 }
+variable "core_keyvault_name" {
+  type = string
+}
 variable "vmss_msi_id" {
   type = string
 }

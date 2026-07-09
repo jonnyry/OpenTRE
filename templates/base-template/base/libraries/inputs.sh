@@ -23,6 +23,19 @@ function inputs::check_base_inputs_exist() {
   fi
 }
 
+function inputs::inject_inputs_as_tf_vars() {
+  inputs::check_inputs_exist
+
+  while IFS= read -r LINE || [[ -n "${LINE}" ]]; do
+    [[ -z "${LINE}" ]] && continue
+    if [[ "${LINE}" == *=* ]]; then
+      local KEY="${LINE%%=*}"
+      local VALUE="${LINE#*=}"
+      export "TF_VAR_${KEY}=${VALUE}"
+    fi
+  done < "${_INPUTS_FILE}"
+}
+
 
 function inputs::get_base_var() {
   local KEY="${1:?KEY not set}"

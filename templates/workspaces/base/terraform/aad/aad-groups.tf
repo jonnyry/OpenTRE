@@ -1,5 +1,5 @@
 resource "azuread_group" "workspace_owners" {
-  display_name     = "${var.workspace_resource_name_suffix} Workspace Owners"
+  display_name     = local.aad_group_name_owners
   security_enabled = true
 
   owners = [
@@ -14,7 +14,7 @@ resource "azuread_group" "workspace_owners" {
 }
 
 resource "azuread_group" "workspace_researchers" {
-  display_name     = "${var.workspace_resource_name_suffix} Workspace Researchers"
+  display_name     = local.aad_group_name_researchers
   security_enabled = true
 
   owners = [
@@ -29,7 +29,7 @@ resource "azuread_group" "workspace_researchers" {
 }
 
 resource "azuread_group" "workspace_airlock_managers" {
-  display_name     = "${var.workspace_resource_name_suffix} Airlock Managers"
+  display_name     = local.aad_group_name_airlock_managers
   security_enabled = true
 
   owners = [

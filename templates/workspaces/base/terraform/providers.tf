@@ -25,13 +25,10 @@ provider "azurerm" {
 }
 
 provider "azuread" {
-  client_id = var.vmss_msi_id
-  tenant_id = var.azure_tenant_id
-  use_msi   = true
+  client_id     = ephemeral.azurerm_key_vault_secret.application_admin_client_id.value
+  client_secret = ephemeral.azurerm_key_vault_secret.application_admin_client_secret.value
+  tenant_id     = var.azure_tenant_id
 }
 
 provider "azapi" {
-  client_id = var.vmss_msi_id
-  tenant_id = var.azure_tenant_id
-  use_msi   = true
 }

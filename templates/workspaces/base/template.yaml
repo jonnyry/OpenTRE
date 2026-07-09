@@ -12,6 +12,7 @@ inputs:
   - name: azure_subscription_id
   - name: azure_location
   - name: core_resource_group_name
+  - name: core_keyvault_name
   - name: vmss_msi_id
   - name: api_client_id
   - name: ui_client_id

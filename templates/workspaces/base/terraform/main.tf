@@ -128,5 +128,5 @@ module "keyvault" {
   log_analytics_workspace_id     = module.azure-monitor.log_analytics_workspace_id
   workspace_client_id            = module.aad.workspace_client_id
   workspace_client_secret        = module.aad.workspace_client_secret
-  rp_msi_name                    = local.rp_msi_name
+  vmss_msi_name                  = local.vmss_msi_name
 }

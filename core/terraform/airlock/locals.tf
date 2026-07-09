@@ -3,26 +3,22 @@ locals {
 
   opentre_no_hyphens = lower(replace(var.opentreid, "-", ""))
 
-  import_external_storage_name    = "saairlockext${local.opentre_no_hyphens}"
-  import_in_progress_storage_name = "saairlockinprog${local.opentre_no_hyphens}"
-  import_rejected_storage_name    = "saairlockrej${local.opentre_no_hyphens}"
-  import_blocked_storage_name     = "saairlockblock${local.opentre_no_hyphens}"
-  export_approved_storage_name    = "saairlockexport${local.opentre_no_hyphens}"
+  import_external_storage_name    = "saairlimpext${local.opentre_no_hyphens}"
+  import_in_progress_storage_name = "saairlimpinprog${local.opentre_no_hyphens}"
+  import_rejected_storage_name    = "saairlimprej${local.opentre_no_hyphens}"
+  import_blocked_storage_name     = "saairlimpblock${local.opentre_no_hyphens}"
+  export_approved_storage_name    = "saairlexpappr${local.opentre_no_hyphens}"
 
-  # Due to the following issue and Azure not liking delete and immediate recreate under the same name,
-  # we had to change the resource names. https://github.com/hashicorp/terraform-provider-azurerm/issues/17389
-  topic_name_suffix = "v2-${var.opentreid}"
+  import_inprogress_sys_topic_name = "evgt-airlock-import-in-progress-${var.opentreid}"
+  import_rejected_sys_topic_name   = "evgt-airlock-import-rejected-${var.opentreid}"
+  import_blocked_sys_topic_name    = "evgt-airlock-import-blocked-${var.opentreid}"
+  export_approved_sys_topic_name   = "evgt-airlock-export-approved-${var.opentreid}"
 
-  import_inprogress_sys_topic_name = "evgt-airlock-import-in-progress-${local.topic_name_suffix}"
-  import_rejected_sys_topic_name   = "evgt-airlock-import-rejected-${local.topic_name_suffix}"
-  import_blocked_sys_topic_name    = "evgt-airlock-import-blocked-${local.topic_name_suffix}"
-  export_approved_sys_topic_name   = "evgt-airlock-export-approved-${local.topic_name_suffix}"
-
-  step_result_topic_name    = "evgt-airlock-step-result-${local.topic_name_suffix}"
-  status_changed_topic_name = "evgt-airlock-status-changed-${local.topic_name_suffix}"
-  notification_topic_name   = "evgt-airlock-notification-${local.topic_name_suffix}"
-  data_deletion_topic_name  = "evgt-airlock-data-deletion-${local.topic_name_suffix}"
-  scan_result_topic_name    = "evgt-airlock-scan-result-${local.topic_name_suffix}"
+  step_result_topic_name    = "evgt-airlock-step-result-${var.opentreid}"
+  status_changed_topic_name = "evgt-airlock-status-changed-${var.opentreid}"
+  notification_topic_name   = "evgt-airlock-notification-${var.opentreid}"
+  data_deletion_topic_name  = "evgt-airlock-data-deletion-${var.opentreid}"
+  scan_result_topic_name    = "evgt-airlock-scan-result-${var.opentreid}"
 
   step_result_queue_name    = "airlock-step-result"
   status_changed_queue_name = "airlock-status-changed"

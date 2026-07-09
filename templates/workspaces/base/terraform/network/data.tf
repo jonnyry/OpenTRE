@@ -7,7 +7,7 @@ data "azurerm_virtual_network" "core" {
 data "azurerm_subnet" "core_webapps" {
   name                 = "WebAppSubnet"
   virtual_network_name = var.core_vnet_name
-  resource_group_name  = var.core_resource_group_id
+  resource_group_name  = var.core_resource_group_name
 }
 
 data "azurerm_subnet" "shared" {

@@ -3,6 +3,10 @@
 function tofu::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 source "$(tofu::get_script_dir)/inputs.sh"
 
+function tofu::inject_inputs_as_tf_vars() {
+  inputs::inject_inputs_as_tf_vars
+}
+
 function tofu::tofu_apply() {
   tofu::_initialise_tofu
 

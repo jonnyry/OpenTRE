@@ -22,9 +22,7 @@ function main() {
   inputs::check_base_inputs_exist
   inputs::check_inputs_exist
 
-
-
-  exec "$ACTION_SCRIPT"
+  $ACTION_SCRIPT
 }
 
 function check_action() {

@@ -188,6 +188,12 @@ resource "azurerm_backup_protected_file_share" "file_share" {
   source_file_share_name    = azapi_resource.shared_storage.name
   backup_policy_id          = var.fileshare_backup_policy_id
 
+  depends_on = [
+    azurerm_backup_container_storage_account.storage_account,
+    azapi_resource.shared_storage,
+    azurerm_private_endpoint.stgfilepe
+  ]
+
   lifecycle {
     enabled = var.enable_backup
   }

@@ -28,6 +28,6 @@ variable "workspace_client_id" {
 variable "workspace_client_secret" {
   type = string
 }
-variable "rp_msi_name" {
+variable "vmss_msi_name" {
   type = string
 }

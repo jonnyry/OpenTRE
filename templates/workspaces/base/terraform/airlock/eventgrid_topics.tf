@@ -84,6 +84,7 @@ resource "azurerm_eventgrid_system_topic" "export_blocked_blob_created" {
   name                = local.export_blocked_sys_topic_name
   location            = var.location
   resource_group_name = var.ws_resource_group_name
+  source_resource_id  = azurerm_storage_account.sa_export_blocked.id
   topic_type          = "Microsoft.Storage.StorageAccounts"
 
   identity {

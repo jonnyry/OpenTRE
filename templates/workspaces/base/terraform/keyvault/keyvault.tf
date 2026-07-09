@@ -53,7 +53,7 @@ resource "azurerm_monitor_diagnostic_setting" "kv" {
 resource "azurerm_role_assignment" "keyvault_resourceprocessor_ws_role" {
   scope                = azurerm_key_vault.kv.id
   role_definition_name = "Key Vault Administrator"
-  principal_id         = data.azurerm_user_assigned_identity.resource_processor_vm_id.principal_id
+  principal_id         = data.azurerm_user_assigned_identity.resource_processor_vmss_id.principal_id
 }
 
 resource "terraform_data" "wait_for_dns_vault" {
