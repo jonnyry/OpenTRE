@@ -19,9 +19,6 @@ variable "core_resource_group_name" {
 variable "core_keyvault_name" {
   type = string
 }
-variable "vmss_msi_id" {
-  type = string
-}
 variable "api_client_id" {
   type = string
 }
