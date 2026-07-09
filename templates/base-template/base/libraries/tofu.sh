@@ -12,7 +12,7 @@ function tofu::tofu_apply() {
   TRE_RESOURCE_ID=$(inputs::get_base_var "tre_resource_id")
 
   TS=$(date +"%s")
-  local PLAN_FILE="${TS}-opentre-${TRE_ID}-ws-${TRE_RESOURCE_ID}.tfplan"
+  local PLAN_FILE="${TS}-${TRE_ID}-${TRE_RESOURCE_ID}.tfplan"
 
   tofu plan -out "$PLAN_FILE"
 
@@ -65,6 +65,6 @@ function tofu::_initialise_tofu() {
     -backend-config="storage_account_name=${MGMT_STORAGE_ACCOUNT_NAME}" \
     -backend-config="container_name=${MGMT_TFSTATE_CONTAINER_NAME}" \
     -backend-config="key=${TEMPLATE_NAME}-${TRE_RESOURCE_ID}.tfstate" \
-    -backend-config="use_azuread=true"
+    -backend-config="use_azuread_auth=true"
 }
 
