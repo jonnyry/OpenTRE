@@ -18,6 +18,12 @@
   - [ ] Check whether dependency tool picks up packages in cloudinit config
   - [ ] Change shell script variable names to lowercase where not env vars
 
+  - [ ] Change the core vnet to declare seperate azurerm_subnet resources to fix this error:
+
+      {"error":{"code":"SubnetsNotProvisioned","message":"Cannot proceed with operation because subnets airlockeventssubnet, airlocknotificationsubnet of the virtual network /subscriptions/***/resourceGroups/***/providers/Microsoft.Network/virtualNetworks/vnet-*** are not provisioned. They are in Updating state.","details":[]}}]
+
+      When Azure accepts the VNet PUT, it returns success once the request is accepted, but subnets — especially ones with delegations and service endpoints, like AirlockEventsSubnet and AirlockNotificationSubnet — can still be provisioning asynchronously in the background ("Updating" state) for a few seconds after that. The azurerm_virtual_network resource only polls the VNet's own provisioning state, not each subnet's, so Terraform marks it "complete" too early.
+
   - Config
     - [ ] Add something that checks available resource names during make apply-config
 
