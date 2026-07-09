@@ -4,9 +4,13 @@ name: base-template
 version: 1.0.0
 description: "Open TRE base template"
 
+# This file is copied to template.root.yaml when the image is built
+# so it doesn't get overwritten by template.yaml in the template image.
+
 inputs:
   - name: tre_id
   - name: tre_resource_id
+  - name: template_name
   - name: azure_tenant_id
   - name: azure_subscription_id
   - name: azure_location

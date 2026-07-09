@@ -12,7 +12,7 @@ from azure.servicebus.exceptions import OperationTimeoutError, ServiceBusConnect
 from azure.servicebus.aio import ServiceBusClient, AutoLockRenewer
 from libraries.httpserver import start_server
 from libraries.logging import initialize_logging, logger, tracer
-from libraries.template_runner import invoke_action, ActionResult
+from libraries.template_runner import run_template, RunTemplateResult, cleanup_orphaned_containers
 from libraries.config import AppConfig, get_app_config
 from libraries.messages import ResourceRequestMessage
 from libraries import statuses
@@ -74,7 +74,7 @@ async def receive_message(service_bus_client: ServiceBusClient, config: AppConfi
 
                             await send_status(service_bus_client, message, statuses.in_progress_status_for(message.action), "Job starting", config)
 
-                            result: ActionResult = await invoke_action(message, config)
+                            result: RunTemplateResult = await run_template(message, config)
 
                             if result.success:
                                 logger.info(f"Resource request {message.id} is complete")
@@ -156,6 +156,8 @@ if __name__ == "__main__":
 
     with tracer.start_as_current_span("resource_processor_main"):
         config = set_up_config()
+
+        asyncio.run(cleanup_orphaned_containers())
 
         httpserver = Process(target=start_server)
         httpserver.start()

@@ -36,6 +36,9 @@ def build_template_params(param_names: list[str], message: ResourceRequestMessag
             if param_name == "tre_resource_id":
                 param_value = message.id
                 found = True
+            elif param_name == "template_name":
+                param_value = message.name
+                found = True
 
         if found:
             result[param_name] = format_param_value(param_value)
@@ -57,13 +60,6 @@ def format_param_value(value: Any) -> str:
         return base64.b64encode(json.dumps(value).encode()).decode()
 
     return str(value)
-
-
-def build_template_env_vars(params: dict[str, Any]) -> list[str]:
-    env_args: list[str] = []
-    for key, value in params.items():
-        env_args.extend(["-e", f"TRE_VAR_{key}={value}"])
-    return env_args
 
 
 # example service bus message for a workspace install operation:

@@ -58,6 +58,16 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
+
+# ------------------------------------------------------------------------------
+# Install yq
+# ------------------------------------------------------------------------------
+ARG YQ_VER=v4.53.3
+
+RUN curl -sL "https://github.com/mikefarah/yq/releases/download/${YQ_VER}/yq_linux_amd64" -o /usr/local/bin/yq \
+    && chmod +x /usr/local/bin/yq
+
+
 # ------------------------------------------------------------------------------
 # Set up template files
 # ------------------------------------------------------------------------------
@@ -65,11 +75,14 @@ RUN apt-get update \
 COPY / /template/
 COPY /template.yaml /template/template.base.yaml
 
+RUN mkdir -p /inputs \
+  && mkdir -p /outputs
+
 # ------------------------------------------------------------------------------
 # Download tofu providers
 # ------------------------------------------------------------------------------
 
-RUN /template/base/helpers/download-tofu-providers.sh
+RUN /template/base/build/download-tofu-providers.sh
 
 # ------------------------------------------------------------------------------
 # Set entrypoint

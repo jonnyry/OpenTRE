@@ -12,9 +12,6 @@ inputs:
   - name: azure_subscription_id
   - name: azure_location
   - name: core_resource_group_name
-  - name: mgmt_resource_group_name
-  - name: mgmt_storage_account_name
-  - name: mgmt_tfstate_container_name
   - name: vmss_msi_id
   - name: api_client_id
   - name: ui_client_id
@@ -22,15 +19,15 @@ inputs:
   - name: enable_airlock_malware_scanning
   - name: airlock_malware_scan_result_topic_name
   - name: workspace_owner_object_id
-  - name: shared_storage_quota
-  - name: enable_airlock
-  - name: app_service_plan_sku
-  - name: storage_account_redundancy
   - name: address_spaces
-  - name: enable_backup
-  - name: enable_dns_policy
+  - name: shared_storage_quota
   - name: create_aad_groups
   - name: aad_redirect_uris
+  - name: app_service_plan_sku
+  - name: enable_airlock
+  - name: storage_account_redundancy
+  - name: enable_backup
+  - name: enable_dns_policy
 
 outputs:
   - name: app_role_id_workspace_owner
