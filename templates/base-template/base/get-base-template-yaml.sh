@@ -11,7 +11,7 @@ function main() {
     exit 1
   fi
 
-  yq -r '.inputs[].name' "${BASE_TEMPLATE_YAML}" | sort --unique
+  cat "${BASE_TEMPLATE_YAML}"
 }
 
 main "$@"

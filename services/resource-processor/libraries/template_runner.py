@@ -1,6 +1,7 @@
 import os
 import tempfile
 import json
+import yaml
 from typing import Any
 from dataclasses import dataclass, field
 from libraries.logging import logger
@@ -72,22 +73,32 @@ async def _pull_image(image: str) -> bool:
 
 async def _read_base_template_params(image: str) -> list[str] | None:
     result = await run_shell_command(
-        ["docker", "run", "--rm", "--entrypoint", "/template/base/get-base-template-inputs.sh", image],
-        f"Read base template inputs from {image}",
+        ["docker", "run", "--rm", "--entrypoint", "/template/base/get-base-template-yaml.sh", image],
+        f"Read base template YAML from {image}",
     )
     if result.returncode != 0 or not result.stdout:
         return None
-    return [line for line in result.stdout.splitlines() if line.strip()]
+    return _extract_input_names(result.stdout)
 
 
 async def _read_template_params(image: str) -> list[str] | None:
     result = await run_shell_command(
-        ["docker", "run", "--rm", "--entrypoint", "/template/base/get-template-inputs.sh", image],
-        f"Read template inputs from {image}",
+        ["docker", "run", "--rm", "--entrypoint", "/template/base/get-template-yaml.sh", image],
+        f"Read template YAML from {image}",
     )
     if result.returncode != 0 or not result.stdout:
         return None
-    return [line for line in result.stdout.splitlines() if line.strip()]
+    return _extract_input_names(result.stdout)
+
+
+def _extract_input_names(template_yaml: str) -> list[str] | None:
+    try:
+        parsed = yaml.safe_load(template_yaml) or {}
+    except yaml.YAMLError as e:
+        logger.error(f"Failed to parse template YAML: {e}")
+        return None
+
+    return [input_["name"] for input_ in parsed.get("inputs", [])]
 
 
 _INVOKER_LABEL = "opentre.invoker=true"
