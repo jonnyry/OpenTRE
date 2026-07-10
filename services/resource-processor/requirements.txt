@@ -1,7 +1,7 @@
-PyYAML==6.0.3
+aiohttp==3.14.1
 azure-identity==1.25.3
 azure-keyvault-secrets==4.11.0
-azure-servicebus==7.14.3
 azure-monitor-opentelemetry==1.8.9
+azure-servicebus==7.14.3
 opentelemetry-instrumentation-logging==0.64b0
-aiohttp==3.14.1
+PyYAML==6.0.3

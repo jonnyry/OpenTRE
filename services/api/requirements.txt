@@ -17,9 +17,9 @@ jsonschema[format_nongpl]==4.25.1
 msal==1.31.1
 opentelemetry-instrumentation-logging==0.49b2
 pandas==2.3.3
+pydantic==1.10.26
 PyJWT==2.10.1
-pytz==2025.2
 python-dateutil==2.9.0.post0
+pytz==2025.2
 semantic-version==2.10.0
 uvicorn[standard]==0.40.0
-pydantic==1.10.26
