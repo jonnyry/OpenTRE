@@ -1,14 +1,15 @@
 import os
 import tempfile
 import json
-import yaml
 from typing import Any
 from dataclasses import dataclass, field
 from libraries.logging import logger
-from libraries.messages import ResourceRequestMessage
+from models.resource_request_message import ResourceRequestMessage
 from libraries.config import AppConfig
 from libraries.param_builder import build_template_params
 from libraries.shell_helper import run_shell_command
+from models.template_definition import TemplateDefinition
+
 
 @dataclass
 class RunTemplateResult:
@@ -32,16 +33,19 @@ async def run_template(message: ResourceRequestMessage, config: AppConfig) -> Ru
         if not await _pull_image(image):
             return RunTemplateResult(success=False, message=f"Failed to pull image {image}")
 
-        base_param_names = await _read_base_template_params(image)
-        if base_param_names is None:
-            return RunTemplateResult(success=False, message=f"Could not read base template inputs from {image}")
+        base_template = await _read_base_template_yaml(image)
+        if base_template is None:
+            return RunTemplateResult(success=False, message=f"Could not read base template YAML from {image}")
 
-        param_names = await _read_template_params(image)
-        if param_names is None:
-            return RunTemplateResult(success=False, message=f"Could not read template inputs from {image}")
+        template = await _read_template_yaml(image)
+        if template is None:
+            return RunTemplateResult(success=False, message=f"Could not read template YAML from {image}")
 
-        base_params = build_template_params(base_param_names, message, config)
-        params = build_template_params(param_names, message, config)
+        if message.action not in template.actions:
+            return RunTemplateResult(success=False, message=f"Action '{message.action}' is not defined for template {image}")
+
+        base_params = build_template_params(base_template.inputs, message, config)
+        params = build_template_params(template.inputs, message, config)
 
         invoke_result = await _invoke_template(image, message.action, base_params, params)
 
@@ -71,34 +75,24 @@ async def _pull_image(image: str) -> bool:
     return result.returncode == 0
 
 
-async def _read_base_template_params(image: str) -> list[str] | None:
+async def _read_base_template_yaml(image: str) -> TemplateDefinition | None:
     result = await run_shell_command(
         ["docker", "run", "--rm", "--entrypoint", "/template/base/get-base-template-yaml.sh", image],
         f"Read base template YAML from {image}",
     )
     if result.returncode != 0 or not result.stdout:
         return None
-    return _extract_input_names(result.stdout)
+    return TemplateDefinition.parse(result.stdout)
 
 
-async def _read_template_params(image: str) -> list[str] | None:
+async def _read_template_yaml(image: str) -> TemplateDefinition | None:
     result = await run_shell_command(
         ["docker", "run", "--rm", "--entrypoint", "/template/base/get-template-yaml.sh", image],
         f"Read template YAML from {image}",
     )
     if result.returncode != 0 or not result.stdout:
         return None
-    return _extract_input_names(result.stdout)
-
-
-def _extract_input_names(template_yaml: str) -> list[str] | None:
-    try:
-        parsed = yaml.safe_load(template_yaml) or {}
-    except yaml.YAMLError as e:
-        logger.error(f"Failed to parse template YAML: {e}")
-        return None
-
-    return [input_["name"] for input_ in parsed.get("inputs", [])]
+    return TemplateDefinition.parse(result.stdout)
 
 
 _INVOKER_LABEL = "opentre.invoker=true"

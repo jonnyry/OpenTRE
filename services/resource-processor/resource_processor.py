@@ -14,8 +14,8 @@ from libraries.httpserver import start_server
 from libraries.logging import initialize_logging, logger, tracer
 from libraries.template_runner import run_template, RunTemplateResult, cleanup_orphaned_containers
 from libraries.config import AppConfig, get_app_config
-from libraries.messages import ResourceRequestMessage
-from libraries import statuses
+from models.resource_request_message import ResourceRequestMessage
+from models import statuses
 
 
 async def receive_message(service_bus_client: ServiceBusClient, config: AppConfig, keep_running: Callable[[], bool] = lambda: True) -> None:

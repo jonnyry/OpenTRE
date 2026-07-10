@@ -1,8 +1,9 @@
 import base64
 import json
 from typing import Any
-from libraries.messages import ResourceRequestMessage
+from models.resource_request_message import ResourceRequestMessage
 from libraries.config import AppConfig
+
 
 def build_template_params(param_names: list[str], message: ResourceRequestMessage, config: AppConfig) -> dict[str, Any]:
     if param_names is None:
