@@ -7,8 +7,9 @@ from libraries.logging import logger
 @dataclass
 class TemplateDefinition:
     inputs: list[str]
-    actions: dict[str, str]  # action name -> script path
-    raw: dict[str, Any]      # escape hatch for anything not modeled yet
+    actions: dict[str, str]           # action name -> script path
+    outputs: dict[str, list[str]]     # output name -> actions it applies to
+    raw: dict[str, Any]               # escape hatch for anything not modeled yet
 
     @classmethod
     def parse(cls, template_yaml: str) -> "TemplateDefinition | None":
@@ -21,5 +22,9 @@ class TemplateDefinition:
         return cls(
             inputs=[i["name"] for i in parsed.get("inputs", [])],
             actions={a["name"]: a["script"] for a in parsed.get("actions", [])},
+            outputs={o["name"]: o.get("applyTo", []) for o in parsed.get("outputs", [])},
             raw=parsed,
         )
+
+    def outputs_for_action(self, action: str) -> list[str]:
+        return [name for name, apply_to in self.outputs.items() if action in apply_to]

@@ -96,6 +96,8 @@ async def _run_container(image: str, message: ResourceRequestMessage, config: Ap
             if message.action not in template.actions:
                 return RunTemplateResult(success=False, message=f"Action '{message.action}' is not defined for template {image}")
 
+            expected_outputs = template.outputs_for_action(message.action)
+
             base_params = build_template_params(base_template.inputs, message, config)
             params = build_template_params(template.inputs, message, config)
 
@@ -119,17 +121,23 @@ async def _run_container(image: str, message: ResourceRequestMessage, config: Ap
             run_result = await run_shell_command(["docker", "start", "--attach", container_id], f"docker run {image}")
 
             outputs_file = os.path.join(work_dir, os.path.basename(TemplatePaths.outputs_json))
-            await run_shell_command(
-                ["docker", "cp", f"{container_id}:{TemplatePaths.outputs_json}", outputs_file],
-                f"Copy outputs from {container_id}",
-            )
+            if expected_outputs:
+                await run_shell_command(
+                    ["docker", "cp", f"{container_id}:{TemplatePaths.outputs_json}", outputs_file],
+                    f"Copy outputs from {container_id}",
+                )
         finally:
             await run_shell_command(["docker", "rm", "-f", container_id], f"Remove container {container_id}")
 
         if run_result.returncode != 0:
             return RunTemplateResult(success=False, message=f"Container exited with code {run_result.returncode}: {run_result.stderr}")
 
-        outputs = _read_outputs(outputs_file)
+        outputs = _read_outputs(outputs_file) if expected_outputs else []
+
+        reported_names = {output["name"] for output in outputs}
+        missing_outputs = [name for name in expected_outputs if name not in reported_names]
+        if missing_outputs:
+            return RunTemplateResult(success=False, message=f"Template declared outputs not produced: {', '.join(missing_outputs)}")
 
     return RunTemplateResult(success=True, message=f"{message.action} completed successfully", outputs=outputs)
 
