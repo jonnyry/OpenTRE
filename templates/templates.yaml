@@ -6,3 +6,4 @@ templates:
     - workspaces/unrestricted
   workspace-services:
   shared-services:
+    - shared-services/firewall

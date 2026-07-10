@@ -10,6 +10,7 @@ function main() {
 
   tofu::inject_inputs_as_tf_vars "all"
   tofu::tofu_apply
+
 }
 
 main "$@"

@@ -1,0 +1,22 @@
+---
+schemaVersion: "1.0"
+name: opentre-shared-service-firewall
+templateType: shared-service
+version: 1.0.0
+description: "Open TRE firewall shared service"
+
+inputs:
+  - name: core_resource_group_name
+  - name: firewall_policy_id
+  - name: rule_collections
+  - name: network_rule_collections
+
+outputs:
+
+actions:
+  - name: install
+    script: scripts/install.sh
+  - name: upgrade
+    script: scripts/upgrade.sh
+  - name: uninstall
+    script: scripts/uninstall.sh
