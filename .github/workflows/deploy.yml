@@ -145,6 +145,7 @@ jobs:
           BASTION_SKU=${{ secrets.BASTION_SKU }}
           AUTO_WORKSPACE_GROUP_CREATION=${{ secrets.AUTO_WORKSPACE_GROUP_CREATION }}
           AUTO_GRANT_WORKSPACE_CONSENT=${{ secrets.AUTO_GRANT_WORKSPACE_CONSENT }}
+          COST_REPORTING_ENABLED=${{ secrets.COST_REPORTING_ENABLED }}
           CUSTOM_DOMAIN=${{ secrets.CUSTOM_DOMAIN }}
           GH_CLIENT_ID=${{ secrets.GH_CLIENT_ID }}
           API_CLIENT_ID=${{ secrets.API_CLIENT_ID }}
