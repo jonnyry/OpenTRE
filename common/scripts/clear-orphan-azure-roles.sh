@@ -17,16 +17,12 @@ set -o nounset
 # (e.g. Directory.Read.All, or the built-in Directory Readers role).
 #
 # Usage:
-#   ./clear-orphan-azure.roles.sh --subscription <SUBSCRIPTION_ID_OR_NAME>
-#
-# Required:
-#   --subscription  Azure subscription ID or name
+#   ./clear-orphan-azure.roles.sh
 #
 # Optional:
 #   --help  Show this help message
 # ---------------------------------------------------------------------------
 
-SUBSCRIPTION=""
 SUBSCRIPTION_ID=""
 
 # ---------------------------------------------------------------------------
@@ -38,10 +34,20 @@ function main() {
   require_cmd jq
 
   parse_args "$@"
-  validate_args
 
-  SUBSCRIPTION_ID=$(az account show --subscription "$SUBSCRIPTION" --query id -o tsv 2>/dev/null) \
-    || die "Subscription not found or not accessible: $SUBSCRIPTION"
+  local account
+  account=$(az account show -o json 2>/dev/null) \
+    || die "Could not retrieve az account information"
+
+  SUBSCRIPTION_ID=$(echo "$account" | jq -r '.id')
+
+  local subscription_name
+  local tenant_name
+  subscription_name=$(echo "$account" | jq -r '.name')
+  tenant_name=$(echo "$account" | jq -r '.tenantDisplayName')
+
+  log "Tenant:       $tenant_name"
+  log "Subscription: $subscription_name ($SUBSCRIPTION_ID)"
 
   log "Fetching role assignments for subscription: $SUBSCRIPTION_ID"
 
@@ -109,20 +115,12 @@ function require_cmd() {
 }
 
 function parse_args() {
-  [[ $# -eq 0 ]] && usage
-
   while [[ $# -gt 0 ]]; do
     case "$1" in
-      --subscription) SUBSCRIPTION="$2"; shift 2 ;;
       --help)         usage ;;
       *) die "Unknown argument: $1. Run with --help for usage." ;;
     esac
   done
-}
-
-function validate_args() {
-  [[ -z "$SUBSCRIPTION" ]] && die "--subscription is required."
-  return 0
 }
 
 # Caches so repeated principals/scopes across many role assignments are

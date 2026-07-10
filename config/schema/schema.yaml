@@ -142,6 +142,7 @@ properties:
       - bastion_sku
       - auto_workspace_group_creation
       - auto_grant_workspace_consent
+      - cost_reporting_enabled
       - custom_domain
     additionalProperties: false
     properties:
@@ -203,6 +204,12 @@ properties:
           Remove the need for users to manually grant consent when creating new workspaces.
           Grants the App Admin identity the Application.ReadWrite.All and
           DelegatedPermissionGrant.ReadWrite.All permissions
+      cost_reporting_enabled:
+        type: boolean
+        description: |
+          Whether the UI attempts to retrieve cost data from the Azure Cost Management API.
+          Disable on subscription types (e.g. Sponsored) that don't support Cost Management,
+          to avoid failed cost-lookup errors in the UI.
       custom_domain:
         type: ["string", "null"]
         description: Support a custom domain for the TRE URL

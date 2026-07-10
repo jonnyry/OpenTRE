@@ -10,5 +10,6 @@
     "activeDirectoryUri": "",
     "userManagementEnabled": false,
     "uiSiteName": "Azure TRE",
-    "uiFooterText": "Azure Trusted Research Environment"
+    "uiFooterText": "Azure Trusted Research Environment",
+    "costReportingEnabled": true
 }

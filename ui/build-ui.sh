@@ -74,6 +74,7 @@ function create_ui_config() {
   --arg userManagementEnabled "${USER_MANAGEMENT_ENABLED:-False}" \
   --arg uiSiteName "${UI_SITE_NAME:-}" \
   --arg uiFooterText "${UI_FOOTER_TEXT:-}" \
+  --arg costReportingEnabled "${COST_REPORTING_ENABLED:-true}" \
   '. + $ARGS.named' ./src/config.source.json > ./src/config.json
 
 }
