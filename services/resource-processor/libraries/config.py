@@ -68,7 +68,8 @@ def get_app_config() -> AppConfig:
             "ui_client_id":                           _get_env_var("UI_CLIENT_ID"),
             "auto_grant_workspace_consent":           _get_env_var("AUTO_GRANT_WORKSPACE_CONSENT"),
             "enable_airlock_malware_scanning":        _get_env_var("ENABLE_AIRLOCK_MALWARE_SCANNING"),
-            "airlock_malware_scan_result_topic_name": _get_env_var("AIRLOCK_MALWARE_SCAN_RESULT_TOPIC_NAME")
+            "airlock_malware_scan_result_topic_name": _get_env_var("AIRLOCK_MALWARE_SCAN_RESULT_TOPIC_NAME"),
+            "firewall_policy_id":                     _get_env_var("FIREWALL_POLICY_ID")
         }
     )
 

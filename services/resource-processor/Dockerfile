@@ -40,7 +40,7 @@ RUN mkdir -p /etc/apt/keyrings \
 # Install APT packages
 # ------------------------------------------------------------------------------
 
-ARG AZ_VER=2.87.0
+ARG AZ_VER=2.88.0
 ARG DOCKER_CE_CLI_VER="5:29.6.1-1~debian.12~bookworm"
 
 RUN apt-get update \

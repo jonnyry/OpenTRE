@@ -66,11 +66,11 @@ RUN mkdir -p /etc/apt/keyrings \
 # Install APT packages
 # ------------------------------------------------------------------------------
 
-ARG AZ_VER=2.87.0
+ARG AZ_VER=2.88.0
 ARG OPENTOFU_VER=1.12.3
 ARG DOCKER_CE_CLI_VER="5:29.6.1-1~debian.12~bookworm"
 ARG DOCKER_BUILDX_PLUGIN_VER="0.35.0-1~debian.12~bookworm"
-ARG DOCKER_COMPOSE_PLUGIN_VER="5.3.0-1~debian.12~bookworm"
+ARG DOCKER_COMPOSE_PLUGIN_VER="5.3.1-1~debian.12~bookworm"
 ARG NODE_VER="24.18.0-1nodesource1"
 
 RUN apt-get update \

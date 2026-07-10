@@ -20,9 +20,9 @@ class TemplateDefinition:
             return None
 
         return cls(
-            inputs=[i["name"] for i in parsed.get("inputs", [])],
-            actions={a["name"]: a["script"] for a in parsed.get("actions", [])},
-            outputs={o["name"]: o.get("applyTo", []) for o in parsed.get("outputs", [])},
+            inputs=[i["name"] for i in parsed.get("inputs") or []],
+            actions={a["name"]: a["script"] for a in parsed.get("actions") or []},
+            outputs={o["name"]: o.get("applyTo", []) for o in parsed.get("outputs") or []},
             raw=parsed,
         )
 

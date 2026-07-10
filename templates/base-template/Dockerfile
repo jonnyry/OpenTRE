@@ -48,7 +48,7 @@ RUN mkdir -p /etc/apt/keyrings \
 # Install APT packages
 # ------------------------------------------------------------------------------
 
-ARG AZ_VER=2.87.0
+ARG AZ_VER=2.88.0
 ARG OPENTOFU_VER=1.12.3
 
 RUN apt-get update \
