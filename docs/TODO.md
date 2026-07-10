@@ -26,6 +26,7 @@
 
   - Config
     - [ ] Add something that checks available resource names during make apply-config
+    - [ ] Setting to disable cost retrieval
 
   - UI
     - [ ] Sort out UI unit tests
