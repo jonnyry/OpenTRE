@@ -143,6 +143,7 @@ properties:
       - auto_workspace_group_creation
       - auto_grant_workspace_consent
       - cost_reporting_enabled
+      - user_management_enabled
       - custom_domain
     additionalProperties: false
     properties:
@@ -210,6 +211,13 @@ properties:
           Whether the UI attempts to retrieve cost data from the Azure Cost Management API.
           Disable on subscription types (e.g. Sponsored) that don't support Cost Management,
           to avoid failed cost-lookup errors in the UI.
+      user_management_enabled:
+        type: boolean
+        description: |
+          Allows Open TRE admins to add/remove users and assign workspace roles.
+          The feature is only visible to a given user if all three are true:
+          the signed-in user is a TRE Admin, this flag is enabled, and the
+          auto_workspace_group_creation is enabled.
       custom_domain:
         type: ["string", "null"]
         description: Support a custom domain for the TRE URL

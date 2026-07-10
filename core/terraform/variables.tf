@@ -64,6 +64,9 @@ variable "deploy_bastion" {
 variable "auto_grant_workspace_consent" {
   type = bool
 }
+variable "user_management_enabled" {
+  type = bool
+}
 variable "bastion_sku" {
   type = string
 }

@@ -71,10 +71,10 @@ function create_ui_config() {
   --arg treId "${OPENTREID}" \
   --arg version "${UI_VERSION}" \
   --arg activeDirectoryUri "${ACTIVE_DIRECTORY_URI}" \
-  --arg userManagementEnabled "${USER_MANAGEMENT_ENABLED:-False}" \
+  --argjson userManagementEnabled "${USER_MANAGEMENT_ENABLED:-false}" \
   --arg uiSiteName "${UI_SITE_NAME:-}" \
   --arg uiFooterText "${UI_FOOTER_TEXT:-}" \
-  --arg costReportingEnabled "${COST_REPORTING_ENABLED:-true}" \
+  --argjson costReportingEnabled "${COST_REPORTING_ENABLED:-true}" \
   '. + $ARGS.named' ./src/config.source.json > ./src/config.json
 
 }

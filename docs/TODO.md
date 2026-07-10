@@ -1,11 +1,12 @@
 # TODO
 
 ## Rewrite:
-  - [ ] Resource processor rewrite for Porter removal
+  - [X] Resource processor rewrite for Porter removal
     - [ ] Credential masking — Porter redacted credential-set values from logs/explain output; the Docker rewrite has no equivalent for secrets in the values pool (`arm_client_secret`, `application_admin_client_secret`, etc.) in `template_runner.py`
-  - [ ] Templates
-    - [ ] base template
-    - [ ] interface definition
+  - [X] Templates
+    - [X] base template
+    - [X] interface definition
+    - [ ] migrate azuretre templates
 
 ## v1.1:
   - [ ] Cosmos replacement
@@ -26,7 +27,6 @@
 
   - Config
     - [ ] Add something that checks available resource names during make apply-config
-    - [ ] Setting to disable cost retrieval
 
   - UI
     - [ ] Sort out UI unit tests
@@ -101,6 +101,7 @@ Smaller:
   - [X] rename resource_group_name to core_resource_group_name to make it clearer (in TF)
   - [X] check whether the resource processor is normally reimaged if cloudconfig changes
   - [X] Fix workspace tf drift (storage data scanner, storage account soft delete retention min days)
+  - [X] Setting to disable cost retrieval
 
 Old/Not done:
   - [NO] move resource names into locals.tf

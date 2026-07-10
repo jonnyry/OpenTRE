@@ -248,7 +248,7 @@ module "api-webapp" {
   log_analytics_workspace_id                      = module.azure-monitor.log_analytics_workspace_id
   enable_airlock_email_check                      = false
   logging_level                                   = "WARNING"
-  user_management_enabled                         = false
+  user_management_enabled                         = var.user_management_enabled
 }
 
 # ─────────────────────────────────────────────────────────────────
