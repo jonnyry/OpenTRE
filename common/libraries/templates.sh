@@ -37,6 +37,23 @@ function templates::get_template_type() {
   echo "${TEMPLATE_TYPE}"
 }
 
+function templates::get_docker_additional_context() {
+  local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
+
+  templates::ensure_template_yaml_exists "${TEMPLATE_PATH}"
+
+  local CONTEXT_NAME
+  local CONTEXT_PATH
+
+  CONTEXT_NAME=$(yq -r '.docker.build.additional_context[0].name // ""' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}")
+  CONTEXT_PATH=$(yq -r '.docker.build.additional_context[0].path // ""' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}")
+
+  if [[ -n "${CONTEXT_NAME}" && -n "${CONTEXT_PATH}" ]]; then
+    CONTEXT_PATH=$(realpath "${TEMPLATE_PATH}/${CONTEXT_PATH}")
+    echo "${CONTEXT_NAME}=${CONTEXT_PATH}"
+  fi
+}
+
 function templates::ensure_template_yaml_exists() {
   local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
 

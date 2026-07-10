@@ -38,18 +38,12 @@ function docker::build_image() {
   local TAG="${1:?TAG not set}"
   local CONTEXT="${2:?CONTEXT not set}"
   shift 2
-  local BUILD_ARGS=("$@")
-
-  local BUILD_ARG_FLAG=()
-  local BUILD_ARG
-  for BUILD_ARG in "${BUILD_ARGS[@]}"; do
-    BUILD_ARG_FLAG+=(--build-arg "${BUILD_ARG}")
-  done
+  local EXTRA_FLAGS=("$@")
 
   docker::run build \
     --build-arg BUILDKIT_DOCKERFILE_CHECK=skip=InvalidDefaultArgInFrom \
     --build-arg BUILDKIT_INLINE_CACHE=1 \
-    "${BUILD_ARG_FLAG[@]}" \
+    "${EXTRA_FLAGS[@]}" \
     --tag "${TAG}" \
     "${CONTEXT}"
 }

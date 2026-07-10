@@ -93,7 +93,23 @@ function build_template() {
   local IMAGE_TAG
   IMAGE_TAG=$(construct_image_tag "$TEMPLATE_DIR")
 
-  build_image "$IMAGE_TAG" "$TEMPLATE_DIR" "$BASE_IMAGE_TAG"
+  local EXTRA_FLAGS=()
+
+  if [[ -n "${BASE_IMAGE_TAG}" ]]; then
+    EXTRA_FLAGS+=(
+      "--build-arg" "BASE_IMAGE=${BASE_IMAGE_TAG%:*}"
+      "--build-arg" "BASE_IMAGE_VER=${BASE_IMAGE_TAG#*:}"
+    )
+  fi
+
+  local ADDITIONAL_CONTEXT
+  ADDITIONAL_CONTEXT=$(templates::get_docker_additional_context "$TEMPLATE_DIR")
+
+  if [[ -n "${ADDITIONAL_CONTEXT}" ]]; then
+    EXTRA_FLAGS+=("--build-context" "${ADDITIONAL_CONTEXT}")
+  fi
+
+  docker::build_image "$IMAGE_TAG" "$TEMPLATE_DIR" "${EXTRA_FLAGS[@]}"
   docker::push_image "$IMAGE_TAG"
 }
 
@@ -106,23 +122,6 @@ function construct_image_tag() {
   IMAGE_VERSION=$(templates::get_template_version "${TEMPLATE_DIR}")
 
   docker::get_template_image_tag "$_ACR_FQDN" "$IMAGE_NAME" "$IMAGE_VERSION"
-}
-
-function build_image() {
-  local TAG="${1:?TAG not set}"
-  local CONTEXT="${2:?CONTEXT not set}"
-  local BASE_IMAGE_TAG="${3:-}"
-
-  local BUILD_ARG_FLAG=()
-
-  if [[ -n "${BASE_IMAGE_TAG}" ]]; then
-    BUILD_ARG_FLAG=(
-      "BASE_IMAGE=${BASE_IMAGE_TAG%:*}"
-      "BASE_IMAGE_VER=${BASE_IMAGE_TAG#*:}"
-    )
-  fi
-
-  docker::build_image "$TAG" "$CONTEXT" "${BUILD_ARG_FLAG[@]}"
 }
 
 main "$@"
