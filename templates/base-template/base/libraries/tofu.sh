@@ -23,6 +23,8 @@ function tofu::tofu_apply() {
   tofu apply -auto-approve "$PLAN_FILE"
 
   rm --force "$PLAN_FILE"
+
+  tofu output -json-into=/outputs/outputs.json > /dev/null
 }
 
 function tofu::tofu_destroy() {

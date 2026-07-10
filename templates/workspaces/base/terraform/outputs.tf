@@ -1,6 +1,3 @@
-output "workspace_resource_name_suffix" {
-  value = local.workspace_resource_name_suffix
-}
 output "app_role_id_workspace_owner" {
   value = module.aad.app_role_workspace_owner_id
 }
@@ -9,6 +6,15 @@ output "app_role_id_workspace_researcher" {
 }
 output "app_role_id_workspace_airlock_manager" {
   value = module.aad.app_role_workspace_airlock_manager_id
+}
+output "client_id" {
+  value = module.aad.workspace_client_id
+}
+output "scope_id" {
+  value = module.aad.scope_id
+}
+output "sp_id" {
+  value = module.aad.sp_id
 }
 output "backup_vault_name" {
   value = var.enable_backup ? module.backup.vault_name : ""

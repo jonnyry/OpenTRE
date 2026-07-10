@@ -10,12 +10,18 @@ from libraries.param_builder import build_template_params
 from libraries.shell_helper import run_shell_command
 from models.template_definition import TemplateDefinition
 
-
 @dataclass
 class RunTemplateResult:
     success: bool
     message: str
     outputs: list[dict] = field(default_factory=list)
+
+class TemplatePaths:
+    get_base_template_yaml: str = "/template/base/get-base-template-yaml.sh"
+    get_template_yaml: str = "/template/base/get-template-yaml.sh"
+    base_inputs_file: str = "/inputs/inputs.base.env"
+    inputs_file: str = "/inputs/inputs.env"
+    outputs_json: str = "/outputs/outputs.json"
 
 
 async def run_template(message: ResourceRequestMessage, config: AppConfig) -> RunTemplateResult:
@@ -77,7 +83,7 @@ async def _pull_image(image: str) -> bool:
 
 async def _read_base_template_yaml(image: str) -> TemplateDefinition | None:
     result = await run_shell_command(
-        ["docker", "run", "--rm", "--entrypoint", "/template/base/get-base-template-yaml.sh", image],
+        ["docker", "run", "--rm", "--entrypoint", TemplatePaths.get_base_template_yaml, image],
         f"Read base template YAML from {image}",
     )
     if result.returncode != 0 or not result.stdout:
@@ -87,7 +93,7 @@ async def _read_base_template_yaml(image: str) -> TemplateDefinition | None:
 
 async def _read_template_yaml(image: str) -> TemplateDefinition | None:
     result = await run_shell_command(
-        ["docker", "run", "--rm", "--entrypoint", "/template/base/get-template-yaml.sh", image],
+        ["docker", "run", "--rm", "--entrypoint", TemplatePaths.get_template_yaml, image],
         f"Read template YAML from {image}",
     )
     if result.returncode != 0 or not result.stdout:
@@ -107,8 +113,8 @@ class InvokeTemplateResult:
 async def _invoke_template(image: str, action: str, base_params: dict[str, Any], params: dict[str, Any]) -> InvokeTemplateResult:
 
     with tempfile.TemporaryDirectory() as inputs_dir, tempfile.TemporaryDirectory() as outputs_dir:
-        base_inputs_file = _write_inputs(inputs_dir, "inputs.base.env", base_params)
-        inputs_file = _write_inputs(inputs_dir, "inputs.env", params)
+        base_inputs_file = _write_inputs(inputs_dir, os.path.basename(TemplatePaths.base_inputs_file), base_params)
+        inputs_file = _write_inputs(inputs_dir, os.path.basename(TemplatePaths.inputs_file), params)
 
         create_result = await run_shell_command(
             ["docker", "create", "--label", _INVOKER_LABEL, image, action],
@@ -121,14 +127,14 @@ async def _invoke_template(image: str, action: str, base_params: dict[str, Any],
 
         try:
             copy_in_result = await run_shell_command(
-                ["docker", "cp", base_inputs_file, f"{container_id}:/inputs/inputs.base.env"],
+                ["docker", "cp", base_inputs_file, f"{container_id}:{TemplatePaths.base_inputs_file}"],
                 f"Copy base inputs into {container_id}",
             )
             if copy_in_result.returncode != 0:
                 return InvokeTemplateResult(copy_in_result.returncode, copy_in_result.stderr)
 
             copy_in_result = await run_shell_command(
-                ["docker", "cp", inputs_file, f"{container_id}:/inputs/inputs.env"],
+                ["docker", "cp", inputs_file, f"{container_id}:{TemplatePaths.inputs_file}"],
                 f"Copy inputs into {container_id}",
             )
             if copy_in_result.returncode != 0:
@@ -136,9 +142,9 @@ async def _invoke_template(image: str, action: str, base_params: dict[str, Any],
 
             result = await run_shell_command(["docker", "start", "--attach", container_id], f"docker run {image}")
 
-            outputs_file = os.path.join(outputs_dir, "outputs.json")
+            outputs_file = os.path.join(outputs_dir, os.path.basename(TemplatePaths.outputs_json))
             await run_shell_command(
-                ["docker", "cp", f"{container_id}:/outputs/outputs.json", outputs_file],
+                ["docker", "cp", f"{container_id}:{TemplatePaths.outputs_json}", outputs_file],
                 f"Copy outputs from {container_id}",
             )
         finally:
@@ -158,15 +164,20 @@ def _write_inputs(inputs_dir: str, filename: str, params: dict[str, Any]) -> str
 
 
 def _read_outputs(outputs_dir: str) -> list[dict]:
-    outputs_file = os.path.join(outputs_dir, "outputs.json")
+    outputs_file = os.path.join(outputs_dir, os.path.basename(TemplatePaths.outputs_json))
     if not os.path.exists(outputs_file):
         return []
     try:
         with open(outputs_file) as f:
-            return json.load(f)
+            raw_outputs: dict[str, dict[str, Any]] = json.load(f)
     except (json.JSONDecodeError, OSError) as e:
         logger.error(f"Failed to read outputs: {e}")
         return []
+
+    return [
+        {"name": name, "value": entry.get("value"), "type": entry.get("type")}
+        for name, entry in raw_outputs.items()
+    ]
 
 
 async def cleanup_orphaned_containers() -> None:

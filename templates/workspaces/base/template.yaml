@@ -33,7 +33,29 @@ inputs:
 outputs:
   - name: app_role_id_workspace_owner
     applyTo: [install, upgrade]
+  - name: app_role_id_workspace_researcher
+    applyTo: [install, upgrade]
+  - name: app_role_id_workspace_airlock_manager
+    applyTo: [install, upgrade]
   - name: client_id
+    applyTo: [install, upgrade]
+  - name: scope_id
+    applyTo: [install, upgrade]
+  - name: sp_id
+    applyTo: [install, upgrade]
+  - name: backup_vault_name
+    applyTo: [install, upgrade]
+  - name: vm_backup_policy_id
+    applyTo: [install, upgrade]
+  - name: fileshare_backup_policy_id
+    applyTo: [install, upgrade]
+  - name: log_analytics_workspace_name
+    applyTo: [install, upgrade]
+  - name: workspace_owners_group_id
+    applyTo: [install, upgrade]
+  - name: workspace_researchers_group_id
+    applyTo: [install, upgrade]
+  - name: workspace_airlock_managers_group_id
     applyTo: [install, upgrade]
 
 actions:
