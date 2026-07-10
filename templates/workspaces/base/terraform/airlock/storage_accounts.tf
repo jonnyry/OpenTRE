@@ -115,6 +115,14 @@ resource "azurerm_storage_account_network_rules" "sa_export_inprogress_rules" {
 
   default_action = "Deny"
   bypass         = ["AzureServices"]
+
+  dynamic "private_link_access" {
+    for_each = var.enable_airlock_malware_scanning ? [1] : []
+    content {
+      endpoint_resource_id = "/subscriptions/${var.azure_subscription_id}/providers/Microsoft.Security/datascanners/StorageDataScanner"
+      endpoint_tenant_id   = var.azure_tenant_id
+    }
+  }
 }
 
 resource "azurerm_private_endpoint" "export_inprogress_pe" {

@@ -69,35 +69,6 @@
   - [ ] Create derived names in common/names.sh
 
 
-  - [ ] Check out workspace tf drift:
-
- # module.airlock.azurerm_storage_account_network_rules.sa_export_inprogress_rules will be updated in-place
-  ~ resource "azurerm_storage_account_network_rules" "sa_export_inprogress_rules" {
-        id                         = "/subscriptions/f2dc984e-2c1e-46b3-a4e4-8fec14928106/resourceGroups/rg-opentre-ws-fcc6/providers/Microsoft.Storage/storageAccounts/saairlexpinprogwsfcc6"
-        # (5 unchanged attributes hidden)
-
-      - private_link_access {
-          - endpoint_resource_id = "/subscriptions/f2dc984e-2c1e-46b3-a4e4-8fec14928106/providers/Microsoft.Security/datascanners/StorageDataScanner" -> null
-          - endpoint_tenant_id   = "b01d19bc-c433-4979-8c22-0ab67698e484" -> null
-        }
-    }
-
-  # module.storage.azurerm_storage_account.stg will be updated in-place
-  ~ resource "azurerm_storage_account" "stg" {
-        id                                = "/subscriptions/f2dc984e-2c1e-46b3-a4e4-8fec14928106/resourceGroups/rg-opentre-ws-fcc6/providers/Microsoft.Storage/storageAccounts/sawsfcc6"
-        name                              = "sawsfcc6"
-        tags                              = {}
-        # (41 unchanged attributes hidden)
-
-      ~ share_properties {
-          ~ retention_policy {
-              ~ days = 14 -> 7
-            }
-        }
-
-        # (2 unchanged blocks hidden)
-    }  
-
 ## Done:
 
 Large:
@@ -128,6 +99,7 @@ Smaller:
   - [X] Rename /deploy /mgmt
   - [X] rename resource_group_name to core_resource_group_name to make it clearer (in TF)
   - [X] check whether the resource processor is normally reimaged if cloudconfig changes
+  - [X] Fix workspace tf drift (storage data scanner, storage account soft delete retention min days)
 
 Old/Not done:
   - [NO] move resource names into locals.tf

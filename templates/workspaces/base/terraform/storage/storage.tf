@@ -11,16 +11,16 @@ resource "azurerm_storage_account" "stg" {
 
   blob_properties {
     delete_retention_policy {
-      days = 7
+      days = 14
     }
     container_delete_retention_policy {
-      days = 7
+      days = 14
     }
   }
 
   share_properties {
     retention_policy {
-      days = 7
+      days = 14
     }
   }
 }

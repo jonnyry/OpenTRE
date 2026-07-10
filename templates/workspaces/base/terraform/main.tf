@@ -93,6 +93,8 @@ module "storage" {
 
 module "airlock" {
   source                                 = "./airlock"
+  azure_tenant_id                        = var.azure_tenant_id
+  azure_subscription_id                  = var.azure_subscription_id
   location                               = var.azure_location
   core_resource_group_name               = var.core_resource_group_name
   ws_resource_group_name                 = azurerm_resource_group.ws.name
