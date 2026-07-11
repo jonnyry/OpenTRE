@@ -15,7 +15,7 @@
 
 ## Smaller things:
 
-  - [ ] Embed a version into the repo + UI
+  - [ ] Embed a product version into the repo + UI
 
   - [ ] Fix this:  "log-${var.opentreid}-francecentral"
   - [ ] Check whether dependency tool picks up packages in cloudinit config
