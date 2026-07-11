@@ -66,6 +66,9 @@ function main() {
   local LETSENCRYPT_DIR="${TMP_DIR}/letsencrypt"
   mkdir -p "${LETSENCRYPT_DIR}/logs"
 
+  LE_SERVER="https://acme-v02.api.letsencrypt.org/directory"
+  # "https://acme-staging-v02.api.letsencrypt.org/directory"
+
   certbot certonly \
       --config-dir "${LETSENCRYPT_DIR}" \
       --work-dir "${LETSENCRYPT_DIR}" \
@@ -77,7 +80,8 @@ function main() {
       --domain "$CERT_FQDN" \
       --non-interactive \
       --agree-tos \
-      --register-unsafely-without-email
+      --register-unsafely-without-email \
+      --server "${LE_SERVER}"
 
   local CERT_DIR="${LETSENCRYPT_DIR}/live/$CERT_FQDN"
 
