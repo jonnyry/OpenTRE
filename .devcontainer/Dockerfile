@@ -136,7 +136,8 @@ RUN curl -sL "https://github.com/terraform-linters/tflint/releases/download/v${T
 # ------------------------------------------------------------------------------
 
 COPY requirements.txt /tmp/requirements.txt
-RUN python3 -m pip install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
+RUN pip install --upgrade "pip==26.1.2" --break-system-packages \
+ && pip install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
 
 # ------------------------------------------------------------------------------
 # Install certbot
