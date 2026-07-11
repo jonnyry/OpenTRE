@@ -8,4 +8,6 @@ COPY --from=workspaces-base / /template/
 COPY / /template/
 
 # required to give the correct tf extension to the terraform file
-COPY /terraform/import_review_resources.terraform /template/terraform/import_review_resources.tf
+COPY /terraform/locals_irr.terraform /template/terraform/locals_irr.tf
+COPY /terraform/private_endpoint_irr.terraform /template/terraform/private_endpoint_irr.tf
+COPY /terraform/variables_irr.terraform /template/terraform/variables_irr.tf
