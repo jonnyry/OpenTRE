@@ -290,9 +290,16 @@ function delete_recovery_service_vaults() {
       done
 
       echo "  Unregistering backup container ${BACKUP_CONTAINER} from recovery service vault ${VAULT_NAME}..."
+      local UNREGISTER_STDERR
+      UNREGISTER_STDERR=$(mktemp)
+
+      az::run backup container unregister --resource-group "${RG_NAME}" --vault-name "${VAULT_NAME}" \
+        --container-name "${BACKUP_CONTAINER}" --yes 2>"${UNREGISTER_STDERR}" || true
+
       local UNREGISTER_OUTPUT
-      UNREGISTER_OUTPUT=$(az::run backup container unregister --resource-group "${RG_NAME}" --vault-name "${VAULT_NAME}" \
-        --container-name "${BACKUP_CONTAINER}" --yes 2>&1) || true
+      UNREGISTER_OUTPUT=$(cat "${UNREGISTER_STDERR}")
+      rm -f "${UNREGISTER_STDERR}"
+      echo "${UNREGISTER_OUTPUT}"
 
       if echo "${UNREGISTER_OUTPUT}" | grep -q "BMSContainerStatusNotRegistered"; then
         echo "  Container ${BACKUP_CONTAINER} already unregistered, skipping."

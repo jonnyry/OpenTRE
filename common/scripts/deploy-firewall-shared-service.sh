@@ -94,7 +94,7 @@ function deploy_new_shared_service() {
       \"templateName\": \"${TEMPLATE_NAME}\",
       \"properties\": {
           \"display_name\": \"${_FRIENDLY_NAME}\",
-          \"description\": \"\",
+          \"description\": \"Automatically deployed '${TEMPLATE_NAME}'\",
           \"rule_collections\": [],
           \"network_rule_collections\": []
       }
