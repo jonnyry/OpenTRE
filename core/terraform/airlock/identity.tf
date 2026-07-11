@@ -1,6 +1,7 @@
 resource "azurerm_user_assigned_identity" "airlock_id" {
   name                = "id-airlock-${var.opentreid}"
   resource_group_name = var.resource_group_name
+  isolation_scope     = "Regional"
   location            = var.location
 }
 

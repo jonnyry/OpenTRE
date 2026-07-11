@@ -14,6 +14,7 @@ resource "azurerm_public_ip" "appgwpip" {
 resource "azurerm_user_assigned_identity" "agw_id" {
   resource_group_name = var.resource_group_name
   location            = var.location
+  isolation_scope     = "Regional"
   name                = "id-${var.app_gateway_name}"
 }
 

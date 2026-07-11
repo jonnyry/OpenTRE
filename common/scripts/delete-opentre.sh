@@ -84,6 +84,9 @@ function process_resource_group() {
   log::h2 "Deleting container registries from ${RG}"
   purge_container_repositories "${RG}"
 
+  log::h2 "Unassign subscription level role assignments for user managed identities in ${RG}"
+  unassign_subscription_role_assignments "${RG}"
+
   log::h2 "Deleting resource group ${RG}"
   delete_resource_group "${RG}"
 }
@@ -324,6 +327,27 @@ function purge_container_repositories() {
     for REPOSITORY in $REPOSITORIES; do
       echo "  Deleting: ${REPOSITORY}"
       az::run acr repository delete --name "${ACR}" --repository "${REPOSITORY}" --yes --output none
+    done
+  done
+}
+
+function unassign_subscription_role_assignments() {
+  local RG_NAME="${1:?RG_NAME not set}"
+
+  UMIS=$(az::run identity list --resource-group "${RG_NAME}" --query "[].name" --output tsv)
+
+  for UMI in $UMIS; do
+    echo "Unassigning subscription level role assignments for user managed identity ${UMI}..."
+
+    local PRINCIPAL_ID
+    PRINCIPAL_ID=$(az::run identity show --resource-group "${RG_NAME}" --name "${UMI}" --query "principalId" --output tsv)
+
+    local ROLES
+    ROLES=$(az::run role assignment list --assignee-object-id "${PRINCIPAL_ID}" --scope "/subscriptions/${AZURE_SUBSCRIPTION_ID}" --query "[].roleDefinitionName" --output tsv)
+
+    for ROLE in $ROLES; do
+      echo "  Deleting role assignment ${ROLE}..."
+      az::run role assignment delete --assignee-object-id "${PRINCIPAL_ID}" --scope "/subscriptions/${AZURE_SUBSCRIPTION_ID}" --role "${ROLE}"
     done
   done
 }
