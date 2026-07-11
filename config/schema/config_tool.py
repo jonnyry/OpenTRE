@@ -162,7 +162,7 @@ def _rehydrate(flat: dict, schema: dict) -> dict:
     for key, value in flat.items():
         if key not in key_to_section:
             continue
-        if key_to_type.get(key) == "boolean" and isinstance(value, str):
+        if key_to_type.get(key) == "boolean" and isinstance(value, str) and value.lower() in ("true", "false"):
             value = value.lower() == "true"
         section = key_to_section[key]
         if section is None:
