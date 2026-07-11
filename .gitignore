@@ -1,17 +1,26 @@
 .terraform/
-.terraform.lock.hcl
 .terraform_cache/
 .ruff_cache/
 *.tfplan
 __pycache__/
 
-config/manifest.generated.env
-config/config.yaml
-
 cli/opentre_cli.egg-info/
 cli/build/
 cli/dist/
 
+# instance specific config
+config/manifest.generated.env
+config/config.yaml
+
+# provider_base.tf is copied from the base template during a tofu validate run, however should not be
+# committed to the repo, as the built image will contain providers_base.tf from the base-template image
 /templates/shared-services/**/providers_base.tf
 /templates/workspace-services/**/providers_base.tf
 /templates/workspaces/**/providers_base.tf
+
+# these are generated during a tofu validate run. we don't want lock files in templates (except the
+# base-template), as the base-template image manages the provider versions. The lock file will be
+# available at runtime via the base-template image
+/templates/shared-services/**/.terraform.lock.hcl
+/templates/workspace-services/**/.terraform.lock.hcl
+/templates/workspaces/**/.terraform.lock.hcl
