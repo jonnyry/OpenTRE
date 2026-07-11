@@ -1,4 +1,4 @@
-.PHONY: help config deploy-mgmt deploy-core build-services build-service build-templates build-template register-templates register-template build-ui check-api-health letsencrypt install-cli lint destroy-all
+.PHONY: help config deploy-mgmt deploy-core build-services build-service build-templates build-template register-templates register-template build-ui check-api-health letsencrypt install-cli deploy-firewall lint destroy-all
 
 ## Show this help
 help:
@@ -58,6 +58,10 @@ letsencrypt:
 ## Install Open TRE CLI
 install-cli:
 	@./cli/install-cli.sh
+
+## Deploy firewall shared service
+deploy-firewall:
+	@./common/scripts/deploy-firewall-shared-service.sh
 
 ## Lint
 lint:

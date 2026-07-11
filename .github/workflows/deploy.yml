@@ -191,3 +191,6 @@ jobs:
 
       - name: Register template images
         run: ./templates/register-templates.sh
+
+      - name: Deploy firewall shared service
+        run: ./common/scripts/deploy-firewall-shared-service.sh

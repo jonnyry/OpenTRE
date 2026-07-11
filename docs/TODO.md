@@ -15,6 +15,8 @@
 
 ## Smaller things:
 
+  - [ ] Embed a version into the repo + UI
+
   - [ ] Fix this:  "log-${var.opentreid}-francecentral"
   - [ ] Check whether dependency tool picks up packages in cloudinit config
   - [ ] Change shell script variable names to lowercase where not env vars
@@ -41,6 +43,8 @@
     - [ ] Config for Ruff to add more rules
   - Workspace
     - [ ] Add private endpoints to backup vault
+  - CLI
+    - [ ] Look into why you can't log on as a local user
 
   - [ ] look into these three:
 

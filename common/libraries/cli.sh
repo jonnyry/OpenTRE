@@ -15,6 +15,20 @@ function cli::log_in_tre_cli() {
   tre login client-credentials --base-url "${BASE_URL}" --client-id "$AUTOMATION_ADMIN_CLIENT_ID" --client-secret "$AUTOMATION_ADMIN_CLIENT_SECRET" --no-verify
 }
 
+function cli::run() {
+  local QUIET=false
+
+  if [[ "${1:-}" == "--quiet" ]]; then
+    QUIET=true
+    shift
+  fi
+  if [[ "${QUIET}" == "false" ]]; then
+    log::run "tre $*" >&2
+  fi
+
+  tre "$@"
+}
+
 function cli::get_template_from_api() {
   local TEMPLATE_NAME="${1:?TEMPLATE_NAME not set}"
   local TEMPLATE_TYPE="${2:?TEMPLATE_TYPE not set}"
