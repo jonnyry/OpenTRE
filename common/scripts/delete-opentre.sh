@@ -91,13 +91,17 @@ function process_resource_group() {
 function confirm() {
   local MGMT_RG_NAME="${1:?MGMT_RG_NAME not set}"
   local CORE_RG_NAME="${2:?CORE_RG_NAME not set}"
-  local WORKSPACE_RG_NAMES="${3:?WORKSPACE_RG_NAMES not set}"
+  local WORKSPACE_RG_NAMES="${3:-}"
 
   echo ""
   log::red "This will delete the following resource groups and all their contents:"
   log::red "  - ${MGMT_RG_NAME}"
   log::red "  - ${CORE_RG_NAME}"
-  log::red "  - ${WORKSPACE_RG_NAMES//$'\n'/$'\n'"  - "}"
+
+  if [[ -n "${WORKSPACE_RG_NAMES}" ]]; then
+    log::red "  - ${WORKSPACE_RG_NAMES//$'\n'/$'\n'"  - "}"
+  fi
+
   echo ""
   read -r -p "Are you sure you want to continue? (y/N) " REPLY
   echo ""
