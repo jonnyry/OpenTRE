@@ -78,6 +78,9 @@ function process_resource_group() {
   log::h2 "Deleting log analytics workspaces from ${RG}"
   delete_log_analytics_workspaces "${RG}"
 
+  log::h2 "Deleting recovery service vaults from ${RG}"
+  delete_recovery_service_vaults "${RG}"
+
   log::h2 "Deleting container registries from ${RG}"
   purge_container_repositories "${RG}"
 
@@ -250,6 +253,53 @@ function delete_log_analytics_workspaces() {
   for WORKSPACE_NAME in $WORKSPACE_NAMES; do
     echo "Deleting log analytics workspace ${WORKSPACE_NAME}..."
     az::run monitor log-analytics workspace delete --resource-group "${RG_NAME}" --workspace-name "${WORKSPACE_NAME}" --yes --force
+  done
+}
+
+function delete_recovery_service_vaults() {
+  local RG_NAME="${1:?RG_NAME not set}"
+  local VAULT_NAMES
+
+  VAULT_NAMES=$(az::run backup vault list --resource-group "${RG_NAME}" --query '[].name' --output tsv)
+
+  for VAULT_NAME in $VAULT_NAMES; do
+
+    local BACKUP_CONTAINERS
+    BACKUP_CONTAINERS=$(az::run backup container list --resource-group "${RG_NAME}" --vault-name "${VAULT_NAME}" \
+      --backup-management-type AzureStorage --query "[?properties.registrationStatus != 'SoftDeleted'].name" --output tsv)
+
+    for BACKUP_CONTAINER in $BACKUP_CONTAINERS; do
+
+      echo "  Removing backup items from container ${BACKUP_CONTAINER} from recovery service vault ${VAULT_NAME}..."
+
+      local BACKUP_ITEMS
+      BACKUP_ITEMS=$(az::run backup item list --resource-group "${RG_NAME}" --vault-name "${VAULT_NAME}" \
+        --container-name "${BACKUP_CONTAINER}" --query '[].name' --output tsv)
+
+      for BACKUP_ITEM in $BACKUP_ITEMS; do
+        echo "    Disabling backup protection on item ${BACKUP_ITEM} from recovery service vault ${VAULT_NAME}..."
+        az::run backup protection disable --resource-group "${RG_NAME}" --vault-name "${VAULT_NAME}" --container-name "${BACKUP_CONTAINER}" \
+          --item-name "${BACKUP_ITEM}" --delete-backup-data "true" --output none --yes
+      done
+
+      echo "  Unregistering backup container ${BACKUP_CONTAINER} from recovery service vault ${VAULT_NAME}..."
+      local UNREGISTER_OUTPUT
+      UNREGISTER_OUTPUT=$(az::run backup container unregister --resource-group "${RG_NAME}" --vault-name "${VAULT_NAME}" \
+        --container-name "${BACKUP_CONTAINER}" --yes 2>&1) || true
+
+      if echo "${UNREGISTER_OUTPUT}" | grep -q "BMSContainerStatusNotRegistered"; then
+        echo "  Container ${BACKUP_CONTAINER} already unregistered, skipping."
+      elif echo "${UNREGISTER_OUTPUT}" | grep -q "CloudInternalError"; then
+        echo "  Container ${BACKUP_CONTAINER} unregistered (CloudInternalError is a known false positive)."
+      elif [ -n "${UNREGISTER_OUTPUT}" ]; then
+        echo "  ERROR: Unexpected error unregistering container ${BACKUP_CONTAINER}: ${UNREGISTER_OUTPUT}" >&2
+        return 1
+      fi
+
+    done
+
+    echo "Deleting recovery service vault ${VAULT_NAME}..."
+    az::run backup vault delete --resource-group "${RG_NAME}" --name "${VAULT_NAME}" --yes
   done
 }
 
