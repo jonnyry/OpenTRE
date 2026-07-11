@@ -352,10 +352,11 @@ function unassign_subscription_role_assignments() {
     local ROLES
     ROLES=$(az::run role assignment list --assignee-object-id "${PRINCIPAL_ID}" --scope "/subscriptions/${AZURE_SUBSCRIPTION_ID}" --query "[].roleDefinitionName" --output tsv)
 
-    for ROLE in $ROLES; do
+    while IFS= read -r ROLE; do
+      [[ -z "$ROLE" ]] && continue
       echo "  Deleting role assignment ${ROLE}..."
       az::run role assignment delete --assignee-object-id "${PRINCIPAL_ID}" --scope "/subscriptions/${AZURE_SUBSCRIPTION_ID}" --role "${ROLE}"
-    done
+    done <<< "$ROLES"
   done
 }
 
