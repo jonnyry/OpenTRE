@@ -53,11 +53,8 @@
 
         enable_airlock_email_check                      = false
         logging_level                                   = "WARNING"
-        user_management_enabled                         = false
         rp_bundle_values                                 = {}
-        enable_airlock_malware_scanning                  = var.enable_airlock_malware_scanning
-        auto_grant_workspace_consent                     = true
-        
+
   - [ ] sort out api client id & secret
     - [ ] either go to managed identity (passwordless)
     - [ ] or use ephemeral resources to keep the credentials out of state
@@ -102,6 +99,10 @@ Smaller:
   - [X] check whether the resource processor is normally reimaged if cloudconfig changes
   - [X] Fix workspace tf drift (storage data scanner, storage account soft delete retention min days)
   - [X] Setting to disable cost retrieval
+  - [X] add config values
+        enable_airlock_malware_scanning                  = var.enable_airlock_malware_scanning
+        user_management_enabled                         = false
+        auto_grant_workspace_consent                     = true
 
 Old/Not done:
   - [NO] move resource names into locals.tf
