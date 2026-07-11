@@ -4,6 +4,7 @@ templates:
   workspaces:
     - workspaces/base
     - workspaces/unrestricted
+    - workspaces/airlock-import-review
   workspace-services:
   shared-services:
     - shared-services/firewall

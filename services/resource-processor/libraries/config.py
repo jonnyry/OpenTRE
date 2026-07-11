@@ -54,22 +54,23 @@ def get_app_config() -> AppConfig:
         deployment_status_queue         = _get_env_var("SERVICE_BUS_DEPLOYMENT_STATUS_UPDATE_QUEUE"),
 
         template_params = {
-            "tre_id":                                 _get_env_var("TRE_ID"),
-            "azure_tenant_id":                        _get_env_var("AZURE_TENANT_ID"),
-            "azure_subscription_id":                  _get_env_var("AZURE_SUBSCRIPTION_ID"),
-            "azure_location":                         _get_env_var("AZURE_LOCATION"),
-            "core_resource_group_name":               _get_env_var("CORE_RESOURCE_GROUP_NAME"),
-            "core_keyvault_name":                     _get_env_var("CORE_KEYVAULT_NAME"),
-            "mgmt_resource_group_name":               _get_env_var("MGMT_RESOURCE_GROUP_NAME"),
-            "mgmt_storage_account_name":              _get_env_var("MGMT_STORAGE_ACCOUNT_NAME"),
-            "mgmt_tfstate_container_name":            _get_env_var("MGMT_TFSTATE_CONTAINER_NAME"),
-            "vmss_msi_id":                            _get_env_var("VMSS_MSI_ID"),
-            "api_client_id":                          _get_env_var("API_CLIENT_ID"),
-            "ui_client_id":                           _get_env_var("UI_CLIENT_ID"),
-            "auto_grant_workspace_consent":           _get_env_var("AUTO_GRANT_WORKSPACE_CONSENT"),
-            "enable_airlock_malware_scanning":        _get_env_var("ENABLE_AIRLOCK_MALWARE_SCANNING"),
-            "airlock_malware_scan_result_topic_name": _get_env_var("AIRLOCK_MALWARE_SCAN_RESULT_TOPIC_NAME"),
-            "firewall_policy_id":                     _get_env_var("FIREWALL_POLICY_ID")
+            "tre_id":                                          _get_env_var("TRE_ID"),
+            "azure_tenant_id":                                 _get_env_var("AZURE_TENANT_ID"),
+            "azure_subscription_id":                           _get_env_var("AZURE_SUBSCRIPTION_ID"),
+            "azure_location":                                  _get_env_var("AZURE_LOCATION"),
+            "core_resource_group_name":                        _get_env_var("CORE_RESOURCE_GROUP_NAME"),
+            "core_keyvault_name":                              _get_env_var("CORE_KEYVAULT_NAME"),
+            "mgmt_resource_group_name":                        _get_env_var("MGMT_RESOURCE_GROUP_NAME"),
+            "mgmt_storage_account_name":                       _get_env_var("MGMT_STORAGE_ACCOUNT_NAME"),
+            "mgmt_tfstate_container_name":                     _get_env_var("MGMT_TFSTATE_CONTAINER_NAME"),
+            "vmss_msi_id":                                     _get_env_var("VMSS_MSI_ID"),
+            "api_client_id":                                   _get_env_var("API_CLIENT_ID"),
+            "ui_client_id":                                    _get_env_var("UI_CLIENT_ID"),
+            "auto_grant_workspace_consent":                    _get_env_var("AUTO_GRANT_WORKSPACE_CONSENT"),
+            "enable_airlock_malware_scanning":                 _get_env_var("ENABLE_AIRLOCK_MALWARE_SCANNING"),
+            "airlock_malware_scan_result_topic_name":          _get_env_var("AIRLOCK_MALWARE_SCAN_RESULT_TOPIC_NAME"),
+            "airlock_import_in_progress_storage_account_name": _get_env_var("AIRLOCK_IMPORT_IN_PROGRESS_STORAGE_ACCOUNT_NAME"),
+            "firewall_policy_id":                              _get_env_var("FIREWALL_POLICY_ID")
         }
     )
 
