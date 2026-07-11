@@ -31,3 +31,6 @@ output "event_grid_airlock_notification_topic_resource_id" {
 output "airlock_malware_scan_result_topic_name" {
   value = local.scan_result_topic_name
 }
+output "airlock_import_in_progress_storage_account_name" {
+  value = local.import_in_progress_storage_name
+}

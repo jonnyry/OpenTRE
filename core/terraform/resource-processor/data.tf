@@ -24,22 +24,23 @@ data "cloudinit_config" "config" {
         application_insights_connection_string          = var.app_insights_connection_string
 
         # additional variables used by templates
-        tre_id                                 = var.opentreid
-        azure_tenant_id                        = var.tenant_id
-        azure_subscription_id                  = var.subscription_id
-        azure_location                         = var.location
-        core_resource_group_name               = var.resource_group_name
-        core_keyvault_name                     = var.key_vault_name
-        mgmt_resource_group_name               = var.mgmt_resource_group_name
-        mgmt_storage_account_name              = var.mgmt_storage_account_name
-        mgmt_tfstate_container_name            = var.mgmt_tfstate_container_name
-        acr_name                               = var.acr_name
-        api_client_id                          = var.api_client_id
-        ui_client_id                           = var.ui_client_id
-        auto_grant_workspace_consent           = var.auto_grant_workspace_consent
-        enable_airlock_malware_scanning        = var.enable_airlock_malware_scanning
-        airlock_malware_scan_result_topic_name = var.airlock_malware_scan_result_topic_name
-        firewall_policy_id                     = var.firewall_policy_id
+        tre_id                                          = var.opentreid
+        azure_tenant_id                                 = var.tenant_id
+        azure_subscription_id                           = var.subscription_id
+        azure_location                                  = var.location
+        core_resource_group_name                        = var.resource_group_name
+        core_keyvault_name                              = var.key_vault_name
+        mgmt_resource_group_name                        = var.mgmt_resource_group_name
+        mgmt_storage_account_name                       = var.mgmt_storage_account_name
+        mgmt_tfstate_container_name                     = var.mgmt_tfstate_container_name
+        acr_name                                        = var.acr_name
+        api_client_id                                   = var.api_client_id
+        ui_client_id                                    = var.ui_client_id
+        auto_grant_workspace_consent                    = var.auto_grant_workspace_consent
+        enable_airlock_malware_scanning                 = var.enable_airlock_malware_scanning
+        airlock_malware_scan_result_topic_name          = var.airlock_malware_scan_result_topic_name
+        airlock_import_in_progress_storage_account_name = var.airlock_import_in_progress_storage_account_name
+        firewall_policy_id                              = var.firewall_policy_id
 
         # rp bundle values (also used by templates)
         rp_bundle_values = local.rp_bundle_values_formatted

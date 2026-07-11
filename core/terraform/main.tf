@@ -176,7 +176,6 @@ module "resource-processor" {
   service_bus_namespace_fqdn                       = module.servicebus.servicebus_fqdn
   service_bus_workspace_queue_name                 = module.servicebus.servicebus_workspace_queue_name
   service_bus_deployment_status_update_queue_name  = module.servicebus.servicebus_deployment_status_update_queue_name
-  airlock_malware_scan_result_topic_name           = module.airlock.airlock_malware_scan_result_topic_name
   mgmt_resource_group_name                         = var.mgmt_resource_group_name
   mgmt_storage_account_id                          = data.azurerm_storage_account.mgmt_storage.id
   mgmt_storage_account_name                        = var.mgmt_storage_account_name
@@ -192,6 +191,8 @@ module "resource-processor" {
   resource_processor_number_processes_per_instance = "1"
   rp_bundle_values                                 = {}
   enable_airlock_malware_scanning                  = var.enable_airlock_malware_scanning
+  airlock_malware_scan_result_topic_name           = module.airlock.airlock_malware_scan_result_topic_name
+  airlock_import_in_progress_storage_account_name  = module.airlock.airlock_import_in_progress_storage_account_name
   auto_grant_workspace_consent                     = var.auto_grant_workspace_consent
   logging_level                                    = "WARNING"
 
