@@ -177,9 +177,29 @@ def _read_outputs(outputs_file: str) -> list[dict]:
         return []
 
     return [
-        {"name": name, "value": entry.get("value"), "type": entry.get("type")}
+        {"name": name, "value": _parse_output_value(entry.get("value")), "type": entry.get("type")}
         for name, entry in raw_outputs.items()
     ]
+
+
+def _parse_output_value(value: Any) -> Any:
+    """
+    https://github.com/microsoft/AzureTRE/blob/d8bcd74d71a154dd3c21426e298a258cd53938d9/resource_processor/vmss_porter/runner.py#L266
+
+    Terraform/OpenTofu outputs of list/map values are jsonencode()'d into plain
+    strings by convention (matching the string/bool/number/object/file types the
+    API's Output model expects). Deserialise those back into their native
+    dict/list before sending them on, same as the old Porter-based output handling.
+
+    TODO: Fix this properly (facepalm)
+    """
+    if isinstance(value, str) and ("{" in value or "[" in value):
+        try:
+            return json.loads(value.replace("\\", ""))
+        except (json.JSONDecodeError, TypeError):
+            return value
+
+    return value
 
 
 async def cleanup_orphaned_containers() -> None:
