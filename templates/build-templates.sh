@@ -55,8 +55,8 @@ function main() {
   BASE_IMAGE_TAG=$(construct_image_tag "${SCRIPT_DIR}/${BASE_TEMPLATE_PATH}")
   log::body "${BASE_IMAGE_TAG}"
 
-  log::h1 "Build base template"
   if [[ "$_TEMPLATE" == "all" ]]; then
+    log::h1 "Build base template"
     build_template "${SCRIPT_DIR}/${BASE_TEMPLATE_PATH}"
   fi
 
@@ -69,7 +69,14 @@ function main() {
       continue
     fi
 
-    log::h2 "Build template $TEMPLATE_PATH"
+    RUNTIME_IMAGE_NAME=$(templates::get_runtime_image_name "${SCRIPT_DIR}/${TEMPLATE_PATH}")
+
+    if [[ -n "${RUNTIME_IMAGE_NAME}" ]]; then
+      log::h1 "Build runtime image ${RUNTIME_IMAGE_NAME} for template $TEMPLATE_PATH"
+      build_runtime_image "${SCRIPT_DIR}/${TEMPLATE_PATH}"
+    fi
+
+    log::h1 "Build template $TEMPLATE_PATH"
     build_template "${SCRIPT_DIR}/${TEMPLATE_PATH}" "$BASE_IMAGE_TAG"
   done
 
@@ -84,6 +91,28 @@ function parse_args() {
     esac
     shift
   done
+}
+
+function build_runtime_image() {
+  local TEMPLATE_DIR="${1:?TEMPLATE_DIR not set}"
+
+  local IMAGE_NAME
+  local DOCKERFILE
+  local CONTEXT
+  local VERSION_FILE
+
+  IMAGE_NAME=$(templates::get_runtime_image_name "${TEMPLATE_DIR}")
+  DOCKERFILE=$(templates::get_runtime_image_dockerfile "${TEMPLATE_DIR}")
+  CONTEXT=$(templates::get_runtime_image_context "${TEMPLATE_DIR}")
+  VERSION_FILE=$(templates::get_runtime_image_version_file "${TEMPLATE_DIR}")
+
+  VERSION=$(sed -n 's/__version__ = "\(.*\)"/\1/p' "${TEMPLATE_DIR}/${VERSION_FILE}")
+
+  local IMAGE_TAG
+  IMAGE_TAG=$(docker::get_runtime_image_tag "$_ACR_FQDN" "$IMAGE_NAME" "$VERSION")
+
+  docker::build_image "$IMAGE_TAG" "${TEMPLATE_DIR}/${CONTEXT}" "--file" "${TEMPLATE_DIR}/${DOCKERFILE}"
+  docker::push_image "$IMAGE_TAG"
 }
 
 function build_template() {

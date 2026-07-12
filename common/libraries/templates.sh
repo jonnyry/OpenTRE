@@ -45,13 +45,45 @@ function templates::get_docker_additional_context() {
   local CONTEXT_NAME
   local CONTEXT_PATH
 
-  CONTEXT_NAME=$(yq -r '.docker.build.additional_context[0].name // ""' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}")
-  CONTEXT_PATH=$(yq -r '.docker.build.additional_context[0].path // ""' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}")
+  CONTEXT_NAME=$(yq -r '.docker.build.additional_context.name // ""' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}")
+  CONTEXT_PATH=$(yq -r '.docker.build.additional_context.context // ""' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}")
 
   if [[ -n "${CONTEXT_NAME}" && -n "${CONTEXT_PATH}" ]]; then
     CONTEXT_PATH=$(realpath "${TEMPLATE_PATH}/${CONTEXT_PATH}")
     echo "${CONTEXT_NAME}=${CONTEXT_PATH}"
   fi
+}
+
+function templates::get_runtime_image_name() {
+  local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
+
+  templates::ensure_template_yaml_exists "${TEMPLATE_PATH}"
+
+  yq -r '.docker.build.runtime_image.name // ""' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}"
+}
+
+function templates::get_runtime_image_dockerfile() {
+  local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
+
+  templates::ensure_template_yaml_exists "${TEMPLATE_PATH}"
+
+  yq -r '.docker.build.runtime_image.dockerfile // ""' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}"
+}
+
+function templates::get_runtime_image_context() {
+  local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
+
+  templates::ensure_template_yaml_exists "${TEMPLATE_PATH}"
+
+  yq -r '.docker.build.runtime_image.context // ""' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}"
+}
+
+function templates::get_runtime_image_version_file() {
+  local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
+
+  templates::ensure_template_yaml_exists "${TEMPLATE_PATH}"
+
+  yq -r '.docker.build.runtime_image.version_file // ""' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}"
 }
 
 function templates::ensure_template_yaml_exists() {

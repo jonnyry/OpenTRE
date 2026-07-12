@@ -8,8 +8,8 @@ description: "Open TRE unrestricted workspace"
 docker:
   build:
     additional_context:
-      - name: workspaces-base
-        path: ../base
+      name: workspaces-base
+      context: ../base
 
 inputs:
   - name: tre_id

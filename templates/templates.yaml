@@ -6,5 +6,6 @@ templates:
     - workspaces/unrestricted
     - workspaces/airlock-import-review
   workspace-services:
+    - workspace-services/guacamole
   shared-services:
     - shared-services/firewall

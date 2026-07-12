@@ -34,6 +34,14 @@ function docker::get_template_image_tag() {
   echo "${ACR_FQDN}/opentre/templates/${TEMPLATE}:${VERSION}"
 }
 
+function docker::get_runtime_image_tag() {
+  local ACR_FQDN="${1:?ACR_FQDN not set}"
+  local RUNTIME_IMAGE_NAME="${2:?RUNTIME_IMAGE_NAME not set}"
+  local VERSION="${3:?VERSION not set}"
+
+  echo "${ACR_FQDN}/opentre/runtime/${RUNTIME_IMAGE_NAME}:${VERSION}"
+}
+
 function docker::build_image() {
   local TAG="${1:?TAG not set}"
   local CONTEXT="${2:?CONTEXT not set}"

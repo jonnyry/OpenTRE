@@ -66,8 +66,8 @@ function main() {
   local LETSENCRYPT_DIR="${TMP_DIR}/letsencrypt"
   mkdir -p "${LETSENCRYPT_DIR}/logs"
 
-  LE_SERVER="https://acme-v02.api.letsencrypt.org/directory"
-  # "https://acme-staging-v02.api.letsencrypt.org/directory"
+  LE_SERVER="https://acme-v02.api.letsencrypt.org/directory" # production
+  # "https://acme-staging-v02.api.letsencrypt.org/directory" # staging
 
   certbot certonly \
       --config-dir "${LETSENCRYPT_DIR}" \

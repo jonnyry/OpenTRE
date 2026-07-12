@@ -1,0 +1,58 @@
+---
+schemaVersion: "1.0"
+name: opentre-workspace-service-guacamole
+templateType: workspace_service
+version: 1.0.0
+description: "Guacamole service for Azure TRE"
+
+docker:
+  build:
+    runtime_image:
+      name: guac-server
+      dockerfile: guacamole-server/docker/Dockerfile
+      context: guacamole-server
+      version_file: guacamole-server/docker/version.txt
+
+inputs:
+  - name: tre_id
+  - name: tre_resource_id
+  - name: workspace_id
+  - name: mgmt_resource_group_name
+  - name: mgmt_acr_name
+  - name: aad_authority_url
+  - name: guacamole_image_name
+  - name: guacamole_image_tag
+  - name: guac_disable_copy
+  - name: guac_disable_paste
+  - name: guac_enable_drive
+  - name: guac_drive_name
+  - name: guac_drive_path
+  - name: guac_disable_download
+  - name: guac_disable_upload
+  - name: guac_server_layout
+  - name: is_exposed_externally
+
+outputs:
+  - name: authentication_callback_uri
+    type: string
+    applyTo:
+      - install
+      - upgrade
+  - name: web_apps_addresses
+    type: string
+    applyTo:
+      - install
+      - upgrade
+  - name: admin_connection_uri
+    type: string
+    applyTo:
+      - install
+      - upgrade
+
+actions:
+  - name: install
+    script: scripts/install.sh
+  - name: upgrade
+    script: scripts/upgrade.sh
+  - name: uninstall
+    script: scripts/uninstall.sh
