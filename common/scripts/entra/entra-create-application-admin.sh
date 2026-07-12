@@ -2,6 +2,7 @@
 set -o errexit
 set -o pipefail
 set -o nounset
+shopt -s inherit_errexit
 
 # ---------------------------------------------------------------------------
 # entra-create-application-admin.sh

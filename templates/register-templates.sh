@@ -2,7 +2,7 @@
 set -o errexit
 set -o pipefail
 set -o nounset
-
+shopt -s inherit_errexit
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../common/libraries/cli.sh"
