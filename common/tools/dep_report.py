@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 import urllib.request
+import xml.etree.ElementTree as ET
 
 REPO_ROOT: Path  # set from CLI argument in main()
 REPORT_TITLE = "Open TRE dependency report"
@@ -195,6 +196,68 @@ def parse_providers_tf(path: Path) -> list[Dep]:
     return deps
 
 
+# ── Maven (pom.xml) parsing ──────────────────────────────────────────────────
+
+_MAVEN_PLUGIN_GROUP = "org.apache.maven.plugins"
+
+
+def parse_pom_xml(path: Path) -> list[Dep]:
+    """Parse a pom.xml, returning <dependencies> and <build> plugin versions."""
+    r = _rel(path)
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError as e:
+        print(f"  warning: failed to parse {r}: {e}", file=sys.stderr)
+        return []
+
+    # POMs declare a default namespace (xmlns="http://maven.apache.org/POM/4.0.0"),
+    # so every tag lookup needs it prefixed back on.
+    ns = root.tag.split("}")[0] + "}" if root.tag.startswith("{") else ""
+
+    def text(el: ET.Element, tag: str) -> str:
+        child = el.find(f"{ns}{tag}")
+        return child.text.strip() if child is not None and child.text else ""
+
+    properties: dict[str, str] = {}
+    properties_el = root.find(f"{ns}properties")
+    if properties_el is not None:
+        for prop in properties_el:
+            properties[prop.tag[len(ns):]] = (prop.text or "").strip()
+
+    def resolve(version: str) -> str:
+        m = re.match(r'^\$\{([^}]+)\}$', version)
+        return properties.get(m.group(1), "") if m else version
+
+    deps: list[Dep] = []
+
+    def collect(container: Optional[ET.Element], default_group: str = "") -> None:
+        if container is None:
+            return
+        for item in container.findall(f"{ns}plugin") + container.findall(f"{ns}dependency"):
+            artifact_id = text(item, "artifactId")
+            if not artifact_id:
+                continue
+            group_id = text(item, "groupId") or default_group
+            version = resolve(text(item, "version"))
+            deps.append(Dep(
+                name=f"{group_id}:{artifact_id}" if group_id else artifact_id,
+                specified=version or "any",
+                pinned=extract_pinned(f"=={version}") if version else "",
+                source=r,
+                registry_id=f"maven:{group_id}:{artifact_id}" if group_id else "",
+            ))
+
+    collect(root.find(f"{ns}dependencies"))
+    build = root.find(f"{ns}build")
+    if build is not None:
+        collect(build.find(f"{ns}plugins"), default_group=_MAVEN_PLUGIN_GROUP)
+        plugin_mgmt = build.find(f"{ns}pluginManagement")
+        if plugin_mgmt is not None:
+            collect(plugin_mgmt.find(f"{ns}plugins"), default_group=_MAVEN_PLUGIN_GROUP)
+
+    return deps
+
+
 # ── GitHub Actions parsing ───────────────────────────────────────────────────
 
 def parse_workflows(workflow_dir: Path) -> Groups:
@@ -347,6 +410,15 @@ def _pypi_latest(name: str) -> str:
 def _npm_latest(name: str) -> str:
     data = _fetch(f"https://registry.npmjs.org/{name.replace('/', '%2F')}/latest")
     return (data or {}).get("version", "")
+
+
+def _maven_latest(registry_id: str) -> str:
+    import urllib.parse
+    _, group_id, artifact_id = registry_id.split(":", 2)
+    query = urllib.parse.quote(f'g:"{group_id}" AND a:"{artifact_id}"')
+    data = _fetch(f"https://search.maven.org/solrsearch/select?q={query}&rows=1&wt=json")
+    docs = (data or {}).get("response", {}).get("docs", [])
+    return docs[0].get("latestVersion", "") if docs else ""
 
 
 def _tf_provider_latest(source: str) -> str:
@@ -823,9 +895,11 @@ def main() -> None:
     npm_deps = _flat(npm_groups)
     print(f"  npm    : {len(npm_deps)} packages")
 
-    # Terraform — one group per providers.tf file
+    # Terraform — one group per providers*.tf file (base-template's is named
+    # providers_base.tf so it isn't clobbered when COPY'd alongside a
+    # template's own providers.tf during the Docker image build)
     tf_files = sorted(
-        p for p in REPO_ROOT.rglob("providers.tf")
+        p for p in REPO_ROOT.rglob("providers*.tf")
         if "node_modules" not in p.parts and ".git" not in p.parts
     )
     tf_groups: Groups = {}
@@ -835,6 +909,19 @@ def main() -> None:
             tf_groups[_rel(path)] = deps
     tf_deps = _flat(tf_groups)
     print(f"  Terraform: {len(tf_deps)} entries from {len(tf_files)} files")
+
+    # Java (Maven) — one group per pom.xml
+    pom_files = sorted(
+        p for p in REPO_ROOT.rglob("pom.xml")
+        if "node_modules" not in p.parts and ".git" not in p.parts
+    )
+    maven_groups: Groups = {}
+    for path in pom_files:
+        deps = parse_pom_xml(path)
+        if deps:
+            maven_groups[_rel(path)] = deps
+    maven_deps = _flat(maven_groups)
+    print(f"  Maven  : {len(maven_deps)} dependencies from {len(pom_files)} files")
 
     # Dockerfiles — one group per Dockerfile
     df_files = sorted(
@@ -860,6 +947,8 @@ def main() -> None:
     print("  npm registry done")
     _enrich_terraform(tf_deps)
     print("  Terraform registry done")
+    _enrich_deduped(maven_deps, _maven_latest)
+    print("  Maven Central done")
     apt_repos = _parse_apt_sources()
     apt_index = _fetch_apt_index(apt_repos) if apt_repos else {}
     _enrich_deduped(docker_deps, _dockerfile_lookup_fn(apt_index))
@@ -871,6 +960,7 @@ def main() -> None:
         "Python (pip)": python_groups,
         "npm / Node.js": npm_groups,
         "Terraform":     tf_groups,
+        "Java (Maven)":  maven_groups,
         "Dockerfiles":   docker_groups,
         "GitHub Actions": gha_groups,
     }

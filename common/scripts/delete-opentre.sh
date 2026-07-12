@@ -345,7 +345,7 @@ function unassign_subscription_role_assignments() {
   UMIS=$(az::run identity list --resource-group "${RG_NAME}" --query "[].name" --output tsv)
 
   for UMI in $UMIS; do
-    echo "Unassigning subscription level role assignments for user managed identity ${UMI}..."
+    echo "Finding subscription level role assignments for user managed identity ${UMI}..."
 
     local PRINCIPAL_ID
     PRINCIPAL_ID=$(az::run identity show --resource-group "${RG_NAME}" --name "${UMI}" --query "principalId" --output tsv)
