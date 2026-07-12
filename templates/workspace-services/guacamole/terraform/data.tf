@@ -3,7 +3,7 @@ data "local_file" "version" {
 }
 
 data "azurerm_resource_group" "ws" {
-  name                = local.ws_resource_group_name
+  name = local.ws_resource_group_name
 }
 
 data "azurerm_virtual_network" "ws" {
@@ -70,5 +70,5 @@ data "azurerm_service_plan" "workspace" {
 
 data "azurerm_monitor_diagnostic_categories" "guacamole" {
   resource_id = azurerm_linux_web_app.guacamole.id
-  depends_on = [azurerm_linux_web_app.guacamole]
+  depends_on  = [azurerm_linux_web_app.guacamole]
 }

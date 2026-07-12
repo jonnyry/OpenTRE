@@ -105,7 +105,7 @@ resource "azurerm_monitor_diagnostic_setting" "guacamole" {
 }
 
 resource "azurerm_role_assignment" "guac_acr_pull" {
-  scope                = data.azurerm_container_registry.mgmt_acr.id
+  scope                = data.azurerm_container_registry.acr.id
   role_definition_name = "AcrPull"
   principal_id         = azurerm_user_assigned_identity.guacamole_id.principal_id
 }
