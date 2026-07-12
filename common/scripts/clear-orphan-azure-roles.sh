@@ -2,6 +2,7 @@
 set -o errexit
 set -o pipefail
 set -o nounset
+shopt -s inherit_errexit
 
 # ---------------------------------------------------------------------------
 # clear-orphan-azure-roles.sh
