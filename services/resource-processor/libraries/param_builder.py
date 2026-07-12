@@ -41,7 +41,7 @@ def build_template_params(param_names: list[str], message: ResourceRequestMessag
                 param_value = message.name
                 found = True
             elif param_name == "workspace_id":
-                param_value = message.body["workspace_id"]
+                param_value = message.body["workspaceId"]
                 found = True
 
         if found:

@@ -32,6 +32,4 @@ function check_action() {
   fi
 }
 
-
-
 main "$@"
