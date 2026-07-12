@@ -36,11 +36,26 @@ function inputs::inject_inputs_as_tf_vars() {
   done < "${_INPUTS_FILE}"
 }
 
-
 function inputs::get_base_var() {
   local KEY="${1:?KEY not set}"
 
-  inputs::check_base_inputs_exist
+  inputs::_get_var_aux "${KEY}" "${_BASE_INPUTS_FILE}"
+}
+
+function inputs::get_var() {
+  local KEY="${1:?KEY not set}"
+
+  inputs::_get_var_aux "${KEY}" "${_INPUTS_FILE}"
+}
+
+function inputs::_get_var_aux() {
+  local KEY="${1:?KEY not set}"
+  local INPUTS_FILE="${2:?INPUTS_FILE not set}"
+
+  if [[ ! -f "${INPUTS_FILE}" ]]; then
+    echo "Error: Inputs file ${INPUTS_FILE} does not exist."
+    exit 1
+  fi
 
   local LINE
   local VALUE
@@ -53,15 +68,15 @@ function inputs::get_base_var() {
       FOUND=true
       break
     fi
-  done < "${_BASE_INPUTS_FILE}"
+  done < "${INPUTS_FILE}"
 
   if [[ "${FOUND}" == false ]]; then
-    echo "Error: Base input '${KEY}' not found in ${_BASE_INPUTS_FILE}." >&2
+    echo "Error: Input '${KEY}' not found in ${INPUTS_FILE}." >&2
     exit 1
   fi
 
   if [[ -z "${VALUE}" ]]; then
-    echo "Error: Base input '${KEY}' has empty value in ${_BASE_INPUTS_FILE}." >&2
+    echo "Error: Input '${KEY}' has empty value in ${INPUTS_FILE}." >&2
     exit 1
   fi
 

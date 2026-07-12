@@ -14,6 +14,7 @@ RUN apt-get update \
         dnsutils \
         git \
         gnupg \
+        jq \
         lsb-release \
         python3 \
         python3-pip \

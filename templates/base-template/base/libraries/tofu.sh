@@ -1,5 +1,7 @@
 #!/bin/bash
 
+_OUTPUTS_FILE="/outputs/outputs.json"
+
 function tofu::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 source "$(tofu::get_script_dir)/inputs.sh"
 
@@ -24,13 +26,37 @@ function tofu::tofu_apply() {
 
   rm --force "$PLAN_FILE"
 
-  tofu output -json-into=/outputs/outputs.json > /dev/null
+  tofu output -json-into="${_OUTPUTS_FILE}"
 }
 
 function tofu::tofu_destroy() {
   tofu::_initialise_tofu
 
   tofu destroy -auto-approve
+}
+
+function tofu::get_output_var() {
+  local KEY="${1:?KEY not set}"
+
+  if [[ ! -f "${_OUTPUTS_FILE}" ]]; then
+    echo "Error: Outputs file ${_OUTPUTS_FILE} does not exist." >&2
+    exit 1
+  fi
+
+  local VALUE
+  VALUE=$(jq -r --arg key "${KEY}" '.[$key].value' "${_OUTPUTS_FILE}")
+
+  if [[ "${VALUE}" == "null" ]]; then
+    echo "Error: Output variable ${KEY} not found in ${_OUTPUTS_FILE}." >&2
+    exit 1
+  fi
+
+  if [[ -z "${VALUE}" ]]; then
+    echo "Error: Output variable ${KEY} has an empty value in ${_OUTPUTS_FILE}." >&2
+    exit 1
+  fi
+
+  echo "${VALUE}"
 }
 
 function tofu::_initialise_authentication(){
@@ -73,4 +99,3 @@ function tofu::_initialise_tofu() {
     -backend-config="key=${TEMPLATE_NAME}-${TRE_RESOURCE_ID}.tfstate" \
     -backend-config="use_azuread_auth=true"
 }
-
