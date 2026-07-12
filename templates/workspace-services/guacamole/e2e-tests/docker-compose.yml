@@ -1,3 +1,4 @@
+---
 services:
   # Mock xrdp server for testing
   xrdp:
@@ -31,8 +32,8 @@ services:
       - OAUTH2_PROXY_OIDC_ISSUER_URL=${GUAC_OIDC_ISSUER_URL:?Set GUAC_OIDC_ISSUER_URL (run ./run-tests.sh setup-auth)}
       - OAUTH2_PROXY_JWKS_ENDPOINT=${GUAC_OIDC_JWKS_URL:?Set GUAC_OIDC_JWKS_URL (run ./run-tests.sh setup-auth)}
     ports:
-      - "8080:8085" # Expose OAuth2 proxy (HTTP)
-      - "8443:8086" # Optional HTTPS endpoint from oauth2-proxy
+      - "8080:8085"  # Expose OAuth2 proxy (HTTP)
+      - "8443:8086"  # Optional HTTPS endpoint from oauth2-proxy
     depends_on:
       - xrdp
       - mock-api
