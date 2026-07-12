@@ -31,20 +31,11 @@ inputs:
 
 outputs:
   - name: authentication_callback_uri
-    type: string
-    applyTo:
-      - install
-      - upgrade
+    applyTo: [install, upgrade]
   - name: web_apps_addresses
-    type: string
-    applyTo:
-      - install
-      - upgrade
+    applyTo: [install, upgrade]
   - name: admin_connection_uri
-    type: string
-    applyTo:
-      - install
-      - upgrade
+    applyTo: [install, upgrade]
 
 actions:
   - name: install

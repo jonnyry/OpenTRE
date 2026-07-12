@@ -2,6 +2,7 @@
 set -o errexit
 set -o pipefail
 set -o nounset
+shopt -s inherit_errexit
 
 _SCRIPT_NAME="$(basename "${BASH_SOURCE[0]}")"
 _SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

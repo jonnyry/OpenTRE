@@ -1,6 +1,6 @@
 #!/bin/bash
 
-_TEMPLATE_FILE="/template.yaml"
+_TEMPLATE_FILE="/template/template.yaml"
 
 function template::get_runtime_image_name() {
   local RUNTIME_IMAGE_NAME

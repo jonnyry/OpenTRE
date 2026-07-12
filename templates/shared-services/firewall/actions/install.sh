@@ -2,6 +2,7 @@
 set -o errexit
 set -o pipefail
 set -o nounset
+shopt -s inherit_errexit
 
 # shellcheck disable=SC1091
 source /template/base/libraries/tofu.sh
