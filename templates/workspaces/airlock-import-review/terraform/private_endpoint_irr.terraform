@@ -18,7 +18,7 @@ resource "azurerm_private_endpoint" "sa_import_inprogress_pe" {
 }
 
 resource "azurerm_private_dns_zone" "sa_import_inprogress_blob" {
-  name                = "${data.azurerm_storage_account.sa_import_inprogress.name}.privatelink.blob.core.windows.net}"
+  name                = "${data.azurerm_storage_account.sa_import_inprogress.name}.privatelink.blob.core.windows.net"
   resource_group_name = local.irr_ws_resource_group_name
 
   depends_on = [azurerm_private_endpoint.sa_import_inprogress_pe]
