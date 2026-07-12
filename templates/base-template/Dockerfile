@@ -59,6 +59,13 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
+# ------------------------------------------------------------------------------
+# Install yq
+# ------------------------------------------------------------------------------
+ARG YQ_VER=v4.53.3
+
+RUN curl -sL "https://github.com/mikefarah/yq/releases/download/${YQ_VER}/yq_linux_amd64" -o /usr/local/bin/yq \
+    && chmod +x /usr/local/bin/yq
 
 # ------------------------------------------------------------------------------
 # Set up template files

@@ -49,6 +49,7 @@ write_files:
       AZURE_LOCATION=${azure_location}
       CORE_RESOURCE_GROUP_NAME=${core_resource_group_name}
       CORE_KEYVAULT_NAME=${core_keyvault_name}
+      CORE_LOG_ANALYTICS_WORKSPACE_NAME=${core_log_analytics_workspace_name}
       MGMT_RESOURCE_GROUP_NAME=${mgmt_resource_group_name}
       MGMT_STORAGE_ACCOUNT_NAME=${mgmt_storage_account_name}
       MGMT_TFSTATE_CONTAINER_NAME=${mgmt_tfstate_container_name}

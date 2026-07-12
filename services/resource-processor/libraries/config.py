@@ -60,6 +60,7 @@ def get_app_config() -> AppConfig:
             "azure_location":                                  _get_env_var("AZURE_LOCATION"),
             "core_resource_group_name":                        _get_env_var("CORE_RESOURCE_GROUP_NAME"),
             "core_keyvault_name":                              _get_env_var("CORE_KEYVAULT_NAME"),
+            "core_log_analytics_workspace_name":               _get_env_var("CORE_LOG_ANALYTICS_WORKSPACE_NAME"),
             "mgmt_resource_group_name":                        _get_env_var("MGMT_RESOURCE_GROUP_NAME"),
             "mgmt_storage_account_name":                       _get_env_var("MGMT_STORAGE_ACCOUNT_NAME"),
             "mgmt_tfstate_container_name":                     _get_env_var("MGMT_TFSTATE_CONTAINER_NAME"),

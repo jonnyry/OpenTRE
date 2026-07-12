@@ -64,6 +64,9 @@ variable "key_vault_name" {
 variable "key_vault_url" {
   type = string
 }
+variable "log_analytics_workspace_name" {
+  type = string
+}
 variable "api_client_id" {
   type = string
 }

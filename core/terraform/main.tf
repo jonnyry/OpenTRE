@@ -184,6 +184,7 @@ module "resource-processor" {
   key_vault_id                                     = module.keyvault.key_vault_id
   key_vault_name                                   = var.core_keyvault_name
   key_vault_url                                    = module.keyvault.key_vault_uri
+  log_analytics_workspace_name                     = module.azure-monitor.log_analytics_workspace_name
   firewall_policy_id                               = module.firewall.firewall_policy_id
   api_client_id                                    = var.api_client_id
   ui_client_id                                     = var.ui_client_id

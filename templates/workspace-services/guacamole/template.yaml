@@ -17,18 +17,16 @@ inputs:
   - name: tre_id
   - name: tre_resource_id
   - name: workspace_id
+  - name: azure_tenant_id
+  - name: core_resource_group_name
+  - name: core_log_analytics_workspace_name
   - name: mgmt_resource_group_name
   - name: acr_name
-  - name: guacamole_image_name
-  - name: guacamole_image_tag
   - name: guac_disable_copy
   - name: guac_disable_paste
   - name: guac_enable_drive
-  - name: guac_drive_name
-  - name: guac_drive_path
   - name: guac_disable_download
   - name: guac_disable_upload
-  - name: guac_server_keyboard_layout
   - name: is_exposed_externally
 
 outputs:

@@ -26,14 +26,14 @@ resource "azurerm_linux_web_app" "guacamole" {
     minimum_tls_version                           = "1.3"
 
     application_stack {
-      docker_registry_url = "https://${data.azurerm_container_registry.mgmt_acr.login_server}"
-      docker_image_name   = "opentre/runtime/${var.guacamole_image_name}:${var.guacamole_image_tag}"
+      docker_registry_url = "https://${data.azurerm_container_registry.acr.login_server}"
+      docker_image_name   = local.guacamole_image_name
     }
   }
 
   app_settings = {
     WEBSITES_PORT              = "8085"
-    TENANT_ID                  = data.azurerm_client_config.current.tenant_id
+    TENANT_ID                  = var.azure_tenant_id
     KEYVAULT_URL               = data.azurerm_key_vault.ws.vault_uri
     API_URL                    = local.api_url
     SERVICE_ID                 = var.tre_resource_id
@@ -43,14 +43,14 @@ resource "azurerm_linux_web_app" "guacamole" {
     APPLICATIONINSIGHTS_CONNECTION_STRING             = data.azurerm_application_insights.ws.connection_string
     APPLICATIONINSIGHTS_INSTRUMENTATION_LOGGING_LEVEL = "INFO"
 
-    GUAC_DISABLE_COPY     = var.guac_disable_copy
-    GUAC_DISABLE_PASTE    = var.guac_disable_paste
-    GUAC_ENABLE_DRIVE     = var.guac_enable_drive
-    GUAC_DRIVE_NAME       = var.guac_drive_name
-    GUAC_DRIVE_PATH       = var.guac_drive_path
-    GUAC_DISABLE_DOWNLOAD = var.guac_disable_download
-    GUAC_DISABLE_UPLOAD   = var.guac_disable_upload
-    GUAC_SERVER_KEYBOARD_LAYOUT    = var.guac_server_keyboard_layout
+    GUAC_DISABLE_COPY           = var.guac_disable_copy
+    GUAC_DISABLE_PASTE          = var.guac_disable_paste
+    GUAC_ENABLE_DRIVE           = var.guac_enable_drive
+    GUAC_DRIVE_NAME             = local.guac_drive_name_default
+    GUAC_DRIVE_PATH             = local.guac_drive_path_default
+    GUAC_DISABLE_DOWNLOAD       = var.guac_disable_download
+    GUAC_DISABLE_UPLOAD         = var.guac_disable_upload
+    GUAC_SERVER_KEYBOARD_LAYOUT = local.guac_server_layout_default
 
     AUDIENCE = "@Microsoft.KeyVault(SecretUri=${data.azurerm_key_vault_secret.workspace_client_id.id})"
     ISSUER   = local.issuer
@@ -90,7 +90,7 @@ resource "azurerm_linux_web_app" "guacamole" {
 resource "azurerm_monitor_diagnostic_setting" "guacamole" {
   name                       = "diag-${var.tre_id}"
   target_resource_id         = azurerm_linux_web_app.guacamole.id
-  log_analytics_workspace_id = data.azurerm_log_analytics_workspace.tre.id
+  log_analytics_workspace_id = data.azurerm_log_analytics_workspace.core.id
 
   dynamic "enabled_log" {
     for_each = setintersection(data.azurerm_monitor_diagnostic_categories.guacamole.log_category_types, local.guacamole_diagnostic_categories_enabled)
@@ -129,7 +129,7 @@ resource "azurerm_private_endpoint" "guacamole" {
   }
 
   lifecycle {
-    enabled = (! var.is_exposed_externally)
+    enabled = (!var.is_exposed_externally)
   }
 }
 

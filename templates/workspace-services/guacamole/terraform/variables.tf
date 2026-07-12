@@ -7,16 +7,19 @@ variable "tre_resource_id" {
 variable "workspace_id" {
   type = string
 }
+variable "azure_tenant_id" {
+  type = string
+}
+variable "core_resource_group_name" {
+  type = string
+}
+variable "core_log_analytics_workspace_name" {
+  type = string
+}
 variable "mgmt_resource_group_name" {
   type = string
 }
 variable "acr_name" {
-  type = string
-}
-variable "guacamole_image_name" {
-  type = string
-}
-variable "guacamole_image_tag" {
   type = string
 }
 variable "guac_disable_copy" {
@@ -28,21 +31,15 @@ variable "guac_disable_paste" {
 variable "guac_enable_drive" {
   type = bool
 }
-variable "guac_drive_name" {
-  type = string
-}
-variable "guac_drive_path" {
-  type = string
-}
 variable "guac_disable_download" {
   type = bool
 }
 variable "guac_disable_upload" {
   type = bool
 }
-variable "guac_server_keyboard_layout" {
-  type = string
-}
 variable "is_exposed_externally" {
   type = bool
+}
+variable "guacamole_image_name" {
+  type = string
 }
