@@ -63,6 +63,7 @@ def get_app_config() -> AppConfig:
             "mgmt_resource_group_name":                        _get_env_var("MGMT_RESOURCE_GROUP_NAME"),
             "mgmt_storage_account_name":                       _get_env_var("MGMT_STORAGE_ACCOUNT_NAME"),
             "mgmt_tfstate_container_name":                     _get_env_var("MGMT_TFSTATE_CONTAINER_NAME"),
+            "acr_name":                                        _get_env_var("ACR_NAME"),
             "vmss_msi_id":                                     _get_env_var("VMSS_MSI_ID"),
             "api_client_id":                                   _get_env_var("API_CLIENT_ID"),
             "ui_client_id":                                    _get_env_var("UI_CLIENT_ID"),

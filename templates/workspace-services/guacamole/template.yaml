@@ -2,7 +2,7 @@
 schemaVersion: "1.0"
 name: opentre-workspace-service-guacamole
 templateType: workspace_service
-version: 1.0.0
+version: 1.0.1
 description: "Guacamole service for Azure TRE"
 
 docker:
@@ -18,8 +18,7 @@ inputs:
   - name: tre_resource_id
   - name: workspace_id
   - name: mgmt_resource_group_name
-  - name: mgmt_acr_name
-  - name: aad_authority_url
+  - name: acr_name
   - name: guacamole_image_name
   - name: guacamole_image_tag
   - name: guac_disable_copy
@@ -29,7 +28,7 @@ inputs:
   - name: guac_drive_path
   - name: guac_disable_download
   - name: guac_disable_upload
-  - name: guac_server_layout
+  - name: guac_server_keyboard_layout
   - name: is_exposed_externally
 
 outputs:

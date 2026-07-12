@@ -99,7 +99,7 @@
       {
         "stepId": "260421b3-7308-491f-b531-e007cdc0ff46",
         "stepTitle": "Add network firewall rules for guacamole",
-        "resourceTemplateName": "tre-shared-service-firewall",
+        "resourceTemplateName": "opentre-shared-service-firewall",
         "resourceType": "shared-service",
         "resourceAction": "upgrade",
         "properties": [
@@ -157,7 +157,7 @@
       {
         "stepId": "260421b3-7308-491f-b531-e007cdc0ff47",
         "stepTitle": "Add network firewall rules for guacamole",
-        "resourceTemplateName": "tre-shared-service-firewall",
+        "resourceTemplateName": "opentre-shared-service-firewall",
         "resourceType": "shared-service",
         "resourceAction": "upgrade",
         "properties": [
@@ -194,7 +194,7 @@
       {
         "stepId": "758d8043-4455-45ee-b9b5-a0586bb9f6cf",
         "stepTitle": "Remove network firewall rules for guacamole",
-        "resourceTemplateName": "tre-shared-service-firewall",
+        "resourceTemplateName": "opentre-shared-service-firewall",
         "resourceType": "shared-service",
         "resourceAction": "upgrade",
         "properties": [

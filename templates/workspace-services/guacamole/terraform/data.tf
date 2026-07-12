@@ -45,13 +45,13 @@ data "azurerm_subnet" "services" {
 
 data "azurerm_private_dns_zone" "azurewebsites" {
   provider            = azurerm.core
-  name                = module.terraform_azurerm_environment_configuration.private_links["privatelink.azurewebsites.net"]
+  name                = "privatelink.azurewebsites.net"
   resource_group_name = local.core_resource_group_name
 }
 
 data "azurerm_container_registry" "mgmt_acr" {
   provider            = azurerm.core
-  name                = var.mgmt_acr_name
+  name                = var.acr_name
   resource_group_name = var.mgmt_resource_group_name
 }
 

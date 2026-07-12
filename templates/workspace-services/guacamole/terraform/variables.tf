@@ -10,10 +10,7 @@ variable "workspace_id" {
 variable "mgmt_resource_group_name" {
   type = string
 }
-variable "mgmt_acr_name" {
-  type = string
-}
-variable "aad_authority_url" {
+variable "acr_name" {
   type = string
 }
 variable "guacamole_image_name" {
