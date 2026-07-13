@@ -5,6 +5,7 @@ azure-keyvault-secrets==4.11.0
 azure-monitor-opentelemetry==1.8.9
 azure-servicebus==7.14.3
 click==8.4.2
+codespell==2.4.2
 httpx==0.28.1
 jmespath==1.1.0
 jsonschema==4.26.0
