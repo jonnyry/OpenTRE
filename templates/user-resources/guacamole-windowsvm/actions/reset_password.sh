@@ -30,7 +30,8 @@ function main() {
   local NEW_PASSWORD
   local SECRET_VALUE
 
-  NEW_PASSWORD="$(LC_ALL=C tr -dc 'A-Za-z0-9_%@' </dev/urandom | head -c 16 ; echo)"
+  NEW_PASSWORD="$(LC_ALL=C tr -dc 'A-Za-z0-9_%@' < <(head -c 1024 /dev/urandom))"
+  NEW_PASSWORD="${NEW_PASSWORD:0:16}"
   SECRET_VALUE="$VM_USERNAME\n$NEW_PASSWORD"
 
   echo "> Adding the VM password to Key Vault"
