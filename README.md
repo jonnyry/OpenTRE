@@ -8,5 +8,3 @@
 
         -- launching soon --
 ```
-
-Early access preview
