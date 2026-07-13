@@ -187,7 +187,8 @@ function templates::get_porter_explain_json() {
     "parameters": [(.inputs // [])[] | {"name": .name, "type": "string", "default": null, "applyTo": "All Actions", "description": "", "required": false, "sensitive": false}],
     "credentials": [],
     "outputs": [(.outputs // [])[] | {"name": .name, "type": "string", "applyTo": (.applyTo | join(",")), "description": ""}],
-    "mixins": []
+    "mixins": [],
+    "customActions": [(.actions // [])[] | select(.name | test("^(install|upgrade|uninstall)$") | not) | {"name": .name, "description": ""}]
   }' "$TEMPLATE_FILE")
 
   echo "$EXPLAIN_JSON"

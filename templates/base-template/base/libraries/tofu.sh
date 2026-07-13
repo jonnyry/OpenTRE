@@ -29,6 +29,12 @@ function tofu::tofu_apply() {
   tofu output -json-into="${_OUTPUTS_FILE}"
 }
 
+function tofu::tofu_outputs() {
+  tofu::_initialise_tofu
+
+  tofu output -json-into="${_OUTPUTS_FILE}"
+}
+
 function tofu::tofu_destroy() {
   tofu::_initialise_tofu
 

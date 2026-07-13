@@ -17,7 +17,7 @@
 ## Smaller things:
 
   - [ ] Embed a product version into the repo + UI
-
+  - [ ] Rename VMSS_MSI_ID to VMSS_MSI_CLIENT_ID or VMSS_CLIENT_ID
   - [ ] Fix this:  "log-${var.opentreid}-francecentral"
   - [ ] Check whether dependency tool picks up packages in cloudinit config
   - [ ] Change shell script variable names to lowercase where not env vars

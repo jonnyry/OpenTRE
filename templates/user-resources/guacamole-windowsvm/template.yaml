@@ -3,7 +3,7 @@ schemaVersion: "1.0"
 name: opentre-user-resource-guacamole-windowsvm
 templateType: user_resource
 workspaceService: opentre-workspace-service-guacamole
-version: 1.0.0
+version: 1.0.1
 description: "Windows Virtual Machine template for the Open TRE Guacamole service"
 
 inputs:
