@@ -116,3 +116,140 @@ A clean, well-bounded migration precisely because Cosmos is used as a schemaless
 
 1. **etag concurrency** → self-managed `etag` column + rowcount check.
 2. **Identity/deploy** → make the API's managed identity (or its Entra group) the Postgres **Entra admin via ARM**, so deployment stays control-plane-only and you never need an in-VNet data-plane provisioning step. This is the direct answer to the "you need a data-plane connection to add users" concern: normally yes, but this admin model lets you avoid it.
+
+> **Note:** §2/option 1 above is the *simplest* path, but it makes the runtime API a full DB admin. The addendum below works through how to avoid that while keeping deployment fully automated.
+
+---
+
+# Addendum — Least-privilege provisioning without giving the API admin
+
+> Added 2026-07-13. Expands on the deployment/identity question: how to grant the API only the access it needs, keep the runtime API off any admin role, and still automate everything into the build — including future schema migrations.
+
+## How OpenTRE already reaches private data planes at deploy time
+
+Grounding first, because it decides where a privileged migration step can run. From [`core/deploy-core.sh`](../../core/deploy-core.sh):
+
+- Terraform/tofu applies from the **deploy agent (devcontainer/CI), not from inside the VNet**. It reaches private resources by *temporarily poking a firewall hole* for its own public IP — `sa::add_network_exception`, `kv::add_network_exception` — then removing it. The mgmt storage account and core Key Vault are **public-with-firewall**, not private-endpoint-only.
+
+That idiom is the key to keeping the API non-admin, because it tells you *where a privileged migration step can run*.
+
+## The one unavoidable truth
+
+With local auth disabled, **creating an Entra-mapped Postgres role and granting it privileges is a data-plane operation** (`SELECT pgaadauth_create_principal(...)` + `GRANT`). ARM/Terraform can't do it. So *something* must connect to the DB as an Entra admin at deploy time.
+
+The goal isn't to eliminate that privileged actor — it's to make it a **deploy-time job with a separate identity**, so the **running API is never that actor**. Two identities:
+
+| Identity | Privilege | When it connects | Lives where |
+|---|---|---|---|
+| **Migrator** | Entra admin (member of an Entra admin *group*) | Deploy time only, one-shot | A CI/deploy job or in-VNet container |
+| **API runtime** | Least-privilege role (see below) | Continuously | App Service MI |
+
+Make an **Entra security group** the server's AAD admin (control-plane, via `azurerm_postgresql_flexible_server_active_directory_administrator`), and put the *migrator* managed identity in that group. No humans, no passwords — fully automated, and the admin is a deploy-time identity, not the API.
+
+## What privilege the API runtime role actually gets
+
+Two sensible tiers — pick based on **who you want to run schema migrations**:
+
+**Tier A — DML-only (most locked down).** The API can `SELECT/INSERT/UPDATE/DELETE` on the app tables and nothing else. No DDL, no admin. Every schema change *must* go through the migrator job. Strongest posture; recommended given the goal of not privileging the API.
+
+```sql
+-- run by the migrator, as admin
+SELECT pgaadauth_create_principal('id-api-<treid>', false, false);  -- maps the API's MI, not admin, not replication
+GRANT CONNECT ON DATABASE azuretre TO "id-api-<treid>";
+GRANT USAGE ON SCHEMA tre TO "id-api-<treid>";
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA tre TO "id-api-<treid>";
+-- so future migrator-created tables are auto-granted, no re-grant per migration:
+ALTER DEFAULT PRIVILEGES IN SCHEMA tre GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO "id-api-<treid>";
+```
+
+The `ALTER DEFAULT PRIVILEGES` line is what makes Tier A comfortable long-term: when the migrator later creates a new table in a migration, the runtime role automatically gets DML on it — no coupling between migrations and grants.
+
+**Tier B — schema-owner (middle ground).** The API owns a dedicated schema `tre` and can run DDL *within it* (so the API image itself can run migrations at startup), but it is **not a server admin** — it can't touch other databases/schemas, roles, or server config. A legitimate "own your own schema" posture that avoids a separate migration job entirely; blast radius is one schema. Choose this only if you'd rather migrations ship with the API than run as a separate step.
+
+Recommendation: **Tier A**, because it keeps the API entirely off DDL, and Alembic-under-the-migrator (below) gives clean migrations anyway.
+
+## Where the migrator job runs — the real decision
+
+Coupled to the DB's network posture. Three automatable options:
+
+### Option 1 — Public-with-firewall + temporary exception (matches OpenTRE's existing idiom) ⭐
+
+Deploy Postgres with public access + `azurerm_postgresql_flexible_server_firewall_rule`, defaulting to deny. In `deploy-core.sh`, do exactly what the KV/storage steps already do: temporarily allow the deploy agent's IP, run the provisioning + migrations from the deploy agent (as the migrator identity, token auth), then remove the rule.
+
+- **Pros:** zero in-VNet compute; reuses the exact pattern already in the codebase; the Terraform `cyrilgdn/postgresql` provider can manage the runtime role + grants *declaratively as code* from the agent.
+- **Cons:** the DB has a public endpoint (firewalled) — a slight reduction from Cosmos's private-endpoint-only posture, but **consistent with how the core KV and mgmt storage account already work here**, so it's within the existing threat model rather than a new hole.
+
+### Option 2 — Private-endpoint-only + one-shot in-VNet job
+
+Keep the DB private (no public endpoint, matching Cosmos today). Run the migrator *inside the VNet*:
+
+- **`azurerm_resource_deployment_script_azure_cli`** with `subnetIds` (deployment scripts support private networking) — a managed, ephemeral container Terraform spins up, runs the bootstrap SQL + Alembic, then tears down. Cleanest "in-VNet, fully automated, no standing compute" answer.
+- or an **`azurerm_container_group` (ACI)** in a delegated subnet — same idea, more manual lifecycle.
+
+- **Pros:** DB stays fully private; strongest network posture.
+- **Cons:** new moving part; the deployment-script/ACI needs the delegated subnet + the migrator MI; slightly more to debug.
+
+### Option 3 — Piggyback the resource-processor VMSS
+
+The RP is already in the VNet with a managed identity, so it *could* run migrations. **Avoid it** — it couples DB schema lifecycle to the RP and muddies responsibilities. Listed only for completeness.
+
+## Ongoing schema migrations
+
+Introduce **Alembic** in the API image, but **run it as the migrator, never the runtime API**:
+
+- The migrator connects (via Option 1 or 2) and runs `alembic upgrade head`. Alembic's version table makes it idempotent and re-runnable on every deploy.
+- Because the runtime role has `ALTER DEFAULT PRIVILEGES` set (Tier A), new tables from migrations are automatically usable by the API with no extra grant step.
+- The runtime API keeps DML-only forever. Schema evolution flows exclusively through the migrator channel built for bootstrap.
+
+This satisfies "may need schema migrations down the line" without ever escalating the API.
+
+## Addendum recommendation
+
+1. **Two identities:** migrator (member of an Entra admin *group* that is the PG AAD admin) + API runtime (Tier A, DML-only).
+2. **Where it runs:** start with **Option 1** (public-with-firewall + temporary exception) because it mirrors the KV/storage pattern already in `deploy-core.sh` and needs no new in-VNet compute. If keeping the DB private-endpoint-only is a hard requirement, use **Option 2** (`azurerm_resource_deployment_script_azure_cli` in a delegated subnet).
+3. **Migrations:** Alembic, executed by the migrator on every deploy; `ALTER DEFAULT PRIVILEGES` keeps the runtime role zero-touch.
+
+Net: the API is never a server admin and never even has DDL — it only ever gets DML on the `tre` schema.
+
+---
+
+# Appendix — Tooling reference
+
+Two pieces of tooling referenced above, explained for anyone new to them.
+
+## `azurerm_resource_deployment_script_azure_cli`
+
+The Terraform wrapper around an Azure feature called **Deployment Scripts** (`Microsoft.Resources/deploymentScripts`). It runs an arbitrary shell/CLI script *as part of a deployment*, on Azure-managed throwaway compute, instead of only declaring resources.
+
+Under the hood:
+
+- On apply, Azure spins up a **transient Azure Container Instance** (the `azure-cli` image) plus a **storage account** (for the script, logs, and outputs).
+- The script runs there — you can `az ...`, `psql ...`, or run a Python migration.
+- It runs under a **managed identity you assign**, so the script is already authenticated as that identity — this is how the "migrator" identity connects to Postgres.
+- `stdout` / a `$AZ_SCRIPTS_OUTPUT_PATH` file can be captured back into Terraform as `outputs`.
+- Afterwards the ACI + storage are **cleaned up** (per a retention setting). Ephemeral by design — nothing keeps running.
+- It can be attached to a **subnet** (`subnetIds`), which is why it fits Option 2: it runs *inside the VNet*, reaches a private-endpoint-only Postgres, then disappears.
+
+In one line: "Terraform, run this one-shot script on disposable in-network compute as this identity, and hand me the output." There's also a PowerShell variant (`azurerm_resource_deployment_script_azure_power_shell`). Caveats: it's a bit of a black box to debug (logs land in the storage account), and container cold-start adds a couple of minutes to `apply`.
+
+## Alembic (and how it compares to Flyway)
+
+**Alembic** is the schema-migration tool from the SQLAlchemy project — the de-facto standard for migrations in Python apps, which is why it fits here (the API is Python/FastAPI). Conceptually it's **Flyway-for-Python**:
+
+| | Alembic | Flyway |
+|---|---|---|
+| Ecosystem | Python (SQLAlchemy) | JVM (but DB-agnostic CLI) |
+| Version tracking | `alembic_version` table in the DB | `flyway_schema_history` table |
+| Command | `alembic upgrade head` | `flyway migrate` |
+| Migration format | **Python files** with `upgrade()` / `downgrade()` | Primarily **plain `.sql`** files (`V1__…sql`); Java optional |
+| Ordering | Revision graph (each migration points at its parent) | Linear version numbers (`V1`, `V2`, …) |
+| Rollback | First-class `downgrade()` in every migration | Undo migrations are a paid/Teams feature |
+| Autogenerate | Can **diff models against the DB** and draft a migration | No model diffing (not tied to an ORM) |
+
+Same mental model as Flyway: an ordered set of migrations, a version table so each runs exactly once, and `upgrade head` is idempotent and safe on every deploy. Practical differences:
+
+- Migrations are **Python**, not SQL files — a plus here (you can write data-backfill logic, conditionals), a minor con if you prefer pure SQL.
+- **Revision graph vs linear versions** — Alembic handles branching/merging histories more explicitly, which matters when migrations are authored in parallel.
+- **Autogenerate** only helps if you define SQLAlchemy models. In the JSONB-document design the schema is tiny (a few `id/data/etag` tables), so you'd likely hand-write the few migrations rather than rely on autogenerate.
+
+Either tool works. Alembic is suggested purely because it's the same language/runtime as the API, so it ships in the same container image with no extra toolchain. If you'd rather keep migrations as plain versioned `.sql` and are comfortable adding a non-Python tool to the deploy, **Flyway is an equally valid choice** — the migrator-identity / where-it-runs design above doesn't change either way.
