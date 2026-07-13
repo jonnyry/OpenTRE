@@ -3,7 +3,7 @@ data "azurerm_resource_group" "ws" {
 }
 
 data "azurerm_resource_group" "core" {
-  name     = var.core_resource_group_name
+  name = var.core_resource_group_name
 }
 
 data "azurerm_key_vault" "core" {
@@ -47,7 +47,7 @@ data "azurerm_linux_web_app" "guacamole" {
   resource_group_name = data.azurerm_resource_group.ws.name
 }
 
-data "azurerm_public_ip" "app_gateway_ip" {
+data "azurerm_public_ip" "core_app_gateway_ip" {
   name                = local.core_app_gateway_id
   resource_group_name = data.azurerm_resource_group.core.name
 }

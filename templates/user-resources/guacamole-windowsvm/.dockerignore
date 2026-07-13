@@ -1,11 +1,5 @@
-# Local .terraform directories
-**/.terraform/*
-
-# TF backend files
-**/*_backend.tf
-
-Dockerfile.tmpl
-
-.env*
-
-terraform/destroy.sh
+**/.git
+**/.terraform
+**/.terraform.lock.hcl
+**/terraform.tfstate
+**/*_base.tf
