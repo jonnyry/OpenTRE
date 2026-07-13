@@ -1,0 +1,50 @@
+---
+schemaVersion: "1.0"
+name: opentre-user-resource-guacamole-windowsvm
+templateType: user_resource
+workspaceService: opentre-workspace-service-guacamole
+version: 1.0.0
+description: "Windows Virtual Machine template for the Open TRE Guacamole service"
+
+inputs:
+  - name: tre_id
+  - name: tre_resource_id
+  - name: workspace_id
+  - name: parent_service_id
+  - name: core_resource_group_name
+  - name: core_keyvault_name
+  - name: azure_tenant_id
+  - name: image_gallery_id
+  - name: os_image
+  - name: admin_username
+  - name: vm_size
+  - name: shared_storage_access
+  - name: shared_storage_name
+  - name: owner_id
+  - name: enable_shutdown_schedule
+  - name: shutdown_time
+  - name: shutdown_timezone
+
+outputs:
+  - name: ip
+    applyTo: [install, upgrade]
+  - name: hostname
+    applyTo: [install, upgrade]
+  - name: connection_uri
+    applyTo: [install, upgrade]
+  - name: azure_resource_id
+    applyTo: [install, start, stop, reset_password]
+
+actions:
+  - name: install
+    script: scripts/install.sh
+  - name: upgrade
+    script: scripts/upgrade.sh
+  - name: uninstall
+    script: scripts/uninstall.sh
+  - name: start
+    script: scripts/start.sh
+  - name: stop
+    script: scripts/stop.sh
+  - name: reset_password
+    script: scripts/reset_password.sh

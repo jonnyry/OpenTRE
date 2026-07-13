@@ -9,3 +9,5 @@ templates:
     - workspace-services/guacamole
   shared-services:
     - shared-services/firewall
+  user-resources:
+    - user-resources/guacamole-windowsvm

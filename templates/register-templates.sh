@@ -11,9 +11,7 @@ source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 source "${SCRIPT_DIR}/../common/libraries/opentre.sh"
 source "${SCRIPT_DIR}/../common/libraries/templates.sh"
 
-
 _TEMPLATE="all"
-workspace_service_name=""
 
 function main() {
 
@@ -60,17 +58,23 @@ function main() {
     TEMPLATE_NAME=$(templates::get_template_name "${SCRIPT_DIR}/${TEMPLATE_PATH}")
     TEMPLATE_VERSION=$(templates::get_template_version "${SCRIPT_DIR}/${TEMPLATE_PATH}")
     TEMPLATE_TYPE=$(templates::get_template_type "${SCRIPT_DIR}/${TEMPLATE_PATH}")
+    WORKSPACE_SERVICE_NAME=$(templates::get_template_workspace_service "${SCRIPT_DIR}/${TEMPLATE_PATH}")
 
-    log::body "Template name:    $TEMPLATE_NAME"
-    log::body "Template version: $TEMPLATE_VERSION"
-    log::body "Template type:    $TEMPLATE_TYPE"
+    log::body "Template name:     $TEMPLATE_NAME"
+    log::body "Template version:  $TEMPLATE_VERSION"
+    log::body "Template type:     $TEMPLATE_TYPE"
+
+    if [[ -n "$WORKSPACE_SERVICE_NAME" ]]; then
+      log::body "Workspace service: $WORKSPACE_SERVICE_NAME"
+    fi
+
     log::body ""
 
     PAYLOAD=$(templates::create_registration_template_json "${SCRIPT_DIR}/${TEMPLATE_PATH}" "${TEMPLATE_TYPE}")
 
-    if check_existing_version "${TEMPLATE_NAME}" "${TEMPLATE_TYPE}" "${TEMPLATE_VERSION}" "${workspace_service_name}"; then
-      cli::register_template_with_api "${PAYLOAD}" "${TEMPLATE_TYPE}" "${workspace_service_name}"
-      verify_template_registration "${TEMPLATE_NAME}" "${TEMPLATE_TYPE}" "${workspace_service_name}"
+    if check_existing_version "${TEMPLATE_NAME}" "${TEMPLATE_TYPE}" "${TEMPLATE_VERSION}" "${WORKSPACE_SERVICE_NAME}"; then
+      cli::register_template_with_api "${PAYLOAD}" "${TEMPLATE_TYPE}" "${WORKSPACE_SERVICE_NAME}"
+      verify_template_registration "${TEMPLATE_NAME}" "${TEMPLATE_TYPE}" "${WORKSPACE_SERVICE_NAME}"
     else
       log::body "Skipping registration."
       continue

@@ -37,6 +37,14 @@ function templates::get_template_type() {
   echo "${TEMPLATE_TYPE}"
 }
 
+function templates::get_template_workspace_service() {
+  local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
+
+  templates::ensure_template_yaml_exists "${TEMPLATE_PATH}"
+
+  yq -r '.workspaceService // ""' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}"
+}
+
 function templates::get_docker_additional_context() {
   local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
 
@@ -125,7 +133,7 @@ function templates::get_template_paths() {
 
   templates::ensure_templates_yaml_exists
 
-  mapfile -t _OUT < <(yq -r '.templates.workspaces[], .templates.workspace-services[], .templates.shared-services[]' "${_TEMPLATES_YAML}")
+  mapfile -t _OUT < <(yq -r '.templates.workspaces[], .templates.workspace-services[], .templates.shared-services[], .templates.user-resources[]' "${_TEMPLATES_YAML}")
 }
 
 function templates::get_base_template_path() {
