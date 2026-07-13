@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema",
-  "$id": "https://github.com/microsoft/AzureTRE/templates/workspaces/airlock_import_review/template_schema.json",
+  "$id": "https://github.com/OpenTRE/OpenTRE/templates/workspaces/airlock_import_review/template_schema.json",
   "type": "object",
   "title": "Airlock Import Review Workspace",
   "description": "Workspace to conduct Airlock Data Import reviews in.",
