@@ -41,6 +41,21 @@ function tofu::tofu_destroy() {
   tofu destroy -auto-approve
 }
 
+function tofu::remove_vm_extensions_from_state() {
+  tofu::_initialise_tofu
+
+  local EXTENSION_ADDRESSES
+  if ! EXTENSION_ADDRESSES=$(tofu state list 2>/dev/null | grep "^azurerm_virtual_machine_extension\."); then
+    return 0
+  fi
+
+  local ADDRESS
+  while IFS= read -r ADDRESS; do
+    echo "Removing ${ADDRESS} from state so the VM can be destroyed while stopped"
+    tofu state rm "${ADDRESS}"
+  done <<< "${EXTENSION_ADDRESSES}"
+}
+
 function tofu::get_output_var() {
   local KEY="${1:?KEY not set}"
 
