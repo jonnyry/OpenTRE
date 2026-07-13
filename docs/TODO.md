@@ -24,6 +24,9 @@
 
   - [ ] Log library helper for inside bundles, also printing az/tofu commands
 
+  - DB
+    - [ ] Add stored procedures
+
   - Config
     - [ ] Add something that checks available resource names during make apply-config
 

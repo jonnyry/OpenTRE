@@ -253,3 +253,63 @@ Same mental model as Flyway: an ordered set of migrations, a version table so ea
 - **Autogenerate** only helps if you define SQLAlchemy models. In the JSONB-document design the schema is tiny (a few `id/data/etag` tables), so you'd likely hand-write the few migrations rather than rely on autogenerate.
 
 Either tool works. Alembic is suggested purely because it's the same language/runtime as the API, so it ships in the same container image with no extra toolchain. If you'd rather keep migrations as plain versioned `.sql` and are comfortable adding a non-Python tool to the deploy, **Flyway is an equally valid choice** — the migrator-identity / where-it-runs design above doesn't change either way.
+
+---
+
+# Addendum 2 — Identity model & Entra rights
+
+> Added 2026-07-13. Works through exactly which identities are involved at each stage, which already exist, which are new, and which require Entra (Microsoft Graph / directory) permissions vs. only control-plane (ARM) rights. Chosen deployment shape for this addendum: **public-with-firewall + temporary firewall exception**, migrations run by a **separate `migrate-db.sh`** script (not Terraform), using **Flyway**.
+
+## Convention that drives everything
+
+The core Terraform **does not use the `azuread` provider**. Every Entra object (app registrations, service principals) is created by CLI scripts in [`common/scripts/entra/`](../../common/scripts/entra/), run by an Entra-privileged admin *before* Terraform, with the resulting IDs fed into TF as config vars. New Entra objects should follow that same pattern — created in an `entra-*` script, not in core TF — so the core deploy principal never needs Entra-write privileges.
+
+## The three questions
+
+**1. Does the deployment identity running the migration need Entra (directory) rights?**
+**No.** It needs three things, none of which are Graph permissions:
+- to be **designated the server's Entra admin** — a *control-plane* assignment in TF (`azurerm_postgresql_flexible_server_active_directory_administrator`), not a Graph permission;
+- **network access** — the temporary firewall rule;
+- a **DB access token** — `az account get-access-token --resource https://ossrdbms-aad.database.windows.net`, which any Entra identity can request with no special rights.
+
+The one thing that *would* pull in Graph is creating the API's role **by display name** (`pgaadauth_create_principal`), which triggers a name→objectId lookup. Avoid it by creating **by object id** (`pgaadauth_create_principal_with_oid`) — the API MI's object id is already known from TF. The migrator stays Graph-free.
+
+**2. Can the admin group be created in Terraform alongside the DB?**
+Technically yes (`azuread_group`), but **don't** do it in core TF: it breaks the "no Entra objects in core TF" convention, and creating a group forces the *core deploy principal* to hold `Group.ReadWrite.All` / Groups Administrator — an Entra-write privilege it deliberately doesn't need. Instead create the group in a small `entra-*` script (run by an Entra admin), pass its object id to TF as config, same lifecycle as the app registrations.
+
+**3. Does the DB need an Entra identity at runtime to validate logins?**
+**Yes — the analog of the Azure SQL "Directory Readers" requirement.** Flexible Server requires a **user-assigned managed identity attached to the server** for Entra auth to function. Whether that *server identity* also needs Microsoft Graph directory-read permissions depends on login style:
+- **Individual (OID) principals** → validated by OID, group membership not consulted → **minimal/no Graph needed**.
+- **Group-based** logins/admin → the server must query Graph to validate membership → the server identity needs Graph app-roles (`User.Read.All`, `GroupMember.Read.All`, `Application.Read.All`), and granting those is itself a *privileged* Entra-write action (Privileged Role Administrator), so it belongs in an entra script.
+
+> Verify against current Azure docs / test in-tenant: the exact Graph permission set the server identity needs, and whether the individual-OID path truly needs none. This is the one item with residual uncertainty.
+
+## Identity map by stage
+
+| Stage | Acts as | Identity | New? | Needs Entra-directory rights? |
+|---|---|---|---|---|
+| **Provision** (terraform apply) | Deploying principal | `az login` / CI SP | existing | No — control-plane only (Contributor) |
+| — creates server identity | — | **`id-postgres-<treid>` (server MI)** | **NEW (TF)** | Only if group logins used |
+| — sets AAD admin | — | deployer *or* admin group | group is NEW (script) | Group creation needs Entra-write (script, not core TF) |
+| **Migrate** (`migrate-db.sh`) | Deploying principal = AAD admin | `az login` / CI SP | existing | **No** (creates API role by OID) |
+| **Runtime** (API→DB login) | API managed identity | **`id-api-<treid>`** | existing (reused) | No |
+| — server validates that login | Server MI | `id-postgres-<treid>` | NEW | Only for group membership validation |
+
+**Inventory:**
+- **Already have:** the API MI (`api_identity` in [`api-webapp/identity.tf`](../../core/terraform/api-webapp/identity.tf)) → reused for runtime DB login; the deploying principal → reused as migration admin. (The resource-processor MI is irrelevant — RP doesn't touch the DB.)
+- **Must create:** one **server managed identity** (`id-postgres-<treid>`, in TF). Optionally an **Entra admin group** (in an entra script, not core TF).
+- **Requires Entra rights:** only on the group path — group creation and the server-MI Graph grant, both via scripts run by an Entra admin. The individual-principal path needs **zero** new Entra-write privileges.
+
+## The decision: individual vs group admin
+
+| | Path A — all individual principals | Path B — group-based admin |
+|---|---|---|
+| Admin | deploying principal (whoever runs deploy) | Entra group (multi-admin, rotation-friendly) |
+| Server MI Graph rights | none/minimal | required (privileged grant) |
+| New Entra-write privileges at setup | **none** | group create + Graph app-role grant |
+| Entra script needed | no | yes (create group, grant server MI) |
+| Ops nicety | admin = deployer-of-record only | several named admins |
+
+Both paths create the **API** role identically (individual, by OID) — the choice is only about the *admin*. Path A is least-privilege with the fewest moving parts and needs no Entra-write at all; Path B is nicer operationally but pulls Graph/privileged-Entra setup into a script. You can **start with A and add the group later** — switching the admin is a one-line TF change plus the script.
+
+**Recommendation:** given how deliberately the codebase keeps Entra-write out of the core deploy path, **Path A now**, group later if named multi-admin is wanted.
