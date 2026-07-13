@@ -6,5 +6,5 @@
  \___/| .__/ \___|_| |_| |_| |_| \_\_____|
       |_|
 
-          -- launching soon --
+        -- early access preview --
 ```
