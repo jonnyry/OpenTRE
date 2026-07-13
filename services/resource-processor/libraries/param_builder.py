@@ -2,17 +2,20 @@ import base64
 import json
 from typing import Any
 from models.resource_request_message import ResourceRequestMessage
+from models.template_definition import TemplateInput
 from libraries.config import AppConfig
 
 
-def build_template_params(param_names: list[str], message: ResourceRequestMessage, config: AppConfig) -> dict[str, Any]:
-    if param_names is None:
-        raise ValueError("param_names cannot be None")
+def build_template_params(inputs: list[TemplateInput], message: ResourceRequestMessage, config: AppConfig) -> dict[str, Any]:
+    if inputs is None:
+        raise ValueError("inputs cannot be None")
 
     result: dict[str, Any] = {}
     missing: list[str] = []
 
-    for param_name in param_names:
+    for input in inputs:
+        param_name = input.name
+
         # try to find the param in order of priorities:
         param_value = ""
         found = False
@@ -41,11 +44,19 @@ def build_template_params(param_names: list[str], message: ResourceRequestMessag
                 param_value = message.name
                 found = True
             elif param_name == "workspace_id":
-                param_value = message.body["workspaceId"]
+                param_value = message.body.get("workspaceId", "")
+                found = True
+            elif param_name == "parent_service_id":
+                param_value = message.body.get("parentWorkspaceServiceId", "")
+                found = True
+            elif param_name == "owner_id":
+                param_value = message.body.get("ownerId", "")
                 found = True
 
         if found:
             result[param_name] = format_param_value(param_value)
+        elif input.default is not None:
+            result[param_name] = format_param_value(input.default)
         else:
             missing.append(param_name)
 

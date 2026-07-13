@@ -19,7 +19,7 @@ variable "core_resource_group_name" {
 variable "core_keyvault_name" {
   type = string
 }
-variable "image" {
+variable "os_image" {
   type = string
 }
 variable "vm_size" {
@@ -27,9 +27,6 @@ variable "vm_size" {
 }
 variable "shared_storage_access" {
   type = bool
-}
-variable "shared_storage_name" {
-  type = string
 }
 variable "image_gallery_id" {
   type    = string

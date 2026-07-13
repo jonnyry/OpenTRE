@@ -14,16 +14,18 @@ inputs:
   - name: core_resource_group_name
   - name: core_keyvault_name
   - name: azure_tenant_id
-  - name: image_gallery_id
   - name: os_image
   - name: admin_username
   - name: vm_size
   - name: shared_storage_access
-  - name: shared_storage_name
   - name: owner_id
   - name: enable_shutdown_schedule
+  - name: image_gallery_id
+    default: ""
   - name: shutdown_time
+    default: ""
   - name: shutdown_timezone
+    default: ""
 
 outputs:
   - name: ip

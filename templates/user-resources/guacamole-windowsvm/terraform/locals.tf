@@ -12,6 +12,7 @@ locals {
   core_app_gateway_id            = "pip-agw-${var.tre_id}"
   vm_name                        = "windowsvm${local.short_service_id}"
   nic_name                       = "internal-nic-${local.service_resource_name_suffix}"
+  shared_storage_name            = "vm-shared-storage"
 
   kv_secret_name_application_admin_client_id     = "application-admin-client-id"
   kv_secret_name_application_admin_client_secret = "application-admin-client-secret"

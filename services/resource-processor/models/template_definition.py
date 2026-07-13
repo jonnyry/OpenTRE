@@ -5,8 +5,14 @@ from libraries.logging import logger
 
 
 @dataclass
+class TemplateInput:
+    name: str
+    default: str | None = None
+
+
+@dataclass
 class TemplateDefinition:
-    inputs: list[str]
+    inputs: list[TemplateInput]
     actions: dict[str, str]           # action name -> script path
     outputs: dict[str, list[str]]     # output name -> actions it applies to
     raw: dict[str, Any]               # escape hatch for anything not modeled yet
@@ -20,7 +26,7 @@ class TemplateDefinition:
             return None
 
         return cls(
-            inputs=[i["name"] for i in parsed.get("inputs") or []],
+            inputs=[TemplateInput(name=i["name"], default=i.get("default")) for i in parsed.get("inputs") or []],
             actions={a["name"]: a["script"] for a in parsed.get("actions") or []},
             outputs={o["name"]: o.get("applyTo", []) for o in parsed.get("outputs") or []},
             raw=parsed,
