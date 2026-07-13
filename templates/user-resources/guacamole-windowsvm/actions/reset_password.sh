@@ -12,6 +12,7 @@ source /template/base/libraries/tofu.sh
 
 function main() {
 
+  echo "> Fetching outputs from Tofu"
   tofu::tofu_outputs
 
   local AZURE_RESOURCE_ID
@@ -23,6 +24,7 @@ function main() {
   VM_PASSWORD_SECRET_NAME=$(tofu::get_output_var "vm_password_secret_name")
   KEYVAULT_NAME=$(tofu::get_output_var "keyvault_name")
 
+  echo "> Logging in to Azure"
   az::login
 
   local NEW_PASSWORD
@@ -31,11 +33,13 @@ function main() {
   NEW_PASSWORD="$(LC_ALL=C tr -dc 'A-Za-z0-9_%@' </dev/urandom | head -c 16 ; echo)"
   SECRET_VALUE="$VM_USERNAME\n$NEW_PASSWORD"
 
+  echo "> Adding the VM password to Key Vault"
   az::run keyvault secret set \
     --name "$VM_PASSWORD_SECRET_NAME" \
     --vault-name "$KEYVAULT_NAME" \
     --value "$SECRET_VALUE"
 
+  echo "> Updating the VM password"
   az::run vm user update \
     --ids "$AZURE_RESOURCE_ID" \
     --username "$VM_USERNAME" \
