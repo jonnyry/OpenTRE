@@ -44,7 +44,6 @@ main() {
 
   local CONTENT_DIR="${SCRIPT_DIR}/app/dist"
 
-  # shellcheck disable=SC2016
   az storage blob upload-batch \
       --account-name "${WEB_STORAGE_ACCOUNT_NAME}" \
       --auth-mode login \
