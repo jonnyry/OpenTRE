@@ -14,7 +14,7 @@ resource "azurerm_postgresql_flexible_server" "pg" {
   }
 
   lifecycle {
-    ignore_changes = [zone]  # https://github.com/hashicorp/terraform-provider-azurerm/issues/25538
+    ignore_changes = [zone] # https://github.com/hashicorp/terraform-provider-azurerm/issues/25538
   }
 }
 
