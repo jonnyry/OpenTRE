@@ -42,7 +42,6 @@ locals {
     "privatelink.dfs.core.windows.net",
     "privatelink.dicom.azurehealthcareapis.com",
     "privatelink.notebooks.azure.net",
-    "privatelink.postgres.database.azure.com",
     "privatelink.purview.azure.com",
     "privatelink.purviewstudio.azure.com",
     "privatelink.sql.azuresynapse.net",

@@ -55,6 +55,9 @@ variable "core_app_service_plan_sku" {
 variable "airlock_app_service_plan_sku" {
   type = string
 }
+variable "postgres_sku" {
+  type = string
+}
 variable "enable_airlock_malware_scanning" {
   type = bool
 }
@@ -86,4 +89,10 @@ variable "application_admin_client_id" {
 variable "application_admin_client_secret" {
   type      = string
   sensitive = true
+}
+variable "postgres_admin_group_object_id" {
+  type = string
+}
+variable "postgres_admin_group_name" {
+  type = string
 }

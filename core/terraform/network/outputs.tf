@@ -82,6 +82,9 @@ output "servicebus_dns_zone_id" {
 output "cosmos_dns_zone_id" {
   value = azurerm_private_dns_zone.cosmos.id
 }
+output "postgres_dns_zone_id" {
+  value = azurerm_private_dns_zone.postgres.id
+}
 output "resource_processor_ip_group_id" {
   value = azurerm_ip_group.resource_processor.id
 }

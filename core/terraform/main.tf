@@ -101,6 +101,19 @@ module "cosmos" {
   cosmos_dns_zone_id  = module.network.cosmos_dns_zone_id
 }
 
+module "postgres" {
+  source                       = "./postgres"
+  opentreid                    = var.opentreid
+  location                     = var.azure_location
+  resource_group_name          = azurerm_resource_group.core.name
+  azure_tenant_id              = var.azure_tenant_id
+  postgres_sku                 = var.postgres_sku
+  shared_subnet_id             = module.network.shared_subnet_id
+  postgres_dns_zone_id         = module.network.postgres_dns_zone_id
+  administrator_object_id      = var.postgres_admin_group_object_id
+  administrator_principal_name = var.postgres_admin_group_name
+}
+
 module "storage" {
   source                = "./storage"
   opentreid             = var.opentreid

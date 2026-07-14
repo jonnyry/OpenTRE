@@ -137,6 +137,7 @@ properties:
       - firewall_sku
       - core_app_service_plan_sku
       - airlock_app_service_plan_sku
+      - postgres_sku
       - enable_airlock_malware_scanning
       - deploy_bastion
       - bastion_sku
@@ -180,6 +181,10 @@ properties:
         type: string
         description: Airlock App Service Plan SKU
         minLength: 1
+      postgres_sku:
+        type: string
+        description: PostgreSQL Flexible Server SKU (B_Standard_B1ms is the minimum)
+        pattern: "^(B|GP|MO)_"
       enable_airlock_malware_scanning:
         type: boolean
         description: Malware scanning for files transiting the airlock
@@ -234,8 +239,17 @@ properties:
       - application_admin_client_secret
       - automation_admin_client_id
       - automation_admin_client_secret
+      - postgres_admin_group_object_id
+      - postgres_admin_group_name
     additionalProperties: false
     properties:
+      postgres_admin_group_object_id:
+        type: ["string"]
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        description: Object ID of the Entra security group that is the PostgreSQL Entra admin
+      postgres_admin_group_name:
+        type: ["string"]
+        description: Display name of the Entra security group that is the PostgreSQL Entra admin
       gh_client_id:
         type: ["string", "null"]
         pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"

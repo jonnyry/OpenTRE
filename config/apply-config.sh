@@ -17,14 +17,21 @@ SCHEMA="$SCRIPT_DIR/schema/schema.yaml"
 MANIFEST="$SCRIPT_DIR/$(manifest::get_manifest_filename)"
 CONFIG_TOOL="python3 $SCRIPT_DIR/schema/config_tool.py"
 
+DEPLOYMENT_ROLES=(
+  "Owner"
+  "Storage Blob Data Contributor"
+  "Key Vault Administrator"
+)
 GH_CLIENT_ID=""
 API_CLIENT_ID=""
 API_CLIENT_SECRET=""
 UI_CLIENT_ID=""
+POSTGRES_ADMIN_GROUP_OBJECT_ID=""
+POSTGRES_ADMIN_GROUP_NAME=""
 
 # ── Main ─────────────────────────────────────────────────────────────────────
 
-main() {
+function main() {
   log::banner "config/apply-config.sh"
 
   log::h1 "Validate config against schema"
@@ -68,22 +75,23 @@ main() {
 
 # ── Steps ─────────────────────────────────────────────────────────────────────
 
-schema_validate_config() {
+function schema_validate_config() {
   $CONFIG_TOOL validate --config "$CONFIG" --schema "$SCHEMA"
 }
 
-schema_validate_config_ignore_auto_generated() {
+function schema_validate_config_ignore_auto_generated() {
   $CONFIG_TOOL validate --config "$CONFIG" --schema "$SCHEMA" --ignore-auto-generated
 }
 
-generate_manifest() {
+function generate_manifest() {
   $CONFIG_TOOL to-manifest --config "$CONFIG" --output "$MANIFEST"
 }
 
-setup_entra_authentication() {
+function setup_entra_authentication() {
   if [[ -n "$API_CLIENT_ID" && -n "$API_CLIENT_SECRET" && -n "$UI_CLIENT_ID"
         && -n "$APPLICATION_ADMIN_CLIENT_ID" && -n "$APPLICATION_ADMIN_CLIENT_SECRET"
-        && -n "$AUTOMATION_ADMIN_CLIENT_ID" && -n "$AUTOMATION_ADMIN_CLIENT_SECRET" ]]; then
+        && -n "$AUTOMATION_ADMIN_CLIENT_ID" && -n "$AUTOMATION_ADMIN_CLIENT_SECRET"
+        && -n "$POSTGRES_ADMIN_GROUP_OBJECT_ID" && -n "$POSTGRES_ADMIN_GROUP_NAME" ]]; then
     if ! log::user_confirm "Entra identities are already populated in config.yaml, re-run again?"; then
       log::body "Skipped Entra authentication setup."
       return
@@ -107,6 +115,9 @@ setup_entra_authentication() {
 
   log::h1 "Creating API and UI Applications"
   create_api_and_ui_apps
+
+  log::h1 "Creating Postgres admin group"
+  create_postgres_admin_group
 }
 
 function create_application_admin() {
@@ -142,7 +153,7 @@ function create_automation_admin() {
   [[ -z "$AUTOMATION_ADMIN_CLIENT_SECRET" ]] || set_value_in_config "$CONFIG" "auto_generated.automation_admin_client_secret" "$AUTOMATION_ADMIN_CLIENT_SECRET"
 }
 
-create_api_and_ui_apps() {
+function create_api_and_ui_apps() {
   local OPENTRE_URL
   OPENTRE_URL=$(opentre::determine_tre_url "$OPENTREID" "$AZURE_LOCATION")
 
@@ -164,7 +175,20 @@ create_api_and_ui_apps() {
   set_value_in_config "$CONFIG" "auto_generated.ui_client_id" "$UI_CLIENT_ID"
 }
 
-create_github_service_principal() {
+function create_postgres_admin_group() {
+  local SP_OUTPUT
+  SP_OUTPUT=$("$SCRIPT_DIR"/../common/scripts/entra/entra-create-postgres-admin-group.sh \
+      --name "${OPENTREID}")
+
+  POSTGRES_ADMIN_GROUP_OBJECT_ID=$(bash::parse_output "POSTGRES_ADMIN_GROUP_OBJECT_ID" "$SP_OUTPUT" true)
+  POSTGRES_ADMIN_GROUP_NAME=$(bash::parse_output "POSTGRES_ADMIN_GROUP_NAME" "$SP_OUTPUT" true)
+
+  log::h1 "Writing values back to ${CONFIG}"
+  set_value_in_config "$CONFIG" "auto_generated.postgres_admin_group_object_id" "$POSTGRES_ADMIN_GROUP_OBJECT_ID"
+  set_value_in_config "$CONFIG" "auto_generated.postgres_admin_group_name" "$POSTGRES_ADMIN_GROUP_NAME"
+}
+
+function create_github_service_principal() {
   local SP_OUTPUT
   SP_OUTPUT=$("$SCRIPT_DIR"/../common/scripts/entra/entra-create-sp-for-github.sh \
       --name "sp-${OPENTREID}-github-${GITHUB_ENV}" \
@@ -176,26 +200,25 @@ create_github_service_principal() {
 
   log::h1 "Writing values back to ${CONFIG}"
   set_value_in_config "$CONFIG" "auto_generated.gh_client_id" "$GH_CLIENT_ID"
+
+  log::h1 "Adding GitHub service principal to Postgres admin group"
+  "$SCRIPT_DIR"/../common/scripts/entra/entra-create-postgres-admin-group.sh \
+      --name "${OPENTREID}" --sp-app-id "${GH_CLIENT_ID}" >/dev/null
 }
 
-assign_roles_to_gh_service_principal() {
-  "$SCRIPT_DIR"/../common/scripts/azure-assign-role.sh \
-      --assignee "$GH_CLIENT_ID" \
-      --role "Owner" \
-      --subscription "$AZURE_SUBSCRIPTION_ID"
+function assign_roles_to_gh_service_principal() {
+  local DEPLOYMENT_ROLE
+  for DEPLOYMENT_ROLE in "${DEPLOYMENT_ROLES[@]}"; do
+    log::h1 "Assigning role ${DEPLOYMENT_ROLE} to GitHub service principal"
 
-  "$SCRIPT_DIR"/../common/scripts/azure-assign-role.sh \
-      --assignee "$GH_CLIENT_ID" \
-      --role "Storage Blob Data Contributor" \
-      --subscription "$AZURE_SUBSCRIPTION_ID"
-
-  "$SCRIPT_DIR"/../common/scripts/azure-assign-role.sh \
-      --assignee "$GH_CLIENT_ID" \
-      --role "Key Vault Administrator" \
-      --subscription "$AZURE_SUBSCRIPTION_ID"
+    "$SCRIPT_DIR"/../common/scripts/azure-assign-role.sh \
+        --assignee "$GH_CLIENT_ID" \
+        --role "$DEPLOYMENT_ROLE" \
+        --subscription "$AZURE_SUBSCRIPTION_ID"
+  done
 }
 
-set_value_in_config() {
+function set_value_in_config() {
   local CONFIG="${1:?CONFIG not set}"
   local KEY="${2:?KEY not set}"
   local VALUE="${3:?VALUE not set}"
@@ -203,7 +226,7 @@ set_value_in_config() {
   $CONFIG_TOOL set --config "$CONFIG" --key "$KEY" --value "$VALUE"
 }
 
-push_secrets() {
+function push_secrets() {
   local push_cmd="$SCRIPT_DIR/../common/scripts/push-gh-secrets.sh push --manifest $MANIFEST --repo ${GITHUB_OWNER}/${GITHUB_REPO} --env ${GITHUB_ENV}"
 
   log::h1 "Push secrets to GitHub?"
