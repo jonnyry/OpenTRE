@@ -8,3 +8,9 @@
 
         -- launching soon --
 ```
+### Aims:
+1. Simplify and tidy the build system, improve developer/deployer/admin experience **[DONE]**
+2. Replace Porter (due to Mongo/Cosmos requirement and general project decay) **[DONE]**
+3. Replace Cosmos with Postgres **[IN PROGRESS]**
+4. Remove service bus, replace with database queue **[UPCOMING]**
+5. Rewrite the airlock (fewer storage accounts, improve UX) **[UPCOMING]**
