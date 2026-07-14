@@ -86,6 +86,16 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # ------------------------------------------------------------------------------
+# Install goose
+# ------------------------------------------------------------------------------
+
+ARG GOOSE_VER=3.27.2
+
+RUN curl -sL "https://github.com/pressly/goose/releases/download/v${GOOSE_VER}/goose_linux_x86_64" \
+    -o /usr/local/bin/goose \
+    && chmod +x /usr/local/bin/goose
+
+# ------------------------------------------------------------------------------
 # Install gh cli
 # ------------------------------------------------------------------------------
 
