@@ -6,3 +6,4 @@ ignore: "node_modules/"
 rules:
   line-length:
     max: 150
+  comments-indentation: disable

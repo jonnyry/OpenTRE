@@ -28,5 +28,5 @@ vm_options:
     # "Custom Image From Gallery":
     #   source_image_name: your-image
     #   conda_config: true
-    #  secure_boot_enabled: false
-    #  vtpm_enabled: false
+    #   secure_boot_enabled: false
+    #   vtpm_enabled: false
