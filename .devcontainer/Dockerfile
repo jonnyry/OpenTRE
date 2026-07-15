@@ -12,10 +12,12 @@ RUN apt-get update \
         ca-certificates \
         curl \
         dnsutils \
+        envsubst \
         git \
         gnupg \
         jq \
         lsb-release \
+        psql \
         python3 \
         python3-pip \
         python3.11-venv \
@@ -86,14 +88,14 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # ------------------------------------------------------------------------------
-# Install goose
+# Install dbmate
 # ------------------------------------------------------------------------------
 
-ARG GOOSE_VER=3.27.2
+ARG DBMATE_VER=2.34.1
 
-RUN curl -sL "https://github.com/pressly/goose/releases/download/v${GOOSE_VER}/goose_linux_x86_64" \
-    -o /usr/local/bin/goose \
-    && chmod +x /usr/local/bin/goose
+RUN curl -sL "https://github.com/amacneil/dbmate/releases/download/v${DBMATE_VER}/dbmate-linux-amd64" \
+    -o /usr/local/bin/dbmate \
+    && chmod +x /usr/local/bin/dbmate
 
 # ------------------------------------------------------------------------------
 # Install gh cli
@@ -108,9 +110,9 @@ RUN curl -sL "https://github.com/cli/cli/releases/download/v${GH_VER}/gh_${GH_VE
 # Install yq
 # ------------------------------------------------------------------------------
 
-ARG YQ_VER=v4.53.3
+ARG YQ_VER=4.53.3
 
-RUN curl -sL "https://github.com/mikefarah/yq/releases/download/${YQ_VER}/yq_linux_amd64" -o /usr/local/bin/yq \
+RUN curl -sL "https://github.com/mikefarah/yq/releases/download/v${YQ_VER}/yq_linux_amd64" -o /usr/local/bin/yq \
     && chmod +x /usr/local/bin/yq
 
 # ------------------------------------------------------------------------------
