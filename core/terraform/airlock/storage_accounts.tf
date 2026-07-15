@@ -117,6 +117,10 @@ resource "azapi_resource_action" "enable_defender_for_storage" {
   lifecycle {
     enabled = var.enable_malware_scanning
   }
+
+  depends_on = [
+    azurerm_eventgrid_system_topic.import_inprogress_blob_created
+  ]
 }
 
 resource "azurerm_private_endpoint" "stg_import_inprogress_pe" {
