@@ -35,13 +35,11 @@ function main() {
     "CORE_KEYVAULT_NAME" \
     "CORE_APP_GATEWAY_NAME" \
     "WEB_STORAGE_ACCOUNT_NAME" \
+    "WEB_STORAGE_CONTAINER_NAME" \
     "CUSTOM_DOMAIN"
 
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
-
-  local WEB_STORAGE_CONTAINER_NAME
-  WEB_STORAGE_CONTAINER_NAME=$(opentre::get_web_storage_container_name)
 
   log::h1 "Add storage account network exception"
   kv::add_network_exception "${CORE_KEYVAULT_NAME}"
@@ -126,12 +124,12 @@ function upload_to_keyvault() {
 
 function upload_to_application_gateway() {
   local RESOURCE_GROUP_NAME="${1:?RESOURCE_GROUP_NAME is required}"
-  local APPLICATION_GATEWAY="${2:?APPLICATION_GATEWAY is required}"
+  local CORE_APP_GATEWAY_NAME="${2:?CORE_APP_GATEWAY_NAME is required}"
   local SECRET_ID="${3:?SECRET_ID is required}"
 
   az network application-gateway ssl-cert update \
       --resource-group "${RESOURCE_GROUP_NAME}" \
-      --gateway-name "${APPLICATION_GATEWAY}" \
+      --gateway-name "${CORE_APP_GATEWAY_NAME}" \
       --name 'cert-primary' \
       --key-vault-secret-id "${SECRET_ID}"
 }

@@ -11,7 +11,6 @@ source "${SCRIPT_DIR}/../common/libraries/az-sa-add-network-exception.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 source "${SCRIPT_DIR}/../common/libraries/npm.sh"
-source "${SCRIPT_DIR}/../common/libraries/opentre.sh"
 
 main() {
 
@@ -20,14 +19,22 @@ main() {
   log::h1 "Loading environment variables from $(manifest::get_manifest_filename)"
   manifest::load_manifest "terse"
 
+  manifest::require_vars \
+    "OPENTREID" \
+    "AZURE_TENANT_ID" \
+    "AZURE_SUBSCRIPTION_ID" \
+    "WEB_STORAGE_ACCOUNT_NAME" \
+    "WEB_STORAGE_CONTAINER_NAME" \
+    "UI_CLIENT_ID" \
+    "API_CLIENT_ID" \
+    "COST_REPORTING_ENABLED" \
+    "USER_MANAGEMENT_ENABLED"
+
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
 
   log::h1 "Add storage account network exception"
   sa::add_network_exception "$WEB_STORAGE_ACCOUNT_NAME"
-
-  local WEB_STORAGE_CONTAINER_NAME
-  WEB_STORAGE_CONTAINER_NAME=$(opentre::get_web_storage_container_name)
 
   cd "${SCRIPT_DIR}/app"
 
@@ -71,10 +78,10 @@ function create_ui_config() {
   --arg treId "${OPENTREID}" \
   --arg version "${UI_VERSION}" \
   --arg activeDirectoryUri "${ACTIVE_DIRECTORY_URI}" \
-  --argjson userManagementEnabled "${USER_MANAGEMENT_ENABLED:-false}" \
+  --argjson userManagementEnabled "${USER_MANAGEMENT_ENABLED}" \
   --arg uiSiteName "${UI_SITE_NAME:-}" \
   --arg uiFooterText "${UI_FOOTER_TEXT:-}" \
-  --argjson costReportingEnabled "${COST_REPORTING_ENABLED:-true}" \
+  --argjson costReportingEnabled "${COST_REPORTING_ENABLED}" \
   '. + $ARGS.named' ./src/config.source.json > ./src/config.json
 
 }

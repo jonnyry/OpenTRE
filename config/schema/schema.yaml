@@ -8,7 +8,6 @@ required:
   - github
   - azure
   - opentre
-  - resource_names
   - auto_generated
 
 additionalProperties: false
@@ -75,56 +74,6 @@ properties:
           Must be a valid Azure location slug.
         pattern: "^[a-z0-9]+$"
         minLength: 1
-
-  resource_names:
-    type: object
-    description: Azure resource names used for deployment.
-    required:
-      - mgmt_resource_group_name
-      - mgmt_storage_account_name
-      - mgmt_tfstate_container_name
-      - acr_name
-      - core_resource_group_name
-      - core_keyvault_name
-      - core_app_gateway_name
-      - web_storage_account_name
-    additionalProperties: false
-    properties:
-      mgmt_resource_group_name:
-        type: string
-        description: Resource group that contains the deployment infrastructure. Suggest rg-<opentreid>-mgmt
-        pattern: "^[a-zA-Z0-9_\\-\\.\\(\\)]+$"
-        minLength: 1
-      mgmt_storage_account_name:
-        type: string
-        description: Storage account used for Terraform state. 3–24 lowercase alphanumeric characters. Suggest sa<opentreid>mgmt
-        pattern: "^[a-z0-9]{3,24}$"
-      mgmt_tfstate_container_name:
-        type: string
-        description: Blob container within the storage account that holds the Terraform state file. Suggest tfstate
-        pattern: "^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$"
-        minLength: 1
-      acr_name:
-        type: string
-        description: Azure Container Registry name. 5–50 alphanumeric characters. Suggest acr<opentreid>
-        pattern: "^[a-zA-Z0-9]{5,50}$"
-      core_resource_group_name:
-        type: string
-        description: Resource group that contains the core infrastructure. Suggest rg-<opentreid>
-        pattern: "^[a-zA-Z0-9_\\-\\.\\(\\)]+$"
-        minLength: 1
-      core_keyvault_name:
-        type: string
-        description: Key Vault used for deployment secrets. 3–24 alphanumeric and hyphen characters. Suggest kv-<opentreid>-<location>
-        pattern: "^[a-zA-Z][a-zA-Z0-9-]{1,22}[a-zA-Z0-9]$"
-      core_app_gateway_name:
-        type: string
-        description: Application Gateway for routing traffic to the Open TRE. 3–80 alphanumeric and hyphen characters. Suggest agw-<opentreid>
-        pattern: "^[a-zA-Z][a-zA-Z0-9-]{1,78}[a-zA-Z0-9]$"
-      web_storage_account_name:
-        type: string
-        description: Storage account used for serving the UI. 3–24 lowercase alphanumeric characters. Suggest saweb<opentreid>
-        pattern: "^[a-z0-9]{3,24}$"
 
   opentre:
     type: object

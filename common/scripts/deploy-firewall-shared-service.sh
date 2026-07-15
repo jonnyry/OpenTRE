@@ -23,6 +23,13 @@ function main() {
   log::h1 "Loading manifest"
   manifest::load_manifest "terse"
 
+  manifest::require_vars \
+    "OPENTREID" \
+    "AZURE_LOCATION" \
+    "AUTOMATION_ADMIN_CLIENT_ID" \
+    "AUTOMATION_ADMIN_CLIENT_SECRET"
+
+
   log::h1 "Logging in to TRE CLI"
   local BASE_URL
   BASE_URL=$(opentre::determine_tre_url "${OPENTREID}" "${AZURE_LOCATION}")

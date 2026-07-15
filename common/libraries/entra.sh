@@ -11,7 +11,6 @@ function entra::get_msgraph_appid() {
   echo "00000003-0000-0000-c000-000000000000"
 }
 
-
 function entra::get_msgraph_role() {
     local ROLE_NAME="${1:?ROLE_NAME not set}"
 

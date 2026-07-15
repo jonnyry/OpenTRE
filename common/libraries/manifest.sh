@@ -2,6 +2,8 @@
 
 function manifest::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 source "$(manifest::get_script_dir)/log.sh"
+source "$(manifest::get_script_dir)/opentre.sh"
+
 
 function manifest::get_manifest_filename() {
   echo "manifest.generated.env"
@@ -30,19 +32,23 @@ function manifest::load_manifest() {
     local VAR_COUNT
     VAR_COUNT=$(grep -cvE '^[[:space:]]*(#|$)' "${MANIFEST}")
     log::prop "${VAR_COUNT} variables imported"
-    return 0
+  else
+
+    log::h2 "Loading variables from manifest"
+
+    local LINE
+
+    while IFS= read -r LINE; do
+      [[ "$LINE" =~ ^[[:space:]]*(#|$) ]] && continue
+      if [[ "$LINE" =~ ^([^=]*SECRET[^=]*)= ]]; then
+        log::prop "${BASH_REMATCH[1]}=[REDACTED]"
+      else
+        log::prop "$LINE"
+    fi
+    done < "${MANIFEST}"
   fi
 
-  local LINE
-
-  while IFS= read -r LINE; do
-    [[ "$LINE" =~ ^[[:space:]]*(#|$) ]] && continue
-    if [[ "$LINE" =~ ^([^=]*SECRET[^=]*)= ]]; then
-      log::prop "${BASH_REMATCH[1]}=[REDACTED]"
-    else
-      log::prop "$LINE"
-    fi
-  done < "${MANIFEST}"
+  manifest::_load_derived_vars "${TERSE}"
 }
 
 function manifest::require_var() {
@@ -60,4 +66,33 @@ function manifest::require_vars() {
   for VAR in "$@"; do
     manifest::require_var "$VAR"
   done
+}
+
+function manifest::_load_derived_vars() {
+  local TERSE="${1:-}"
+
+  manifest::require_vars \
+    "OPENTREID" \
+    "AZURE_LOCATION"
+
+  local -A DERIVED_VARS
+  opentre::get_derived_vars "${OPENTREID}" "${AZURE_LOCATION}" DERIVED_VARS
+
+  local KEY
+  for KEY in "${!DERIVED_VARS[@]}"; do
+    declare -g "$KEY=${DERIVED_VARS[$KEY]}"
+  done
+
+  if [[ "${TERSE}" == "terse" ]]; then
+    log::prop "${#DERIVED_VARS[@]} derived variables imported"
+    return 0
+  else
+
+    log::h2 "Setting derived variables"
+
+    local KEY
+    for KEY in "${!DERIVED_VARS[@]}"; do
+      log::prop "${KEY}=${DERIVED_VARS[$KEY]}"
+    done
+  fi
 }
