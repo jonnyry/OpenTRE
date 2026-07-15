@@ -12,6 +12,8 @@ source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 source "${SCRIPT_DIR}/../common/libraries/npm.sh"
 
+# ── Main ─────────────────────────────────────────────────────────────────────
+
 main() {
 
   log::banner "ui/build-ui.sh"

@@ -18,6 +18,7 @@ source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 source "${SCRIPT_DIR}/../common/libraries/opentre.sh"
 
+# ── Main ─────────────────────────────────────────────────────────────────────
 
 function main() {
 

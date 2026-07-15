@@ -15,6 +15,8 @@ source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 readonly _SERVICES=("airlock-processor" "api" "resource-processor")
 _SERVICE="all"
 
+# ── Main ─────────────────────────────────────────────────────────────────────
+
 function main() {
   log::banner "services/build-services.sh"
 

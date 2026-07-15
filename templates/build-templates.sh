@@ -13,9 +13,10 @@ source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 source "${SCRIPT_DIR}/../common/libraries/templates.sh"
 
-
 _ACR_FQDN=""
 _TEMPLATE="all"
+
+# ── Main ─────────────────────────────────────────────────────────────────────
 
 function main() {
   log::banner "templates/build-templates.sh"

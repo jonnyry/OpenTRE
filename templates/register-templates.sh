@@ -13,6 +13,8 @@ source "${SCRIPT_DIR}/../common/libraries/templates.sh"
 
 _TEMPLATE="all"
 
+# ── Main ─────────────────────────────────────────────────────────────────────
+
 function main() {
 
   log::banner "templates/register-templates.sh"
