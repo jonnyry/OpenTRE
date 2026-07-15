@@ -1,5 +1,25 @@
 #!/bin/bash
 
+# ---------------------------------------------------------------------------
+# opentre.sh
+#
+# 1. Why are these variables not in terraform?
+#
+#  They are required in Bash scripts outside of terraform,
+#  some before tofu apply has run, and some after tofu apply
+#  has run. The ones after tofu apply has run could be taken
+#  from tofu output, however this has its own overhead, so
+#  they are kept together here for simplicity.
+#
+# 2. Why are these variables not in config?
+#
+# They are derived from other variables, and so are not
+# required to be set by the user. They could be in config
+# but the number of config variables is already high (GitHub
+# secrets are limited to 100 per repo), and it is preferable
+# to minimise the number of variables the user has to set.
+# ---------------------------------------------------------------------------
+
 function opentre::get_tre_fqdn() {
   local OPENTREID="${1:?OPENTREID not set}"
   local AZURE_LOCATION="${2:?AZURE_LOCATION not set}"
