@@ -12,12 +12,11 @@ RUN apt-get update \
         ca-certificates \
         curl \
         dnsutils \
-        envsubst \
         git \
         gnupg \
         jq \
         lsb-release \
-        psql \
+        postgresql-client \
         python3 \
         python3-pip \
         python3.11-venv \
