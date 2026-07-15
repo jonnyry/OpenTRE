@@ -37,10 +37,6 @@ jobs:
           OPENTREID=${{ secrets.OPENTREID }}
           AZURE_LOCATION=${{ secrets.AZURE_LOCATION }}
           AZURE_SUBSCRIPTION_ID=${{ secrets.AZURE_SUBSCRIPTION_ID }}
-          CORE_RESOURCE_GROUP_NAME=${{ secrets.CORE_RESOURCE_GROUP_NAME }}
-          CORE_KEYVAULT_NAME=${{ secrets.CORE_KEYVAULT_NAME }}
-          CORE_APP_GATEWAY_NAME=${{ secrets.CORE_APP_GATEWAY_NAME }}
-          WEB_STORAGE_ACCOUNT_NAME=${{ secrets.WEB_STORAGE_ACCOUNT_NAME }}
           CUSTOM_DOMAIN=${{ secrets.CUSTOM_DOMAIN }}
           EOF
 
