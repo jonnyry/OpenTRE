@@ -11,6 +11,7 @@
 # ---------------------------------------------------------------------------
 
 function acr::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+source "$(acr::get_script_dir)/az.sh"
 source "$(acr::get_script_dir)/bash.sh"
 source "$(acr::get_script_dir)/log.sh"
 

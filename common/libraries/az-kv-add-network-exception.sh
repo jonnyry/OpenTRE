@@ -11,6 +11,7 @@
 # ---------------------------------------------------------------------------
 
 function kv::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+source "$(kv::get_script_dir)/az.sh"
 source "$(kv::get_script_dir)/bash.sh"
 source "$(kv::get_script_dir)/log.sh"
 
