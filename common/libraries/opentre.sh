@@ -25,7 +25,7 @@ function opentre::get_derived_vars() {
   # shellcheck disable=SC2034
   RESULT=(
     [MGMT_RESOURCE_GROUP_NAME]="rg-${OPENTREID}-mgmt"
-    [MGMT_STORAGE_ACCOUNT_NAME]="sa${OPENTREID}mgmt" # fix
+    [MGMT_STORAGE_ACCOUNT_NAME]="samgmt${OPENTREID}"
     [MGMT_TFSTATE_CONTAINER_NAME]="tfstate"
     [ACR_NAME]="acr${OPENTREID}"
     [CORE_RESOURCE_GROUP_NAME]="rg-${OPENTREID}"

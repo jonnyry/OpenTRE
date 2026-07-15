@@ -236,18 +236,18 @@ function delete_private_link_scope_associations() {
   local RG_NAME="${1:?RG_NAME not set}"
   local SCOPE_NAMES
 
-  SCOPE_NAMES=$(az::run monitor private-link-scope list --resource-group "${RG_NAME}" --query '[].name' --output tsv)
+  SCOPE_NAMES=$(az::run monitor private-link-scope list --resource-group "${RG_NAME}" --query '[].name' --only-show-errors --output tsv)
 
   for SCOPE_NAME in $SCOPE_NAMES; do
     echo "Removing scoped resources from private link scope ${SCOPE_NAME}..."
     local SCOPED_RESOURCE_NAMES
     SCOPED_RESOURCE_NAMES=$(az::run monitor private-link-scope scoped-resource list \
-      --resource-group "${RG_NAME}" --scope-name "${SCOPE_NAME}" --query '[].name' --output tsv)
+      --resource-group "${RG_NAME}" --scope-name "${SCOPE_NAME}" --query '[].name' --only-show-errors --output tsv)
 
     for SCOPED_RESOURCE_NAME in $SCOPED_RESOURCE_NAMES; do
       echo "  Deleting scoped resource ${SCOPED_RESOURCE_NAME}..."
       az::run monitor private-link-scope scoped-resource delete \
-        --resource-group "${RG_NAME}" --scope-name "${SCOPE_NAME}" --name "${SCOPED_RESOURCE_NAME}" --yes
+        --resource-group "${RG_NAME}" --scope-name "${SCOPE_NAME}" --name "${SCOPED_RESOURCE_NAME}" --only-show-errors --yes
     done
   done
 }
