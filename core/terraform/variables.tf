@@ -34,6 +34,12 @@ variable "core_app_gateway_name" {
 variable "web_storage_account_name" {
   type = string
 }
+variable "postgres_server_name" {
+  type = string
+}
+variable "postgres_db_name" {
+  type = string
+}
 variable "tre_address_space" {
   type = string
 }

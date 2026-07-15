@@ -1,5 +1,5 @@
 resource "azurerm_postgresql_flexible_server" "pg" {
-  name                          = local.postgres_server_name
+  name                          = var.postgres_server_name
   resource_group_name           = var.resource_group_name
   location                      = var.location
   version                       = local.postgres_version
@@ -19,7 +19,7 @@ resource "azurerm_postgresql_flexible_server" "pg" {
 }
 
 resource "azurerm_postgresql_flexible_server_database" "pg_db" {
-  name      = local.postgres_database_name
+  name      = var.postgres_db_name
   server_id = azurerm_postgresql_flexible_server.pg.id
   charset   = local.postgres_charset
   collation = local.postgres_collation

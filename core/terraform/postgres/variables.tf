@@ -10,6 +10,12 @@ variable "resource_group_name" {
 variable "azure_tenant_id" {
   type = string
 }
+variable "postgres_server_name" {
+  type = string
+}
+variable "postgres_db_name" {
+  type = string
+}
 variable "postgres_sku" {
   type = string
 }

@@ -55,5 +55,8 @@ function opentre::get_derived_vars() {
     [WEB_STORAGE_CONTAINER_NAME]="\$web"
     [TRE_FQDN]="${OPENTREID}.${AZURE_LOCATION}.cloudapp.azure.com"
     [TRE_URL]="https://${OPENTREID}.${AZURE_LOCATION}.cloudapp.azure.com"
+    [POSTGRES_SERVER_NAME]="psql-${OPENTREID}"
+    [POSTGRES_DB_NAME]="psqldb-${OPENTREID}"
+    [POSTGRES_FQDN]="psql-${OPENTREID}.postgres.database.azure.com"
   )
 }

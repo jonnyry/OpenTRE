@@ -1,9 +1,7 @@
 locals {
-  postgres_server_name   = "psql-${var.opentreid}"
-  postgres_database_name = "psqldb-${var.opentreid}"
-  postgres_pe_name       = "pe-${local.postgres_server_name}"
-  postgres_psc_name      = "psc-${local.postgres_server_name}"
-  postgres_lock          = "lock-${local.postgres_server_name}"
+  postgres_pe_name       = "pe-${var.postgres_server_name}"
+  postgres_psc_name      = "psc-${var.postgres_server_name}"
+  postgres_lock          = "lock-${var.postgres_server_name}"
 
   postgres_version            = "18"
   postgres_storage_mb         = 32768
