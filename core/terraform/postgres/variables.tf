@@ -1,6 +1,3 @@
-variable "opentreid" {
-  type = string
-}
 variable "location" {
   type = string
 }
