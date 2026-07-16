@@ -1,12 +1,21 @@
 #!/bin/bash
 
 function db::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+source "$(db::get_script_dir)/log.sh"
 
 function db::get_latest_opentre_schema_version() {
   local OPENTRE_DIR
-  OPENTRE_DIR="$(db::get_script_dir)/../../db/databases/opentre"
+  OPENTRE_DIR="$(realpath "$(db::get_script_dir)/../../db/databases/opentre")"
 
-  basename "$(find "${OPENTRE_DIR}" -maxdepth 1 -name "*.sql" | sort | tail -1)" | cut -d'_' -f1
+  local VERSION
+  VERSION=$(basename "$(find "${OPENTRE_DIR}" -maxdepth 1 -name "*.sql" | sort | tail -1)" | cut -d'_' -f1)
+
+  if [[ ! "${VERSION}" =~ ^[0-9]{5}$ ]]; then
+    log::error "Could not retrieve opentre db schema version from '${OPENTRE_DIR}', value retrieved: '${VERSION}'" >&2
+    return 1
+  fi
+
+  echo "${VERSION}"
 }
 
 function db::build_database_url() {
@@ -21,3 +30,5 @@ function db::build_database_url() {
 
   echo "postgres://${USER_ENC}:${PASSWORD_ENC}@${POSTGRES_FQDN}:5432/${DATABASE_NAME}?sslmode=require"
 }
+
+db::get_latest_opentre_schema_version
