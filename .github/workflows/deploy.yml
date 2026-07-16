@@ -170,7 +170,7 @@ jobs:
       - name: Deploy core
         run: ./core/deploy-core.sh
 
-      - name: Refresh authentication before DB migration
+      - name: Refresh authentication
         uses: azure/login@v3
         with:
           client-id: ${{ secrets.GH_CLIENT_ID }}
