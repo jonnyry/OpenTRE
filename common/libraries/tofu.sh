@@ -26,3 +26,21 @@ function tofu::run() {
 
   tofu "$@"
 }
+
+# Retries a tofu::run invocation on failure, since "tofu init" can
+# transiently fail against the Azure blob backend (e.g. "unexpected EOF").
+function tofu::run_with_retry() {
+  local MAX_ATTEMPTS=3
+  local DELAY_SECONDS=5
+  local ATTEMPT=1
+
+  until tofu::run "$@"; do
+    if [[ "${ATTEMPT}" -ge "${MAX_ATTEMPTS}" ]]; then
+      log::error "tofu $* failed after ${ATTEMPT} attempts"
+      return 1
+    fi
+    log::error "tofu $* failed (attempt ${ATTEMPT}/${MAX_ATTEMPTS}), retrying in ${DELAY_SECONDS}s..."
+    sleep "${DELAY_SECONDS}"
+    ATTEMPT=$((ATTEMPT + 1))
+  done
+}

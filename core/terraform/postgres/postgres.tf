@@ -19,7 +19,7 @@ resource "azurerm_postgresql_flexible_server" "pg" {
 }
 
 resource "azurerm_postgresql_flexible_server_database" "pg_db" {
-  name      = var.postgres_db_name
+  name      = var.opentre_db_name
   server_id = azurerm_postgresql_flexible_server.pg.id
   charset   = local.postgres_charset
   collation = local.postgres_collation

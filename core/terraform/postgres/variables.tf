@@ -13,7 +13,7 @@ variable "azure_tenant_id" {
 variable "postgres_server_name" {
   type = string
 }
-variable "postgres_db_name" {
+variable "opentre_db_name" {
   type = string
 }
 variable "postgres_sku" {

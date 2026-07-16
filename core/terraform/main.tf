@@ -108,7 +108,7 @@ module "postgres" {
   resource_group_name          = azurerm_resource_group.core.name
   azure_tenant_id              = var.azure_tenant_id
   postgres_server_name         = var.postgres_server_name
-  postgres_db_name             = var.postgres_db_name
+  opentre_db_name              = var.opentre_db_name
   postgres_sku                 = var.postgres_sku
   shared_subnet_id             = module.network.shared_subnet_id
   postgres_dns_zone_id         = module.network.postgres_dns_zone_id

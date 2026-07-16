@@ -37,7 +37,7 @@ variable "web_storage_account_name" {
 variable "postgres_server_name" {
   type = string
 }
-variable "postgres_db_name" {
+variable "opentre_db_name" {
   type = string
 }
 variable "tre_address_space" {

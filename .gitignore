@@ -1,9 +1,14 @@
+# general
 .terraform/
 .terraform_cache/
 .ruff_cache/
 *.tfplan
 __pycache__/
 
+# rendered sql migrations
+db/databases/**/rendered/
+
+# cli build artifacts
 cli/opentre_cli.egg-info/
 cli/build/
 cli/dist/

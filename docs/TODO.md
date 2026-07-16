@@ -24,6 +24,8 @@
 
   - [ ] Log library helper for inside bundles, also printing az/tofu commands
 
+  - [ ] consistenly use manifest::require_vars across shell scripts
+
   - DB
     - [ ] Add stored procedures
 
@@ -94,6 +96,7 @@
   - [ ] When deleting a workspace template with backup enabled:
 
       Error: Failed to delete resource deleting Resource: (ResourceId "/subscriptions/f2dc984e-2c1e-46b3-a4e4-8fec14928106/resourceGroups/rg-opentre-ws-0d06/providers/Microsoft.Storage/storageAccounts/saws0d06/fileServices/default/shares/vm-shared-storage" / Api Version "2023-05-01"): DELETE https://management.azure.com/subscriptions/f2dc984e-2c1e-46b3-a4e4-8fec14928106/resourceGroups/rg-opentre-ws-0d06/providers/Microsoft.Storage/storageAccounts/saws0d06/fileServices/default/shares/vm-shared-storage -------------------------------------------------------------------------------- RESPONSE 409: 409 Conflict ERROR CODE: DeleteShareWhenSnapshotLeased -------------------------------------------------------------------------------- { "error": { "code": "DeleteShareWhenSnapshotLeased", "message": "Unable to delete share because one or more share snapshots have active leases. Release the share snapshot leases or delete the share with the include-leased parameter for x-ms-delete-snapshots.\nRequestId:d5419eab-501a-0040-36c2-11ca57000000\nTime:2026-07-12T05:52:54.9918522Z" } }  
+
 
 
 ## Done:

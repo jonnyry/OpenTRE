@@ -170,6 +170,9 @@ jobs:
       - name: Deploy core
         run: ./core/deploy-core.sh
 
+      - name: Migrate DB
+        run: ./db/migrate-db.sh
+
       - name: Build UI
         if: ${{ inputs.build_ui }}
         run: ./ui/build-ui.sh

@@ -1,4 +1,4 @@
-.PHONY: help config deploy-mgmt deploy-core build-services build-service build-templates build-template register-templates register-template build-ui check-api-health letsencrypt install-cli deploy-firewall lint destroy-all
+.PHONY: help config deploy-mgmt deploy-core migrate-db build-services build-service build-templates build-template register-templates register-template build-ui check-api-health letsencrypt install-cli deploy-firewall lint destroy-all
 
 ## Show this help
 help:
@@ -15,6 +15,10 @@ deploy-mgmt:
 ## Deploy core
 deploy-core:
 	@./core/deploy-core.sh
+
+## Migrate the database
+migrate-db:
+	@./db/migrate-db.sh
 
 ## Build services
 build-services:
