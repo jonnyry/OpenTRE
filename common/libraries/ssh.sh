@@ -1,6 +1,6 @@
 #!/bin/bash
 
-function ssh-keygen::generate_keypair() {
+function ssh::generate_keypair() {
     local -n PUB_REF=$1
     local -n PRIV_REF=$2
     local KEY_FILE
