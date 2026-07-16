@@ -16,6 +16,9 @@
 
 ## Smaller things:
 
+  - [ ] Switch bash scripts to say "make deploy-core" rather than "deploy-core.sh"?
+  - [ ] Rename opentre.sh to names.sh
+
   - [ ] Embed a product version into the repo + UI
   - [ ] Rename VMSS_MSI_ID to VMSS_MSI_CLIENT_ID or VMSS_CLIENT_ID
   - [ ] Fix this:  "log-${var.opentreid}-francecentral"

@@ -103,7 +103,6 @@ module "cosmos" {
 
 module "postgres" {
   source                       = "./postgres"
-  opentreid                    = var.opentreid
   location                     = var.azure_location
   resource_group_name          = azurerm_resource_group.core.name
   azure_tenant_id              = var.azure_tenant_id
