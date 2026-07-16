@@ -9,6 +9,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../common/libraries/az.sh"
 source "${SCRIPT_DIR}/../common/libraries/az-pg-add-network-exception.sh"
 source "${SCRIPT_DIR}/../common/libraries/bash.sh"
+source "${SCRIPT_DIR}/../common/libraries/db.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 
@@ -113,24 +114,11 @@ function run_dbmate() {
   ACCESS_TOKEN=$(az::run account get-access-token --resource-type oss-rdbms --query accessToken --output tsv)
 
   local DATABASE_URL
-  DATABASE_URL=$(build_database_url "${POSTGRES_FQDN}" "${DATABASE_NAME}" "${POSTGRES_ADMIN_GROUP_NAME}" "${ACCESS_TOKEN}")
+  DATABASE_URL=$(db::build_database_url "${POSTGRES_FQDN}" "${DATABASE_NAME}" "${POSTGRES_ADMIN_GROUP_NAME}" "${ACCESS_TOKEN}")
   (
     export DATABASE_URL
     dbmate --migrations-dir "${RENDERED_SQL_DIR}" --no-dump-schema migrate
   )
-}
-
-function build_database_url() {
-  local POSTGRES_FQDN="${1:?POSTGRES_FQDN not set}"
-  local DATABASE_NAME="${2:?DATABASE_NAME not set}"
-  local USER="${3:?USER not set}"
-  local PASSWORD="${4:?PASSWORD not set}"
-
-  local USER_ENC PASSWORD_ENC
-  USER_ENC=$(jq -rn --arg v "${USER}" '$v | @uri')
-  PASSWORD_ENC=$(jq -rn --arg v "${PASSWORD}" '$v | @uri')
-
-  echo "postgres://${USER_ENC}:${PASSWORD_ENC}@${POSTGRES_FQDN}:5432/${DATABASE_NAME}?sslmode=require"
 }
 
 main
