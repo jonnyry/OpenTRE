@@ -21,7 +21,7 @@ from service_bus.resource_request_sender import (
     send_resource_request_message,
     RequestAction,
 )
-from azure.cosmos.exceptions import CosmosAccessConditionFailedError
+from db.errors import PreconditionFailed
 
 pytestmark = pytest.mark.asyncio
 
@@ -168,7 +168,7 @@ async def test_multi_step_document_retries(
     )
 
     # simulate an etag mismatch
-    resource_repo.patch_resource.side_effect = CosmosAccessConditionFailedError
+    resource_repo.patch_resource.side_effect = PreconditionFailed
 
     num_retries = 5
     try:
@@ -185,7 +185,7 @@ async def test_multi_step_document_retries(
             primary_parent_workspace=None,
             primary_parent_workspace_svc=None
         )
-    except CosmosAccessConditionFailedError:
+    except PreconditionFailed:
         pass
 
     # check it tried to patch and re-get the item the first time + all the retries

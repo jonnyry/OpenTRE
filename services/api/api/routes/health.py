@@ -15,20 +15,20 @@ async def health_check(request: Request) -> HealthCheck:
     # Note that Resource Processor checks incur Azure management calls, so
     # calling this endpoint frequently may result in API throttling.
     async with credentials.get_credential_async_context() as credential:
-        cosmos, sb, rp = await asyncio.gather(
+        state_store, sb, rp = await asyncio.gather(
             create_state_store_status(),
             create_service_bus_status(credential),
             create_resource_processor_status(credential)
         )
-    cosmos_status, cosmos_message = cosmos
+    state_store_status, state_store_message = state_store
     sb_status, sb_message = sb
     rp_status, rp_message = rp
-    if cosmos_status == StatusEnum.not_ok or sb_status == StatusEnum.not_ok or rp_status == StatusEnum.not_ok:
-        logger.error(f'Cosmos Status: {cosmos_status}, message: {cosmos_message}')
+    if state_store_status == StatusEnum.not_ok or sb_status == StatusEnum.not_ok or rp_status == StatusEnum.not_ok:
+        logger.error(f'State Store Status: {state_store_status}, message: {state_store_message}')
         logger.error(f'Service Bus Status: {sb_status}, message: {sb_message}')
         logger.error(f'Resource Processor Status: {rp_status}, message: {rp_message}')
 
-    services = [ServiceStatus(service=strings.COSMOS_DB, status=cosmos_status, message=cosmos_message),
+    services = [ServiceStatus(service=strings.STATE_STORE, status=state_store_status, message=state_store_message),
                 ServiceStatus(service=strings.SERVICE_BUS, status=sb_status, message=sb_message),
                 ServiceStatus(service=strings.RESOURCE_PROCESSOR, status=rp_status, message=rp_message)]
 

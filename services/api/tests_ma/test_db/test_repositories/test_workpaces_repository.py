@@ -13,6 +13,7 @@ from models.domain.operation import Status
 from models.domain.resource import ResourceType
 from models.domain.workspace import Workspace
 from models.schemas.workspace import WorkspaceInCreate
+from tests_ma.conftest import make_fake_pool
 
 
 @pytest.fixture
@@ -22,14 +23,14 @@ def basic_workspace_request():
 
 @pytest_asyncio.fixture
 async def workspace_repo():
-    with patch('api.dependencies.database.Database.get_container_proxy', return_value=MagicMock()):
+    with patch('api.dependencies.database.Database.get_pool', return_value=make_fake_pool()):
         workspace_repo = await WorkspaceRepository().create()
         yield workspace_repo
 
 
 @pytest_asyncio.fixture
 async def operations_repo():
-    with patch('api.dependencies.database.Database.get_container_proxy', return_value=MagicMock()):
+    with patch('api.dependencies.database.Database.get_pool', return_value=make_fake_pool()):
         operations_repo = await OperationRepository().create()
         yield operations_repo
 
@@ -49,20 +50,20 @@ def workspace():
 
 @pytest.mark.asyncio
 async def test_get_workspaces_queries_db(workspace_repo):
-    workspace_repo.container.query_items = MagicMock()
+    workspace_repo.query = AsyncMock(return_value=[])
     expected_query, expected_parameters = workspace_repo.workspaces_query_string()
 
     await workspace_repo.get_workspaces()
-    workspace_repo.container.query_items.assert_called_once_with(query=expected_query, parameters=expected_parameters)
+    workspace_repo.query.assert_called_once_with(query=expected_query, parameters=expected_parameters)
 
 
 @pytest.mark.asyncio
 async def test_get_active_workspaces_queries_db(workspace_repo):
-    workspace_repo.container.query_items = MagicMock()
+    workspace_repo.query = AsyncMock(return_value=[])
     expected_query, expected_parameters = workspace_repo.active_workspaces_query_string()
 
     await workspace_repo.get_active_workspaces()
-    workspace_repo.container.query_items.assert_called_once_with(query=expected_query, parameters=expected_parameters)
+    workspace_repo.query.assert_called_once_with(query=expected_query, parameters=expected_parameters)
 
 
 @pytest.mark.asyncio
@@ -80,7 +81,7 @@ async def test_get_deployed_workspace_by_id_raises_resource_is_not_deployed_if_n
 @pytest.mark.asyncio
 async def test_get_workspace_by_id_raises_entity_does_not_exist_if_item_does_not_exist(workspace_repo):
     workspace_id = uuid.uuid4()
-    workspace_repo.container.query_items = MagicMock()
+    workspace_repo.query = AsyncMock(return_value=[])
 
     with pytest.raises(EntityDoesNotExist):
         await workspace_repo.get_workspace_by_id(workspace_id)
@@ -89,9 +90,7 @@ async def test_get_workspace_by_id_raises_entity_does_not_exist_if_item_does_not
 @pytest.mark.asyncio
 async def test_get_workspace_by_id_raises_entity_does_not_exist_if_workspace_is_deleted(workspace_repo, workspace):
     workspace_id = workspace.id
-    workspace_repo.container.query_items = MagicMock()
-    workspace_repo.container.query_items.return_value = AsyncMock()
-    workspace_repo.container.query_items.return_value.__aiter__.return_value = []
+    workspace_repo.query = AsyncMock(return_value=[])
 
     with pytest.raises(EntityDoesNotExist):
         await workspace_repo.get_workspace_by_id(workspace_id)
@@ -99,18 +98,12 @@ async def test_get_workspace_by_id_raises_entity_does_not_exist_if_workspace_is_
 
 @pytest.mark.asyncio
 async def test_get_workspace_by_id_queries_db(workspace_repo, workspace):
-    workspace_query_item_result = AsyncMock()
-    workspace_query_item_result.__aiter__.return_value = [workspace.dict()]
-    workspace_repo.container.query_items = MagicMock(return_value=workspace_query_item_result)
-    expected_query = 'SELECT * FROM c WHERE c.resourceType = @resourceType AND c.id = @workspaceId AND c.deploymentStatus != @deletedStatus'
-    expected_parameters = [
-        {'name': '@resourceType', 'value': ResourceType.Workspace},
-        {'name': '@workspaceId', 'value': workspace.id},
-        {'name': '@deletedStatus', 'value': Status.Deleted}
-    ]
+    workspace_repo.query = AsyncMock(return_value=[workspace.dict()])
+    expected_query = f"SELECT data, etag FROM {workspace_repo._table} WHERE data->>'resourceType' = %(resourceType)s AND id = %(workspaceId)s AND data->>'deploymentStatus' != %(deletedStatus)s"
+    expected_parameters = {"resourceType": ResourceType.Workspace, "workspaceId": workspace.id, "deletedStatus": Status.Deleted}
 
     await workspace_repo.get_workspace_by_id(workspace.id)
-    workspace_repo.container.query_items.assert_called_once_with(query=expected_query, parameters=expected_parameters)
+    workspace_repo.query.assert_called_once_with(query=expected_query, parameters=expected_parameters)
 
 
 @pytest.mark.asyncio

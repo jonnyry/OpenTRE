@@ -1,28 +1,64 @@
 from unittest.mock import AsyncMock, MagicMock, patch
-from azure.core.exceptions import AzureError
+import psycopg
 import pytest
 from db import events
+from core.config import REQUIRED_SCHEMA_VERSION
 
 pytestmark = pytest.mark.asyncio
 
 
-@patch("db.events.get_credential")
-@patch("db.events.CosmosDBManagementClient")
-async def test_bootstrap_database_success(cosmos_db_mgmt_client_mock, get_credential_async_context_mock):
-    get_credential_async_context_mock.return_value = AsyncMock()
-    cosmos_db_mgmt_client_mock.return_value = MagicMock()
+def _mock_connection(fetchone_result=None, execute_side_effect=None):
+    cursor_mock = MagicMock()
+    cursor_mock.__aenter__ = AsyncMock(return_value=cursor_mock)
+    cursor_mock.__aexit__ = AsyncMock(return_value=False)
+    cursor_mock.execute = AsyncMock(side_effect=execute_side_effect)
+    cursor_mock.fetchone = AsyncMock(return_value=fetchone_result)
 
-    result = await events.bootstrap_database()
+    conn_mock = MagicMock()
+    conn_mock.__aenter__ = AsyncMock(return_value=conn_mock)
+    conn_mock.__aexit__ = AsyncMock(return_value=False)
+    conn_mock.cursor = MagicMock(return_value=cursor_mock)
+    return conn_mock
 
-    assert result is True
+
+@patch("db.events.get_postgres_token_async", new_callable=AsyncMock, return_value="fake-token")
+@patch("db.events.psycopg.AsyncConnection.connect", new_callable=AsyncMock)
+async def test_wait_for_database_ready_when_schema_at_required_version(connect_mock, token_mock):
+    connect_mock.return_value = _mock_connection(fetchone_result=(REQUIRED_SCHEMA_VERSION,))
+
+    assert await events.wait_for_database_ready() is True
 
 
-@patch("db.events.get_credential")
-@patch("db.events.CosmosDBManagementClient")
-async def test_bootstrap_database_failure(cosmos_db_mgmt_client_mock, get_credential_async_context_mock):
-    get_credential_async_context_mock.return_value = AsyncMock()
-    cosmos_db_mgmt_client_mock.side_effect = AzureError("some error")
+@patch("db.events.get_postgres_token_async", new_callable=AsyncMock, return_value="fake-token")
+@patch("db.events.psycopg.AsyncConnection.connect", new_callable=AsyncMock)
+async def test_wait_for_database_ready_when_schema_behind_required_version(connect_mock, token_mock):
+    connect_mock.return_value = _mock_connection(fetchone_result=("00001",))
 
-    result = await events.bootstrap_database()
+    assert await events.wait_for_database_ready() is False
 
-    assert result is False
+
+@patch("db.events.get_postgres_token_async", new_callable=AsyncMock, return_value="fake-token")
+@patch("db.events.psycopg.AsyncConnection.connect", new_callable=AsyncMock)
+async def test_wait_for_database_ready_when_no_migrations_applied_yet(connect_mock, token_mock):
+    connect_mock.return_value = _mock_connection(fetchone_result=None)
+
+    assert await events.wait_for_database_ready() is False
+
+
+@patch("db.events.get_postgres_token_async", new_callable=AsyncMock, return_value="fake-token")
+@patch("db.events.psycopg.AsyncConnection.connect", new_callable=AsyncMock)
+async def test_wait_for_database_ready_when_schema_migrations_table_missing(connect_mock, token_mock):
+    connect_mock.return_value = _mock_connection(
+        execute_side_effect=psycopg.errors.UndefinedTable("relation \"public.schema_migrations\" does not exist")
+    )
+
+    assert await events.wait_for_database_ready() is False
+
+
+@patch("db.events.get_postgres_token_async", new_callable=AsyncMock, return_value="fake-token")
+@patch("db.events.psycopg.AsyncConnection.connect", new_callable=AsyncMock)
+async def test_wait_for_database_ready_when_role_does_not_exist_yet(connect_mock, token_mock):
+    # simulates connecting before migrate-db.sh has created the API's Postgres role
+    connect_mock.side_effect = psycopg.OperationalError("password authentication failed")
+
+    assert await events.wait_for_database_ready() is False

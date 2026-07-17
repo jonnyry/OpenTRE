@@ -1,12 +1,10 @@
 from typing import Tuple
-from azure.core import exceptions
+import psycopg
 from azure.servicebus.aio import ServiceBusClient
 from azure.mgmt.compute.aio import ComputeManagementClient
-from azure.cosmos.exceptions import CosmosHttpResponseError
-from azure.cosmos.aio import ContainerProxy
 from azure.servicebus.exceptions import ServiceBusConnectionError, ServiceBusAuthenticationError
 from api.dependencies.database import Database
-from core.config import STATE_STORE_RESOURCES_CONTAINER
+from core.config import POSTGRES_SCHEMA, DB_RESOURCES_TABLE
 
 from core import config
 from models.schemas.status import StatusEnum
@@ -18,16 +16,19 @@ async def create_state_store_status() -> Tuple[StatusEnum, str]:
     status = StatusEnum.ok
     message = ""
     try:
-        container: ContainerProxy = await Database().get_container_proxy(STATE_STORE_RESOURCES_CONTAINER)
-        container.query_items("SELECT TOP 1 * FROM c")
-    except exceptions.ServiceRequestError:
-        status = StatusEnum.not_ok
-        message = strings.STATE_STORE_ENDPOINT_NOT_RESPONDING
-    except CosmosHttpResponseError:
+        pool = await Database().get_pool()
+        async with pool.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(f"SELECT 1 FROM {POSTGRES_SCHEMA}.{DB_RESOURCES_TABLE} LIMIT 1")
+                await cur.fetchone()
+    except (psycopg.errors.InvalidAuthorizationSpecification, psycopg.errors.InvalidPassword):
         status = StatusEnum.not_ok
         message = strings.STATE_STORE_ENDPOINT_NOT_ACCESSIBLE
+    except psycopg.OperationalError:
+        status = StatusEnum.not_ok
+        message = strings.STATE_STORE_ENDPOINT_NOT_RESPONDING
     except Exception:
-        logger.exception("Failed to query cosmos db status")
+        logger.exception("Failed to query state store status")
         status = StatusEnum.not_ok
         message = strings.UNSPECIFIED_ERROR
     return status, message

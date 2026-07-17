@@ -4,7 +4,6 @@ import pytest_asyncio
 from mock import patch
 from fastapi import status
 from azure.core.exceptions import HttpResponseError
-from azure.cosmos.exceptions import CosmosResourceNotFoundError
 
 from tests_ma.test_api.conftest import create_test_user, get_required_roles
 from api.routes.airlock import create_draft_request
@@ -196,7 +195,7 @@ class TestAirlockRoutesThatRequireOwnerOrResearcherRights():
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["airlockRequest"]["id"] == airlock_request.id
 
-    @patch("api.routes.airlock.AirlockRequestRepository.read_item_by_id", side_effect=CosmosResourceNotFoundError)
+    @patch("api.routes.airlock.AirlockRequestRepository.read_item_by_id", side_effect=EntityDoesNotExist)
     async def test_get_airlock_request_no_airlock_request_found_returns_404(self, _, app, client):
         response = await client.get(app.url_path_for(strings.API_GET_AIRLOCK_REQUEST, workspace_id=WORKSPACE_ID, airlock_request_id=AIRLOCK_REQUEST_ID))
         assert response.status_code == status.HTTP_404_NOT_FOUND
@@ -254,7 +253,7 @@ class TestAirlockRoutesThatRequireOwnerOrResearcherRights():
         response = await client.post(app.url_path_for(strings.API_CANCEL_AIRLOCK_REQUEST, workspace_id=WORKSPACE_ID, airlock_request_id=AIRLOCK_REQUEST_ID))
         assert response.status_code == status.HTTP_404_NOT_FOUND
 
-    @patch("api.routes.airlock.AirlockRequestRepository.read_item_by_id", side_effect=CosmosResourceNotFoundError)
+    @patch("api.routes.airlock.AirlockRequestRepository.read_item_by_id", side_effect=EntityDoesNotExist)
     @patch("services.airlock.validate_user_allowed_to_access_storage_account")
     async def test_get_airlock_container_link_no_airlock_request_found_returns_404(self, _, __, app, client):
         response = await client.get(app.url_path_for(strings.API_AIRLOCK_REQUEST_LINK, workspace_id=WORKSPACE_ID,

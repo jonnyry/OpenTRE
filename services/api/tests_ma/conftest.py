@@ -1,7 +1,6 @@
 import pytest
 import pytest_asyncio
-from mock import AsyncMock, patch
-from azure.cosmos.aio import CosmosClient, DatabaseProxy
+from mock import AsyncMock, MagicMock, patch
 
 from api.dependencies.database import Database
 from models.domain.request_action import RequestAction
@@ -577,7 +576,34 @@ def simple_pipeline_step() -> PipelineStep:
 
 @pytest_asyncio.fixture(autouse=True)
 async def no_database():
-    with patch('api.dependencies.database.get_credential_async', return_value=AsyncMock()), \
-            patch('api.dependencies.database.CosmosClient', return_value=AsyncMock(spec=CosmosClient)) as cosmos_client_mock:
-        cosmos_client_mock.return_value.get_database_client.return_value = AsyncMock(spec=DatabaseProxy)
+    with patch('api.dependencies.database.get_postgres_token_async', return_value="fake-token"), \
+            patch('api.dependencies.database.AsyncConnectionPool') as pool_mock:
+        pool_mock.return_value = make_fake_pool()
+        pool_mock.return_value.open = AsyncMock()
         yield Database()
+
+
+def make_fake_pool(fetchall_result=None, fetchone_result=None):
+    """
+    A fully-wired fake psycopg_pool.AsyncConnectionPool for repository tests that exercise a
+    real (unmocked) base-repository read/write method. Explicitly sets __aenter__/__aexit__
+    rather than relying on Mock's automatic async-magic-method handling, since a bare
+    MagicMock()/AsyncMock() only auto-supports one level of "async with" before its
+    auto-created children start defaulting to AsyncMock and breaking the next (sync) method
+    call in the chain (pool.connection() and conn.cursor() are both sync methods in psycopg3).
+    """
+    cursor_mock = MagicMock()
+    cursor_mock.__aenter__ = AsyncMock(return_value=cursor_mock)
+    cursor_mock.__aexit__ = AsyncMock(return_value=False)
+    cursor_mock.execute = AsyncMock()
+    cursor_mock.fetchall = AsyncMock(return_value=fetchall_result if fetchall_result is not None else [])
+    cursor_mock.fetchone = AsyncMock(return_value=fetchone_result)
+
+    conn_mock = MagicMock()
+    conn_mock.__aenter__ = AsyncMock(return_value=conn_mock)
+    conn_mock.__aexit__ = AsyncMock(return_value=False)
+    conn_mock.cursor = MagicMock(return_value=cursor_mock)
+
+    pool_mock = MagicMock()
+    pool_mock.connection = MagicMock(return_value=conn_mock)
+    return pool_mock

@@ -1,10 +1,8 @@
 aiohttp==3.14.1
 azure-core==1.41.0
-azure-cosmos==4.14.3
 azure-eventgrid==4.22.0
 azure-identity==1.25.3
 azure-mgmt-compute==37.1.0
-azure-mgmt-cosmosdb==9.9.0
 azure-mgmt-costmanagement==4.0.1
 azure-mgmt-resource==24.0.0
 azure-mgmt-storage==24.0.0
@@ -17,6 +15,8 @@ jsonschema[format_nongpl]==4.26.0
 msal==1.37.0
 opentelemetry-instrumentation-logging==0.49b2
 pandas==2.3.3
+psycopg[binary]==3.3.4
+psycopg_pool==3.3.1
 pydantic==1.10.26
 PyJWT==2.13.0
 python-dateutil==2.9.0.post0

@@ -162,9 +162,9 @@ class DeploymentStatusUpdater():
                 assert current_step_index < (len(operation.steps) - 1)
                 next_step = operation.steps[current_step_index + 1]
 
-                # catch any errors in updating the resource - maybe Cosmos / schema invalid etc, and report them back to the op
+                # catch any errors in updating the resource - maybe state store / schema invalid etc, and report them back to the op
                 try:
-                    # parent resource is always retrieved via cosmos, hence it is always with redacted sensitive values
+                    # parent resource is always retrieved via the state store, hence it is always with redacted sensitive values
                     parent_resource = await self.resource_repo.get_resource_by_id(next_step.sourceTemplateResourceId)
                     resource_to_send = await update_resource_for_step(
                         operation_step=next_step,

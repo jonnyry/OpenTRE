@@ -1,7 +1,8 @@
-from azure.cosmos.aio import CosmosClient, DatabaseProxy, ContainerProxy
+from psycopg.rows import dict_row
+from psycopg_pool import AsyncConnectionPool
 
-from core.config import STATE_STORE_ENDPOINT, STATE_STORE_KEY, STATE_STORE_SSL_VERIFY, STATE_STORE_DATABASE
-from core.credentials import get_credential_async
+from core.config import POSTGRES_FQDN, POSTGRES_PORT, OPENTRE_DB_NAME, POSTGRES_USER
+from core.credentials import get_postgres_token_async
 from services.logging import logger
 
 
@@ -14,51 +15,37 @@ class Singleton(type):
         return cls._instances[cls]
 
 
+async def _connection_kwargs() -> dict:
+    # Invoked fresh by the pool on every new physical connection, so a token refreshed
+    # part-way through the pool's lifetime is picked up without recreating the pool.
+    return {"password": await get_postgres_token_async(), "row_factory": dict_row}
+
+
 class Database(metaclass=Singleton):
 
-    _cosmos_client: CosmosClient = None
-    _database_proxy: DatabaseProxy = None
+    _pool: AsyncConnectionPool = None
 
     def __init__(cls):
         pass
 
     @classmethod
-    async def _connect_to_db(cls) -> CosmosClient:
-        logger.debug(f"Connecting to {STATE_STORE_ENDPOINT}")
+    async def get_pool(cls) -> AsyncConnectionPool:
+        if cls._pool is None:
+            logger.debug(f"Connecting to {POSTGRES_FQDN}")
 
-        if STATE_STORE_KEY:
-            logger.debug("Connecting with key")
-            if STATE_STORE_SSL_VERIFY:
-                logger.debug("Connecting with SSL verification")
-                cosmos_client = CosmosClient(
-                    url=STATE_STORE_ENDPOINT,
-                    credential=STATE_STORE_KEY
-                )
-            else:
-                logger.debug("Connecting without SSL verification")
-                # ignore TLS (setup is a pain) when using local Cosmos emulator.
-                cosmos_client = CosmosClient(
-                    url=STATE_STORE_ENDPOINT,
-                    credential=STATE_STORE_KEY,
-                    connection_verify=False
-                )
-        else:
-            logger.debug("Connecting with managed identity")
-            credential = await get_credential_async()
-            cosmos_client = CosmosClient(
-                url=STATE_STORE_ENDPOINT,
-                credential=credential
+            conninfo = (
+                f"host={POSTGRES_FQDN} port={POSTGRES_PORT} dbname={OPENTRE_DB_NAME} "
+                f"user={POSTGRES_USER} sslmode=require"
             )
+            cls._pool = AsyncConnectionPool(
+                conninfo=conninfo,
+                kwargs=_connection_kwargs,
+                min_size=1,
+                max_size=10,
+                open=False,
+            )
+            await cls._pool.open()
 
-        logger.debug("Connection established")
-        return cosmos_client
+            logger.debug("Connection established")
 
-    @classmethod
-    async def get_container_proxy(cls, container_name) -> ContainerProxy:
-        if cls._cosmos_client is None:
-            cls._cosmos_client = await cls._connect_to_db()
-
-        if cls._database_proxy is None:
-            cls._database_proxy = cls._cosmos_client.get_database_client(STATE_STORE_DATABASE)
-
-        return cls._database_proxy.get_container_client(container_name)
+        return cls._pool

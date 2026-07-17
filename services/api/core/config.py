@@ -23,16 +23,21 @@ CORE_ADDRESS_SPACE: str = config("CORE_ADDRESS_SPACE", default="")
 TRE_ADDRESS_SPACE: str = config("TRE_ADDRESS_SPACE", default="")
 
 # State store configuration
-STATE_STORE_ENDPOINT: str = config("STATE_STORE_ENDPOINT", default="")      # Cosmos DB endpoint
-STATE_STORE_SSL_VERIFY: bool = config("STATE_STORE_SSL_VERIFY", cast=bool, default=True)
-STATE_STORE_KEY: str = config("STATE_STORE_KEY", default="")                # Cosmos DB access key
-COSMOSDB_ACCOUNT_NAME: str = config("COSMOSDB_ACCOUNT_NAME", default="")                # Cosmos DB account name
-STATE_STORE_DATABASE = "AzureTRE"
-STATE_STORE_RESOURCES_CONTAINER = "Resources"
-STATE_STORE_RESOURCE_TEMPLATES_CONTAINER = "ResourceTemplates"
-STATE_STORE_RESOURCES_HISTORY_CONTAINER = "ResourceHistory"
-STATE_STORE_OPERATIONS_CONTAINER = "Operations"
-STATE_STORE_AIRLOCK_REQUESTS_CONTAINER = "Requests"
+POSTGRES_FQDN: str = config("POSTGRES_FQDN", default="")
+POSTGRES_PORT: int = config("POSTGRES_PORT", cast=int, default=5432)
+OPENTRE_DB_NAME: str = config("OPENTRE_DB_NAME", default="")
+POSTGRES_SCHEMA = "opentre"
+REQUIRED_SCHEMA_VERSION: str = config("REQUIRED_SCHEMA_VERSION", default="00003")  # latest opentre schema_migrations version this API build requires
+DB_RESOURCES_TABLE = "resources"
+DB_RESOURCE_TEMPLATES_TABLE = "resource_templates"
+DB_RESOURCES_HISTORY_TABLE = "resource_history"
+DB_OPERATIONS_TABLE = "operations"
+DB_AIRLOCK_REQUESTS_TABLE = "requests"
+# The API's Postgres role is created by db/databases/postgres/00001_create_principal.sql via
+# pgaadauth_create_principal_with_oid(API_PRINCIPAL_NAME, API_PRINCIPAL_ID, ...), which names the
+# role "id-api-<treid>" (see common/libraries/opentre.sh). Individual (non-group) Entra principals
+# connect using that role name as the username, so this is derived rather than a separate env var.
+POSTGRES_USER: str = f"id-api-{TRE_ID}"
 SUBSCRIPTION_ID: str = config("SUBSCRIPTION_ID", default="")
 RESOURCE_GROUP_NAME: str = config("RESOURCE_GROUP_NAME", default="")
 RESOURCE_PROCESSOR_VMSS_NAME: str = config("RESOURCE_PROCESSOR_VMSS_NAME", default="")

@@ -24,39 +24,34 @@ class SharedServiceRepository(ResourceRepository):
         await super().create()
         return cls
 
-    @staticmethod
-    def shared_service_query(shared_service_id: str):
-        query = 'SELECT * FROM c WHERE c.resourceType = @resourceType AND c.id = @sharedServiceId'
-        parameters = [
-            {'name': '@resourceType', 'value': ResourceType.SharedService},
-            {'name': '@sharedServiceId', 'value': shared_service_id}
-        ]
+    def shared_service_query(self, shared_service_id: str):
+        query = f"SELECT data, etag FROM {self._table} WHERE data->>'resourceType' = %(resourceType)s AND id = %(sharedServiceId)s"
+        parameters = {"resourceType": ResourceType.SharedService, "sharedServiceId": shared_service_id}
         return query, parameters
 
-    @staticmethod
-    def active_shared_services_query():
-        query = 'SELECT * FROM c WHERE c.deploymentStatus != @deletedStatus AND c.resourceType = @resourceType'
-        parameters = [
-            {'name': '@deletedStatus', 'value': Status.Deleted},
-            {'name': '@resourceType', 'value': ResourceType.SharedService}
-        ]
+    def active_shared_services_query(self):
+        query = f"SELECT data, etag FROM {self._table} WHERE data->>'deploymentStatus' != %(deletedStatus)s AND data->>'resourceType' = %(resourceType)s"
+        parameters = {"deletedStatus": Status.Deleted, "resourceType": ResourceType.SharedService}
         return query, parameters
 
-    @staticmethod
-    def active_shared_service_with_template_name_query(template_name: str):
-        query = 'SELECT * FROM c WHERE c.deploymentStatus != @deletedStatus AND c.deploymentStatus != @failedStatus AND c.resourceType = @resourceType AND c.templateName = @templateName'
-        parameters = [
-            {'name': '@deletedStatus', 'value': Status.Deleted},
-            {'name': '@failedStatus', 'value': Status.DeploymentFailed},
-            {'name': '@resourceType', 'value': ResourceType.SharedService},
-            {'name': '@templateName', 'value': template_name}
-        ]
+    def active_shared_service_with_template_name_query(self, template_name: str):
+        query = (
+            f"SELECT data, etag FROM {self._table} "
+            "WHERE data->>'deploymentStatus' != %(deletedStatus)s AND data->>'deploymentStatus' != %(failedStatus)s "
+            "AND data->>'resourceType' = %(resourceType)s AND data->>'templateName' = %(templateName)s"
+        )
+        parameters = {
+            "deletedStatus": Status.Deleted,
+            "failedStatus": Status.DeploymentFailed,
+            "resourceType": ResourceType.SharedService,
+            "templateName": template_name
+        }
         return query, parameters
 
     async def get_shared_service_by_id(self, shared_service_id: str):
         query, parameters = self.shared_service_query(str(shared_service_id))
-        query += ' AND c.deploymentStatus != @deletedStatus'
-        parameters.append({'name': '@deletedStatus', 'value': Status.Deleted})
+        query += " AND data->>'deploymentStatus' != %(deletedStatus)s"
+        parameters["deletedStatus"] = Status.Deleted
         shared_services = await self.query(query=query, parameters=parameters)
         if not shared_services:
             raise EntityDoesNotExist
@@ -66,7 +61,7 @@ class SharedServiceRepository(ResourceRepository):
         """
         returns list of "non-deleted" shared services linked to this shared
         """
-        query, parameters = SharedServiceRepository.active_shared_services_query()
+        query, parameters = self.active_shared_services_query()
         shared_services = await self.query(query=query, parameters=parameters)
         return parse_obj_as(List[SharedService], shared_services)
 

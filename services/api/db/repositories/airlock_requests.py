@@ -4,13 +4,12 @@ import uuid
 from datetime import datetime, timezone, UTC
 from typing import List, Optional
 from pydantic import UUID4
-from azure.cosmos.exceptions import CosmosResourceNotFoundError, CosmosAccessConditionFailedError
 from fastapi import HTTPException, status
 from pydantic import parse_obj_as
 from db.repositories.workspaces import WorkspaceRepository
 from services.authentication import get_access_service
 from models.domain.authentication import User
-from db.errors import EntityDoesNotExist
+from db.errors import InvalidInput, PreconditionFailed
 from models.domain.airlock_request import AirlockFile, AirlockRequest, AirlockRequestStatus, \
     AirlockReview, AirlockReviewDecision, AirlockRequestHistoryItem, AirlockRequestType, AirlockReviewUserResource
 from models.schemas.airlock_request import AirlockRequestInCreate, AirlockReviewInCreate
@@ -19,12 +18,17 @@ from resources import strings
 from db.repositories.base import BaseRepository
 from services.logging import logger
 
+# order_by is passed straight through from a query-string parameter (see api/routes/airlock.py);
+# Postgres can't bind a column/JSON-key name as a query parameter, so it must be checked against
+# a fixed allow-list before being spliced into the SQL text.
+_AIRLOCK_REQUEST_ORDERABLE_FIELDS = {"createdWhen", "updatedWhen", "status", "workspaceId", "type", "title"}
+
 
 class AirlockRequestRepository(BaseRepository):
     @classmethod
     async def create(cls):
         cls = AirlockRequestRepository()
-        await super().create(config.STATE_STORE_AIRLOCK_REQUESTS_CONTAINER)
+        await super().create(config.DB_AIRLOCK_REQUESTS_TABLE)
         return cls
 
     @staticmethod
@@ -51,9 +55,8 @@ class AirlockRequestRepository(BaseRepository):
         await self.upsert_item_with_etag(new_request, new_request.etag)
         return new_request
 
-    @staticmethod
-    def airlock_requests_query():
-        return 'SELECT * FROM c'
+    def airlock_requests_query(self):
+        return f"SELECT data, etag FROM {self._table}"
 
     def validate_status_update(self, current_status: AirlockRequestStatus, new_status: AirlockRequestStatus) -> bool:
 
@@ -128,36 +131,35 @@ class AirlockRequestRepository(BaseRepository):
 
         # optional filters
         conditions = []
-        parameters = []
+        parameters = {}
         if workspace_id:
-            conditions.append('c.workspaceId=@workspace_id')
-            parameters.append({"name": "@workspace_id", "value": workspace_id})
+            conditions.append("data->>'workspaceId' = %(workspaceId)s")
+            parameters["workspaceId"] = workspace_id
         if creator_user_id:
-            conditions.append('c.createdBy.id=@user_id')
-            parameters.append({"name": "@user_id", "value": creator_user_id})
+            conditions.append("data#>>'{createdBy,id}' = %(userId)s")
+            parameters["userId"] = creator_user_id
         if status:
-            conditions.append('c.status=@status')
-            parameters.append({"name": "@status", "value": status})
+            conditions.append("data->>'status' = %(status)s")
+            parameters["status"] = status
         if type:
-            conditions.append('c.type=@type')
-            parameters.append({"name": "@type", "value": type})
+            conditions.append("data->>'type' = %(type)s")
+            parameters["type"] = type
 
         if conditions:
             query += ' WHERE ' + ' AND '.join(conditions)
 
         # optional sorting
         if order_by:
-            query += ' ORDER BY c.' + order_by
+            if order_by not in _AIRLOCK_REQUEST_ORDERABLE_FIELDS:
+                raise InvalidInput(f"Cannot order airlock requests by '{order_by}'")
+            query += f" ORDER BY data->>'{order_by}'"
             query += ' ASC' if order_ascending else ' DESC'
 
         airlock_requests = await self.query(query=query, parameters=parameters)
         return parse_obj_as(List[AirlockRequest], airlock_requests)
 
     async def get_airlock_request_by_id(self, airlock_request_id: UUID4) -> AirlockRequest:
-        try:
-            airlock_requests = await self.read_item_by_id(str(airlock_request_id))
-        except CosmosResourceNotFoundError:
-            raise EntityDoesNotExist
+        airlock_requests = await self.read_item_by_id(str(airlock_request_id))
         return parse_obj_as(AirlockRequest, airlock_requests)
 
     async def get_airlock_requests_for_airlock_manager(self, user_id: str, type: Optional[AirlockRequestType] = None, status: Optional[AirlockRequestStatus] = None, order_by: Optional[str] = None, order_ascending=True) -> List[AirlockRequest]:
@@ -200,7 +202,7 @@ class AirlockRequestRepository(BaseRepository):
             updated_by=updated_by)
         try:
             db_response = await self.update_airlock_request_item(original_request, updated_request, updated_by, {"previousStatus": original_request.status})
-        except CosmosAccessConditionFailedError:
+        except PreconditionFailed:
             logger.warning(f"ETag mismatch for request ID: '{original_request.id}'. Retrying.")
             original_request = await self.get_airlock_request_by_id(original_request.id)
             updated_request = self._build_updated_request(original_request=original_request, new_status=new_status, request_files=request_files, status_message=status_message, airlock_review=airlock_review)

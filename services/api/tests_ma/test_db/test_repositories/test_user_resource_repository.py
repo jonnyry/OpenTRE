@@ -26,7 +26,7 @@ def basic_user_resource_request():
 
 @pytest_asyncio.fixture
 async def user_resource_repo():
-    with patch('api.dependencies.database.Database.get_container_proxy', return_value=None):
+    with patch('api.dependencies.database.Database.get_pool', return_value=None):
         user_resource_repo = await UserResourceRepository().create()
         yield user_resource_repo
 
@@ -70,13 +70,11 @@ async def test_create_user_resource_item_raises_value_error_if_template_is_inval
 
 @patch('db.repositories.user_resources.UserResourceRepository.query', return_value=[])
 async def test_get_user_resources_for_workspace_queries_db(query_mock, user_resource_repo):
-    expected_query = 'SELECT * FROM c WHERE c.deploymentStatus != @deletedStatus AND c.resourceType = @resourceType AND c.parentWorkspaceServiceId = @serviceId AND c.workspaceId = @workspaceId'
-    expected_parameters = [
-        {'name': '@deletedStatus', 'value': Status.Deleted},
-        {'name': '@resourceType', 'value': ResourceType.UserResource},
-        {'name': '@serviceId', 'value': SERVICE_ID},
-        {'name': '@workspaceId', 'value': WORKSPACE_ID}
-    ]
+    expected_query = (
+        f"SELECT data, etag FROM {user_resource_repo._table} WHERE data->>'deploymentStatus' != %(deletedStatus)s "
+        "AND data->>'resourceType' = %(resourceType)s AND data->>'parentWorkspaceServiceId' = %(serviceId)s AND data->>'workspaceId' = %(workspaceId)s"
+    )
+    expected_parameters = {"deletedStatus": Status.Deleted, "resourceType": ResourceType.UserResource, "serviceId": SERVICE_ID, "workspaceId": WORKSPACE_ID}
 
     await user_resource_repo.get_user_resources_for_workspace_service(WORKSPACE_ID, SERVICE_ID)
 
@@ -95,14 +93,18 @@ async def test_get_user_resource_returns_resource_if_found(query_mock, user_reso
 @patch('db.repositories.user_resources.UserResourceRepository.query')
 async def test_get_user_resource_by_id_queries_db(query_mock, user_resource_repo, user_resource):
     query_mock.return_value = [user_resource.dict()]
-    expected_query = 'SELECT * FROM c WHERE c.resourceType = @resourceType AND c.parentWorkspaceServiceId = @serviceId AND c.workspaceId = @workspaceId AND c.id = @resourceId AND c.deploymentStatus != @deletedStatus'
-    expected_parameters = [
-        {'name': '@resourceType', 'value': ResourceType.UserResource},
-        {'name': '@serviceId', 'value': SERVICE_ID},
-        {'name': '@workspaceId', 'value': WORKSPACE_ID},
-        {'name': '@resourceId', 'value': RESOURCE_ID},
-        {'name': '@deletedStatus', 'value': Status.Deleted}
-    ]
+    expected_query = (
+        f"SELECT data, etag FROM {user_resource_repo._table} WHERE data->>'resourceType' = %(resourceType)s "
+        "AND data->>'parentWorkspaceServiceId' = %(serviceId)s AND data->>'workspaceId' = %(workspaceId)s"
+        " AND id = %(resourceId)s AND data->>'deploymentStatus' != %(deletedStatus)s"
+    )
+    expected_parameters = {
+        "resourceType": ResourceType.UserResource,
+        "serviceId": SERVICE_ID,
+        "workspaceId": WORKSPACE_ID,
+        "resourceId": RESOURCE_ID,
+        "deletedStatus": Status.Deleted
+    }
 
     await user_resource_repo.get_user_resource_by_id(WORKSPACE_ID, SERVICE_ID, RESOURCE_ID)
 

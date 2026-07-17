@@ -10,11 +10,10 @@ from models.domain.resource import ResourceHistoryItem
 from tests_ma.test_api.conftest import create_admin_user, create_test_user
 from .test_workspaces import FAKE_CREATE_TIMESTAMP, FAKE_UPDATE_TIMESTAMP, OPERATION_ID, sample_resource_operation
 
-from db.errors import EntityDoesNotExist
+from db.errors import EntityDoesNotExist, PreconditionFailed
 from models.domain.shared_service import SharedService
 from resources import strings
 from services.authentication import get_current_admin_user, get_current_tre_user_or_tre_admin
-from azure.cosmos.exceptions import CosmosAccessConditionFailedError
 
 
 pytestmark = pytest.mark.asyncio
@@ -180,7 +179,7 @@ class TestSharedServiceRoutesThatRequireAdminRights:
 
     # [PATCH] /shared-services/{shared_service_id}
     @patch("api.dependencies.shared_services.SharedServiceRepository.get_shared_service_by_id", return_value=sample_shared_service())
-    @patch("api.dependencies.shared_services.SharedServiceRepository.patch_shared_service", side_effect=CosmosAccessConditionFailedError)
+    @patch("api.dependencies.shared_services.SharedServiceRepository.patch_shared_service", side_effect=PreconditionFailed)
     async def test_patch_shared_service_returns_409_if_bad_etag(self, _, __, app, client):
         shared_service_patch = {"isEnabled": True}
 

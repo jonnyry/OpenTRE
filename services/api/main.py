@@ -16,17 +16,16 @@ from api.errors.http_error import http_error_handler
 from api.errors.validation_error import http422_error_handler
 from api.errors.generic_error import generic_error_handler
 from core import config
-from db.events import bootstrap_database
-from services.logging import initialize_logging, logger
+from db.events import wait_for_database_ready
+from services.logging import initialize_logging
 from service_bus.deployment_status_updater import DeploymentStatusUpdater
 from service_bus.airlock_request_status_update import AirlockStatusUpdater
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    while not await bootstrap_database():
+    while not await wait_for_database_ready():
         await asyncio.sleep(5)
-        logger.warning("Database connection could not be established")
 
     deploymentStatusUpdater = DeploymentStatusUpdater()
     await deploymentStatusUpdater.init_repos()

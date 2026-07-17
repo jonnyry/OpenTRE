@@ -1,7 +1,7 @@
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
+import psycopg
 import pytest
-from azure.core.exceptions import ServiceRequestError
 from azure.servicebus.exceptions import ServiceBusConnectionError
 from mock import patch
 from models.schemas.status import StatusEnum
@@ -11,28 +11,44 @@ from services import health_checker
 pytestmark = pytest.mark.asyncio
 
 
-@patch("azure.cosmos.aio.ContainerProxy.query_items", return_value=AsyncMock())
-async def test_get_state_store_status_responding(_) -> None:
+def _mock_pool(fetchone_result=None, execute_side_effect=None):
+    cursor_mock = MagicMock()
+    cursor_mock.__aenter__ = AsyncMock(return_value=cursor_mock)
+    cursor_mock.__aexit__ = AsyncMock(return_value=False)
+    cursor_mock.execute = AsyncMock(side_effect=execute_side_effect)
+    cursor_mock.fetchone = AsyncMock(return_value=fetchone_result)
+
+    conn_mock = MagicMock()
+    conn_mock.__aenter__ = AsyncMock(return_value=conn_mock)
+    conn_mock.__aexit__ = AsyncMock(return_value=False)
+    conn_mock.cursor = MagicMock(return_value=cursor_mock)
+
+    pool_mock = MagicMock()
+    pool_mock.connection = MagicMock(return_value=conn_mock)
+    return pool_mock
+
+
+@patch("api.dependencies.database.Database.get_pool")
+async def test_get_state_store_status_responding(get_pool_mock) -> None:
+    get_pool_mock.return_value = _mock_pool()
     status, message = await health_checker.create_state_store_status()
 
     assert status == StatusEnum.ok
     assert message == ""
 
 
-@patch("api.dependencies.database.Database.get_container_proxy")
-async def test_get_state_store_status_not_responding(container_proxy_mock) -> None:
-    container_proxy_mock.return_value = None
-    container_proxy_mock.side_effect = ServiceRequestError(message="some message")
+@patch("api.dependencies.database.Database.get_pool")
+async def test_get_state_store_status_not_responding(get_pool_mock) -> None:
+    get_pool_mock.side_effect = psycopg.OperationalError("some message")
     status, message = await health_checker.create_state_store_status()
 
     assert status == StatusEnum.not_ok
     assert message == strings.STATE_STORE_ENDPOINT_NOT_RESPONDING
 
 
-@patch("api.dependencies.database.Database.get_container_proxy")
-async def test_get_state_store_status_other_exception(container_proxy_mock) -> None:
-    container_proxy_mock.return_value = None
-    container_proxy_mock.side_effect = Exception()
+@patch("api.dependencies.database.Database.get_pool")
+async def test_get_state_store_status_other_exception(get_pool_mock) -> None:
+    get_pool_mock.side_effect = Exception()
     status, message = await health_checker.create_state_store_status()
 
     assert status == StatusEnum.not_ok

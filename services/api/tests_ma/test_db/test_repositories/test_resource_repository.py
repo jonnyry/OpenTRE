@@ -13,7 +13,7 @@ from tests_ma.test_api.conftest import create_test_user
 
 from db.errors import EntityDoesNotExist, UserNotAuthorizedToUseTemplate
 from db.repositories.resources import ResourceRepository
-from azure.cosmos.exceptions import CosmosResourceNotFoundError
+
 from models.domain.resource import Resource
 from models.domain.resource_template import ResourceTemplate
 from models.domain.user_resource_template import UserResourceTemplate
@@ -27,14 +27,14 @@ RESOURCE_ID = str(uuid.uuid4())
 
 @pytest_asyncio.fixture
 async def resource_repo():
-    with patch('api.dependencies.database.Database.get_container_proxy', return_value=None):
+    with patch('api.dependencies.database.Database.get_pool', return_value=None):
         resource_repo = await ResourceRepository().create()
         yield resource_repo
 
 
 @pytest_asyncio.fixture
 async def resource_history_repo():
-    with patch('api.dependencies.database.Database.get_container_proxy', return_value=None):
+    with patch('api.dependencies.database.Database.get_pool', return_value=None):
         resource_history_repo = await ResourceHistoryRepository().create()
         yield resource_history_repo
 
@@ -328,7 +328,7 @@ async def test_get_enriched_template_returns_the_enriched_template_for_user_reso
 @pytest.mark.asyncio
 async def test_get_resource_dict_by_id_raises_entity_does_not_exist_if_no_resources_come_back(resource_repo):
     item_id = "123"
-    resource_repo.read_item_by_id = AsyncMock(side_effect=CosmosResourceNotFoundError)
+    resource_repo.read_item_by_id = AsyncMock(side_effect=EntityDoesNotExist)
 
     with pytest.raises(EntityDoesNotExist):
         await resource_repo.get_resource_dict_by_id(item_id)

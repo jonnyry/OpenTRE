@@ -10,8 +10,8 @@ from models.schemas.airlock_request import AirlockRequestInCreate
 from models.domain.airlock_request import AirlockRequest, AirlockRequestStatus, AirlockRequestType
 from db.repositories.airlock_requests import AirlockRequestRepository
 
-from db.errors import EntityDoesNotExist
-from azure.cosmos.exceptions import CosmosResourceNotFoundError, CosmosAccessConditionFailedError
+from db.errors import EntityDoesNotExist, PreconditionFailed
+from tests_ma.conftest import make_fake_pool
 
 pytestmark = pytest.mark.asyncio
 
@@ -50,7 +50,7 @@ ALLOWED_STATUS_CHANGES = {
 
 @pytest_asyncio.fixture
 async def airlock_request_repo():
-    with patch('api.dependencies.database.Database.get_container_proxy', return_value=AsyncMock()):
+    with patch('api.dependencies.database.Database.get_pool', return_value=make_fake_pool()):
         airlock_request_repo_mock = await AirlockRequestRepository.create()
         yield airlock_request_repo_mock
 
@@ -116,7 +116,7 @@ async def test_get_airlock_request_by_id(airlock_request_repo):
 
 async def test_get_airlock_request_by_id_raises_entity_does_not_exist_if_no_such_request_id(airlock_request_repo):
     airlock_request_repo.read_item_by_id = AsyncMock()
-    airlock_request_repo.read_item_by_id.side_effect = CosmosResourceNotFoundError
+    airlock_request_repo.read_item_by_id.side_effect = EntityDoesNotExist
 
     with pytest.raises(EntityDoesNotExist):
         await airlock_request_repo.get_airlock_request_by_id(AIRLOCK_REQUEST_ID)
@@ -133,6 +133,9 @@ async def test_create_airlock_request_item_creates_an_airlock_request_with_the_r
 
 @pytest.mark.parametrize("current_status, new_status", get_allowed_status_changes())
 async def test_update_airlock_request_with_allowed_new_status_should_update_request_status(airlock_request_repo, current_status, new_status, verify_dictionary_contains_all_enum_values):
+    # this exercises the real (unmocked) upsert_item_with_etag write path, so needs a pool
+    # whose fetchone() returns a row rather than None (which would look like a conflict)
+    airlock_request_repo._pool = make_fake_pool(fetchone_result={"data": {}, "etag": "fake-etag"})
     user = create_test_user()
     mock_existing_request = airlock_request_mock(status=current_status)
     airlock_request = await airlock_request_repo.update_airlock_request(mock_existing_request, user, new_status)
@@ -147,7 +150,7 @@ async def test_update_airlock_request_with_forbidden_status_should_fail_on_valid
         await airlock_request_repo.update_airlock_request(mock_existing_request, user, new_status)
 
 
-@patch("db.repositories.airlock_requests.AirlockRequestRepository.update_airlock_request_item", side_effect=[CosmosAccessConditionFailedError, None])
+@patch("db.repositories.airlock_requests.AirlockRequestRepository.update_airlock_request_item", side_effect=[PreconditionFailed, None])
 @patch("db.repositories.airlock_requests.AirlockRequestRepository.get_airlock_request_by_id", return_value=airlock_request_mock(status=DRAFT))
 async def test_update_airlock_request_should_retry_update_when_etag_is_not_up_to_date(_, update_airlock_request_item_mock, airlock_request_repo):
     expected_update_attempts = 2
@@ -158,66 +161,54 @@ async def test_update_airlock_request_should_retry_update_when_etag_is_not_up_to
 
 
 async def test_get_airlock_requests_queries_db(airlock_request_repo):
-    airlock_request_repo.container.query_items = MagicMock()
-    expected_query = airlock_request_repo.airlock_requests_query() + ' WHERE c.workspaceId=@workspace_id'
-    expected_parameters = [
-        {"name": "@workspace_id", "value": WORKSPACE_ID},
-    ]
+    airlock_request_repo.query = AsyncMock(return_value=[])
+    expected_query = airlock_request_repo.airlock_requests_query() + " WHERE data->>'workspaceId' = %(workspaceId)s"
+    expected_parameters = {"workspaceId": WORKSPACE_ID}
 
     await airlock_request_repo.get_airlock_requests(WORKSPACE_ID)
-    airlock_request_repo.container.query_items.assert_called_once_with(query=expected_query, parameters=expected_parameters)
+    airlock_request_repo.query.assert_called_once_with(query=expected_query, parameters=expected_parameters)
 
 
 async def test_get_airlock_requests_with_user_id(airlock_request_repo):
-    airlock_request_repo.container.query_items = MagicMock()
+    airlock_request_repo.query = AsyncMock(return_value=[])
     user_id = "test_user_id"
-    expected_query = airlock_request_repo.airlock_requests_query() + ' WHERE c.createdBy.id=@user_id'
-    expected_parameters = [
-        {"name": "@user_id", "value": user_id},
-    ]
+    expected_query = airlock_request_repo.airlock_requests_query() + " WHERE data#>>'{createdBy,id}' = %(userId)s"
+    expected_parameters = {"userId": user_id}
 
     await airlock_request_repo.get_airlock_requests(creator_user_id=user_id)
-    airlock_request_repo.container.query_items.assert_called_once_with(query=expected_query, parameters=expected_parameters)
+    airlock_request_repo.query.assert_called_once_with(query=expected_query, parameters=expected_parameters)
 
 
 async def test_get_airlock_requests_with_status(airlock_request_repo):
-    airlock_request_repo.container.query_items = MagicMock()
+    airlock_request_repo.query = AsyncMock(return_value=[])
     status = AirlockRequestStatus.Submitted
-    expected_query = airlock_request_repo.airlock_requests_query() + ' WHERE c.status=@status'
-    expected_parameters = [
-        {"name": "@status", "value": status}
-    ]
+    expected_query = airlock_request_repo.airlock_requests_query() + " WHERE data->>'status' = %(status)s"
+    expected_parameters = {"status": status}
 
     await airlock_request_repo.get_airlock_requests(status=status)
-    airlock_request_repo.container.query_items.assert_called_once_with(query=expected_query, parameters=expected_parameters)
+    airlock_request_repo.query.assert_called_once_with(query=expected_query, parameters=expected_parameters)
 
 
 async def test_get_airlock_requests_with_type(airlock_request_repo):
-    airlock_request_repo.container.query_items = MagicMock()
+    airlock_request_repo.query = AsyncMock(return_value=[])
     request_type = AirlockRequestType.Import
-    expected_query = airlock_request_repo.airlock_requests_query() + ' WHERE c.type=@type'
-    expected_parameters = [
-        {"name": "@type", "value": request_type},
-    ]
+    expected_query = airlock_request_repo.airlock_requests_query() + " WHERE data->>'type' = %(type)s"
+    expected_parameters = {"type": request_type}
 
     await airlock_request_repo.get_airlock_requests(type=request_type)
-    airlock_request_repo.container.query_items.assert_called_once_with(query=expected_query, parameters=expected_parameters)
+    airlock_request_repo.query.assert_called_once_with(query=expected_query, parameters=expected_parameters)
 
 
 async def test_get_airlock_requests_with_multiple_filters(airlock_request_repo):
-    airlock_request_repo.container.query_items = MagicMock()
+    airlock_request_repo.query = AsyncMock(return_value=[])
     user_id = "test_user_id"
     status = AirlockRequestStatus.Submitted
     request_type = AirlockRequestType.Import
-    expected_query = airlock_request_repo.airlock_requests_query() + ' WHERE c.createdBy.id=@user_id AND c.status=@status AND c.type=@type'
-    expected_parameters = [
-        {"name": "@user_id", "value": user_id},
-        {"name": "@status", "value": status},
-        {"name": "@type", "value": request_type},
-    ]
+    expected_query = airlock_request_repo.airlock_requests_query() + " WHERE data#>>'{createdBy,id}' = %(userId)s AND data->>'status' = %(status)s AND data->>'type' = %(type)s"
+    expected_parameters = {"userId": user_id, "status": status, "type": request_type}
 
     await airlock_request_repo.get_airlock_requests(creator_user_id=user_id, status=status, type=request_type)
-    airlock_request_repo.container.query_items.assert_called_once_with(query=expected_query, parameters=expected_parameters)
+    airlock_request_repo.query.assert_called_once_with(query=expected_query, parameters=expected_parameters)
 
 
 @pytest.mark.asyncio

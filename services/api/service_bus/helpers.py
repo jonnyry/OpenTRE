@@ -13,7 +13,7 @@ from models.schemas.resource import ResourcePatch
 from db.repositories.resources import ResourceRepository
 from core import config, credentials
 from services.logging import logger
-from azure.cosmos.exceptions import CosmosAccessConditionFailedError
+from db.errors import PreconditionFailed
 
 
 async def _send_message(message: ServiceBusMessage, queue: str):
@@ -127,7 +127,7 @@ async def try_update_with_retries(num_retries: int, attempt_count: int, resource
             primary_parent_workspace=primary_parent_workspace,
             primary_parent_workspace_svc=primary_parent_workspace_svc
         )
-    except CosmosAccessConditionFailedError as e:
+    except PreconditionFailed as e:
         logger.warning(f"Etag mismatch for {resource_to_update_id}. Retrying.")
         if attempt_count < num_retries:
             await try_update_with_retries(

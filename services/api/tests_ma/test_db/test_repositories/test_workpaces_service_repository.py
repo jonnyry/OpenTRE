@@ -19,14 +19,14 @@ SERVICE_ID = "000000d3-82da-4bfc-b6e9-9a7853ef753e"
 
 @pytest_asyncio.fixture
 async def workspace_service_repo():
-    with patch('api.dependencies.database.Database.get_container_proxy', return_value=MagicMock()):
+    with patch('api.dependencies.database.Database.get_pool', return_value=MagicMock()):
         workspace_repo = await WorkspaceServiceRepository().create()
         yield workspace_repo
 
 
 @pytest_asyncio.fixture
 async def operations_repo():
-    with patch('api.dependencies.database.Database.get_container_proxy', return_value=MagicMock()):
+    with patch('api.dependencies.database.Database.get_pool', return_value=MagicMock()):
         operations_repo = await OperationRepository().create()
         yield operations_repo
 
@@ -51,7 +51,7 @@ def workspace_service():
 
 async def test_get_active_workspace_services_for_workspace_queries_db(workspace_service_repo):
     workspace_service_repo.query = AsyncMock(return_value=[])
-    query, parameters = WorkspaceServiceRepository.active_workspace_services_query(WORKSPACE_ID)
+    query, parameters = workspace_service_repo.active_workspace_services_query(WORKSPACE_ID)
 
     await workspace_service_repo.get_active_workspace_services_for_workspace(WORKSPACE_ID)
 
@@ -95,13 +95,11 @@ async def test_get_workspace_service_by_id_raises_entity_does_not_exist_if_servi
 
 async def test_get_workspace_service_by_id_queries_db(workspace_service_repo, workspace_service):
     workspace_service_repo.query = AsyncMock(return_value=[workspace_service])
-    expected_query = 'SELECT * FROM c WHERE c.resourceType = @resourceType AND c.workspaceId = @workspaceId AND c.id = @serviceId AND c.deploymentStatus != @deletedStatus'
-    expected_parameters = [
-        {'name': '@resourceType', 'value': ResourceType.WorkspaceService},
-        {'name': '@workspaceId', 'value': WORKSPACE_ID},
-        {'name': '@serviceId', 'value': SERVICE_ID},
-        {'name': '@deletedStatus', 'value': Status.Deleted}
-    ]
+    expected_query = (
+        f"SELECT data, etag FROM {workspace_service_repo._table} WHERE data->>'resourceType' = %(resourceType)s AND data->>'workspaceId' = %(workspaceId)s"
+        " AND id = %(serviceId)s AND data->>'deploymentStatus' != %(deletedStatus)s"
+    )
+    expected_parameters = {"resourceType": ResourceType.WorkspaceService, "workspaceId": WORKSPACE_ID, "serviceId": SERVICE_ID, "deletedStatus": Status.Deleted}
 
     await workspace_service_repo.get_workspace_service_by_id(WORKSPACE_ID, SERVICE_ID)
 

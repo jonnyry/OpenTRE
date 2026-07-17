@@ -3,7 +3,6 @@ import semantic_version
 from datetime import datetime, UTC
 from typing import Optional, Tuple, List
 
-from azure.cosmos.exceptions import CosmosResourceNotFoundError
 from resources.strings import RESOURCE_ACTION_INSTALL
 from core import config
 from db.errors import VersionDowngradeDenied, EntityDoesNotExist, MajorVersionUpdateDenied, TargetTemplateVersionDoesNotExist, UserNotAuthorizedToUseTemplate
@@ -27,23 +26,17 @@ class ResourceRepository(BaseRepository):
     @classmethod
     async def create(cls):
         cls = ResourceRepository()
-        await super().create(config.STATE_STORE_RESOURCES_CONTAINER)
+        await super().create(config.DB_RESOURCES_TABLE)
         return cls
 
     def _active_resources_by_type_query(self, resource_type: ResourceType):
-        query = 'SELECT * FROM c WHERE c.deploymentStatus != @deletedStatus AND c.resourceType = @resourceType'
-        parameters = [
-            {'name': '@deletedStatus', 'value': Status.Deleted},
-            {'name': '@resourceType', 'value': resource_type}
-        ]
+        query = f"SELECT data, etag FROM {self._table} WHERE data->>'deploymentStatus' != %(deletedStatus)s AND data->>'resourceType' = %(resourceType)s"
+        parameters = {"deletedStatus": Status.Deleted, "resourceType": resource_type}
         return query, parameters
 
     def _active_resources_by_id_query(self, resource_id: str):
-        query = 'SELECT * FROM c WHERE c.deploymentStatus != @deletedStatus AND c.id = @resourceId'
-        parameters = [
-            {'name': '@deletedStatus', 'value': Status.Deleted},
-            {'name': '@resourceId', 'value': resource_id}
-        ]
+        query = f"SELECT data, etag FROM {self._table} WHERE data->>'deploymentStatus' != %(deletedStatus)s AND id = %(resourceId)s"
+        parameters = {"deletedStatus": Status.Deleted, "resourceId": resource_id}
         return query, parameters
 
     @staticmethod
@@ -60,11 +53,7 @@ class ResourceRepository(BaseRepository):
         return {"tre_id": config.TRE_ID}
 
     async def get_resource_dict_by_id(self, resource_id: UUID4) -> dict:
-        try:
-            resource = await self.read_item_by_id(str(resource_id))
-        except CosmosResourceNotFoundError:
-            raise EntityDoesNotExist
-        return resource
+        return await self.read_item_by_id(str(resource_id))
 
     async def get_resource_by_id(self, resource_id: UUID4) -> Resource:
         resource = await self.get_resource_dict_by_id(resource_id)
@@ -81,12 +70,13 @@ class ResourceRepository(BaseRepository):
         return parse_obj_as(Resource, resource)
 
     async def get_active_resource_by_template_name(self, template_name: str) -> Resource:
-        query = "SELECT TOP 1 * FROM c WHERE c.templateName = @templateName AND c.deploymentStatus != @deletedStatus AND c.deploymentStatus != @failedStatus"
-        parameters = [
-            {'name': '@templateName', 'value': template_name},
-            {'name': '@deletedStatus', 'value': Status.Deleted},
-            {'name': '@failedStatus', 'value': Status.DeploymentFailed}
-        ]
+        query = (
+            f"SELECT data, etag FROM {self._table} "
+            "WHERE data->>'templateName' = %(templateName)s AND data->>'deploymentStatus' != %(deletedStatus)s "
+            "AND data->>'deploymentStatus' != %(failedStatus)s "
+            "LIMIT 1"
+        )
+        parameters = {"templateName": template_name, "deletedStatus": Status.Deleted, "failedStatus": Status.DeploymentFailed}
         resources = await self.query(query=query, parameters=parameters)
         if not resources:
             raise EntityDoesNotExist
@@ -139,12 +129,12 @@ class ResourceRepository(BaseRepository):
         parent_resource_path = resource.resourcePath
         dependent_resources_list = []
 
-        # Get all related resources
-        related_resources_query = "SELECT * FROM c WHERE CONTAINS(c.resourcePath, @resourcePath) AND c.deploymentStatus != @deletedStatus"
-        parameters = [
-            {'name': '@resourcePath', 'value': parent_resource_path},
-            {'name': '@deletedStatus', 'value': Status.Deleted}
-        ]
+        # Get all related resources (trigram search using the ix_resources_resourcepath_trgm index)
+        related_resources_query = (
+            f"SELECT data, etag FROM {self._table} "
+            "WHERE data->>'resourcePath' ILIKE '%%' || %(resourcePath)s || '%%' AND data->>'deploymentStatus' != %(deletedStatus)s"
+        )
+        parameters = {"resourcePath": parent_resource_path, "deletedStatus": Status.Deleted}
         related_resources = await self.query(query=related_resources_query, parameters=parameters)
         for resource in related_resources:
             resource_path = resource["resourcePath"]

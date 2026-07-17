@@ -20,12 +20,11 @@ class OperationRepository(BaseRepository):
     @classmethod
     async def create(cls):
         cls = OperationRepository()
-        await super().create(config.STATE_STORE_OPERATIONS_CONTAINER)
+        await super().create(config.DB_OPERATIONS_TABLE)
         return cls
 
-    @staticmethod
-    def operations_query():
-        return 'SELECT * FROM c WHERE'
+    def operations_query(self):
+        return f"SELECT data, etag FROM {self._table} WHERE"
 
     @staticmethod
     def get_timestamp() -> float:
@@ -174,23 +173,48 @@ class OperationRepository(BaseRepository):
         return operation
 
     async def get_operation_by_id(self, operation_id: str) -> Operation:
-        query = self.operations_query() + f' c.id = "{operation_id}"'
-        operation = await self.query(query=query)
+        query = self.operations_query() + " id = %(id)s"
+        operation = await self.query(query=query, parameters={"id": operation_id})
         if not operation:
             raise EntityDoesNotExist
         return parse_obj_as(Operation, operation[0])
 
     async def get_my_operations(self, user_id: str) -> List[Operation]:
-        query = self.operations_query() + f' c.user.id = "{user_id}" AND c.status IN ("{Status.AwaitingAction}", "{Status.InvokingAction}", "{Status.AwaitingDeployment}", "{Status.Deploying}", "{Status.AwaitingDeletion}", "{Status.Deleting}", "{Status.AwaitingUpdate}", "{Status.Updating}", "{Status.PipelineRunning}") ORDER BY c.createdWhen ASC'
-        operations = await self.query(query=query)
+        active_statuses = [
+            Status.AwaitingAction, Status.InvokingAction, Status.AwaitingDeployment, Status.Deploying,
+            Status.AwaitingDeletion, Status.Deleting, Status.AwaitingUpdate, Status.Updating, Status.PipelineRunning
+        ]
+        status_names = [f"status_{i}" for i in range(len(active_statuses))]
+        placeholders = ", ".join(f"%({name})s" for name in status_names)
+        query = (
+            self.operations_query()
+            + f" data#>>'{{user,id}}' = %(userId)s AND data->>'status' IN ({placeholders}) "
+            "ORDER BY (data->>'createdWhen')::float ASC"
+        )
+        parameters = {"userId": user_id, **dict(zip(status_names, active_statuses))}
+        operations = await self.query(query=query, parameters=parameters)
         return parse_obj_as(List[Operation], operations)
 
     async def get_operations_by_resource_id(self, resource_id: str) -> List[Operation]:
-        query = self.operations_query() + f' c.resourceId = "{resource_id}"'
-        operations = await self.query(query=query)
+        query = self.operations_query() + " data->>'resourceId' = %(resourceId)s"
+        operations = await self.query(query=query, parameters={"resourceId": resource_id})
         return parse_obj_as(List[Operation], operations)
 
     async def resource_has_deployed_operation(self, resource_id: str) -> bool:
-        query = self.operations_query() + f' c.resourceId = "{resource_id}" AND ((c.action = "{RequestAction.Install}" AND c.status = "{Status.Deployed}") OR (c.action = "{RequestAction.Upgrade}" AND c.status = "{Status.Updated}"))'
-        operations = await self.query(query=query)
+        query = (
+            self.operations_query()
+            + " data->>'resourceId' = %(resourceId)s AND (("
+            "data->>'action' = %(installAction)s AND data->>'status' = %(deployedStatus)s"
+            ") OR ("
+            "data->>'action' = %(upgradeAction)s AND data->>'status' = %(updatedStatus)s"
+            "))"
+        )
+        parameters = {
+            "resourceId": resource_id,
+            "installAction": RequestAction.Install,
+            "deployedStatus": Status.Deployed,
+            "upgradeAction": RequestAction.Upgrade,
+            "updatedStatus": Status.Updated
+        }
+        operations = await self.query(query=query, parameters=parameters)
         return len(operations) > 0

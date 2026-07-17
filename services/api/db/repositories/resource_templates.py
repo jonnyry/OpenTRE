@@ -17,16 +17,12 @@ class ResourceTemplateRepository(BaseRepository):
     @classmethod
     async def create(cls):
         cls = ResourceTemplateRepository()
-        await super().create(config.STATE_STORE_RESOURCE_TEMPLATES_CONTAINER)
+        await super().create(config.DB_RESOURCE_TEMPLATES_TABLE)
         return cls
 
-    @staticmethod
-    def _template_by_name_query(name: str, resource_type: ResourceType) -> str:
-        query = 'SELECT * FROM c WHERE c.resourceType = @resourceType AND c.name = @name'
-        parameters = [
-            {'name': '@resourceType', 'value': resource_type},
-            {'name': '@name', 'value': name}
-        ]
+    def _template_by_name_query(self, name: str, resource_type: ResourceType) -> str:
+        query = f"SELECT data, etag FROM {self._table} WHERE data->>'resourceType' = %(resourceType)s AND data->>'name' = %(name)s"
+        parameters = {"resourceType": resource_type, "name": name}
         return query, parameters
 
     @staticmethod
@@ -47,13 +43,17 @@ class ResourceTemplateRepository(BaseRepository):
         :param user_roles: If set, only return templates that the user is authorized to use.
                            template.authorizedRoles should contain at least one of user_roles
         """
-        query = 'SELECT c.name, c.title, c.description, c.authorizedRoles FROM c WHERE c.resourceType = @resourceType AND c.current = true'
-        parameters = [
-            {'name': '@resourceType', 'value': resource_type}
-        ]
+        query = (
+            "SELECT jsonb_build_object("
+            "'name', data->>'name', 'title', data->>'title', "
+            "'description', data->>'description', 'authorizedRoles', data->'authorizedRoles'"
+            f") AS data, etag FROM {self._table} "
+            "WHERE data->>'resourceType' = %(resourceType)s AND (data->>'current')::boolean = true"
+        )
+        parameters = {"resourceType": resource_type}
         if resource_type == ResourceType.UserResource:
-            query += ' AND c.parentWorkspaceService = @parentWorkspaceService'
-            parameters.append({'name': '@parentWorkspaceService', 'value': parent_service_name})
+            query += " AND data->>'parentWorkspaceService' = %(parentWorkspaceService)s"
+            parameters["parentWorkspaceService"] = parent_service_name
         template_infos = await self.query(query=query, parameters=parameters)
         templates = [parse_obj_as(ResourceTemplateInformation, info) for info in template_infos]
 
@@ -67,10 +67,10 @@ class ResourceTemplateRepository(BaseRepository):
         Returns full template for the current version of the 'template_name' template
         """
         query, parameters = self._template_by_name_query(template_name, resource_type)
-        query += ' AND c.current = true'
+        query += " AND (data->>'current')::boolean = true"
         if resource_type == ResourceType.UserResource:
-            query += ' AND c.parentWorkspaceService = @parentWorkspaceService'
-            parameters.append({'name': '@parentWorkspaceService', 'value': parent_service_name})
+            query += " AND data->>'parentWorkspaceService' = %(parentWorkspaceService)s"
+            parameters["parentWorkspaceService"] = parent_service_name
         templates = await self.query(query=query, parameters=parameters)
         if len(templates) == 0:
             raise EntityDoesNotExist
@@ -88,14 +88,14 @@ class ResourceTemplateRepository(BaseRepository):
         For UserResource templates, you also need to pass in 'parent_service_name' as a parameter
         """
         query, parameters = self._template_by_name_query(name, resource_type)
-        query += ' AND c.version = @version'
-        parameters.append({'name': '@version', 'value': version})
+        query += " AND data->>'version' = %(version)s"
+        parameters["version"] = version
 
         # If querying for a user resource, we also need to add the parentWorkspaceService (name) to the query
         if resource_type == ResourceType.UserResource:
             if parent_service_name:
-                query += ' AND c.parentWorkspaceService = @parentWorkspaceService'
-                parameters.append({'name': '@parentWorkspaceService', 'value': parent_service_name})
+                query += " AND data->>'parentWorkspaceService' = %(parentWorkspaceService)s"
+                parameters["parentWorkspaceService"] = parent_service_name
             else:
                 raise Exception("When getting a UserResource template, you must pass in a 'parent_service_name'")
 
@@ -109,10 +109,10 @@ class ResourceTemplateRepository(BaseRepository):
             return parse_obj_as(ResourceTemplate, templates[0])
 
     async def get_all_template_versions(self, template_name: str) -> List[str]:
-        query = 'SELECT VALUE c.version FROM c where c.name = @template_name'
-        parameters = [{"name": "@template_name", "value": template_name}]
-        versions = await self.query(query=query, parameters=parameters)
-        return versions
+        query = f"SELECT jsonb_build_object('version', data->>'version') AS data, etag FROM {self._table} WHERE data->>'name' = %(name)s"
+        parameters = {"name": template_name}
+        templates = await self.query(query=query, parameters=parameters)
+        return [t["version"] for t in templates]
 
     async def create_template(self, template_input: ResourceTemplateInCreate, resource_type: ResourceType, parent_service_name: str = "") -> Union[ResourceTemplate, UserResourceTemplate]:
         """

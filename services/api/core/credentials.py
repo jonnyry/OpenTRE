@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from core.config import MANAGED_IDENTITY_CLIENT_ID, AAD_AUTHORITY_URL
 from azure.core.credentials import TokenCredential
@@ -54,3 +55,28 @@ async def get_credential_async_context() -> TokenCredential:
     credential = await get_credential_async()
     yield credential
     await credential.close()
+
+
+POSTGRES_TOKEN_SCOPE = "https://ossrdbms-aad.database.windows.net/.default"
+
+_postgres_credential: TokenCredential = None
+_postgres_credential_lock = asyncio.Lock()
+
+
+async def get_postgres_token_async() -> str:
+    """
+    Returns an Entra access token for Postgres, to be used as the connection password.
+
+    The credential instance is created once and reused, relying on azure-identity's own
+    internal token caching/refresh (it only hits the network again once the cached token is
+    close to expiry) rather than re-authenticating on every call.
+    """
+    global _postgres_credential
+
+    if _postgres_credential is None:
+        async with _postgres_credential_lock:
+            if _postgres_credential is None:
+                _postgres_credential = await get_credential_async()
+
+    token = await _postgres_credential.get_token(POSTGRES_TOKEN_SCOPE)
+    return token.token

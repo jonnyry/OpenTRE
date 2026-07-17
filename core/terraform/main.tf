@@ -92,15 +92,6 @@ module "servicebus" {
   log_analytics_workspace_id     = module.azure-monitor.log_analytics_workspace_id
 }
 
-module "cosmos" {
-  source              = "./cosmos"
-  opentreid           = var.opentreid
-  location            = var.azure_location
-  resource_group_name = azurerm_resource_group.core.name
-  shared_subnet_id    = module.network.shared_subnet_id
-  cosmos_dns_zone_id  = module.network.cosmos_dns_zone_id
-}
-
 module "postgres" {
   source                       = "./postgres"
   location                     = var.azure_location
@@ -218,7 +209,7 @@ module "resource-processor" {
 }
 
 # ─────────────────────────────────────────────────────────────────
-# ── Layer 5 — App Gateway ────────────────────────────────────────
+# ── Layer 5 — API ────────────────────────────────────────────────
 # ─────────────────────────────────────────────────────────────────
 
 module "api-webapp" {
@@ -244,9 +235,9 @@ module "api-webapp" {
   api_client_id_kv_secret_version                 = module.keyvault.api_client_id_kv_secret_version
   api_client_secret_kv_secret_name                = module.keyvault.api_client_secret_kv_secret_name
   api_client_secret_kv_secret_version             = module.keyvault.api_client_secret_kv_secret_version
-  cosmosdb_account_id                             = module.cosmos.cosmosdb_account_id
-  cosmosdb_account_name                           = module.cosmos.cosmosdb_account_name
-  cosmosdb_account_endpoint                       = module.cosmos.cosmosdb_account_endpoint
+  postgres_fqdn                                   = module.postgres.fqdn
+  opentre_db_name                                 = var.opentre_db_name
+  opentre_db_schema_version                       = var.opentre_db_schema_version
   airlock_eventgrid_topic_status_changed_id       = module.airlock.airlock_eventgrid_topic_status_changed_id
   airlock_eventgrid_topic_airlock_notification_id = module.airlock.airlock_eventgrid_topic_airlock_notification_id
   airlock_storage_account_import_external_id      = module.airlock.airlock_storage_account_import_external_id

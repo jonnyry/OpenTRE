@@ -79,9 +79,6 @@ output "azurecr_dns_zone_id" {
 output "servicebus_dns_zone_id" {
   value = azurerm_private_dns_zone.servicebus.id
 }
-output "cosmos_dns_zone_id" {
-  value = azurerm_private_dns_zone.cosmos.id
-}
 output "postgres_dns_zone_id" {
   value = azurerm_private_dns_zone.postgres.id
 }

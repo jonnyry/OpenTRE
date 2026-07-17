@@ -6,7 +6,6 @@ from api.dependencies.database import Database
 pytestmark = pytest.mark.asyncio
 
 
-async def test_get_container_proxy():
-    container_name = "test_container"
-    container_proxy = await Database().get_container_proxy(container_name)
-    assert isinstance(container_proxy, MagicMock)
+async def test_get_pool():
+    pool = await Database().get_pool()
+    assert isinstance(pool, MagicMock)

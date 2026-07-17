@@ -138,7 +138,7 @@ async def review_airlock_request(airlock_review_input: AirlockReviewInCreate, ai
                                  workspace_service_repo, operation_repo: WorkspaceServiceRepository, resource_template_repo: ResourceTemplateRepository,
                                  resource_history_repo: ResourceHistoryRepository) -> AirlockRequest:
     airlock_review = airlock_request_repo.create_airlock_review_item(airlock_review_input, user)
-    # Store review with new status in cosmos, and send status_changed event
+    # Store review with new status in the state store, and send status_changed event
     if airlock_review.reviewDecision.value == AirlockReviewDecision.Approved:
         review_status = AirlockRequestStatus.ApprovalInProgress
     elif airlock_review.reviewDecision.value == AirlockReviewDecision.Rejected:

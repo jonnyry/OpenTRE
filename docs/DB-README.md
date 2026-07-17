@@ -4,8 +4,8 @@
 PostgreSQL migration. Rationale, identity model, and deployment design are in
 [`docs/AzureTRE/AZURETRE_POSTGRES_FEASIBILITY.md`](../../docs/AzureTRE/AZURETRE_POSTGRES_FEASIBILITY.md).
 
-> Status: **Stage 1 artifact**. The Postgres server is deployed but the API still uses Cosmos
-> (both are provisioned in parallel until the Stage 2 API rewrite).
+> Status: **Complete**. The API now uses Postgres as its sole state store; Cosmos DB has been
+> removed from the Terraform.
 
 ## Layout
 

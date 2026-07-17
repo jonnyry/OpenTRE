@@ -90,7 +90,7 @@ API_GET_COSTS_INTERNAL_SERVER_ERROR = "Failed to query Azure TRE costs."
 # State store status
 OK = "OK"
 NOT_OK = "Not OK"
-COSMOS_DB = "Cosmos DB"
+STATE_STORE = "State Store"
 UNABLE_TO_GET_STATE_STORE_CLIENT = "Unable to get state store client"
 STATE_STORE_ENDPOINT_NOT_RESPONDING = "State Store endpoint is not responding"
 STATE_STORE_ENDPOINT_NOT_ACCESSIBLE = "State Store endpoint is not accessible"
@@ -268,7 +268,7 @@ MISSING_REQUIRED_PARAMETERS = "Missing required parameters"
 INVALID_EXTRA_PARAMETER = "Invalid extra parameters"
 PARAMETERS_WITH_WRONG_TYPE = "Parameters with wrong type"
 
-# Value that a sensitive is replaced with in Cosmos
+# Value that a sensitive is replaced with in the state store
 REDACTED_SENSITIVE_VALUE = "REDACTED"
 
 # User Management

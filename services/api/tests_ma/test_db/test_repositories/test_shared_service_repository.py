@@ -9,6 +9,7 @@ from db.repositories.operations import OperationRepository
 from models.domain.shared_service import SharedService
 from models.domain.resource import ResourceType
 from models.schemas.shared_service import SharedServiceInCreate
+from tests_ma.conftest import make_fake_pool
 
 pytestmark = pytest.mark.asyncio
 
@@ -17,14 +18,14 @@ SHARED_SERVICE_ID = "000000d3-82da-4bfc-b6e9-9a7853ef753e"
 
 @pytest_asyncio.fixture
 async def shared_service_repo():
-    with patch('api.dependencies.database.Database.get_container_proxy', return_value=AsyncMock()):
+    with patch('api.dependencies.database.Database.get_pool', return_value=make_fake_pool()):
         shared_service_repo = await SharedServiceRepository().create()
         yield shared_service_repo
 
 
 @pytest_asyncio.fixture
 async def operations_repo():
-    with patch('api.dependencies.database.Database.get_container_proxy', return_value=None):
+    with patch('api.dependencies.database.Database.get_pool', return_value=None):
         operations_repo = await OperationRepository().create()
         yield operations_repo
 
@@ -69,7 +70,7 @@ async def test_get_shared_service_by_id_raises_if_deleted(shared_service_repo):
 
 async def test_get_active_shared_services_for_shared_queries_db(shared_service_repo):
     shared_service_repo.query = AsyncMock(return_value=[])
-    query, parameters = SharedServiceRepository.active_shared_services_query()
+    query, parameters = shared_service_repo.active_shared_services_query()
 
     await shared_service_repo.get_active_shared_services()
 

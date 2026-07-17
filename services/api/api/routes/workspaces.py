@@ -7,7 +7,7 @@ from jsonschema.exceptions import ValidationError
 
 from api.helpers import get_repository
 from api.dependencies.workspaces import get_operation_by_id_from_path, get_workspace_by_id_from_path, get_deployed_workspace_by_id_from_path, get_deployed_workspace_service_by_id_from_path, get_workspace_service_by_id_from_path, get_user_resource_by_id_from_path
-from db.errors import InvalidInput, MajorVersionUpdateDenied, TargetTemplateVersionDoesNotExist, UserNotAuthorizedToUseTemplate, VersionDowngradeDenied, StorageAccountNameGenerationTimeout, StorageAccountNameCheckFailed
+from db.errors import InvalidInput, MajorVersionUpdateDenied, PreconditionFailed, TargetTemplateVersionDoesNotExist, UserNotAuthorizedToUseTemplate, VersionDowngradeDenied, StorageAccountNameGenerationTimeout, StorageAccountNameCheckFailed
 from db.repositories.operations import OperationRepository
 from db.repositories.resource_templates import ResourceTemplateRepository
 from db.repositories.resources_history import ResourceHistoryRepository
@@ -32,7 +32,6 @@ from services.authentication import get_current_admin_user, \
     get_current_workspace_owner_or_researcher_user_or_airlock_manager_or_tre_admin
 from services.authentication import extract_auth_information
 from services.azure_resource_status import get_azure_resource_status
-from azure.cosmos.exceptions import CosmosAccessConditionFailedError
 
 from .resource_helpers import cascaded_update_resource, delete_validation, enrich_resource_with_available_upgrades, get_identity_role_assignments, save_and_deploy_resource, construct_location_header, send_uninstall_message, \
     send_custom_action_message, send_resource_request_message, update_user_resource
@@ -151,7 +150,7 @@ async def patch_workspace(resource_patch: ResourcePatch, response: Response, use
 
         response.headers["Location"] = construct_location_header(operation)
         return OperationInResponse(operation=operation)
-    except CosmosAccessConditionFailedError:
+    except PreconditionFailed:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=strings.ETAG_CONFLICT)
     except ValidationError as v:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=v.message)
@@ -274,7 +273,7 @@ async def create_workspace_service(response: Response, workspace_service_input: 
         # updated directly, and an "update" on the workspace is called by the workspace service pipeline.
         try:
             await workspace_repo.patch_workspace(workspace, workspace_patch, workspace.etag, resource_template_repo, resource_history_repo, user, False)
-        except CosmosAccessConditionFailedError:
+        except PreconditionFailed:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=strings.ETAG_CONFLICT)
 
     operation = await save_and_deploy_resource(
@@ -308,7 +307,7 @@ async def patch_workspace_service(resource_patch: ResourcePatch, response: Respo
             is_cascade=is_disablement)
         response.headers["Location"] = construct_location_header(operation)
         return OperationInResponse(operation=operation)
-    except CosmosAccessConditionFailedError:
+    except PreconditionFailed:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=strings.ETAG_CONFLICT)
     except ValidationError as v:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=v.message)
@@ -509,7 +508,7 @@ async def patch_user_resource(
         operation = await update_user_resource(user_resource, user_resource_patch, force_version_update, user, etag, workspace_service, user_resource_repo, resource_template_repo, operations_repo, resource_history_repo)
         response.headers["Location"] = construct_location_header(operation)
         return OperationInResponse(operation=operation)
-    except CosmosAccessConditionFailedError:
+    except PreconditionFailed:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=strings.ETAG_CONFLICT)
     except ValidationError as v:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=v.message)

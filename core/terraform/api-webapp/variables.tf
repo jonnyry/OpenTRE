@@ -61,13 +61,13 @@ variable "api_client_secret_kv_secret_name" {
 variable "api_client_secret_kv_secret_version" {
   type = string
 }
-variable "cosmosdb_account_id" {
+variable "postgres_fqdn" {
   type = string
 }
-variable "cosmosdb_account_name" {
+variable "opentre_db_name" {
   type = string
 }
-variable "cosmosdb_account_endpoint" {
+variable "opentre_db_schema_version" {
   type = string
 }
 variable "airlock_eventgrid_topic_status_changed_id" {

@@ -13,7 +13,7 @@ pytestmark = pytest.mark.asyncio
 
 @pytest_asyncio.fixture
 async def resource_template_repo():
-    with patch('api.dependencies.database.Database.get_container_proxy', return_value=None):
+    with patch('api.dependencies.database.Database.get_pool', return_value=None):
         resource_template_repo = await ResourceTemplateRepository().create()
         yield resource_template_repo
 
@@ -35,13 +35,11 @@ def sample_user_resource_template_as_dict(name: str, version: str = "1.0") -> di
 
 @patch('db.repositories.resource_templates.ResourceTemplateRepository.query')
 async def test_get_user_resource_template_by_name_and_version_queries_db(query_mock, resource_template_repo):
-    expected_query = 'SELECT * FROM c WHERE c.resourceType = @resourceType AND c.name = @name AND c.version = @version AND c.parentWorkspaceService = @parentWorkspaceService'
-    expected_parameters = [
-        {'name': '@resourceType', 'value': ResourceType.UserResource},
-        {'name': '@name', 'value': 'test'},
-        {'name': '@version', 'value': '1.0'},
-        {'name': '@parentWorkspaceService', 'value': 'parent_service'}
-    ]
+    expected_query = (
+        f"SELECT data, etag FROM {resource_template_repo._table} WHERE data->>'resourceType' = %(resourceType)s AND data->>'name' = %(name)s"
+        " AND data->>'version' = %(version)s AND data->>'parentWorkspaceService' = %(parentWorkspaceService)s"
+    )
+    expected_parameters = {"resourceType": ResourceType.UserResource, "name": 'test', "version": '1.0', "parentWorkspaceService": 'parent_service'}
     query_mock.return_value = [sample_user_resource_template_as_dict(name="test", version="1.0")]
 
     await resource_template_repo.get_template_by_name_and_version(name="test", version="1.0", resource_type=ResourceType.UserResource, parent_service_name="parent_service")
@@ -53,12 +51,11 @@ async def test_get_user_resource_template_by_name_and_version_queries_db(query_m
 async def test_get_current_user_resource_template_queries_db(query_mock, resource_template_repo):
     template_name = "template1"
     parent_template_name = "parent_template1"
-    expected_query = 'SELECT * FROM c WHERE c.resourceType = @resourceType AND c.name = @name AND c.current = true AND c.parentWorkspaceService = @parentWorkspaceService'
-    expected_parameters = [
-        {'name': '@resourceType', 'value': ResourceType.UserResource},
-        {'name': '@name', 'value': 'template1'},
-        {'name': '@parentWorkspaceService', 'value': 'parent_template1'}
-    ]
+    expected_query = (
+        f"SELECT data, etag FROM {resource_template_repo._table} WHERE data->>'resourceType' = %(resourceType)s AND data->>'name' = %(name)s"
+        " AND (data->>'current')::boolean = true AND data->>'parentWorkspaceService' = %(parentWorkspaceService)s"
+    )
+    expected_parameters = {"resourceType": ResourceType.UserResource, "name": 'template1', "parentWorkspaceService": 'parent_template1'}
     query_mock.return_value = [sample_user_resource_template_as_dict(name=template_name)]
 
     await resource_template_repo.get_current_template(template_name, ResourceType.UserResource, parent_template_name)
@@ -121,11 +118,14 @@ async def test_create_user_resource_template_item_calls_create_item_with_the_cor
 
 @patch('db.repositories.resource_templates.ResourceTemplateRepository.query')
 async def test_get_template_infos_for_user_resources_queries_db(query_mock, resource_template_repo):
-    expected_query = 'SELECT c.name, c.title, c.description, c.authorizedRoles FROM c WHERE c.resourceType = @resourceType AND c.current = true AND c.parentWorkspaceService = @parentWorkspaceService'
-    expected_parameters = [
-        {'name': '@resourceType', 'value': ResourceType.UserResource},
-        {'name': '@parentWorkspaceService', 'value': 'parent_service'}
-    ]
+    expected_query = (
+        "SELECT jsonb_build_object("
+        "'name', data->>'name', 'title', data->>'title', "
+        "'description', data->>'description', 'authorizedRoles', data->'authorizedRoles'"
+        f") AS data, etag FROM {resource_template_repo._table} "
+        "WHERE data->>'resourceType' = %(resourceType)s AND (data->>'current')::boolean = true AND data->>'parentWorkspaceService' = %(parentWorkspaceService)s"
+    )
+    expected_parameters = {"resourceType": ResourceType.UserResource, "parentWorkspaceService": 'parent_service'}
     query_mock.return_value = [sample_user_resource_template_as_dict(name="test", version="1.0")]
 
     await resource_template_repo.get_templates_information(ResourceType.UserResource, parent_service_name="parent_service")

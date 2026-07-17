@@ -1,49 +1,44 @@
-import asyncio
-from azure.mgmt.cosmosdb import CosmosDBManagementClient
+import psycopg
 
-from core.config import SUBSCRIPTION_ID, RESOURCE_GROUP_NAME, RESOURCE_LOCATION, COSMOSDB_ACCOUNT_NAME, STATE_STORE_DATABASE, STATE_STORE_RESOURCES_CONTAINER, STATE_STORE_RESOURCE_TEMPLATES_CONTAINER, STATE_STORE_RESOURCES_HISTORY_CONTAINER, STATE_STORE_OPERATIONS_CONTAINER, STATE_STORE_AIRLOCK_REQUESTS_CONTAINER
-from core.credentials import get_credential
+from core.config import POSTGRES_FQDN, POSTGRES_PORT, OPENTRE_DB_NAME, POSTGRES_USER, REQUIRED_SCHEMA_VERSION
+from core.credentials import get_postgres_token_async
 from services.logging import logger
 
 
-async def bootstrap_database() -> bool:
+async def wait_for_database_ready() -> bool:
+    """
+    Readiness check, called in a retry loop at API startup (see main.py's lifespan).
+
+    Deploy ordering means the API container can start up before the deploy-time migrator
+    (db/migrate-db.sh, run as a separate step after core/deploy-core.sh) has created the API's
+    Postgres role or patched the opentre schema. Both "role doesn't exist yet" (an
+    auth/connection failure) and "schema not migrated to the required version yet" are treated
+    as not-ready rather than fatal errors, so the caller can back off and retry.
+    """
     try:
-        credential = get_credential()
-        db_mgmt_client = CosmosDBManagementClient(credential=credential, subscription_id=SUBSCRIPTION_ID)
-
-        await asyncio.gather(
-            create_container_if_not_exists(db_mgmt_client, STATE_STORE_RESOURCES_CONTAINER, "/id"),
-            create_container_if_not_exists(db_mgmt_client, STATE_STORE_RESOURCE_TEMPLATES_CONTAINER, "/id"),
-            create_container_if_not_exists(db_mgmt_client, STATE_STORE_RESOURCES_HISTORY_CONTAINER, "/resourceId"),
-            create_container_if_not_exists(db_mgmt_client, STATE_STORE_OPERATIONS_CONTAINER, "/id"),
-            create_container_if_not_exists(db_mgmt_client, STATE_STORE_AIRLOCK_REQUESTS_CONTAINER, "/id")
+        token = await get_postgres_token_async()
+        conninfo = (
+            f"host={POSTGRES_FQDN} port={POSTGRES_PORT} dbname={OPENTRE_DB_NAME} "
+            f"user={POSTGRES_USER} sslmode=require"
         )
-
-        return True
-
+        async with await psycopg.AsyncConnection.connect(conninfo, password=token, connect_timeout=10) as conn:
+            async with conn.cursor() as cur:
+                await cur.execute("SELECT version FROM public.schema_migrations ORDER BY version DESC LIMIT 1")
+                row = await cur.fetchone()
+    except psycopg.errors.UndefinedTable:
+        logger.warning("Database not ready: schema_migrations table does not exist yet")
+        return False
     except Exception as e:
-        logger.exception("Could not bootstrap database")
-        logger.debug(e)
+        logger.warning(f"Database not ready: {e}")
         return False
 
+    if row is None:
+        logger.warning("Database not ready: no schema migrations have been applied yet")
+        return False
 
-async def create_container_if_not_exists(db_mgmt_client, container, partition_key):
+    current_version = row[0]
+    if current_version < REQUIRED_SCHEMA_VERSION:
+        logger.warning(f"Database not ready: schema at version {current_version}, waiting for {REQUIRED_SCHEMA_VERSION}")
+        return False
 
-    db_mgmt_client.sql_resources.begin_create_update_sql_container(
-        resource_group_name=RESOURCE_GROUP_NAME,
-        account_name=COSMOSDB_ACCOUNT_NAME,
-        database_name=STATE_STORE_DATABASE,
-        container_name=container,
-        create_update_sql_container_parameters={
-            "location": RESOURCE_LOCATION,
-            "resource": {
-                "id": container,
-                "partition_key": {
-                    "paths": [
-                        partition_key
-                    ],
-                    "kind": "Hash"
-                }
-            }
-        }
-    )
+    return True

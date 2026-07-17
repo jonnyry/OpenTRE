@@ -25,30 +25,24 @@ class WorkspaceServiceRepository(ResourceRepository):
         await super().create()
         return cls
 
-    @staticmethod
-    def workspace_services_query(workspace_id: str):
-        query = 'SELECT * FROM c WHERE c.resourceType = @resourceType AND c.workspaceId = @workspaceId'
-        parameters = [
-            {'name': '@resourceType', 'value': ResourceType.WorkspaceService},
-            {'name': '@workspaceId', 'value': workspace_id}
-        ]
+    def workspace_services_query(self, workspace_id: str):
+        query = f"SELECT data, etag FROM {self._table} WHERE data->>'resourceType' = %(resourceType)s AND data->>'workspaceId' = %(workspaceId)s"
+        parameters = {"resourceType": ResourceType.WorkspaceService, "workspaceId": workspace_id}
         return query, parameters
 
-    @staticmethod
-    def active_workspace_services_query(workspace_id: str):
-        query = 'SELECT * FROM c WHERE c.deploymentStatus != @deletedStatus AND c.resourceType = @resourceType AND c.workspaceId = @workspaceId'
-        parameters = [
-            {'name': '@deletedStatus', 'value': Status.Deleted},
-            {'name': '@resourceType', 'value': ResourceType.WorkspaceService},
-            {'name': '@workspaceId', 'value': workspace_id}
-        ]
+    def active_workspace_services_query(self, workspace_id: str):
+        query = (
+            f"SELECT data, etag FROM {self._table} WHERE data->>'deploymentStatus' != %(deletedStatus)s "
+            "AND data->>'resourceType' = %(resourceType)s AND data->>'workspaceId' = %(workspaceId)s"
+        )
+        parameters = {"deletedStatus": Status.Deleted, "resourceType": ResourceType.WorkspaceService, "workspaceId": workspace_id}
         return query, parameters
 
     async def get_active_workspace_services_for_workspace(self, workspace_id: str) -> List[WorkspaceService]:
         """
         returns list of "non-deleted" workspace services linked to this workspace
         """
-        query, parameters = WorkspaceServiceRepository.active_workspace_services_query(str(workspace_id))
+        query, parameters = self.active_workspace_services_query(str(workspace_id))
         workspace_services = await self.query(query=query, parameters=parameters)
         return parse_obj_as(List[WorkspaceService], workspace_services)
 
@@ -62,9 +56,9 @@ class WorkspaceServiceRepository(ResourceRepository):
 
     async def get_workspace_service_by_id(self, workspace_id: str, service_id: str) -> WorkspaceService:
         query, parameters = self.workspace_services_query(str(workspace_id))
-        query += ' AND c.id = @serviceId AND c.deploymentStatus != @deletedStatus'
-        parameters.append({'name': '@serviceId', 'value': str(service_id)})
-        parameters.append({'name': '@deletedStatus', 'value': Status.Deleted})
+        query += " AND id = %(serviceId)s AND data->>'deploymentStatus' != %(deletedStatus)s"
+        parameters["serviceId"] = str(service_id)
+        parameters["deletedStatus"] = Status.Deleted
         workspace_services = await self.query(query=query, parameters=parameters)
         if not workspace_services:
             raise EntityDoesNotExist

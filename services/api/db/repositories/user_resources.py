@@ -24,25 +24,25 @@ class UserResourceRepository(ResourceRepository):
         await super().create()
         return cls
 
-    @staticmethod
-    def user_resources_query(workspace_id: str, service_id: str):
-        query = 'SELECT * FROM c WHERE c.resourceType = @resourceType AND c.parentWorkspaceServiceId = @serviceId AND c.workspaceId = @workspaceId'
-        parameters = [
-            {'name': '@resourceType', 'value': ResourceType.UserResource},
-            {'name': '@serviceId', 'value': service_id},
-            {'name': '@workspaceId', 'value': workspace_id}
-        ]
+    def user_resources_query(self, workspace_id: str, service_id: str):
+        query = (
+            f"SELECT data, etag FROM {self._table} WHERE data->>'resourceType' = %(resourceType)s "
+            "AND data->>'parentWorkspaceServiceId' = %(serviceId)s AND data->>'workspaceId' = %(workspaceId)s"
+        )
+        parameters = {"resourceType": ResourceType.UserResource, "serviceId": service_id, "workspaceId": workspace_id}
         return query, parameters
 
-    @staticmethod
-    def active_user_resources_query(workspace_id: str, service_id: str):
-        query = 'SELECT * FROM c WHERE c.deploymentStatus != @deletedStatus AND c.resourceType = @resourceType AND c.parentWorkspaceServiceId = @serviceId AND c.workspaceId = @workspaceId'
-        parameters = [
-            {'name': '@deletedStatus', 'value': Status.Deleted},
-            {'name': '@resourceType', 'value': ResourceType.UserResource},
-            {'name': '@serviceId', 'value': service_id},
-            {'name': '@workspaceId', 'value': workspace_id}
-        ]
+    def active_user_resources_query(self, workspace_id: str, service_id: str):
+        query = (
+            f"SELECT data, etag FROM {self._table} WHERE data->>'deploymentStatus' != %(deletedStatus)s "
+            "AND data->>'resourceType' = %(resourceType)s AND data->>'parentWorkspaceServiceId' = %(serviceId)s AND data->>'workspaceId' = %(workspaceId)s"
+        )
+        parameters = {
+            "deletedStatus": Status.Deleted,
+            "resourceType": ResourceType.UserResource,
+            "serviceId": service_id,
+            "workspaceId": workspace_id
+        }
         return query, parameters
 
     async def create_user_resource_item(self, user_resource_input: UserResourceInCreate, workspace_id: str, parent_workspace_service_id: str, parent_template_name: str, user_id: str, user_roles: List[str], owner_id: str = None) -> Tuple[UserResource, ResourceTemplate]:
@@ -77,9 +77,9 @@ class UserResourceRepository(ResourceRepository):
 
     async def get_user_resource_by_id(self, workspace_id: str, service_id: str, resource_id: str) -> UserResource:
         query, parameters = self.user_resources_query(str(workspace_id), str(service_id))
-        query += ' AND c.id = @resourceId AND c.deploymentStatus != @deletedStatus'
-        parameters.append({'name': '@resourceId', 'value': str(resource_id)})
-        parameters.append({'name': '@deletedStatus', 'value': Status.Deleted})
+        query += " AND id = %(resourceId)s AND data->>'deploymentStatus' != %(deletedStatus)s"
+        parameters["resourceId"] = str(resource_id)
+        parameters["deletedStatus"] = Status.Deleted
         user_resources = await self.query(query=query, parameters=parameters)
         if not user_resources:
             raise EntityDoesNotExist

@@ -2,7 +2,7 @@ from enum import StrEnum
 from typing import List, Dict, Optional
 
 from models.domain.azuretremodel import AzureTREModel
-from pydantic import Field, validator
+from pydantic import Field
 from resources import strings
 
 
@@ -99,9 +99,3 @@ class AirlockRequest(AzureTREModel):
     reviews: Optional[List[AirlockReview]]
     etag: Optional[str] = Field(title="_etag", alias="_etag")
     reviewUserResources: Dict[str, AirlockReviewUserResource] = Field({}, title="User resources created for Airlock Reviews")
-
-    # SQL API CosmosDB saves ETag as an escaped string: https://github.com/microsoft/AzureTRE/issues/1931
-    @validator("etag", pre=True)
-    def parse_etag_to_remove_escaped_quotes(cls, value):
-        if value:
-            return value.replace('\"', '')

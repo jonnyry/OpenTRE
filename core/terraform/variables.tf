@@ -40,6 +40,9 @@ variable "postgres_server_name" {
 variable "opentre_db_name" {
   type = string
 }
+variable "opentre_db_schema_version" {
+  type = string
+}
 variable "tre_address_space" {
   type = string
 }

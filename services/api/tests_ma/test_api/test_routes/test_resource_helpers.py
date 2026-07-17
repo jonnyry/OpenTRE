@@ -1,5 +1,5 @@
 import datetime
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 import uuid
 import pytest
 import pytest_asyncio
@@ -29,7 +29,7 @@ FAKE_UPDATE_TIMESTAMP: float = FAKE_UPDATE_TIME.timestamp()
 
 @pytest_asyncio.fixture
 async def resource_repo() -> ResourceRepository:
-    with patch('api.dependencies.database.Database.get_container_proxy', return_value=AsyncMock()):
+    with patch('api.dependencies.database.Database.get_pool', return_value=MagicMock()):
         resource_repo_mock = await ResourceRepository().create()
         yield resource_repo_mock
 

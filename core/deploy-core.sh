@@ -10,6 +10,7 @@ TOFU_DIR="${SCRIPT_DIR}/terraform"
 source "${SCRIPT_DIR}/../common/libraries/az.sh"
 source "${SCRIPT_DIR}/../common/libraries/az-kv-add-network-exception.sh"
 source "${SCRIPT_DIR}/../common/libraries/az-sa-add-network-exception.sh"
+source "${SCRIPT_DIR}/../common/libraries/db.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 source "${SCRIPT_DIR}/../common/libraries/tofu.sh"
@@ -48,6 +49,7 @@ main() {
     WEB_STORAGE_ACCOUNT_NAME \
     POSTGRES_SERVER_NAME \
     OPENTRE_DB_NAME \
+    OPENTRE_DB_SCHEMA_VERSION \
     TRE_ADDRESS_SPACE \
     CORE_ADDRESS_SPACE \
     APP_GATEWAY_SKU \

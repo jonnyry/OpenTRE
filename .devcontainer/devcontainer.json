@@ -17,7 +17,8 @@
         "opentofu.vscode-opentofu",
         "github.vscode-github-actions",
         "editorconfig.editorconfig",
-        "dbaeumer.vscode-eslint"
+        "dbaeumer.vscode-eslint",
+        "ms-ossdata.vscode-pgsql"
       ],
       "settings": {
         "shellcheck.customArgs": ["-x"]

@@ -11,7 +11,7 @@ pytestmark = pytest.mark.asyncio
 
 @pytest_asyncio.fixture
 async def resource_template_repo():
-    with patch('api.dependencies.database.Database.get_container_proxy', return_value=None):
+    with patch('api.dependencies.database.Database.get_pool', return_value=None):
         resource_template_repo = await ResourceTemplateRepository().create()
         yield resource_template_repo
 
@@ -42,10 +42,14 @@ async def test_create_shared_service_template_item_calls_create_item_with_the_co
 
 @patch('db.repositories.resource_templates.ResourceTemplateRepository.query')
 async def test_get_templates_for_shared_services_queries_db(query_mock, resource_template_repo):
-    expected_query = 'SELECT c.name, c.title, c.description, c.authorizedRoles FROM c WHERE c.resourceType = @resourceType AND c.current = true'
-    expected_parameters = [
-        {'name': '@resourceType', 'value': ResourceType.SharedService}
-    ]
+    expected_query = (
+        "SELECT jsonb_build_object("
+        "'name', data->>'name', 'title', data->>'title', "
+        "'description', data->>'description', 'authorizedRoles', data->'authorizedRoles'"
+        f") AS data, etag FROM {resource_template_repo._table} "
+        "WHERE data->>'resourceType' = %(resourceType)s AND (data->>'current')::boolean = true"
+    )
+    expected_parameters = {"resourceType": ResourceType.SharedService}
     query_mock.return_value = [sample_resource_template_as_dict(name="test", version="1.0", resource_type=ResourceType.SharedService)]
 
     await resource_template_repo.get_templates_information(ResourceType.SharedService, parent_service_name="parent_service")

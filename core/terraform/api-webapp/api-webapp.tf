@@ -26,8 +26,9 @@ resource "azurerm_linux_web_app" "api" {
     "ApplicationInsightsAgent_EXTENSION_VERSION"     = "~3"
     "XDT_MicrosoftApplicationInsights_Mode"          = "default"
     "WEBSITES_PORT"                                  = "8000"
-    "STATE_STORE_ENDPOINT"                           = var.cosmosdb_account_endpoint
-    "COSMOSDB_ACCOUNT_NAME"                          = var.cosmosdb_account_name
+    "POSTGRES_FQDN"                                  = var.postgres_fqdn
+    "OPENTRE_DB_NAME"                                = var.opentre_db_name
+    "REQUIRED_SCHEMA_VERSION"                        = var.opentre_db_schema_version
     "SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE"          = var.service_bus_namespace_fqdn
     "EVENT_GRID_STATUS_CHANGED_TOPIC_ENDPOINT"       = var.event_grid_status_changed_topic_endpoint
     "EVENT_GRID_AIRLOCK_NOTIFICATION_TOPIC_ENDPOINT" = var.event_grid_airlock_notification_topic_endpoint

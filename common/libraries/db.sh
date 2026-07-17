@@ -30,5 +30,3 @@ function db::build_database_url() {
 
   echo "postgres://${USER_ENC}:${PASSWORD_ENC}@${POSTGRES_FQDN}:5432/${DATABASE_NAME}?sslmode=require"
 }
-
-db::get_latest_opentre_schema_version
