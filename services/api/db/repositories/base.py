@@ -118,7 +118,8 @@ class BaseRepository:
 
     async def update_item_dict(self, item_dict: dict):
         item_id = item_dict["id"]
-        body = {k: v for k, v in item_dict.items() if k not in ("id", "etag", "_etag")}
+        body = dict(item_dict)
+        body.pop("_etag", None)
 
         async with self._pool.connection() as conn:
             async with conn.cursor() as cur:
