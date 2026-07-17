@@ -10,7 +10,6 @@
     - [ ] migrate azuretre templates
 
 ## v1.1:
-  - [ ] Cosmos replacement
   - [ ] Airlock rewrite for Service Bus -> Queues change
   - [ ] Azure tags?
 
@@ -116,7 +115,7 @@ Large:
   - [X] UI build
   - [X] Letsencrypt
   - [X] Template registration
-
+  - [X] Cosmos replacement
 
 Smaller:
   - [X] Write delete TRE script
