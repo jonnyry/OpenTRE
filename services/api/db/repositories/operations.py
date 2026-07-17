@@ -174,7 +174,7 @@ class OperationRepository(BaseRepository):
 
     async def get_operation_by_id(self, operation_id: str) -> Operation:
         query = self.operations_query() + " id = %(id)s"
-        operation = await self.query(query=query, parameters={"id": operation_id})
+        operation = await self.query(query=query, parameters={"id": str(operation_id)})
         if not operation:
             raise EntityDoesNotExist
         return parse_obj_as(Operation, operation[0])
@@ -210,7 +210,7 @@ class OperationRepository(BaseRepository):
             "))"
         )
         parameters = {
-            "resourceId": resource_id,
+            "resourceId": str(resource_id),
             "installAction": RequestAction.Install,
             "deployedStatus": Status.Deployed,
             "upgradeAction": RequestAction.Upgrade,
