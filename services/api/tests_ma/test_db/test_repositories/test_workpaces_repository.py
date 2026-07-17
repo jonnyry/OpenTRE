@@ -99,7 +99,7 @@ async def test_get_workspace_by_id_raises_entity_does_not_exist_if_workspace_is_
 @pytest.mark.asyncio
 async def test_get_workspace_by_id_queries_db(workspace_repo, workspace):
     workspace_repo.query = AsyncMock(return_value=[workspace.dict()])
-    expected_query = f"SELECT data, etag FROM {workspace_repo._table} WHERE data->>'resourceType' = %(resourceType)s AND id = %(workspaceId)s AND data->>'deploymentStatus' != %(deletedStatus)s"
+    expected_query = f"SELECT data, etag FROM {workspace_repo._table} WHERE data->>'resourceType' = %(resourceType)s AND id = %(workspaceId)s AND COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s"
     expected_parameters = {"resourceType": ResourceType.Workspace, "workspaceId": workspace.id, "deletedStatus": Status.Deleted}
 
     await workspace_repo.get_workspace_by_id(workspace.id)

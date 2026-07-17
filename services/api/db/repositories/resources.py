@@ -30,12 +30,12 @@ class ResourceRepository(BaseRepository):
         return cls
 
     def _active_resources_by_type_query(self, resource_type: ResourceType):
-        query = f"SELECT data, etag FROM {self._table} WHERE data->>'deploymentStatus' != %(deletedStatus)s AND data->>'resourceType' = %(resourceType)s"
+        query = f"SELECT data, etag FROM {self._table} WHERE COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s AND data->>'resourceType' = %(resourceType)s"
         parameters = {"deletedStatus": Status.Deleted, "resourceType": resource_type}
         return query, parameters
 
     def _active_resources_by_id_query(self, resource_id: str):
-        query = f"SELECT data, etag FROM {self._table} WHERE data->>'deploymentStatus' != %(deletedStatus)s AND id = %(resourceId)s"
+        query = f"SELECT data, etag FROM {self._table} WHERE COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s AND id = %(resourceId)s"
         parameters = {"deletedStatus": Status.Deleted, "resourceId": resource_id}
         return query, parameters
 
@@ -72,8 +72,8 @@ class ResourceRepository(BaseRepository):
     async def get_active_resource_by_template_name(self, template_name: str) -> Resource:
         query = (
             f"SELECT data, etag FROM {self._table} "
-            "WHERE data->>'templateName' = %(templateName)s AND data->>'deploymentStatus' != %(deletedStatus)s "
-            "AND data->>'deploymentStatus' != %(failedStatus)s "
+            "WHERE data->>'templateName' = %(templateName)s AND COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s "
+            "AND COALESCE(data->>'deploymentStatus', '') != %(failedStatus)s "
             "LIMIT 1"
         )
         parameters = {"templateName": template_name, "deletedStatus": Status.Deleted, "failedStatus": Status.DeploymentFailed}
@@ -132,7 +132,7 @@ class ResourceRepository(BaseRepository):
         # Get all related resources (trigram search using the ix_resources_resourcepath_trgm index)
         related_resources_query = (
             f"SELECT data, etag FROM {self._table} "
-            "WHERE data->>'resourcePath' ILIKE '%%' || %(resourcePath)s || '%%' AND data->>'deploymentStatus' != %(deletedStatus)s"
+            "WHERE data->>'resourcePath' ILIKE '%%' || %(resourcePath)s || '%%' AND COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s"
         )
         parameters = {"resourcePath": parent_resource_path, "deletedStatus": Status.Deleted}
         related_resources = await self.query(query=related_resources_query, parameters=parameters)

@@ -97,7 +97,7 @@ async def test_get_workspace_service_by_id_queries_db(workspace_service_repo, wo
     workspace_service_repo.query = AsyncMock(return_value=[workspace_service])
     expected_query = (
         f"SELECT data, etag FROM {workspace_service_repo._table} WHERE data->>'resourceType' = %(resourceType)s AND data->>'workspaceId' = %(workspaceId)s"
-        " AND id = %(serviceId)s AND data->>'deploymentStatus' != %(deletedStatus)s"
+        " AND id = %(serviceId)s AND COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s"
     )
     expected_parameters = {"resourceType": ResourceType.WorkspaceService, "workspaceId": WORKSPACE_ID, "serviceId": SERVICE_ID, "deletedStatus": Status.Deleted}
 

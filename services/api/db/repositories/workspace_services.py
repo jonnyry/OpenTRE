@@ -32,7 +32,7 @@ class WorkspaceServiceRepository(ResourceRepository):
 
     def active_workspace_services_query(self, workspace_id: str):
         query = (
-            f"SELECT data, etag FROM {self._table} WHERE data->>'deploymentStatus' != %(deletedStatus)s "
+            f"SELECT data, etag FROM {self._table} WHERE COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s "
             "AND data->>'resourceType' = %(resourceType)s AND data->>'workspaceId' = %(workspaceId)s"
         )
         parameters = {"deletedStatus": Status.Deleted, "resourceType": ResourceType.WorkspaceService, "workspaceId": workspace_id}
@@ -56,7 +56,7 @@ class WorkspaceServiceRepository(ResourceRepository):
 
     async def get_workspace_service_by_id(self, workspace_id: str, service_id: str) -> WorkspaceService:
         query, parameters = self.workspace_services_query(str(workspace_id))
-        query += " AND id = %(serviceId)s AND data->>'deploymentStatus' != %(deletedStatus)s"
+        query += " AND id = %(serviceId)s AND COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s"
         parameters["serviceId"] = str(service_id)
         parameters["deletedStatus"] = Status.Deleted
         workspace_services = await self.query(query=query, parameters=parameters)

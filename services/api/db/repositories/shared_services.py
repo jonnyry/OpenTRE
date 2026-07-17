@@ -30,14 +30,14 @@ class SharedServiceRepository(ResourceRepository):
         return query, parameters
 
     def active_shared_services_query(self):
-        query = f"SELECT data, etag FROM {self._table} WHERE data->>'deploymentStatus' != %(deletedStatus)s AND data->>'resourceType' = %(resourceType)s"
+        query = f"SELECT data, etag FROM {self._table} WHERE COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s AND data->>'resourceType' = %(resourceType)s"
         parameters = {"deletedStatus": Status.Deleted, "resourceType": ResourceType.SharedService}
         return query, parameters
 
     def active_shared_service_with_template_name_query(self, template_name: str):
         query = (
             f"SELECT data, etag FROM {self._table} "
-            "WHERE data->>'deploymentStatus' != %(deletedStatus)s AND data->>'deploymentStatus' != %(failedStatus)s "
+            "WHERE COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s AND COALESCE(data->>'deploymentStatus', '') != %(failedStatus)s "
             "AND data->>'resourceType' = %(resourceType)s AND data->>'templateName' = %(templateName)s"
         )
         parameters = {
@@ -50,7 +50,7 @@ class SharedServiceRepository(ResourceRepository):
 
     async def get_shared_service_by_id(self, shared_service_id: str):
         query, parameters = self.shared_service_query(str(shared_service_id))
-        query += " AND data->>'deploymentStatus' != %(deletedStatus)s"
+        query += " AND COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s"
         parameters["deletedStatus"] = Status.Deleted
         shared_services = await self.query(query=query, parameters=parameters)
         if not shared_services:

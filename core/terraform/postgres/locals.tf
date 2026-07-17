@@ -7,5 +7,5 @@ locals {
   postgres_storage_mb         = 32768
   postgres_charset            = "UTF8"
   postgres_collation          = "en_US.utf8"
-  postgres_allowed_extensions = "PGCRYPTO,PG_TRGM"
+  postgres_allowed_extensions = "PGCRYPTO,PG_TRGM,PG_STAT_STATEMENTS"
 }

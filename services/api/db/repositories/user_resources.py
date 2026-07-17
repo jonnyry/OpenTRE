@@ -34,7 +34,7 @@ class UserResourceRepository(ResourceRepository):
 
     def active_user_resources_query(self, workspace_id: str, service_id: str):
         query = (
-            f"SELECT data, etag FROM {self._table} WHERE data->>'deploymentStatus' != %(deletedStatus)s "
+            f"SELECT data, etag FROM {self._table} WHERE COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s "
             "AND data->>'resourceType' = %(resourceType)s AND data->>'parentWorkspaceServiceId' = %(serviceId)s AND data->>'workspaceId' = %(workspaceId)s"
         )
         parameters = {
@@ -77,7 +77,7 @@ class UserResourceRepository(ResourceRepository):
 
     async def get_user_resource_by_id(self, workspace_id: str, service_id: str, resource_id: str) -> UserResource:
         query, parameters = self.user_resources_query(str(workspace_id), str(service_id))
-        query += " AND id = %(resourceId)s AND data->>'deploymentStatus' != %(deletedStatus)s"
+        query += " AND id = %(resourceId)s AND COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s"
         parameters["resourceId"] = str(resource_id)
         parameters["deletedStatus"] = Status.Deleted
         user_resources = await self.query(query=query, parameters=parameters)

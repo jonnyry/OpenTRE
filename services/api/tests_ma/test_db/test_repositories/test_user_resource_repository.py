@@ -71,7 +71,7 @@ async def test_create_user_resource_item_raises_value_error_if_template_is_inval
 @patch('db.repositories.user_resources.UserResourceRepository.query', return_value=[])
 async def test_get_user_resources_for_workspace_queries_db(query_mock, user_resource_repo):
     expected_query = (
-        f"SELECT data, etag FROM {user_resource_repo._table} WHERE data->>'deploymentStatus' != %(deletedStatus)s "
+        f"SELECT data, etag FROM {user_resource_repo._table} WHERE COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s "
         "AND data->>'resourceType' = %(resourceType)s AND data->>'parentWorkspaceServiceId' = %(serviceId)s AND data->>'workspaceId' = %(workspaceId)s"
     )
     expected_parameters = {"deletedStatus": Status.Deleted, "resourceType": ResourceType.UserResource, "serviceId": SERVICE_ID, "workspaceId": WORKSPACE_ID}
@@ -96,7 +96,7 @@ async def test_get_user_resource_by_id_queries_db(query_mock, user_resource_repo
     expected_query = (
         f"SELECT data, etag FROM {user_resource_repo._table} WHERE data->>'resourceType' = %(resourceType)s "
         "AND data->>'parentWorkspaceServiceId' = %(serviceId)s AND data->>'workspaceId' = %(workspaceId)s"
-        " AND id = %(resourceId)s AND data->>'deploymentStatus' != %(deletedStatus)s"
+        " AND id = %(resourceId)s AND COALESCE(data->>'deploymentStatus', '') != %(deletedStatus)s"
     )
     expected_parameters = {
         "resourceType": ResourceType.UserResource,
