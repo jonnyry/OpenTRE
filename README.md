@@ -9,9 +9,17 @@
         -- launching soon --
 ```
 ### Aims:
-1. Simplify and tidy the build system, improve developer/deployer/admin experience **[DONE]**
-2. Replace Porter (due to Mongo/Cosmos requirement and general project decay) **[DONE]**
-3. Replace Cosmos with Postgres **[DONE]**
-4. Replace App Service/App Service plans with Azure Container Apps consumption plan **[UPCOMING]**
-5. Remove service bus, replace with database queue **[UPCOMING]**
-6. Rewrite the airlock (fewer storage accounts, improve UX) **[UPCOMING]**
+1. Reduce cost, scale to zero where possible
+
+2. Improve developer & administrator experience
+
+3. Improve user experience
+
+### Key tasks:
+1. Simplify and tidy the build system, make deployment output more readable **[DONE]**
+2. Switch Terraform for OpenTofu - due to unclear licensing **[DONE]**
+3. Remove Porter - due to Mongo/Cosmos requirement and general project decay **[DONE]**
+4. Remove Cosmos - replace with Postgres **[DONE]**
+5. Replace App Service/App Service plans with Azure Container Apps consumption plan **[UPCOMING]**
+6. Remove Service Bus - replace with Postgres database queue **[UPCOMING]**
+7. Rewrite the airlock (fewer storage accounts, improve UX) **[UPCOMING]**
