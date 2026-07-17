@@ -26,6 +26,11 @@ resource "azurerm_linux_web_app" "api" {
     "ApplicationInsightsAgent_EXTENSION_VERSION"     = "~3"
     "XDT_MicrosoftApplicationInsights_Mode"          = "default"
     "WEBSITES_PORT"                                  = "8000"
+    # API's lifespan startup blocks (holding the port closed) until the Postgres schema is
+    # patched to REQUIRED_SCHEMA_VERSION by the deploy-time migrator, which can take up to
+    # ~20 minutes after this container starts. Default App Service container start timeout
+    # (230s) is too short for that and would cause repeated restarts; 1800s is the platform max.
+    "WEBSITES_CONTAINER_START_TIME_LIMIT"            = "1800"
     "POSTGRES_FQDN"                                  = var.postgres_fqdn
     "OPENTRE_DB_NAME"                                = var.opentre_db_name
     "REQUIRED_SCHEMA_VERSION"                        = var.opentre_db_schema_version
