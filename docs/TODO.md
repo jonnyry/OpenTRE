@@ -17,12 +17,13 @@
 
   - [ ] Switch bash scripts to say "make deploy-core" rather than "deploy-core.sh"?
   - [ ] Rename opentre.sh to names.sh
+  - [ ] Change shell script variable names to lowercase where not env vars
+  
 
   - [ ] Embed a product version into the repo + UI
   - [ ] Rename VMSS_MSI_ID to VMSS_MSI_CLIENT_ID or VMSS_CLIENT_ID
   - [ ] Fix this:  "log-${var.opentreid}-francecentral"
   - [ ] Check whether dependency tool picks up packages in cloudinit config
-  - [ ] Change shell script variable names to lowercase where not env vars
 
   - [ ] Log library helper for inside bundles, also printing az/tofu commands
 
