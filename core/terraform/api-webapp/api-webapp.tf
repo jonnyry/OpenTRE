@@ -21,11 +21,12 @@ resource "azurerm_linux_web_app" "api" {
   vnet_image_pull_enabled                        = true
 
   app_settings = {
-    "APPLICATIONINSIGHTS_CONNECTION_STRING"          = var.app_insights_connection_string
-    "APPLICATIONINSIGHTS_STATSBEAT_DISABLED_ALL"     = "True"
-    "ApplicationInsightsAgent_EXTENSION_VERSION"     = "~3"
-    "XDT_MicrosoftApplicationInsights_Mode"          = "default"
-    "WEBSITES_PORT"                                  = "8000"
+    "APPLICATIONINSIGHTS_CONNECTION_STRING"      = var.app_insights_connection_string
+    "APPLICATIONINSIGHTS_STATSBEAT_DISABLED_ALL" = "True"
+    "ApplicationInsightsAgent_EXTENSION_VERSION" = "~3"
+    "XDT_MicrosoftApplicationInsights_Mode"      = "default"
+    "WEBSITES_PORT"                              = "8000"
+
     # API's lifespan startup blocks (holding the port closed) until the Postgres schema is
     # patched to REQUIRED_SCHEMA_VERSION by the deploy-time migrator, which can take up to
     # ~20 minutes after this container starts. Default App Service container start timeout
