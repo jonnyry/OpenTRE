@@ -4,6 +4,7 @@
 .ruff_cache/
 *.tfplan
 __pycache__/
+.pytest_cache/
 
 # rendered sql migrations
 db/databases/**/rendered/
