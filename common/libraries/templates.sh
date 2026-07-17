@@ -179,7 +179,7 @@ function templates::get_porter_explain_json() {
   local TEMPLATE_FILE="${1:?TEMPLATE_FILE not set}"
 
   local EXPLAIN_JSON
-  EXPLAIN_JSON=$(yq -o=json '{
+  EXPLAIN_JSON=$(yq -o=json '.' "$TEMPLATE_FILE" | jq '{
     "name": .name,
     "description": .description,
     "version": (.version | tostring),
@@ -189,7 +189,7 @@ function templates::get_porter_explain_json() {
     "outputs": [(.outputs // [])[] | {"name": .name, "type": "string", "applyTo": (.applyTo | join(",")), "description": ""}],
     "mixins": [],
     "customActions": [(.actions // [])[] | select(.name | test("^(install|upgrade|uninstall)$") | not) | {"name": .name, "description": ""}]
-  }' "$TEMPLATE_FILE")
+  }')
 
   echo "$EXPLAIN_JSON"
 }
