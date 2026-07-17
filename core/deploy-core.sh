@@ -32,6 +32,11 @@ main() {
   log::h1 "Add key vault network exception"
   kv::add_network_exception "$CORE_KEYVAULT_NAME"
 
+  log::h1 "Determining minimum DB schema version to pass to the API"
+  local OPENTRE_DB_SCHEMA_VERSION
+  OPENTRE_DB_SCHEMA_VERSION=$(db::get_latest_opentre_schema_version)
+  log::body "OPENTRE_DB_SCHEMA_VERSION=${OPENTRE_DB_SCHEMA_VERSION}"
+
   cd "${TOFU_DIR}"
 
   tofu::set_vars \

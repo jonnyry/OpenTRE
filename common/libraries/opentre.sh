@@ -1,8 +1,5 @@
 #!/bin/bash
 
-function manifest::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
-source "$(manifest::get_script_dir)/db.sh"
-
 # ---------------------------------------------------------------------------
 # opentre.sh
 #
@@ -45,9 +42,6 @@ function opentre::get_derived_vars() {
   local AZURE_LOCATION="${2:?AZURE_LOCATION not set}"
   local -n RESULT="${3:?RESULT nameref not set}"
 
-  local OPENTRE_DB_SCHEMA_VERSION
-  OPENTRE_DB_SCHEMA_VERSION=$(db::get_latest_opentre_schema_version)
-
   local POSTGRES_SERVER_NAME="psql-${OPENTREID}"
 
   # shellcheck disable=SC2034
@@ -66,7 +60,6 @@ function opentre::get_derived_vars() {
     [POSTGRES_SERVER_NAME]="${POSTGRES_SERVER_NAME}"
     [POSTGRES_FQDN]="${POSTGRES_SERVER_NAME}.postgres.database.azure.com"
     [OPENTRE_DB_NAME]="opentre"
-    [OPENTRE_DB_SCHEMA_VERSION]="${OPENTRE_DB_SCHEMA_VERSION}"
     [API_PRINCIPAL_NAME]="id-api-${OPENTREID}"
   )
 }
