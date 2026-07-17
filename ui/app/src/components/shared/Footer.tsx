@@ -55,7 +55,7 @@ export const Footer: React.FunctionComponent = () => {
   return (
     <div className={contentClass}>
       <Stack horizontal style={{ alignItems: "center" }}>
-        <StackItem grow={1}>{(uiConfig.uiFooterText ?? "") === "" ? "Azure Trusted Research Environment" : uiConfig.uiFooterText}</StackItem>
+        <StackItem grow={1}>{(uiConfig.uiFooterText ?? "") === "" ? "Open Trusted Research Environment" : uiConfig.uiFooterText}</StackItem>
         <StackItem>
           <IconButton
             styles={iconButtonStyles}
