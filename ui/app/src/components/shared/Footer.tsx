@@ -77,7 +77,7 @@ export const Footer: React.FunctionComponent = () => {
           setInitialFocus
         >
           <Text block variant="xLarge" className={styles.title} id="info-label">
-            Azure TRE
+            Open TRE
           </Text>
           <Stack tokens={{ childrenGap: 5 }}>
             {uiConfig.version && (

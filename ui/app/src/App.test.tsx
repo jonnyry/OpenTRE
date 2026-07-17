@@ -130,7 +130,7 @@ describe("App Component", () => {
     });
 
     expect(
-      screen.getByText(/You are now logged out of the Azure TRE portal/)
+      screen.getByText(/You are now logged out of the Open TRE portal/)
     ).toBeInTheDocument();
   });
 
