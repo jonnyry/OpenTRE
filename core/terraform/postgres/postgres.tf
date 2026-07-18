@@ -84,8 +84,8 @@ resource "azurerm_private_endpoint" "pg_pe" {
   }
 }
 
-# resource "azurerm_management_lock" "lock_pg" {
-#   name       = local.postgres_lock
-#   scope      = azurerm_postgresql_flexible_server.pg.id
-#   lock_level = "CanNotDelete"
-# }
+resource "azurerm_management_lock" "lock_pg" {
+  name       = local.postgres_lock
+  scope      = azurerm_postgresql_flexible_server.pg.id
+  lock_level = "CanNotDelete"
+}
