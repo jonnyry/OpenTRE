@@ -13,6 +13,9 @@ variable "postgres_server_name" {
 variable "opentre_db_name" {
   type = string
 }
+variable "opentre_queue_db_name" {
+  type = string
+}
 variable "postgres_sku" {
   type = string
 }

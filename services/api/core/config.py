@@ -27,17 +27,13 @@ POSTGRES_FQDN: str = config("POSTGRES_FQDN", default="")
 POSTGRES_PORT: int = config("POSTGRES_PORT", cast=int, default=5432)
 OPENTRE_DB_NAME: str = config("OPENTRE_DB_NAME", default="")
 POSTGRES_SCHEMA = "opentre"
-REQUIRED_SCHEMA_VERSION: str = config("REQUIRED_SCHEMA_VERSION", default="00003")  # latest opentre schema_migrations version this API build requires
+REQUIRED_SCHEMA_VERSION: str = config("OPENTRE_DB_SCHEMA_VERSION", default="00003")  # latest opentre schema_migrations version this API build requires
 DB_RESOURCES_TABLE = "resources"
 DB_RESOURCE_TEMPLATES_TABLE = "resource_templates"
 DB_RESOURCES_HISTORY_TABLE = "resource_history"
 DB_OPERATIONS_TABLE = "operations"
 DB_AIRLOCK_REQUESTS_TABLE = "requests"
-# The API's Postgres role is created by db/databases/postgres/00001_create_principal.sql via
-# pgaadauth_create_principal_with_oid(API_PRINCIPAL_NAME, API_PRINCIPAL_ID, ...), which names the
-# role "id-api-<treid>" (see common/libraries/opentre.sh). Individual (non-group) Entra principals
-# connect using that role name as the username, so this is derived rather than a separate env var.
-POSTGRES_USER: str = f"id-api-{TRE_ID}"
+POSTGRES_USER: str = config("POSTGRES_USER", default="")
 SUBSCRIPTION_ID: str = config("SUBSCRIPTION_ID", default="")
 RESOURCE_GROUP_NAME: str = config("RESOURCE_GROUP_NAME", default="")
 RESOURCE_PROCESSOR_VMSS_NAME: str = config("RESOURCE_PROCESSOR_VMSS_NAME", default="")

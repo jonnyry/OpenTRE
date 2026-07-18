@@ -43,6 +43,12 @@ variable "opentre_db_name" {
 variable "opentre_db_schema_version" {
   type = string
 }
+variable "opentre_queue_db_name" {
+  type = string
+}
+variable "opentre_queue_db_schema_version" {
+  type = string
+}
 variable "tre_address_space" {
   type = string
 }
@@ -78,6 +84,12 @@ variable "auto_grant_workspace_consent" {
 }
 variable "user_management_enabled" {
   type = bool
+}
+variable "api_identity_name" {
+  type = string
+}
+variable "rp_identity_name" {
+  type = string
 }
 variable "bastion_sku" {
   type = string

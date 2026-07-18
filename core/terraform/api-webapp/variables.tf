@@ -16,6 +16,9 @@ variable "resource_group_name" {
 variable "resource_group_id" {
   type = string
 }
+variable "api_identity_name" {
+  type = string
+}
 variable "core_app_service_plan_sku" {
   type = string
 }
@@ -68,6 +71,12 @@ variable "opentre_db_name" {
   type = string
 }
 variable "opentre_db_schema_version" {
+  type = string
+}
+variable "opentre_queue_db_name" {
+  type = string
+}
+variable "opentre_queue_db_schema_version" {
   type = string
 }
 variable "airlock_eventgrid_topic_status_changed_id" {

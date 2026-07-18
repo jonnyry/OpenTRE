@@ -17,6 +17,9 @@ data "cloudinit_config" "config" {
         number_processes                                = var.resource_processor_number_processes_per_instance
         key_vault_url                                   = var.key_vault_url
         registry_server                                 = var.acr_login_server
+        postgres_fqdn                                   = var.postgres_fqdn
+        opentre_queue_db_name                           = var.opentre_queue_db_name
+        opentre_queue_db_schema_version                 = var.opentre_queue_db_schema_version
         service_bus_fully_qualified_namespace           = var.service_bus_namespace_fqdn
         service_bus_resource_request_queue_name         = var.service_bus_workspace_queue_name
         service_bus_deployment_status_update_queue_name = var.service_bus_deployment_status_update_queue_name

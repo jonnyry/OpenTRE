@@ -46,10 +46,14 @@ function opentre::get_derived_vars() {
 
   # shellcheck disable=SC2034
   RESULT=(
+
+    # required for initial bootstrap, before core terraform has run
     [MGMT_RESOURCE_GROUP_NAME]="rg-${OPENTREID}-mgmt"
     [MGMT_STORAGE_ACCOUNT_NAME]="samgmt${OPENTREID}"
     [MGMT_TFSTATE_CONTAINER_NAME]="tfstate"
     [ACR_NAME]="acr${OPENTREID}"
+
+    # could be derived from core terraform output, but simpler to keep here?
     [CORE_RESOURCE_GROUP_NAME]="rg-${OPENTREID}"
     [CORE_KEYVAULT_NAME]="kv-${OPENTREID}-${AZURE_LOCATION}"
     [CORE_APP_GATEWAY_NAME]="agw-${OPENTREID}"
@@ -60,6 +64,8 @@ function opentre::get_derived_vars() {
     [POSTGRES_SERVER_NAME]="${POSTGRES_SERVER_NAME}"
     [POSTGRES_FQDN]="${POSTGRES_SERVER_NAME}.postgres.database.azure.com"
     [OPENTRE_DB_NAME]="opentre"
-    [API_PRINCIPAL_NAME]="id-api-${OPENTREID}"
+    [OPENTRE_QUEUE_DB_NAME]="opentre_queue"
+    [API_IDENTITY_NAME]="id-api-${OPENTREID}"
+    [RP_IDENTITY_NAME]="id-vmss-${OPENTREID}"
   )
 }

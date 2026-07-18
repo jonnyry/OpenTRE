@@ -33,8 +33,11 @@ resource "azurerm_linux_web_app" "api" {
     # (230s) is too short for that and would cause repeated restarts; 1800s is the platform max.
     "WEBSITES_CONTAINER_START_TIME_LIMIT"            = "1800"
     "POSTGRES_FQDN"                                  = var.postgres_fqdn
+    "POSTGRES_USER"                                  = azurerm_user_assigned_identity.api_identity.name
     "OPENTRE_DB_NAME"                                = var.opentre_db_name
-    "REQUIRED_SCHEMA_VERSION"                        = var.opentre_db_schema_version
+    "OPENTRE_DB_SCHEMA_VERSION"                      = var.opentre_db_schema_version
+    "OPENTRE_QUEUE_DB_NAME"                          = var.opentre_queue_db_name
+    "OPENTRE_QUEUE_DB_SCHEMA_VERSION"                = var.opentre_queue_db_schema_version
     "SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE"          = var.service_bus_namespace_fqdn
     "EVENT_GRID_STATUS_CHANGED_TOPIC_ENDPOINT"       = var.event_grid_status_changed_topic_endpoint
     "EVENT_GRID_AIRLOCK_NOTIFICATION_TOPIC_ENDPOINT" = var.event_grid_airlock_notification_topic_endpoint

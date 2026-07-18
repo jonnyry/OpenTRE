@@ -18,6 +18,7 @@
   - [ ] Switch bash scripts to say "make deploy-core" rather than "deploy-core.sh"?
   - [ ] Rename opentre.sh to names.sh
   - [ ] Change shell script variable names to lowercase where not env vars
+  - [ ] Move vars that be derived from tofu output there
   
 
   - [ ] Embed a product version into the repo + UI
@@ -40,6 +41,7 @@
     - [ ] Upgrade UI packages
     - [ ] Reskin UI
     - [ ] Show template version in UI when adding/updating
+    - [ ] Add workspace short ID to workspace card
   - Build
     - [ ] Add user permissions check for make config - and possibly other build steps?
     - [ ] Shift tre_url to config, currently calculated in common/libraries/opentre.sh

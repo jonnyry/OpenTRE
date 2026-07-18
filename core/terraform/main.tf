@@ -99,6 +99,7 @@ module "postgres" {
   azure_tenant_id              = var.azure_tenant_id
   postgres_server_name         = var.postgres_server_name
   opentre_db_name              = var.opentre_db_name
+  opentre_queue_db_name        = var.opentre_queue_db_name
   postgres_sku                 = var.postgres_sku
   shared_subnet_id             = module.network.shared_subnet_id
   postgres_dns_zone_id         = module.network.postgres_dns_zone_id
@@ -172,11 +173,15 @@ module "resource-processor" {
   subscription_id                                  = var.azure_subscription_id
   tenant_id                                        = var.azure_tenant_id
   resource_group_name                              = azurerm_resource_group.core.name
+  rp_identity_name                                 = var.rp_identity_name
   resource_processor_subnet_id                     = module.network.resource_processor_subnet_id
   acr_id                                           = data.azurerm_container_registry.mgmt_acr.id
   acr_name                                         = data.azurerm_container_registry.mgmt_acr.name
   resource_processor_image_repository              = local.resource_processor_image_repository
   acr_login_server                                 = data.azurerm_container_registry.mgmt_acr.login_server
+  postgres_fqdn                                    = module.postgres.fqdn
+  opentre_queue_db_name                            = var.opentre_queue_db_name
+  opentre_queue_db_schema_version                  = var.opentre_queue_db_schema_version
   service_bus_namespace_id                         = module.servicebus.servicebus_namespace_id
   service_bus_namespace_fqdn                       = module.servicebus.servicebus_fqdn
   service_bus_workspace_queue_name                 = module.servicebus.servicebus_workspace_queue_name
@@ -220,6 +225,7 @@ module "api-webapp" {
   tenant_id                                       = var.azure_tenant_id
   resource_group_name                             = azurerm_resource_group.core.name
   resource_group_id                               = azurerm_resource_group.core.id
+  api_identity_name                              = var.api_identity_name
   core_app_service_plan_sku                       = var.core_app_service_plan_sku
   opentre_address_space                           = var.tre_address_space
   core_address_space                              = var.core_address_space
@@ -238,6 +244,8 @@ module "api-webapp" {
   postgres_fqdn                                   = module.postgres.fqdn
   opentre_db_name                                 = var.opentre_db_name
   opentre_db_schema_version                       = var.opentre_db_schema_version
+  opentre_queue_db_name                           = var.opentre_queue_db_name
+  opentre_queue_db_schema_version                 = var.opentre_queue_db_schema_version
   airlock_eventgrid_topic_status_changed_id       = module.airlock.airlock_eventgrid_topic_status_changed_id
   airlock_eventgrid_topic_airlock_notification_id = module.airlock.airlock_eventgrid_topic_airlock_notification_id
   airlock_storage_account_import_external_id      = module.airlock.airlock_storage_account_import_external_id

@@ -27,20 +27,52 @@ function tofu::run() {
   tofu "$@"
 }
 
-# Retries a tofu::run invocation on failure, since "tofu init" can
-# transiently fail against the Azure blob backend (e.g. "unexpected EOF").
 function tofu::run_with_retry() {
   local MAX_ATTEMPTS=3
   local DELAY_SECONDS=5
-  local ATTEMPT=1
+  local TMPFILE
+  TMPFILE=$(mktemp)
 
-  until tofu::run "$@"; do
-    if [[ "${ATTEMPT}" -ge "${MAX_ATTEMPTS}" ]]; then
-      log::error "tofu $* failed after ${ATTEMPT} attempts"
+  local RETRYABLE_PATTERNS=(
+    "Error: error loading state: error reading azure blob: unexpected EOF"
+  )
+
+  local ATTEMPT
+  for ATTEMPT in $(seq 1 "${MAX_ATTEMPTS}"); do
+
+    tofu::run "$@" 2>&1 | tee "${TMPFILE}"
+
+    local EXIT_CODE=${PIPESTATUS[0]}
+
+    if [[ "${EXIT_CODE}" -eq 0 ]]; then
+      rm -f "${TMPFILE}"
+      return 0
+    fi
+
+    local RETRYABLE=false
+    local PATTERN
+    for PATTERN in "${RETRYABLE_PATTERNS[@]}"; do
+      if grep -qF "${PATTERN}" "${TMPFILE}"; then
+        RETRYABLE=true
+        break
+      fi
+    done
+
+    if [[ "${RETRYABLE}" == false ]]; then
+      log::error "tofu $* failed with non-retryable error"
+      rm -f "${TMPFILE}"
       return 1
     fi
-    log::error "tofu $* failed (attempt ${ATTEMPT}/${MAX_ATTEMPTS}), retrying in ${DELAY_SECONDS}s..."
+
+    if [[ "${ATTEMPT}" -ge "${MAX_ATTEMPTS}" ]]; then
+      log::error "tofu $* failed after ${ATTEMPT} attempts"
+      rm -f "${TMPFILE}"
+      return 1
+    fi
+
+    log::error "tofu $* failed with transient error (attempt ${ATTEMPT}/${MAX_ATTEMPTS}), retrying in ${DELAY_SECONDS}s..."
     sleep "${DELAY_SECONDS}"
-    ATTEMPT=$((ATTEMPT + 1))
   done
+
+  rm -f "${TMPFILE}"
 }

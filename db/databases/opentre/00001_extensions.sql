@@ -2,8 +2,8 @@
 
 -- migrate:up
 
-CREATE EXTENSION pgcrypto;
-CREATE EXTENSION pg_trgm;
-CREATE EXTENSION pg_stat_statements;
+create extension pgcrypto;
+create extension pg_trgm;
+create extension pg_stat_statements;
 
 -- migrate:down

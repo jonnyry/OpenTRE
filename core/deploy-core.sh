@@ -32,10 +32,15 @@ main() {
   log::h1 "Add key vault network exception"
   kv::add_network_exception "$CORE_KEYVAULT_NAME"
 
-  log::h1 "Determining minimum opentre DB schema version to pass to the API"
+  log::h1 "Determining minimum DB schema versions to pass to the API"
   local OPENTRE_DB_SCHEMA_VERSION
-  OPENTRE_DB_SCHEMA_VERSION=$(db::get_latest_opentre_schema_version)
+  local OPENTRE_QUEUE_DB_SCHEMA_VERSION
+
+  OPENTRE_DB_SCHEMA_VERSION=$(db::get_latest_schema_version "$OPENTRE_DB_NAME")
+  OPENTRE_QUEUE_DB_SCHEMA_VERSION=$(db::get_latest_schema_version "$OPENTRE_QUEUE_DB_NAME")
+
   log::body "OPENTRE_DB_SCHEMA_VERSION=${OPENTRE_DB_SCHEMA_VERSION}"
+  log::body "OPENTRE_QUEUE_DB_SCHEMA_VERSION=${OPENTRE_QUEUE_DB_SCHEMA_VERSION}"
 
   cd "${TOFU_DIR}"
 
@@ -55,6 +60,8 @@ main() {
     POSTGRES_SERVER_NAME \
     OPENTRE_DB_NAME \
     OPENTRE_DB_SCHEMA_VERSION \
+    OPENTRE_QUEUE_DB_NAME \
+    OPENTRE_QUEUE_DB_SCHEMA_VERSION \
     TRE_ADDRESS_SPACE \
     CORE_ADDRESS_SPACE \
     APP_GATEWAY_SKU \
@@ -68,6 +75,8 @@ main() {
     BASTION_SKU \
     AUTO_GRANT_WORKSPACE_CONSENT \
     USER_MANAGEMENT_ENABLED \
+    API_IDENTITY_NAME \
+    RP_IDENTITY_NAME \
     API_CLIENT_ID \
     API_CLIENT_SECRET \
     UI_CLIENT_ID \

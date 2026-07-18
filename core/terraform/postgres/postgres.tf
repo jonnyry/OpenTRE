@@ -18,8 +18,15 @@ resource "azurerm_postgresql_flexible_server" "pg" {
   }
 }
 
-resource "azurerm_postgresql_flexible_server_database" "pg_db" {
+resource "azurerm_postgresql_flexible_server_database" "pg_opentre_db" {
   name      = var.opentre_db_name
+  server_id = azurerm_postgresql_flexible_server.pg.id
+  charset   = local.postgres_charset
+  collation = local.postgres_collation
+}
+
+resource "azurerm_postgresql_flexible_server_database" "pg_opentre_queue_db" {
+  name      = var.opentre_queue_db_name
   server_id = azurerm_postgresql_flexible_server.pg.id
   charset   = local.postgres_charset
   collation = local.postgres_collation
@@ -35,6 +42,18 @@ resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_stat_statem
   name      = "pg_stat_statements.track"
   server_id = azurerm_postgresql_flexible_server.pg.id
   value     = "top"
+}
+
+resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_shared_preload_libraries" {
+  name      = "shared_preload_libraries"
+  server_id = azurerm_postgresql_flexible_server.pg.id
+  value     = "pg_cron"
+}
+
+resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_cron_database_name" {
+  name      = "cron.database_name"
+  server_id = azurerm_postgresql_flexible_server.pg.id
+  value     = var.opentre_queue_db_name
 }
 
 resource "azurerm_postgresql_flexible_server_active_directory_administrator" "pg_admin" {
@@ -65,8 +84,8 @@ resource "azurerm_private_endpoint" "pg_pe" {
   }
 }
 
-resource "azurerm_management_lock" "lock_pg" {
-  name       = local.postgres_lock
-  scope      = azurerm_postgresql_flexible_server.pg.id
-  lock_level = "CanNotDelete"
-}
+# resource "azurerm_management_lock" "lock_pg" {
+#   name       = local.postgres_lock
+#   scope      = azurerm_postgresql_flexible_server.pg.id
+#   lock_level = "CanNotDelete"
+# }

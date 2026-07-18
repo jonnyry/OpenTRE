@@ -2,15 +2,15 @@
 
 -- migrate:up
 
-GRANT CONNECT ON DATABASE "${OPENTRE_DB_NAME}" TO "${API_PRINCIPAL_NAME}";
+grant connect on database "${OPENTRE_DB_NAME}" to "${API_IDENTITY_NAME}";
 
-GRANT USAGE ON SCHEMA public TO "${API_PRINCIPAL_NAME}";
-GRANT SELECT ON TABLE public.schema_migrations TO "${API_PRINCIPAL_NAME}";
+grant usage on schema public to "${API_IDENTITY_NAME}";
+grant select on table public.schema_migrations to "${API_IDENTITY_NAME}";
 
-GRANT USAGE ON SCHEMA opentre TO "${API_PRINCIPAL_NAME}";
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA opentre TO "${API_PRINCIPAL_NAME}";
+grant usage on schema opentre to "${API_IDENTITY_NAME}";
+grant select, insert, update, delete on all tables in schema opentre to "${API_IDENTITY_NAME}";
 
-ALTER DEFAULT PRIVILEGES IN SCHEMA opentre
-    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO "${API_PRINCIPAL_NAME}";
+alter default privileges in schema opentre
+    grant select, insert, update, delete on tables to "${API_IDENTITY_NAME}";
 
 -- migrate:down

@@ -128,13 +128,13 @@ had a bug that tried to — the function surface *is* the entire permission surf
 | Function | Called by | Purpose |
 |---|---|---|
 | `queue.enqueue_deployment_request(p_resource_id uuid, p_operation_id uuid, p_step_id text, p_action text, p_payload jsonb) RETURNS uuid` | API | enqueue the next pipeline step for a resource |
-| `queue.dequeue_deployment_request(p_lock_owner text, p_lock_duration interval DEFAULT interval '2 hours') RETURNS SETOF queue.deployment_requests` | Resource Processor | claim one job (0 or 1 rows) |
+| `queue.dequeue_deployment_request(p_lock_owner text, p_lock_duration interval DEFAULT interval '2 hours') RETURNS TABLE (...)` | Resource Processor | claim one job (0 or 1 rows) |
 | `queue.complete_deployment_request(p_id uuid, p_succeeded boolean) RETURNS void` | Resource Processor | mark a claimed job done/failed, release the lock |
 | `queue.cleanup_deployment_requests(p_older_than interval DEFAULT interval '30 days') RETURNS integer` | maintenance only | delete old done/failed rows |
 | `queue.enqueue_deployment_status(p_operation_id uuid, p_step_id text, p_resource_id uuid, p_status text, p_message text, p_outputs jsonb DEFAULT NULL) RETURNS uuid` | Resource Processor | report a step's status back |
-| `queue.dequeue_deployment_statuses(p_lock_owner text, p_limit integer DEFAULT 10, p_lock_duration interval DEFAULT interval '5 minutes') RETURNS SETOF queue.deployment_statuses` | API | claim a batch of unconsumed status rows |
-| `queue.ack_deployment_status(p_id uuid) RETURNS void` | API | mark a status row consumed after successful processing |
-| `queue.release_deployment_status(p_id uuid) RETURNS void` | API | release the claim without consuming — immediate retry (SB's "abandon" equivalent) |
+| `queue.dequeue_deployment_statuses(p_lock_owner text, p_limit integer DEFAULT 10, p_lock_duration interval DEFAULT interval '5 minutes') RETURNS TABLE (...)` | API | claim a batch of unconsumed status rows |
+| `queue.complete_deployment_status(p_id uuid) RETURNS void` | API | mark a status row consumed after successful processing |
+| `queue.requeue_deployment_status(p_id uuid) RETURNS void` | API | put the row back in the queue without consuming it — immediate retry (SB's "abandon" equivalent) |
 | `queue.cleanup_deployment_statuses(p_older_than interval DEFAULT interval '30 days') RETURNS integer` | maintenance only | delete old consumed rows |
 
 ### Definitions
@@ -165,14 +165,26 @@ $$;
 CREATE FUNCTION queue.dequeue_deployment_request(
     p_lock_owner    text,
     p_lock_duration interval DEFAULT interval '2 hours'
-) RETURNS SETOF queue.deployment_requests
+) RETURNS TABLE (
+    id              uuid,
+    resource_id     uuid,
+    operation_id    uuid,
+    step_id         text,
+    action          text,
+    payload         jsonb,
+    status          text,
+    locked_by       text,
+    lock_expires_at timestamptz,
+    created_at      timestamptz,
+    updated_at      timestamptz
+)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = queue AS $$
 BEGIN
     RETURN QUERY
     WITH candidate AS (
         SELECT id
         FROM queue.deployment_requests
-        WHERE status = 'pending'
+        WHERE (status = 'pending' OR (status = 'processing' AND lock_expires_at <= now()))
           AND resource_id NOT IN (
               SELECT resource_id FROM queue.deployment_requests
               WHERE status = 'processing' AND lock_expires_at > now()
@@ -188,7 +200,9 @@ BEGIN
         updated_at      = now()
     FROM candidate c
     WHERE q.id = c.id
-    RETURNING q.*;
+    RETURNING
+        q.id, q.resource_id, q.operation_id, q.step_id, q.action, q.payload,
+        q.status, q.locked_by, q.lock_expires_at, q.created_at, q.updated_at;
 END;
 $$;
 
@@ -247,7 +261,19 @@ CREATE FUNCTION queue.dequeue_deployment_statuses(
     p_lock_owner    text,
     p_limit         integer  DEFAULT 10,
     p_lock_duration interval DEFAULT interval '5 minutes'
-) RETURNS SETOF queue.deployment_statuses
+) RETURNS TABLE (
+    id              uuid,
+    operation_id    uuid,
+    step_id         text,
+    resource_id     uuid,
+    status          text,
+    message         text,
+    outputs         jsonb,
+    consumed        boolean,
+    locked_by       text,
+    lock_expires_at timestamptz,
+    created_at      timestamptz
+)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = queue AS $$
 BEGIN
     RETURN QUERY
@@ -268,11 +294,13 @@ BEGIN
         lock_expires_at = now() + p_lock_duration
     FROM candidate c
     WHERE q.id = c.id
-    RETURNING q.*;
+    RETURNING
+        q.id, q.operation_id, q.step_id, q.resource_id, q.status, q.message,
+        q.outputs, q.consumed, q.locked_by, q.lock_expires_at, q.created_at;
 END;
 $$;
 
-CREATE FUNCTION queue.ack_deployment_status(p_id uuid) RETURNS void
+CREATE FUNCTION queue.complete_deployment_status(p_id uuid) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = queue AS $$
 BEGIN
     UPDATE queue.deployment_statuses
@@ -281,7 +309,7 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION queue.release_deployment_status(p_id uuid) RETURNS void
+CREATE FUNCTION queue.requeue_deployment_status(p_id uuid) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = queue AS $$
 BEGIN
     UPDATE queue.deployment_statuses
@@ -327,8 +355,8 @@ GRANT USAGE ON SCHEMA queue TO "${RP_PRINCIPAL_NAME}";
 -- API: producer of requests, consumer of statuses
 GRANT EXECUTE ON FUNCTION queue.enqueue_deployment_request      TO "${API_PRINCIPAL_NAME}";
 GRANT EXECUTE ON FUNCTION queue.dequeue_deployment_statuses     TO "${API_PRINCIPAL_NAME}";
-GRANT EXECUTE ON FUNCTION queue.ack_deployment_status           TO "${API_PRINCIPAL_NAME}";
-GRANT EXECUTE ON FUNCTION queue.release_deployment_status       TO "${API_PRINCIPAL_NAME}";
+GRANT EXECUTE ON FUNCTION queue.complete_deployment_status           TO "${API_PRINCIPAL_NAME}";
+GRANT EXECUTE ON FUNCTION queue.requeue_deployment_status       TO "${API_PRINCIPAL_NAME}";
 
 -- Resource Processor: consumer of requests, producer of statuses
 GRANT EXECUTE ON FUNCTION queue.dequeue_deployment_request      TO "${RP_PRINCIPAL_NAME}";
@@ -339,12 +367,25 @@ GRANT EXECUTE ON FUNCTION queue.enqueue_deployment_status       TO "${RP_PRINCIP
 ```
 
 Neither the `cleanup_*` functions nor any table-level privilege are granted to either runtime
-role. Cleanup runs under the migrator/admin role — either via `pg_cron` (already on the Azure
-Flexible Server extension allow-list; would need adding to `azure.extensions` alongside
-`PGCRYPTO`) scheduled as `SELECT queue.cleanup_deployment_requests(); SELECT
-queue.cleanup_deployment_statuses();` daily, or invoked as a step in `migrate-db.sh` if a
-Postgres-level scheduler feels like overkill for this volume — either is fine, `pg_cron` is
-slightly more "set and forget."
+role. Cleanup runs under the migrator/admin role, scheduled via `pg_cron` — `PG_CRON` is on the
+`azure.extensions` allow-list (`core/terraform/postgres/locals.tf`), and two more server
+parameters point it at this database specifically: `shared_preload_libraries = "pg_cron"` (static,
+requires a restart — separate from the extensions allow-list, which only controls what
+`CREATE EXTENSION` is permitted to install) and `cron.database_name = opentre_queue`, so pg_cron's
+own scheduler and job table live in this database rather than the server's default. That means
+the schedule calls (`00013_schedule_cleanup.sql`) can use plain `cron.schedule(job_name, schedule,
+command)` rather than `cron.schedule_in_database(...)` — no cross-database targeting needed, since
+the jobs' target database and pg_cron's home database are the same one:
+
+```sql
+-- 00013_schedule_cleanup.sql
+SELECT cron.schedule('cleanup-deployment-requests', '0 3 * * *',
+    'SELECT queue.cleanup_deployment_requests();');
+SELECT cron.schedule('cleanup-deployment-statuses', '15 3 * * *',
+    'SELECT queue.cleanup_deployment_statuses();');
+```
+
+`cron.schedule`'s named-job form upserts by job name, so replaying this migration is safe.
 
 **`RP_PRINCIPAL_NAME`/`RP_PRINCIPAL_ID` are new** — the Resource Processor has no Postgres
 identity today (`db/databases/postgres/00001_create_principal.sql` only creates the API's). It
@@ -381,9 +422,15 @@ is subtler than "`FOR UPDATE SKIP LOCKED` handles it" — worth being precise:
   session guarantee** — it excludes every `pending` row whose `resource_id` already has a row
   sitting in `processing`, regardless of who committed that update or when. That's the real
   equivalent of "one session at a time per resource."
-- If a Resource Processor worker crashes mid-job, `lock_expires_at` lapses and the predicate
-  stops excluding that `resource_id` — the job becomes claimable again. No separate reaper process
-  needed; it falls out of the same `WHERE` clause on the next `dequeue_deployment_request` call.
+- If a Resource Processor worker crashes mid-job, the row is left sitting at `status =
+  'processing'` forever unless the candidate selection itself also considers it. The outer
+  `WHERE` clause is therefore `status = 'pending' OR (status = 'processing' AND lock_expires_at
+  <= now())` — not just `status = 'pending'` — so an expired-lock row becomes claimable again by
+  the same query that claims fresh ones. (An earlier draft of this filtered on `status =
+  'pending'` alone; that silently orphaned crashed jobs, since a `processing` row never satisfies
+  a `pending`-only filter no matter how far in the past its lock expired.) No separate reaper
+  process needed; it falls out of the same `WHERE` clause on the next `dequeue_deployment_request`
+  call.
 
 One deliberate non-choice: **advisory locks** (`pg_advisory_lock`) were considered and rejected
 for this. They only provide the guarantee for as long as the session holding them stays connected
@@ -460,7 +507,7 @@ functions instead of raw SQL:
 | File | Change |
 |---|---|
 | `services/api/service_bus/helpers.py` | `send_deployment_message()` → `SELECT queue.enqueue_deployment_request($1,$2,$3,$4,$5)` |
-| `services/api/service_bus/deployment_status_updater.py` | `receive_messages()` loop → `SELECT * FROM queue.dequeue_deployment_statuses($1)`, then `ack_deployment_status`/`release_deployment_status` per row instead of `complete_message`/`abandon_message` |
+| `services/api/service_bus/deployment_status_updater.py` | `receive_messages()` loop → `SELECT * FROM queue.dequeue_deployment_statuses($1)`, then `complete_deployment_status`/`requeue_deployment_status` per row instead of `complete_message`/`abandon_message` |
 | `services/resource-processor/resource_processor.py` | `receive_message()` → `SELECT * FROM queue.dequeue_deployment_request($1)`; `send_status()` → `SELECT queue.enqueue_deployment_status(...)` |
 | `services/resource-processor/libraries/config.py` | replace `service_bus_namespace`/`resource_request_queue`/`deployment_status_queue` fields with `postgres_fqdn`/`queue_db_name`/`managed_identity_client_id` |
 | both `requirements.txt` | add `asyncpg`; remove `azure-servicebus` (once cutover is validated) |

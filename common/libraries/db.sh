@@ -3,15 +3,22 @@
 function db::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 source "$(db::get_script_dir)/log.sh"
 
-function db::get_latest_opentre_schema_version() {
-  local OPENTRE_DIR
-  OPENTRE_DIR="$(realpath "$(db::get_script_dir)/../../db/databases/opentre")"
+function db::get_latest_schema_version() {
+  local DATABASE_NAME="${1:?DATABASE_NAME not set}"
+
+  local DATABASE_DIR
+  DATABASE_DIR="$(realpath "$(db::get_script_dir)/../../db/databases/${DATABASE_NAME}")"
+
+  if [[ ! -d "${DATABASE_DIR}" ]]; then
+    log::error "Could not find database directory '${DATABASE_DIR}'" >&2
+    return 1
+  fi
 
   local VERSION
-  VERSION=$(basename "$(find "${OPENTRE_DIR}" -maxdepth 1 -name "*.sql" | sort | tail -1)" | cut -d'_' -f1)
+  VERSION=$(basename "$(find "${DATABASE_DIR}" -maxdepth 1 -name "*.sql" | sort | tail -1)" | cut -d'_' -f1)
 
   if [[ ! "${VERSION}" =~ ^[0-9]{5}$ ]]; then
-    log::error "Could not retrieve opentre db schema version from '${OPENTRE_DIR}', value retrieved: '${VERSION}'" >&2
+    log::error "Could not retrieve db schema version from '${DATABASE_DIR}', value retrieved: '${VERSION}'" >&2
     return 1
   fi
 

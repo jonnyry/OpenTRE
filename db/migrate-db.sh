@@ -34,9 +34,11 @@ main() {
     "CORE_RESOURCE_GROUP_NAME" \
     "POSTGRES_SERVER_NAME" \
     "OPENTRE_DB_NAME" \
+    "OPENTRE_QUEUE_DB_NAME" \
     "POSTGRES_FQDN" \
     "POSTGRES_ADMIN_GROUP_NAME" \
-    "API_PRINCIPAL_NAME"
+    "API_IDENTITY_NAME" \
+    "RP_IDENTITY_NAME"
 
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
@@ -45,13 +47,18 @@ main() {
   pg::add_network_exception "${POSTGRES_SERVER_NAME}" "${CORE_RESOURCE_GROUP_NAME}" "${POSTGRES_FQDN}"
 
   local API_PRINCIPAL_ID
-  API_PRINCIPAL_ID=$(az::run --quiet identity show --name "${API_PRINCIPAL_NAME}" --resource-group "${CORE_RESOURCE_GROUP_NAME}" --query principalId --output tsv)
+  API_PRINCIPAL_ID=$(get_principal_id "${API_IDENTITY_NAME}" "${CORE_RESOURCE_GROUP_NAME}")
 
-  # shellcheck disable=SC2034
+  local RP_PRINCIPAL_ID
+  RP_PRINCIPAL_ID=$(get_principal_id "${RP_IDENTITY_NAME}" "${CORE_RESOURCE_GROUP_NAME}")
+
   _VARS_TO_RENDER=(
-    [API_PRINCIPAL_NAME]="${API_PRINCIPAL_NAME}"
+    [API_IDENTITY_NAME]="${API_IDENTITY_NAME}"
     [API_PRINCIPAL_ID]="${API_PRINCIPAL_ID}"
+    [RP_IDENTITY_NAME]="${RP_IDENTITY_NAME}"
+    [RP_PRINCIPAL_ID]="${RP_PRINCIPAL_ID}"
     [OPENTRE_DB_NAME]="${OPENTRE_DB_NAME}"
+    [OPENTRE_QUEUE_DB_NAME]="${OPENTRE_QUEUE_DB_NAME}"
   )
 
   log::h1 "Migrating database postgres"
@@ -60,7 +67,17 @@ main() {
   log::h1 "Migrating database ${OPENTRE_DB_NAME}"
   migrate_database "${OPENTRE_DB_NAME}" "${SCRIPT_DIR}/databases/opentre" "${POSTGRES_FQDN}" "${POSTGRES_ADMIN_GROUP_NAME}"
 
+  log::h1 "Migrating database ${OPENTRE_QUEUE_DB_NAME}"
+  migrate_database "${OPENTRE_QUEUE_DB_NAME}" "${SCRIPT_DIR}/databases/opentre_queue" "${POSTGRES_FQDN}" "${POSTGRES_ADMIN_GROUP_NAME}"
+
   log::h1 "Done"
+}
+
+function get_principal_id() {
+  local IDENTITY_NAME="${1:?IDENTITY_NAME not set}"
+  local RESOURCE_GROUP_NAME="${2:?RESOURCE_GROUP_NAME not set}"
+
+  az::run --quiet identity show --name "${IDENTITY_NAME}" --resource-group "${RESOURCE_GROUP_NAME}" --query principalId --output tsv
 }
 
 function migrate_database() {

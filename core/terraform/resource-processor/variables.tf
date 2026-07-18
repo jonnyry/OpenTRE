@@ -13,6 +13,9 @@ variable "subscription_id" {
 variable "tenant_id" {
   type = string
 }
+variable "rp_identity_name" {
+  type = string
+}
 variable "resource_processor_subnet_id" {
   type = string
 }
@@ -26,6 +29,15 @@ variable "resource_processor_image_repository" {
   type = string
 }
 variable "acr_login_server" {
+  type = string
+}
+variable "postgres_fqdn" {
+  type = string
+}
+variable "opentre_queue_db_name" {
+  type = string
+}
+variable "opentre_queue_db_schema_version" {
   type = string
 }
 variable "service_bus_namespace_id" {
