@@ -23,3 +23,5 @@
 5. Remove Service Bus - replace with Postgres database queue **[IN PROGRESS]**
 6. Replace App Service/App Service plans with Azure Container Apps consumption plan **[UPCOMING]**
 7. Rewrite the airlock (fewer storage accounts, improve UX) **[UPCOMING]**
+8. Create software bill of materials and version scanner **[UPCOMING]**
+9. Route all Guacamole connections through single instance **[UPCOMING]**
