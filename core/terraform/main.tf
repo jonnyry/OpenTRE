@@ -225,7 +225,7 @@ module "api-webapp" {
   tenant_id                                       = var.azure_tenant_id
   resource_group_name                             = azurerm_resource_group.core.name
   resource_group_id                               = azurerm_resource_group.core.id
-  api_identity_name                              = var.api_identity_name
+  api_identity_name                               = var.api_identity_name
   core_app_service_plan_sku                       = var.core_app_service_plan_sku
   opentre_address_space                           = var.tre_address_space
   core_address_space                              = var.core_address_space
