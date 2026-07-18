@@ -5,6 +5,11 @@
 grant connect on database "${OPENTRE_QUEUE_DB_NAME}" to "${API_IDENTITY_NAME}";
 grant connect on database "${OPENTRE_QUEUE_DB_NAME}" to "${RP_IDENTITY_NAME}";
 
+grant usage on schema public to "${API_IDENTITY_NAME}";
+grant usage on schema public to "${RP_IDENTITY_NAME}";
+grant select on table public.schema_migrations to "${API_IDENTITY_NAME}";
+grant select on table public.schema_migrations to "${RP_IDENTITY_NAME}";
+
 grant usage on schema queue to "${API_IDENTITY_NAME}";
 grant usage on schema queue to "${RP_IDENTITY_NAME}";
 
