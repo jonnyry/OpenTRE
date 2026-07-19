@@ -3,7 +3,7 @@ from azure.identity.aio import DefaultAzureCredential
 
 POSTGRES_TOKEN_SCOPE = "https://ossrdbms-aad.database.windows.net/.default"
 
-_postgres_credential: DefaultAzureCredential = None
+_postgres_credential: DefaultAzureCredential | None = None
 _postgres_credential_lock = asyncio.Lock()
 
 

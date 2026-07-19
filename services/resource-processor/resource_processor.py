@@ -5,7 +5,9 @@ import asyncio
 import sys
 from collections.abc import Callable
 from multiprocessing import Process
+from typing import Any
 import psycopg
+from psycopg import AsyncConnection
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 from libraries.httpserver import start_server
@@ -17,6 +19,8 @@ from models.resource_request_message import ResourceRequestMessage
 from models import statuses
 
 POSTGRES_PORT = 5432
+
+QueuePool = AsyncConnectionPool[AsyncConnection[dict[str, Any]]]
 
 
 async def wait_for_queue_database_ready(config: AppConfig) -> bool:
@@ -56,7 +60,7 @@ async def wait_for_queue_database_ready(config: AppConfig) -> bool:
     return True
 
 
-async def receive_message(pool: AsyncConnectionPool, config: AppConfig, keep_running: Callable[[], bool] = lambda: True) -> None:
+async def receive_message(pool: QueuePool, config: AppConfig, keep_running: Callable[[], bool] = lambda: True) -> None:
     """
     This method is run per process. Each process polls the queue for an unclaimed deployment
     request; once it claims one, it runs the template for it (without holding a DB connection),
@@ -113,7 +117,7 @@ async def receive_message(pool: AsyncConnectionPool, config: AppConfig, keep_run
             await complete_deployment_request(pool, job["id"], result.success)
 
 
-async def dequeue_deployment_request(pool: AsyncConnectionPool, lock_owner: str) -> dict | None:
+async def dequeue_deployment_request(pool: QueuePool, lock_owner: str) -> dict[str, Any] | None:
     async with pool.connection() as conn:
         async with conn.cursor() as cur:
             await cur.execute(
@@ -123,7 +127,7 @@ async def dequeue_deployment_request(pool: AsyncConnectionPool, lock_owner: str)
             return await cur.fetchone()
 
 
-async def complete_deployment_request(pool: AsyncConnectionPool, request_id: str, succeeded: bool) -> None:
+async def complete_deployment_request(pool: QueuePool, request_id: str, succeeded: bool) -> None:
     async with pool.connection() as conn:
         async with conn.cursor() as cur:
             await cur.execute(
@@ -132,7 +136,7 @@ async def complete_deployment_request(pool: AsyncConnectionPool, request_id: str
             )
 
 
-async def send_status(pool: AsyncConnectionPool, message: ResourceRequestMessage, status: str, message_text: str, outputs: list | None = None) -> None:
+async def send_status(pool: QueuePool, message: ResourceRequestMessage, status: str, message_text: str, outputs: list | None = None) -> None:
     full_message = f"{message.id}: {message_text}"
     async with pool.connection() as conn:
         async with conn.cursor() as cur:
@@ -176,7 +180,14 @@ async def runner(process_number: int, config: AppConfig) -> None:
             f"host={config.postgres_fqdn} port={POSTGRES_PORT} dbname={config.postgres_db_name} "
             f"user={config.postgres_user} sslmode=require"
         )
-        pool = AsyncConnectionPool(conninfo=conninfo, kwargs=_connection_kwargs, min_size=1, max_size=2, open=False)
+        pool: QueuePool = AsyncConnectionPool(
+            conninfo=conninfo,
+            connection_class=AsyncConnection[dict[str, Any]],
+            kwargs=_connection_kwargs,
+            min_size=1,
+            max_size=2,
+            open=False,
+        )
         await pool.open()
         try:
             await receive_message(pool, config)
