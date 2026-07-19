@@ -14,7 +14,7 @@ from db.errors import EntityDoesNotExist
 from models.domain.workspace import Workspace
 from models.domain.operation import DeploymentStatusUpdateMessage, Operation, OperationStep, Status
 from resources import strings
-from service_bus.deployment_status_updater import DeploymentStatusUpdater
+from service_bus.deployment_status_updater import DeploymentStatusUpdater, _FALLBACK_POLL_SECONDS
 
 
 pytestmark = pytest.mark.asyncio
@@ -420,3 +420,80 @@ async def test_convert_outputs_to_dict():
         'list2': ['one', 'two']
     }
     assert status_updater.convert_outputs_to_dict(deployment_status_update_message.outputs) == expected_result
+
+
+class StopLoop(BaseException):
+    """Raised by a mocked wait-point (asyncio.sleep or the listen connection's notifies())
+    to break receive_messages()'s `while True` after the iteration(s) under test, so
+    assertions can run without the loop running forever. Deliberately does NOT subclass
+    Exception - receive_messages() has a broad `except Exception` that would otherwise
+    swallow it and keep looping with a real (unmocked) sleep instead of propagating out."""
+
+
+class FakeListenConnection:
+    def __init__(self):
+        self.closed = False
+        self.notifies = MagicMock(side_effect=StopLoop)
+
+    async def close(self):
+        self.closed = True
+
+
+@patch('service_bus.deployment_status_updater.QueueDatabase')
+@patch.object(DeploymentStatusUpdater, '_open_listen_connection')
+async def test_receive_messages_waits_on_notify_when_no_rows(open_listen_mock, queue_db_mock):
+    # FakePool's cursor.fetchall defaults to returning [] - no rows to process.
+    fake_pool = FakePool()
+    queue_db_mock.get_pool = AsyncMock(return_value=fake_pool)
+    listen_conn = FakeListenConnection()
+    open_listen_mock.return_value = listen_conn
+
+    status_updater = DeploymentStatusUpdater()
+
+    with pytest.raises(StopLoop):
+        await status_updater.receive_messages()
+
+    open_listen_mock.assert_called_once()
+    listen_conn.notifies.assert_called_once_with(timeout=_FALLBACK_POLL_SECONDS, stop_after=1)
+
+
+@patch('service_bus.deployment_status_updater.QueueDatabase')
+@patch.object(DeploymentStatusUpdater, '_open_listen_connection')
+@patch.object(DeploymentStatusUpdater, 'process_message', new_callable=AsyncMock)
+async def test_receive_messages_does_not_wait_on_notify_when_rows_found(process_message_mock, open_listen_mock, queue_db_mock):
+    fake_pool = FakePool()
+    # one row on the first poll, then empty - so the loop reaches the notify-wait afterwards
+    fake_pool.cursor.fetchall = AsyncMock(side_effect=[[test_row], []])
+    queue_db_mock.get_pool = AsyncMock(return_value=fake_pool)
+    process_message_mock.return_value = True
+
+    listen_conn = FakeListenConnection()
+    open_listen_mock.return_value = listen_conn
+
+    status_updater = DeploymentStatusUpdater()
+
+    with pytest.raises(StopLoop):
+        await status_updater.receive_messages()
+
+    process_message_mock.assert_awaited_once_with(test_row)
+    # only called once the row batch ran dry on the second poll, not before processing it
+    listen_conn.notifies.assert_called_once()
+
+
+@patch('service_bus.deployment_status_updater.QueueDatabase')
+@patch.object(DeploymentStatusUpdater, '_open_listen_connection')
+async def test_receive_messages_closes_listen_connection_on_error(open_listen_mock, queue_db_mock):
+    fake_pool = FakePool()
+    fake_pool.cursor.execute = AsyncMock(side_effect=Exception("boom"))
+    queue_db_mock.get_pool = AsyncMock(return_value=fake_pool)
+
+    listen_conn = FakeListenConnection()
+    open_listen_mock.return_value = listen_conn
+
+    status_updater = DeploymentStatusUpdater()
+
+    with patch('service_bus.deployment_status_updater.asyncio.sleep', side_effect=StopLoop):
+        with pytest.raises(StopLoop):
+            await status_updater.receive_messages()
+
+    assert listen_conn.closed is True

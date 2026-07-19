@@ -3,10 +3,13 @@ import json
 import uuid
 import time
 
+import psycopg
 from pydantic import ValidationError, parse_obj_as
 
 from api.routes.resource_helpers import get_timestamp
 from api.dependencies.queue_database import QueueDatabase
+from core.config import POSTGRES_FQDN, POSTGRES_PORT, OPENTRE_QUEUE_DB_NAME, POSTGRES_USER
+from core.credentials import get_postgres_token_async
 from models.domain.resource import Output
 from db.repositories.resources_history import ResourceHistoryRepository
 from models.domain.request_action import RequestAction
@@ -23,6 +26,14 @@ from services.logging import logger, tracer
 # (visible in the locked_by column if a claim is ever inspected while stuck).
 _LOCK_OWNER = "api-deployment-status-updater"
 
+# queue.enqueue_deployment_status() already calls pg_notify() on this channel on every insert.
+# LISTENing for it lets every worker react immediately instead of polling on a tight interval.
+_NOTIFY_CHANNEL = "deployment_statuses"
+
+# Safety net only, for a notification that never arrives (fire-and-forget - lost if the LISTEN
+# connection was mid-reconnect when it fired). Can be long since LISTEN handles the fast path.
+_FALLBACK_POLL_SECONDS = 30
+
 
 class DeploymentStatusUpdater():
     def __init__(self):
@@ -37,10 +48,23 @@ class DeploymentStatusUpdater():
     def run(self, *args, **kwargs):
         asyncio.run(self.receive_messages())
 
+    async def _open_listen_connection(self) -> psycopg.AsyncConnection:
+        conninfo = (
+            f"host={POSTGRES_FQDN} port={POSTGRES_PORT} dbname={OPENTRE_QUEUE_DB_NAME} "
+            f"user={POSTGRES_USER} sslmode=require"
+        )
+        token = await get_postgres_token_async()
+        # Dedicated, unpooled connection - LISTEN is a session-level registration, so this
+        # can't be a connection borrowed from the shared pool and handed back after use.
+        conn = await psycopg.AsyncConnection.connect(conninfo, password=token, autocommit=True)
+        await conn.execute(f"LISTEN {_NOTIFY_CHANNEL}")
+        return conn
+
     async def receive_messages(self):
         with tracer.start_as_current_span("deployment_status_receive_messages"):
             last_heartbeat_time = 0
             polling_count = 0
+            listen_conn = None
 
             while True:
                 try:
@@ -52,6 +76,9 @@ class DeploymentStatusUpdater():
                         last_heartbeat_time = current_time
                         polling_count = 0
 
+                    if listen_conn is None or listen_conn.closed:
+                        listen_conn = await self._open_listen_connection()
+
                     pool = await QueueDatabase.get_pool()
                     async with pool.connection() as conn:
                         async with conn.cursor() as cur:
@@ -62,7 +89,11 @@ class DeploymentStatusUpdater():
                             rows = await cur.fetchall()
 
                     if not rows:
-                        await asyncio.sleep(2)
+                        # Blocks here until either a pg_notify fires (new work enqueued) or
+                        # _FALLBACK_POLL_SECONDS elapses, whichever is first, then loops round
+                        # to poll again either way.
+                        async for _ in listen_conn.notifies(timeout=_FALLBACK_POLL_SECONDS, stop_after=1):
+                            pass
                         continue
 
                     for row in rows:
@@ -79,6 +110,9 @@ class DeploymentStatusUpdater():
                 except Exception as e:
                     # Catch all other exceptions, log them via .exception to get the stack trace, and retry
                     logger.exception(f"Unknown exception. Will retry - {e}")
+                    if listen_conn is not None and not listen_conn.closed:
+                        await listen_conn.close()
+                    listen_conn = None
                     await asyncio.sleep(2)
 
     async def process_message(self, row: dict):
