@@ -1,12 +1,11 @@
 
-import json
 import pytest
 import uuid
 
-from azure.servicebus import ServiceBusMessage
 from mock import AsyncMock, patch
 from resources import strings
 from models.schemas.resource import ResourcePatch
+from tests_ma.test_service_bus.queue_pool_mock import FakePool
 from service_bus.helpers import (
     try_update_with_retries,
     update_resource_for_step,
@@ -43,19 +42,21 @@ def create_test_resource():
 )
 @patch("service_bus.resource_request_sender.ResourceHistoryRepository.create")
 @patch("service_bus.resource_request_sender.OperationRepository.create")
-@patch("service_bus.helpers.ServiceBusClient")
+@patch("service_bus.helpers.QueueDatabase")
 @patch("service_bus.resource_request_sender.ResourceRepository.create")
 @patch("service_bus.resource_request_sender.ResourceTemplateRepository.create")
 async def test_resource_request_message_generated_correctly(
     resource_template_repo,
     resource_repo,
-    service_bus_client_mock,
+    queue_database_mock,
     operations_repo_mock,
     resource_history_repo_mock,
     request_action,
     multi_step_resource_template
 ):
-    service_bus_client_mock().get_queue_sender().send_messages = AsyncMock()
+    fake_pool = FakePool()
+    queue_database_mock.get_pool = AsyncMock(return_value=fake_pool)
+
     resource = create_test_resource()
     operation = create_sample_operation(resource.id, request_action)
     operations_repo_mock.create_operation_item.return_value = operation
@@ -74,15 +75,13 @@ async def test_resource_request_message_generated_correctly(
         action=request_action
     )
 
-    args = service_bus_client_mock().get_queue_sender().send_messages.call_args.args
-    assert len(args) == 1
-    assert isinstance(args[0], ServiceBusMessage)
+    fake_pool.cursor.execute.assert_called_once()
+    sql, params = fake_pool.cursor.execute.call_args.args
+    assert "enqueue_deployment_request" in sql
 
-    sent_message = args[0]
-    assert sent_message.correlation_id == operation.id
-    sent_message_as_json = json.loads(str(sent_message))
-    assert sent_message_as_json["id"] == resource.id
-    assert sent_message_as_json["action"] == request_action
+    assert params["resource_id"] == resource.id
+    assert params["operation_id"] == operation.id
+    assert params["action"] == request_action
 
 
 @patch("service_bus.resource_request_sender.ResourceHistoryRepository.create")

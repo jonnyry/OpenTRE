@@ -20,9 +20,10 @@ class AppConfig:
     number_processes: int
     key_vault_url: str
     registry_server: str
-    service_bus_namespace: str
-    resource_request_queue: str
-    deployment_status_queue: str
+    postgres_fqdn: str
+    postgres_db_name: str
+    postgres_user: str
+    postgres_schema_version: str
 
     # required for template parameter building
     template_params: dict[str, Any]
@@ -49,9 +50,10 @@ def get_app_config() -> AppConfig:
         number_processes                = try_int(_get_env_var("NUMBER_PROCESSES"), 1),
         key_vault_url                   = key_vault_url,
         registry_server                 = _get_env_var("REGISTRY_SERVER"),
-        service_bus_namespace           = _get_env_var("SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE"),
-        resource_request_queue          = _get_env_var("SERVICE_BUS_RESOURCE_REQUEST_QUEUE"),
-        deployment_status_queue         = _get_env_var("SERVICE_BUS_DEPLOYMENT_STATUS_UPDATE_QUEUE"),
+        postgres_fqdn                   = _get_env_var("POSTGRES_FQDN"),
+        postgres_db_name                = _get_env_var("OPENTRE_QUEUE_DB_NAME"),
+        postgres_user                   = _get_env_var("POSTGRES_USER"),
+        postgres_schema_version         = _get_env_var("OPENTRE_QUEUE_DB_SCHEMA_VERSION"),
 
         template_params = {
             "tre_id":                                          _get_env_var("TRE_ID"),

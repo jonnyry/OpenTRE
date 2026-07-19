@@ -6,21 +6,22 @@ import time
 from pydantic import ValidationError, parse_obj_as
 
 from api.routes.resource_helpers import get_timestamp
+from api.dependencies.queue_database import QueueDatabase
 from models.domain.resource import Output
 from db.repositories.resources_history import ResourceHistoryRepository
 from models.domain.request_action import RequestAction
 from db.repositories.resource_templates import ResourceTemplateRepository
 from service_bus.helpers import send_deployment_message, update_resource_for_step
-from azure.servicebus import NEXT_AVAILABLE_SESSION
-from azure.servicebus.exceptions import OperationTimeoutError, ServiceBusConnectionError
-from azure.servicebus.aio import ServiceBusClient, AutoLockRenewer
 from db.repositories.operations import OperationRepository
-from core import config, credentials
 from db.errors import EntityDoesNotExist
 from db.repositories.resources import ResourceRepository
 from models.domain.operation import DeploymentStatusUpdateMessage, Operation, OperationStep, Status
 from resources import strings
 from services.logging import logger, tracer
+
+# lock_owner passed to queue.dequeue_deployment_statuses - purely for observability
+# (visible in the locked_by column if a claim is ever inspected while stuck).
+_LOCK_OWNER = "api-deployment-status-updater"
 
 
 class DeploymentStatusUpdater():
@@ -47,59 +48,64 @@ class DeploymentStatusUpdater():
                     polling_count += 1
                     # Log a heartbeat message every 60 seconds to show the service is still working
                     if current_time - last_heartbeat_time >= 60:
-                        logger.info(f"Queue reader heartbeat: Polled {config.SERVICE_BUS_DEPLOYMENT_STATUS_UPDATE_QUEUE} queue {polling_count} times in the last minute")
+                        logger.info(f"Queue reader heartbeat: Polled deployment_statuses {polling_count} times in the last minute")
                         last_heartbeat_time = current_time
                         polling_count = 0
 
-                    async with credentials.get_credential_async_context() as credential:
-                        service_bus_client = ServiceBusClient(config.SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE, credential)
+                    pool = await QueueDatabase.get_pool()
+                    async with pool.connection() as conn:
+                        async with conn.cursor() as cur:
+                            await cur.execute(
+                                "SELECT * FROM queue.dequeue_deployment_statuses(p_lock_owner => %(lock_owner)s)",
+                                {"lock_owner": _LOCK_OWNER}
+                            )
+                            rows = await cur.fetchall()
 
-                        logger.debug(f"Looking for new messages on {config.SERVICE_BUS_DEPLOYMENT_STATUS_UPDATE_QUEUE} queue...")
-                        # max_wait_time=1 -> don't hold the session open after processing of the message has finished
-                        async with service_bus_client.get_queue_receiver(queue_name=config.SERVICE_BUS_DEPLOYMENT_STATUS_UPDATE_QUEUE, max_wait_time=1, session_id=NEXT_AVAILABLE_SESSION) as receiver:
-                            logger.info(f"Got a session containing messages: {receiver.session.session_id}")
-                            async with AutoLockRenewer() as renewer:
-                                renewer.register(receiver, receiver.session, max_lock_renewal_duration=60)
-                                async for msg in receiver:
-                                    complete_message = await self.process_message(msg)
-                                    if complete_message:
-                                        await receiver.complete_message(msg)
-                                    else:
-                                        # could have been any kind of transient issue, we'll abandon back to the queue, and retry
-                                        await receiver.abandon_message(msg)
-                            logger.info(f"Closing session: {receiver.session.session_id}")
+                    if not rows:
+                        await asyncio.sleep(2)
+                        continue
 
-                except OperationTimeoutError:
-                    # Timeout occurred whilst connecting to a session - this is expected and indicates no non-empty sessions are available
-                    logger.debug("No sessions for this process. Will look again...")
+                    for row in rows:
+                        complete_message = await self.process_message(row)
 
-                except ServiceBusConnectionError:
-                    # Occasionally there will be a transient / network-level error in connecting to SB.
-                    logger.info("Unknown Service Bus connection error. Will retry...")
+                        async with pool.connection() as conn:
+                            async with conn.cursor() as cur:
+                                if complete_message:
+                                    await cur.execute("SELECT queue.complete_deployment_status(p_id => %(id)s)", {"id": row["id"]})
+                                else:
+                                    # could have been any kind of transient issue, requeue for an immediate retry
+                                    await cur.execute("SELECT queue.requeue_deployment_status(p_id => %(id)s)", {"id": row["id"]})
 
                 except Exception as e:
-                    # Catch all other exceptions, log them via .exception to get the stack trace, and reconnect
+                    # Catch all other exceptions, log them via .exception to get the stack trace, and retry
                     logger.exception(f"Unknown exception. Will retry - {e}")
+                    await asyncio.sleep(2)
 
-    async def process_message(self, msg):
+    async def process_message(self, row: dict):
         complete_message = False
-        message = ""
 
         with tracer.start_as_current_span("process_message") as current_span:
             try:
-                message = parse_obj_as(DeploymentStatusUpdateMessage, json.loads(str(msg)))
+                message = parse_obj_as(DeploymentStatusUpdateMessage, {
+                    "operationId": row["operation_id"],
+                    "stepId": row["step_id"],
+                    "id": row["resource_id"],
+                    "status": row["status"],
+                    "message": row["message"] or "",
+                    "outputs": row["outputs"] or [],
+                })
 
                 current_span.set_attribute("step_id", message.stepId)
                 current_span.set_attribute("operation_id", message.operationId)
                 current_span.set_attribute("status", message.status)
 
-                logger.info(f"Received and parsed JSON for: {msg.correlation_id}")
+                logger.info(f"Received and parsed status row: {row['id']}")
                 complete_message = await self.update_status_in_database(message)
                 logger.info(f"Update status in DB for {message.operationId} - {message.status}")
-            except (json.JSONDecodeError, ValidationError):
-                logger.exception(f"{strings.DEPLOYMENT_STATUS_MESSAGE_FORMAT_INCORRECT}: {msg.correlation_id}")
+            except ValidationError:
+                logger.exception(f"{strings.DEPLOYMENT_STATUS_MESSAGE_FORMAT_INCORRECT}: {row['id']}")
             except Exception:
-                logger.exception(f"Exception processing message: {msg.correlation_id}")
+                logger.exception(f"Exception processing message: {row['id']}")
 
         return complete_message
 

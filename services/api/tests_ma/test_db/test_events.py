@@ -2,7 +2,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import psycopg
 import pytest
 from db import events
-from core.config import REQUIRED_SCHEMA_VERSION
+from core.config import REQUIRED_SCHEMA_VERSION, REQUIRED_QUEUE_SCHEMA_VERSION
 
 pytestmark = pytest.mark.asyncio
 
@@ -62,3 +62,32 @@ async def test_wait_for_database_ready_when_role_does_not_exist_yet(connect_mock
     connect_mock.side_effect = psycopg.OperationalError("password authentication failed")
 
     assert await events.wait_for_database_ready() is False
+
+
+# wait_for_queue_database_ready() shares its implementation with wait_for_database_ready() via
+# the same _wait_for_database_ready() helper, so this is deliberately a lighter set of cases -
+# just confirming it's wired to the queue db's own name/required version, not re-testing every
+# not-ready branch already covered above.
+
+@patch("db.events.get_postgres_token_async", new_callable=AsyncMock, return_value="fake-token")
+@patch("db.events.psycopg.AsyncConnection.connect", new_callable=AsyncMock)
+async def test_wait_for_queue_database_ready_when_schema_at_required_version(connect_mock, token_mock):
+    connect_mock.return_value = _mock_connection(fetchone_result=(REQUIRED_QUEUE_SCHEMA_VERSION,))
+
+    assert await events.wait_for_queue_database_ready() is True
+
+
+@patch("db.events.get_postgres_token_async", new_callable=AsyncMock, return_value="fake-token")
+@patch("db.events.psycopg.AsyncConnection.connect", new_callable=AsyncMock)
+async def test_wait_for_queue_database_ready_when_schema_behind_required_version(connect_mock, token_mock):
+    connect_mock.return_value = _mock_connection(fetchone_result=("00001",))
+
+    assert await events.wait_for_queue_database_ready() is False
+
+
+@patch("db.events.get_postgres_token_async", new_callable=AsyncMock, return_value="fake-token")
+@patch("db.events.psycopg.AsyncConnection.connect", new_callable=AsyncMock)
+async def test_wait_for_queue_database_ready_when_role_does_not_exist_yet(connect_mock, token_mock):
+    connect_mock.side_effect = psycopg.OperationalError("password authentication failed")
+
+    assert await events.wait_for_queue_database_ready() is False

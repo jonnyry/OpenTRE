@@ -18,11 +18,9 @@ data "cloudinit_config" "config" {
         key_vault_url                                   = var.key_vault_url
         registry_server                                 = var.acr_login_server
         postgres_fqdn                                   = var.postgres_fqdn
+        postgres_user                                   = azurerm_user_assigned_identity.vmss_msi.name
         opentre_queue_db_name                           = var.opentre_queue_db_name
         opentre_queue_db_schema_version                 = var.opentre_queue_db_schema_version
-        service_bus_fully_qualified_namespace           = var.service_bus_namespace_fqdn
-        service_bus_resource_request_queue_name         = var.service_bus_workspace_queue_name
-        service_bus_deployment_status_update_queue_name = var.service_bus_deployment_status_update_queue_name
         logging_level                                   = var.logging_level
         application_insights_connection_string          = var.app_insights_connection_string
 

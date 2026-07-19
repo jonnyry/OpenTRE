@@ -1,118 +1,161 @@
+import os
 import time
 import json
 import asyncio
 import sys
 from collections.abc import Callable
-from typing import Any
 from multiprocessing import Process
-from contextlib import asynccontextmanager
-from azure.identity.aio import DefaultAzureCredential
-from azure.servicebus import NEXT_AVAILABLE_SESSION, ServiceBusMessage
-from azure.servicebus.exceptions import OperationTimeoutError, ServiceBusConnectionError
-from azure.servicebus.aio import ServiceBusClient, AutoLockRenewer
+import psycopg
+from psycopg.rows import dict_row
+from psycopg_pool import AsyncConnectionPool
 from libraries.httpserver import start_server
 from libraries.logging import initialize_logging, logger, tracer
 from libraries.template_runner import run_template, RunTemplateResult, cleanup_orphaned_containers
 from libraries.config import AppConfig, get_app_config
+from libraries.credentials import get_postgres_token_async
 from models.resource_request_message import ResourceRequestMessage
 from models import statuses
 
+POSTGRES_PORT = 5432
 
-async def receive_message(service_bus_client: ServiceBusClient, config: AppConfig, keep_running: Callable[[], bool] = lambda: True) -> None:
+
+async def wait_for_queue_database_ready(config: AppConfig) -> bool:
     """
-    This method is run per process. Each process will connect to service bus and try to establish a session.
-    If messages are there, the process will continue to receive all the messages associated with that session.
-    If no messages are there, the session connection will time out, sleep, and retry.
+    Readiness check, called in a retry loop at startup before any worker process is spawned -
+    mirrors the API's wait_for_queue_database_ready() (services/api/db/events.py). Deploy
+    ordering means this container can start before the deploy-time migrator (db/migrate-db.sh)
+    has created the Resource Processor's Postgres role or patched the opentre_queue schema, so
+    both an auth failure and a schema-version mismatch are treated as not-ready rather than fatal.
+    """
+    try:
+        token = await get_postgres_token_async(config.vmss_msi_id)
+        conninfo = (
+            f"host={config.postgres_fqdn} port={POSTGRES_PORT} dbname={config.postgres_db_name} "
+            f"user={config.postgres_user} sslmode=require"
+        )
+        async with await psycopg.AsyncConnection.connect(conninfo, password=token, connect_timeout=10) as conn:
+            async with conn.cursor() as cur:
+                await cur.execute("SELECT version FROM public.schema_migrations ORDER BY version DESC LIMIT 1")
+                row = await cur.fetchone()
+    except psycopg.errors.UndefinedTable:
+        logger.warning("Queue database not ready: schema_migrations table does not exist yet")
+        return False
+    except Exception as e:
+        logger.warning(f"Queue database not ready: {e}")
+        return False
+
+    if row is None:
+        logger.warning("Queue database not ready: no schema migrations have been applied yet")
+        return False
+
+    current_version = row[0]
+    if current_version < config.postgres_schema_version:
+        logger.warning(f"Queue database not ready: schema at version {current_version}, waiting for {config.postgres_schema_version}")
+        return False
+
+    return True
+
+
+async def receive_message(pool: AsyncConnectionPool, config: AppConfig, keep_running: Callable[[], bool] = lambda: True) -> None:
+    """
+    This method is run per process. Each process polls the queue for an unclaimed deployment
+    request; once it claims one, it runs the template for it (without holding a DB connection),
+    reports the outcome, then goes back to polling.
     """
     last_heartbeat_time = 0
     polling_count = 0
+    lock_owner = f"rp-{os.getpid()}"
 
     while keep_running():
+        current_time = time.time()
+        polling_count += 1
+
+        if current_time - last_heartbeat_time >= 60:
+            logger.info(f"Queue reader heartbeat: Polled for deployment requests {polling_count} times in the last minute")
+            last_heartbeat_time = current_time
+            polling_count = 0
+
         try:
-
-            current_time = time.time()
-            polling_count += 1
-
-            if current_time - last_heartbeat_time >= 60:
-                logger.info(f"Queue reader heartbeat: Polled for sessions {polling_count} times in the last minute")
-                last_heartbeat_time = current_time
-                polling_count = 0
-
-            logger.debug("Looking for new session")
-
-            async with service_bus_client.get_queue_receiver(queue_name=config.resource_request_queue, max_wait_time=1, session_id=NEXT_AVAILABLE_SESSION) as receiver:
-                logger.info(f"Got a session containing messages: {receiver.session.session_id}")
-
-                async with AutoLockRenewer() as renewer:
-                    renewer.register(receiver, receiver.session, max_lock_renewal_duration=3600)
-
-                    async for msg in receiver:
-                        message: ResourceRequestMessage | None = None
-
-                        logger.debug("Received message:")
-                        try:
-                            logger.debug(json.dumps(json.loads(str(msg)), indent=2))
-                        except (json.JSONDecodeError, TypeError):
-                            logger.debug(msg)
-
-                        try:
-                            message = ResourceRequestMessage.from_json(str(msg))
-                        except (json.JSONDecodeError, TypeError) as e:
-                            logger.error(f"Received bad service bus resource request message: {e}")
-                            await receiver.complete_message(msg)
-                            continue
-
-                        with tracer.start_as_current_span("receive_message") as current_span:
-                            current_span.set_attributes({
-                                "resource_id":  message.id,
-                                "action":       message.action,
-                                "step_id":      message.stepId,
-                                "operation_id": message.operationId,
-                            })
-
-                            logger.info(f"Message received for resource_id={message.id}, operation_id={message.operationId}, step_id={message.stepId}")
-
-                            await send_status(service_bus_client, message, statuses.in_progress_status_for(message.action), "Job starting", config)
-
-                            result: RunTemplateResult = await run_template(message, config)
-
-                            if result.success:
-                                logger.info(f"Resource request {message.id} is complete")
-                            else:
-                                logger.error(f"Message processing failed for {message.id}: {result.message}")
-
-                            status = statuses.complete_status_for(message.action, result.success)
-                            await send_status(service_bus_client, message, status, result.message, config, result.outputs or None)
-
-                            await receiver.complete_message(msg)
-
-                    logger.info(f"Closing session: {receiver.session.session_id}")
-
-        except OperationTimeoutError:
-            logger.debug("No sessions for this process. Will look again...")
-        except ServiceBusConnectionError:
-            logger.info("Unknown Service Bus connection error. Will retry...")
+            job = await dequeue_deployment_request(pool, lock_owner)
         except Exception:
-            logger.exception("Unknown exception. Will retry...")
+            logger.exception("Unknown exception polling for deployment requests. Will retry...")
+            await asyncio.sleep(5)
+            continue
+
+        if job is None:
+            await asyncio.sleep(5)
+            continue
+
+        message = ResourceRequestMessage.from_json(json.dumps(job["payload"]))
+
+        with tracer.start_as_current_span("receive_message") as current_span:
+            current_span.set_attributes({
+                "resource_id":  message.id,
+                "action":       message.action,
+                "step_id":      message.stepId,
+                "operation_id": message.operationId,
+            })
+
+            logger.info(f"Message received for resource_id={message.id}, operation_id={message.operationId}, step_id={message.stepId}")
+
+            await send_status(pool, message, statuses.in_progress_status_for(message.action), "Job starting")
+
+            result: RunTemplateResult = await run_template(message, config)
+
+            if result.success:
+                logger.info(f"Resource request {message.id} is complete")
+            else:
+                logger.error(f"Message processing failed for {message.id}: {result.message}")
+
+            status = statuses.complete_status_for(message.action, result.success)
+            await send_status(pool, message, status, result.message, result.outputs or None)
+
+            await complete_deployment_request(pool, job["id"], result.success)
 
 
-async def send_status(sb_client: ServiceBusClient, message: ResourceRequestMessage, status: str, message_text: str, config: AppConfig, outputs: list | None = None) -> None:
-    body: dict[str, Any] = {
-        "operationId": message.operationId,
-        "stepId":      message.stepId,
-        "id":          message.id,
-        "status":      status,
-        "message":     f"{message.id}: {message_text}",
-    }
-    if outputs:
-        body["outputs"] = outputs
+async def dequeue_deployment_request(pool: AsyncConnectionPool, lock_owner: str) -> dict | None:
+    async with pool.connection() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute(
+                "SELECT * FROM queue.dequeue_deployment_request(p_lock_owner => %(lock_owner)s)",
+                {"lock_owner": lock_owner}
+            )
+            return await cur.fetchone()
 
-    async with sb_client.get_queue_sender(queue_name=config.deployment_status_queue) as sb_sender:
-        await sb_sender.send_messages(ServiceBusMessage(
-            body=json.dumps(body),
-            correlation_id=message.id,
-            session_id=message.operationId,
-        ))
+
+async def complete_deployment_request(pool: AsyncConnectionPool, request_id: str, succeeded: bool) -> None:
+    async with pool.connection() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute(
+                "SELECT queue.complete_deployment_request(p_id => %(id)s, p_succeeded => %(succeeded)s)",
+                {"id": request_id, "succeeded": succeeded}
+            )
+
+
+async def send_status(pool: AsyncConnectionPool, message: ResourceRequestMessage, status: str, message_text: str, outputs: list | None = None) -> None:
+    full_message = f"{message.id}: {message_text}"
+    async with pool.connection() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute(
+                """
+                SELECT queue.enqueue_deployment_status(
+                    p_operation_id => %(operation_id)s,
+                    p_step_id      => %(step_id)s,
+                    p_resource_id  => %(resource_id)s,
+                    p_status       => %(status)s,
+                    p_message      => %(message)s,
+                    p_outputs      => %(outputs)s
+                )
+                """,
+                {
+                    "operation_id": message.operationId,
+                    "step_id": message.stepId,
+                    "resource_id": message.id,
+                    "status": status,
+                    "message": full_message,
+                    "outputs": json.dumps(outputs) if outputs else None,
+                }
+            )
     logger.info(f"Sent status {status} for {message.id}")
 
 
@@ -124,18 +167,21 @@ def set_up_config() -> AppConfig:
         sys.exit(1)
 
 
-@asynccontextmanager
-async def default_credentials(msi_id: str | None):
-    credential = DefaultAzureCredential(managed_identity_client_id=msi_id)
-    yield credential
-    await credential.close()
-
-
 async def runner(process_number: int, config: AppConfig) -> None:
     with tracer.start_as_current_span(f"runner-{process_number}"):
-        async with default_credentials(config.vmss_msi_id) as credential:
-            service_bus_client = ServiceBusClient(config.service_bus_namespace, credential)
-            await receive_message(service_bus_client, config)
+        async def _connection_kwargs() -> dict:
+            return {"password": await get_postgres_token_async(config.vmss_msi_id), "row_factory": dict_row}
+
+        conninfo = (
+            f"host={config.postgres_fqdn} port={POSTGRES_PORT} dbname={config.postgres_db_name} "
+            f"user={config.postgres_user} sslmode=require"
+        )
+        pool = AsyncConnectionPool(conninfo=conninfo, kwargs=_connection_kwargs, min_size=1, max_size=2, open=False)
+        await pool.open()
+        try:
+            await receive_message(pool, config)
+        finally:
+            await pool.close()
 
 
 async def check_runners(processes: list[Process], httpserver: Process, keep_running: Callable[[], bool] = lambda: True) -> None:
@@ -156,6 +202,12 @@ if __name__ == "__main__":
 
     with tracer.start_as_current_span("resource_processor_main"):
         config = set_up_config()
+
+        async def wait_until_queue_ready():
+            while not await wait_for_queue_database_ready(config):
+                await asyncio.sleep(5)
+
+        asyncio.run(wait_until_queue_ready())
 
         asyncio.run(cleanup_orphaned_containers())
 

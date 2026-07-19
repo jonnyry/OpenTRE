@@ -16,7 +16,7 @@ from api.errors.http_error import http_error_handler
 from api.errors.validation_error import http422_error_handler
 from api.errors.generic_error import generic_error_handler
 from core import config
-from db.events import wait_for_database_ready
+from db.events import wait_for_database_ready, wait_for_queue_database_ready
 from services.logging import initialize_logging
 from service_bus.deployment_status_updater import DeploymentStatusUpdater
 from service_bus.airlock_request_status_update import AirlockStatusUpdater
@@ -25,6 +25,9 @@ from service_bus.airlock_request_status_update import AirlockStatusUpdater
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     while not await wait_for_database_ready():
+        await asyncio.sleep(5)
+
+    while not await wait_for_queue_database_ready():
         await asyncio.sleep(5)
 
     deploymentStatusUpdater = DeploymentStatusUpdater()

@@ -1,5 +1,4 @@
 import copy
-import json
 from unittest.mock import MagicMock, ANY
 from pydantic import parse_obj_as
 import pytest
@@ -7,6 +6,7 @@ import uuid
 
 from mock import AsyncMock, patch
 from tests_ma.test_api.test_routes.test_resource_helpers import FAKE_CREATE_TIMESTAMP, FAKE_UPDATE_TIMESTAMP
+from tests_ma.test_service_bus.queue_pool_mock import FakePool
 from models.domain.request_action import RequestAction
 from models.domain.resource import ResourceType
 
@@ -19,26 +19,36 @@ from service_bus.deployment_status_updater import DeploymentStatusUpdater
 
 pytestmark = pytest.mark.asyncio
 
-test_data = [
-    'bad',
-    '{"good": "json", "bad": "message"}'
+OPERATION_ID = "0000c8e7-5c42-4fcb-a7fd-294cfc27aa76"
+# the queue.deployment_statuses row's own primary key - distinct from resource_id. process_message()
+# logs this on both the success and failure paths, so every test row needs one even though these
+# tests don't assert on it directly.
+ROW_ID = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+
+# rows that fail pydantic validation once queue.dequeue_deployment_statuses() returns them -
+# operation_id/resource_id are real uuid columns so they can't be malformed in practice, but
+# nothing constrains the free-text status column, so a garbled value here is the realistic
+# "bad data" case for this transport (there's no raw-JSON parsing step left to fail instead).
+malformed_rows = [
+    {"id": ROW_ID, "operation_id": OPERATION_ID, "step_id": "random-uuid", "resource_id": "59b5c8e7-5c42-4fcb-a7fd-294cfc27aa76", "status": "not-a-real-status", "message": "test", "outputs": []},
+    {"id": ROW_ID, "operation_id": "not-a-uuid", "step_id": "random-uuid", "resource_id": "59b5c8e7-5c42-4fcb-a7fd-294cfc27aa76", "status": Status.Deployed, "message": "test", "outputs": []},
 ]
 
-OPERATION_ID = "0000c8e7-5c42-4fcb-a7fd-294cfc27aa76"
-
-test_sb_message = {
-    "operationId": OPERATION_ID,
-    "stepId": "random-uuid",
-    "id": "59b5c8e7-5c42-4fcb-a7fd-294cfc27aa76",
+test_row = {
+    "id": ROW_ID,
+    "operation_id": OPERATION_ID,
+    "step_id": "random-uuid",
+    "resource_id": "59b5c8e7-5c42-4fcb-a7fd-294cfc27aa76",
     "status": Status.Deployed,
     "message": "test message",
-    "correlation_id": "test_correlation_id"
+    "outputs": []
 }
 
-test_sb_message_with_outputs = {
-    "operationId": OPERATION_ID,
-    "stepId": "random-uuid",
-    "id": "59b5c8e7-5c42-4fcb-a7fd-294cfc27aa76",
+test_row_with_outputs = {
+    "id": ROW_ID,
+    "operation_id": OPERATION_ID,
+    "step_id": "random-uuid",
+    "resource_id": "59b5c8e7-5c42-4fcb-a7fd-294cfc27aa76",
     "status": Status.Deployed,
     "message": "test message",
     "outputs": [
@@ -52,31 +62,25 @@ test_sb_message_with_outputs = {
     ]
 }
 
-test_sb_message_multi_step_1_complete = {
-    "operationId": OPERATION_ID,
-    "stepId": "random-uuid-1",
-    "id": "59b5c8e7-5c42-4fcb-a7fd-294cfc27aa76",
+test_row_multi_step_1_complete = {
+    "id": ROW_ID,
+    "operation_id": OPERATION_ID,
+    "step_id": "random-uuid-1",
+    "resource_id": "59b5c8e7-5c42-4fcb-a7fd-294cfc27aa76",
     "status": Status.Updated,
-    "message": "upgrade succeeded"
+    "message": "upgrade succeeded",
+    "outputs": []
 }
 
-test_sb_message_multi_step_3_complete = {
-    "operationId": OPERATION_ID,
-    "stepId": "random-uuid-3",
-    "id": "59b5c8e7-5c42-4fcb-a7fd-294cfc27aa76",
+test_row_multi_step_3_complete = {
+    "id": ROW_ID,
+    "operation_id": OPERATION_ID,
+    "step_id": "random-uuid-3",
+    "resource_id": "59b5c8e7-5c42-4fcb-a7fd-294cfc27aa76",
     "status": Status.Updated,
-    "message": "upgrade succeeded"
+    "message": "upgrade succeeded",
+    "outputs": []
 }
-
-
-class ServiceBusReceivedMessageMock:
-    def __init__(self, message: dict):
-        self.message = json.dumps(message)
-        self.correlation_id = "test_correlation_id"
-        self.session_id = "test_session_id"
-
-    def __str__(self):
-        return self.message
 
 
 def create_sample_workspace_object(workspace_id):
@@ -116,15 +120,13 @@ def create_sample_operation(resource_id, request_action):
     )
 
 
-@pytest.mark.parametrize("payload", test_data)
+@pytest.mark.parametrize("row", malformed_rows)
 @patch('services.logging.logger.exception')
-async def test_receiving_bad_json_logs_error(logging_mock, payload):
-    service_bus_received_message_mock = ServiceBusReceivedMessageMock(payload)
-
+async def test_receiving_malformed_row_logs_error(logging_mock, row):
     status_updater = DeploymentStatusUpdater()
-    complete_message = await status_updater.process_message(service_bus_received_message_mock)
+    complete_message = await status_updater.process_message(row)
 
-    # bad message data will fail. we don't mark complete=true since we want the message in the DLQ
+    # bad row data will fail validation. we don't mark complete=true so it gets requeued and retried
     assert complete_message is False
 
     # check we logged the error
@@ -138,18 +140,18 @@ async def test_receiving_bad_json_logs_error(logging_mock, payload):
 @patch('service_bus.deployment_status_updater.ResourceRepository.create')
 @patch('services.logging.logger.exception')
 async def test_receiving_good_message(logging_mock, resource_repo, operation_repo, _, __):
-    expected_workspace = create_sample_workspace_object(test_sb_message["id"])
+    expected_workspace = create_sample_workspace_object(test_row["resource_id"])
     resource_repo.return_value.get_resource_dict_by_id.return_value = expected_workspace.dict()
 
-    operation = create_sample_operation(test_sb_message["id"], RequestAction.Install)
+    operation = create_sample_operation(test_row["resource_id"], RequestAction.Install)
     operation_repo.return_value.get_operation_by_id.return_value = operation
 
     status_updater = DeploymentStatusUpdater()
     await status_updater.init_repos()
-    complete_message = await status_updater.process_message(ServiceBusReceivedMessageMock(test_sb_message))
+    complete_message = await status_updater.process_message(test_row)
 
     assert complete_message is True
-    resource_repo.return_value.get_resource_dict_by_id.assert_called_once_with(uuid.UUID(test_sb_message["id"]))
+    resource_repo.return_value.get_resource_dict_by_id.assert_called_once_with(uuid.UUID(test_row["resource_id"]))
     resource_repo.return_value.update_item_dict.assert_called_once_with(expected_workspace.dict())
     logging_mock.assert_not_called()
 
@@ -162,15 +164,15 @@ async def test_receiving_good_message(logging_mock, resource_repo, operation_rep
 async def test_when_updating_non_existent_workspace_error_is_logged(logging_mock, resource_repo, operation_repo, _, __):
     resource_repo.return_value.get_resource_dict_by_id.side_effect = EntityDoesNotExist
 
-    operation = create_sample_operation(test_sb_message["id"], RequestAction.Install)
+    operation = create_sample_operation(test_row["resource_id"], RequestAction.Install)
     operation_repo.return_value.get_operation_by_id.return_value = operation
 
     status_updater = DeploymentStatusUpdater()
     await status_updater.init_repos()
-    complete_message = await status_updater.process_message(ServiceBusReceivedMessageMock(test_sb_message))
+    complete_message = await status_updater.process_message(test_row)
 
     assert complete_message is True
-    expected_error_message = strings.DEPLOYMENT_STATUS_ID_NOT_FOUND.format(test_sb_message["id"])
+    expected_error_message = strings.DEPLOYMENT_STATUS_ID_NOT_FOUND.format(test_row["resource_id"])
     logging_mock.assert_called_once_with(expected_error_message)
 
 
@@ -182,12 +184,12 @@ async def test_when_updating_non_existent_workspace_error_is_logged(logging_mock
 async def test_when_updating_and_state_store_exception(logging_mock, resource_repo, operation_repo, _, __):
     resource_repo.return_value.get_resource_dict_by_id.side_effect = Exception
 
-    operation = create_sample_operation(test_sb_message["id"], RequestAction.Install)
+    operation = create_sample_operation(test_row["resource_id"], RequestAction.Install)
     operation_repo.return_value.get_operation_by_id.return_value = operation
 
     status_updater = DeploymentStatusUpdater()
     await status_updater.init_repos()
-    complete_message = await status_updater.process_message(ServiceBusReceivedMessageMock(test_sb_message))
+    complete_message = await status_updater.process_message(test_row)
 
     logging_mock.assert_called_once_with("Failed to update status")
     assert complete_message is False
@@ -199,12 +201,11 @@ async def test_when_updating_and_state_store_exception(logging_mock, resource_re
 @patch('service_bus.deployment_status_updater.OperationRepository.create')
 @patch('service_bus.deployment_status_updater.ResourceRepository.create')
 async def test_state_transitions_from_deployed_to_deleted(resource_repo, operations_repo_mock, _, __, ___):
-    updated_message = test_sb_message
-    updated_message["status"] = Status.Deleted
-    updated_message["message"] = "Has been deleted"
-    service_bus_received_message_mock = ServiceBusReceivedMessageMock(updated_message)
+    updated_row = dict(test_row)
+    updated_row["status"] = Status.Deleted
+    updated_row["message"] = "Has been deleted"
 
-    workspace = create_sample_workspace_object(test_sb_message["id"])
+    workspace = create_sample_workspace_object(test_row["resource_id"])
     resource_repo.return_value.get_resource_dict_by_id.return_value = workspace.dict()
 
     operation = create_sample_operation(workspace.id, RequestAction.UnInstall)
@@ -213,13 +214,13 @@ async def test_state_transitions_from_deployed_to_deleted(resource_repo, operati
 
     expected_operation = create_sample_operation(workspace.id, RequestAction.UnInstall)
     expected_operation.steps[0].status = Status.Deleted
-    expected_operation.steps[0].message = updated_message["message"]
+    expected_operation.steps[0].message = updated_row["message"]
     expected_operation.status = Status.Deleted
-    expected_operation.message = updated_message["message"]
+    expected_operation.message = updated_row["message"]
 
     status_updater = DeploymentStatusUpdater()
     await status_updater.init_repos()
-    complete_message = await status_updater.process_message(service_bus_received_message_mock)
+    complete_message = await status_updater.process_message(updated_row)
 
     assert complete_message is True
     operations_repo_mock.return_value.update_item.assert_called_once_with(expected_operation)
@@ -230,11 +231,10 @@ async def test_state_transitions_from_deployed_to_deleted(resource_repo, operati
 @patch('service_bus.deployment_status_updater.OperationRepository.create')
 @patch('service_bus.deployment_status_updater.ResourceRepository.create')
 async def test_outputs_are_added_to_resource_item(resource_repo, operations_repo, _, __):
-    received_message = test_sb_message_with_outputs
-    received_message["status"] = Status.Deployed
-    service_bus_received_message_mock = ServiceBusReceivedMessageMock(received_message)
+    received_row = dict(test_row_with_outputs)
+    received_row["status"] = Status.Deployed
 
-    resource = create_sample_workspace_object(received_message["id"])
+    resource = create_sample_workspace_object(received_row["resource_id"])
     resource.properties = {"exitingName": "exitingValue"}
     resource_repo.return_value.get_resource_dict_by_id.return_value = resource.dict()
 
@@ -256,7 +256,7 @@ async def test_outputs_are_added_to_resource_item(resource_repo, operations_repo
 
     status_updater = DeploymentStatusUpdater()
     await status_updater.init_repos()
-    complete_message = await status_updater.process_message(service_bus_received_message_mock)
+    complete_message = await status_updater.process_message(received_row)
 
     assert complete_message is True
     resource_repo.return_value.update_item_dict.assert_called_once_with(expected_resource)
@@ -267,11 +267,10 @@ async def test_outputs_are_added_to_resource_item(resource_repo, operations_repo
 @patch('service_bus.deployment_status_updater.OperationRepository.create')
 @patch('service_bus.deployment_status_updater.ResourceRepository.create')
 async def test_properties_dont_change_with_no_outputs(resource_repo, operations_repo, _, __):
-    received_message = test_sb_message
-    received_message["status"] = Status.Deployed
-    service_bus_received_message_mock = ServiceBusReceivedMessageMock(received_message)
+    received_row = dict(test_row)
+    received_row["status"] = Status.Deployed
 
-    resource = create_sample_workspace_object(received_message["id"])
+    resource = create_sample_workspace_object(received_row["resource_id"])
     resource.properties = {"exitingName": "exitingValue"}
     resource_repo.return_value.get_resource_dict_by_id.return_value = resource.dict()
 
@@ -282,7 +281,7 @@ async def test_properties_dont_change_with_no_outputs(resource_repo, operations_
 
     status_updater = DeploymentStatusUpdater()
     await status_updater.init_repos()
-    complete_message = await status_updater.process_message(service_bus_received_message_mock)
+    complete_message = await status_updater.process_message(received_row)
 
     assert complete_message is True
     resource_repo.return_value.update_item_dict.assert_called_once_with(expected_resource.dict())
@@ -293,12 +292,12 @@ async def test_properties_dont_change_with_no_outputs(resource_repo, operations_
 @patch('service_bus.deployment_status_updater.update_resource_for_step')
 @patch('service_bus.deployment_status_updater.OperationRepository.create')
 @patch('service_bus.deployment_status_updater.ResourceRepository.create')
-@patch('service_bus.helpers.ServiceBusClient')
-async def test_multi_step_operation_sends_next_step(sb_sender_client, resource_repo, operations_repo, update_resource_for_step, _, __, multi_step_operation, user_resource_multi, basic_shared_service):
-    received_message = test_sb_message_multi_step_1_complete
-    received_message["status"] = Status.Updated
-    service_bus_received_message_mock = ServiceBusReceivedMessageMock(received_message)
-    sb_sender_client().get_queue_sender().send_messages = AsyncMock()
+@patch('service_bus.helpers.QueueDatabase')
+async def test_multi_step_operation_sends_next_step(queue_database_mock, resource_repo, operations_repo, update_resource_for_step, _, __, multi_step_operation, user_resource_multi, basic_shared_service):
+    fake_pool = FakePool()
+    queue_database_mock.get_pool = AsyncMock(return_value=fake_pool)
+
+    received_row = dict(test_row_multi_step_1_complete)
 
     # step 1 resource
     resource_repo.return_value.get_resource_dict_by_id.return_value = basic_shared_service.dict()
@@ -314,7 +313,7 @@ async def test_multi_step_operation_sends_next_step(sb_sender_client, resource_r
 
     status_updater = DeploymentStatusUpdater()
     await status_updater.init_repos()
-    complete_message = await status_updater.process_message(service_bus_received_message_mock)
+    complete_message = await status_updater.process_message(received_row)
 
     assert complete_message is True
 
@@ -339,20 +338,21 @@ async def test_multi_step_operation_sends_next_step(sb_sender_client, resource_r
     expected_operation.steps[0].message = "upgrade succeeded"
     operations_repo.return_value.update_item.assert_called_once_with(expected_operation)
 
-    # check it sent a message on for the next step
-    sb_sender_client().get_queue_sender().send_messages.assert_called_once()
+    # check it enqueued the next step
+    fake_pool.cursor.execute.assert_called_once()
+    assert "enqueue_deployment_request" in fake_pool.cursor.execute.call_args.args[0]
 
 
 @patch('service_bus.deployment_status_updater.ResourceHistoryRepository.create')
 @patch('service_bus.deployment_status_updater.ResourceTemplateRepository.create')
 @patch('service_bus.deployment_status_updater.OperationRepository.create')
 @patch('service_bus.deployment_status_updater.ResourceRepository.create')
-@patch('service_bus.helpers.ServiceBusClient')
-async def test_multi_step_operation_ends_at_last_step(sb_sender_client, resource_repo, operations_repo, _, __, multi_step_operation, user_resource_multi, basic_shared_service):
-    received_message = test_sb_message_multi_step_3_complete
-    received_message["status"] = Status.Updated
-    service_bus_received_message_mock = ServiceBusReceivedMessageMock(received_message)
-    sb_sender_client().get_queue_sender().send_messages = AsyncMock()
+@patch('service_bus.helpers.QueueDatabase')
+async def test_multi_step_operation_ends_at_last_step(queue_database_mock, resource_repo, operations_repo, _, __, multi_step_operation, user_resource_multi, basic_shared_service):
+    fake_pool = FakePool()
+    queue_database_mock.get_pool = AsyncMock(return_value=fake_pool)
+
+    received_row = dict(test_row_multi_step_3_complete)
 
     # step 2 resource
     resource_repo.return_value.get_resource_dict_by_id.return_value = user_resource_multi.dict()
@@ -377,7 +377,7 @@ async def test_multi_step_operation_ends_at_last_step(sb_sender_client, resource
 
     status_updater = DeploymentStatusUpdater()
     await status_updater.init_repos()
-    complete_message = await status_updater.process_message(service_bus_received_message_mock)
+    complete_message = await status_updater.process_message(received_row)
     assert complete_message is True
 
     # check the operation is updated as expected - both step and overall status
@@ -388,8 +388,8 @@ async def test_multi_step_operation_ends_at_last_step(sb_sender_client, resource
     expected_operation.steps[2].message = "upgrade succeeded"
     operations_repo.return_value.update_item.assert_called_once_with(expected_operation)
 
-    # check it did _not_ enqueue another message
-    sb_sender_client().get_queue_sender().send_messages.assert_not_called()
+    # check it did _not_ enqueue another step
+    fake_pool.cursor.execute.assert_not_called()
 
 
 async def test_convert_outputs_to_dict():
@@ -401,7 +401,14 @@ async def test_convert_outputs_to_dict():
     assert status_updater.convert_outputs_to_dict(outputs_list) == expected_result
 
     # Test case 2: List of outputs with mixed types
-    deployment_status_update_message = parse_obj_as(DeploymentStatusUpdateMessage, test_sb_message_with_outputs)
+    deployment_status_update_message = parse_obj_as(DeploymentStatusUpdateMessage, {
+        "operationId": test_row_with_outputs["operation_id"],
+        "stepId": test_row_with_outputs["step_id"],
+        "id": test_row_with_outputs["resource_id"],
+        "status": test_row_with_outputs["status"],
+        "message": test_row_with_outputs["message"],
+        "outputs": test_row_with_outputs["outputs"],
+    })
 
     expected_result = {
         'string1': 'value1',

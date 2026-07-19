@@ -1,5 +1,5 @@
-from azure.servicebus import ServiceBusMessage
-from azure.servicebus.aio import ServiceBusClient
+import json
+
 from pydantic import parse_obj_as
 from resources import strings
 from db.repositories.resources_history import ResourceHistoryRepository
@@ -11,34 +11,45 @@ from db.repositories.resource_templates import ResourceTemplateRepository
 from models.domain.authentication import User
 from models.schemas.resource import ResourcePatch
 from db.repositories.resources import ResourceRepository
-from core import config, credentials
+from api.dependencies.queue_database import QueueDatabase
 from services.logging import logger
 from db.errors import PreconditionFailed
 
 
-async def _send_message(message: ServiceBusMessage, queue: str):
-    """
-    Sends the given message to the given queue in the Service Bus.
-
-    :param message: The message to send.
-    :type message: ServiceBusMessage
-    :param queue: The Service Bus queue to send the message to.
-    :type queue: str
-    """
-    async with credentials.get_credential_async_context() as credential:
-        service_bus_client = ServiceBusClient(config.SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE, credential)
-
-        async with service_bus_client:
-            sender = service_bus_client.get_queue_sender(queue_name=queue)
-
-            async with sender:
-                await sender.send_messages(message)
-
-
 async def send_deployment_message(content, correlation_id, session_id, action):
-    resource_request_message = ServiceBusMessage(body=content, correlation_id=correlation_id, session_id=session_id)
-    logger.info(f"Sending resource request message with correlation ID {resource_request_message.correlation_id}, action: {action}")
-    await _send_message(resource_request_message, config.SERVICE_BUS_RESOURCE_REQUEST_QUEUE)
+    """
+    Enqueues the next pipeline step for a resource in the queue.deployment_requests table
+    (replaces the old workspacequeue Service Bus queue).
+
+    :param content: JSON-encoded resource request message body (includes stepId).
+    :param correlation_id: the operation id.
+    :param session_id: the resource id - the ordering key. queue.dequeue_deployment_request
+        ensures only one job per resource is ever being worked on at a time.
+    :param action: install, uninstall etc.
+    """
+    payload = json.loads(content)
+    pool = await QueueDatabase.get_pool()
+    async with pool.connection() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute(
+                """
+                SELECT queue.enqueue_deployment_request(
+                    p_resource_id  => %(resource_id)s,
+                    p_operation_id => %(operation_id)s,
+                    p_step_id      => %(step_id)s,
+                    p_action       => %(action)s,
+                    p_payload      => %(payload)s
+                )
+                """,
+                {
+                    "resource_id": session_id,
+                    "operation_id": correlation_id,
+                    "step_id": payload["stepId"],
+                    "action": action,
+                    "payload": content,
+                }
+            )
+    logger.info(f"Enqueued deployment request with correlation ID {correlation_id}, action: {action}")
 
 
 async def update_resource_for_step(operation_step: OperationStep, resource_repo: ResourceRepository, resource_template_repo: ResourceTemplateRepository, resource_history_repo: ResourceHistoryRepository, root_resource: Resource, step_resource: Resource, resource_to_update_id: str, primary_action: str, user: User) -> Resource:

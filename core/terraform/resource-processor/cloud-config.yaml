@@ -35,11 +35,9 @@ write_files:
       KEY_VAULT_URL=${key_vault_url}
       REGISTRY_SERVER=${registry_server}
       POSTGRES_FQDN=${postgres_fqdn}
+      POSTGRES_USER=${postgres_user}
       OPENTRE_QUEUE_DB_NAME=${opentre_queue_db_name}
       OPENTRE_QUEUE_DB_SCHEMA_VERSION=${opentre_queue_db_schema_version}
-      SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE=${service_bus_fully_qualified_namespace}
-      SERVICE_BUS_RESOURCE_REQUEST_QUEUE=${service_bus_resource_request_queue_name}
-      SERVICE_BUS_DEPLOYMENT_STATUS_UPDATE_QUEUE=${service_bus_deployment_status_update_queue_name}
       LOGGING_LEVEL=${logging_level}
       APPLICATIONINSIGHTS_CONNECTION_STRING=${application_insights_connection_string}
       OTEL_RESOURCE_ATTRIBUTES=service.name=resource_processor,service.version=${resource_processor_image_tag}

@@ -34,14 +34,16 @@ DB_RESOURCES_HISTORY_TABLE = "resource_history"
 DB_OPERATIONS_TABLE = "operations"
 DB_AIRLOCK_REQUESTS_TABLE = "requests"
 POSTGRES_USER: str = config("POSTGRES_USER", default="")
+
+# Queue database configuration (replaces the workspacequeue/deploymentstatus Service Bus queues)
+OPENTRE_QUEUE_DB_NAME: str = config("OPENTRE_QUEUE_DB_NAME", default="")
+REQUIRED_QUEUE_SCHEMA_VERSION: str = config("OPENTRE_QUEUE_DB_SCHEMA_VERSION", default="00013")  # latest opentre_queue schema_migrations version this API build requires
 SUBSCRIPTION_ID: str = config("SUBSCRIPTION_ID", default="")
 RESOURCE_GROUP_NAME: str = config("RESOURCE_GROUP_NAME", default="")
 RESOURCE_PROCESSOR_VMSS_NAME: str = config("RESOURCE_PROCESSOR_VMSS_NAME", default="")
 
-# Service bus configuration
+# Service bus configuration (airlock only - the provisioning queues moved to Postgres, see above)
 SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE: str = config("SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE", default="")
-SERVICE_BUS_RESOURCE_REQUEST_QUEUE: str = config("SERVICE_BUS_RESOURCE_REQUEST_QUEUE", default="")
-SERVICE_BUS_DEPLOYMENT_STATUS_UPDATE_QUEUE: str = config("SERVICE_BUS_DEPLOYMENT_STATUS_UPDATE_QUEUE", default="")
 SERVICE_BUS_STEP_RESULT_QUEUE: str = config("SERVICE_BUS_STEP_RESULT_QUEUE", default="")
 
 # Event grid configuration
