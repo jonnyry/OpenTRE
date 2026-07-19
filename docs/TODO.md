@@ -19,7 +19,7 @@
   - [ ] Rename opentre.sh to names.sh
   - [ ] Change shell script variable names to lowercase where not env vars
   - [ ] Move vars that be derived from tofu output there
-  
+  - [ ] Add API python test suite to linters
 
   - [ ] Embed a product version into the repo + UI
   - [ ] Rename VMSS_MSI_ID to VMSS_MSI_CLIENT_ID or VMSS_CLIENT_ID
@@ -32,6 +32,7 @@
 
   - DB
     - [ ] Add stored procedures
+    - [ ] Add tests/invocation of stored functions as part of test/linting suite
 
   - Config
     - [ ] Add something that checks available resource names during make apply-config

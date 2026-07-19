@@ -5,6 +5,7 @@
 *.tfplan
 __pycache__/
 .pytest_cache/
+node_modules/
 
 # rendered sql migrations
 db/databases/**/rendered/
@@ -32,3 +33,4 @@ config/config.yaml
 /templates/workspace-services/**/.terraform.lock.hcl
 /templates/workspaces/**/.terraform.lock.hcl
 /templates/user-resources/**/.terraform.lock.hcl
+
