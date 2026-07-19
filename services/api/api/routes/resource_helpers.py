@@ -67,6 +67,10 @@ async def save_and_deploy_resource(
     try:
         resource.user = user
         resource.updatedWhen = get_timestamp()
+        # Seed the status the UI falls back to before the first real update arrives from
+        # the deployment pipeline (see StatusBadge.tsx) - matches the Operation's own initial
+        # status below, and is overwritten by deployment_status_updater.py once a step reports in.
+        resource.deploymentStatus = strings.RESOURCE_STATUS_AWAITING_DEPLOYMENT
 
         # Making a copy to save with secrets masked
         masked_resource = deepcopy(resource)
