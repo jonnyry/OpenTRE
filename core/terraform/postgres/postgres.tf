@@ -38,16 +38,16 @@ resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_azure_exten
   value     = local.postgres_allowed_extensions
 }
 
+resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_shared_preload_libraries" {
+  name      = "shared_preload_libraries"
+  server_id = azurerm_postgresql_flexible_server.pg.id
+  value     = local.postgres_shared_preload_libraries
+}
+
 resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_stat_statements_track" {
   name      = "pg_stat_statements.track"
   server_id = azurerm_postgresql_flexible_server.pg.id
   value     = "top"
-}
-
-resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_shared_preload_libraries" {
-  name      = "shared_preload_libraries"
-  server_id = azurerm_postgresql_flexible_server.pg.id
-  value     = "pg_cron"
 }
 
 resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_cron_database_name" {
