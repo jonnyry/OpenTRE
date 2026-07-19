@@ -163,7 +163,7 @@ module "airlock" {
 }
 
 # ─────────────────────────────────────────────────────────────────
-# ── Layer 4 — Resource Processor ───────────────────────────
+# ── Layer 4 — Resource Processor ─────────────────────────────────
 # ─────────────────────────────────────────────────────────────────
 
 module "resource-processor" {
@@ -182,10 +182,6 @@ module "resource-processor" {
   postgres_fqdn                                    = module.postgres.fqdn
   opentre_queue_db_name                            = var.opentre_queue_db_name
   opentre_queue_db_schema_version                  = var.opentre_queue_db_schema_version
-  service_bus_namespace_id                         = module.servicebus.servicebus_namespace_id
-  service_bus_namespace_fqdn                       = module.servicebus.servicebus_fqdn
-  service_bus_workspace_queue_name                 = module.servicebus.servicebus_workspace_queue_name
-  service_bus_deployment_status_update_queue_name  = module.servicebus.servicebus_deployment_status_update_queue_name
   mgmt_resource_group_name                         = var.mgmt_resource_group_name
   mgmt_storage_account_id                          = data.azurerm_storage_account.mgmt_storage.id
   mgmt_storage_account_name                        = var.mgmt_storage_account_name

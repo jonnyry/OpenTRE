@@ -11,6 +11,8 @@ jmespath==1.1.0
 jsonschema==4.26.0
 msal==1.36.0
 opentelemetry-instrumentation-logging==0.64b0
+psycopg_pool==3.3.1
+psycopg[binary]==3.3.4
 pygments==2.20.0
 PyJWT==2.13.0
 pyright==1.1.411

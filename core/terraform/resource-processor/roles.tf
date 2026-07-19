@@ -17,18 +17,6 @@ resource "azurerm_role_assignment" "vmss_acr_pull" {
   principal_id         = azurerm_user_assigned_identity.vmss_msi.principal_id
 }
 
-resource "azurerm_role_assignment" "vmss_sb_sender" {
-  scope                = var.service_bus_namespace_id
-  role_definition_name = "Azure Service Bus Data Sender"
-  principal_id         = azurerm_user_assigned_identity.vmss_msi.principal_id
-}
-
-resource "azurerm_role_assignment" "vmss_sb_receiver" {
-  scope                = var.service_bus_namespace_id
-  role_definition_name = "Azure Service Bus Data Receiver"
-  principal_id         = azurerm_user_assigned_identity.vmss_msi.principal_id
-}
-
 resource "azurerm_role_assignment" "subscription_administrator" {
   scope                = "/subscriptions/${var.subscription_id}"
   role_definition_name = "User Access Administrator"

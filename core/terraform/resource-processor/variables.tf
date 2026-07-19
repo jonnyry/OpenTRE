@@ -40,18 +40,6 @@ variable "opentre_queue_db_name" {
 variable "opentre_queue_db_schema_version" {
   type = string
 }
-variable "service_bus_namespace_id" {
-  type = string
-}
-variable "service_bus_namespace_fqdn" {
-  type = string
-}
-variable "service_bus_workspace_queue_name" {
-  type = string
-}
-variable "service_bus_deployment_status_update_queue_name" {
-  type = string
-}
 variable "mgmt_resource_group_name" {
   type = string
 }
