@@ -1,0 +1,197 @@
+import React, { useEffect, useState } from "react";
+import { Alert, Box, Flex } from "@mantine/core";
+import "./App.scss";
+import { TopNav } from "./components/shared/TopNav";
+import { Routes, Route } from "react-router-dom";
+import { RootLayout } from "./components/root/RootLayout";
+import { WorkspaceProvider } from "./components/workspaces/WorkspaceProvider";
+import { MsalAuthenticationTemplate } from "@azure/msal-react";
+import { InteractionType } from "@azure/msal-browser";
+import { Workspace } from "./models/workspace";
+import { AppRolesContext } from "./contexts/AppRolesContext";
+import { WorkspaceContext } from "./contexts/WorkspaceContext";
+import { GenericErrorBoundary } from "./components/shared/GenericErrorBoundary";
+import {
+  HttpMethod,
+  isMockMode,
+  ResultType,
+  useAuthApiCall,
+} from "./hooks/useAuthApiCall";
+import { ApiEndpoint } from "./models/apiEndpoints";
+import { CreateUpdateResource } from "./components/shared/create-update-resource/CreateUpdateResource";
+import { CreateUpdateResourceContext } from "./contexts/CreateUpdateResourceContext";
+import { CreateFormResource, ResourceType } from "./models/resourceType";
+import { Footer } from "./components/shared/Footer";
+import { CostResource } from "./models/costs";
+import { CostsContext } from "./contexts/CostsContext";
+import { LoadingState } from "./models/loadingState";
+
+// In mock mode there's no real Azure AD tenant to authenticate against, so
+// skip the MSAL redirect gate entirely and render straight through.
+const AuthGate: React.FunctionComponent<{ children: React.ReactNode }> = ({
+  children,
+}) =>
+  isMockMode ? (
+    <>{children}</>
+  ) : (
+    <MsalAuthenticationTemplate interactionType={InteractionType.Redirect}>
+      {children}
+    </MsalAuthenticationTemplate>
+  );
+
+export const App: React.FunctionComponent = () => {
+  const [appRoles, setAppRoles] = useState([] as Array<string>);
+  const [selectedWorkspace, setSelectedWorkspace] = useState({} as Workspace);
+  const [workspaceRoles, setWorkspaceRoles] = useState([] as Array<string>);
+  const [workspaceCosts, setWorkspaceCosts] = useState(
+    [] as Array<CostResource>,
+  );
+  const [costs, setCosts] = useState([] as Array<CostResource>);
+  const [costsLoadingState, setCostsLoadingState] = useState(
+    LoadingState.Loading,
+  );
+  const [createFormOpen, setCreateFormOpen] = useState(false);
+  const [createFormResource, setCreateFormResource] = useState({
+    resourceType: ResourceType.Workspace,
+  } as CreateFormResource);
+
+  const apiCall = useAuthApiCall();
+
+  // set the app roles
+  useEffect(() => {
+    const setAppRolesOnLoad = async () => {
+      await apiCall(
+        ApiEndpoint.Workspaces,
+        HttpMethod.Get,
+        undefined,
+        undefined,
+        ResultType.JSON,
+        (roles: Array<string>) => {
+          setAppRoles(roles);
+        },
+        true,
+      );
+    };
+    setAppRolesOnLoad();
+  }, [apiCall]);
+
+  return (
+    <>
+      <Routes>
+        <Route
+          path="*"
+          element={
+            <AuthGate>
+              <AppRolesContext.Provider
+                value={{
+                  roles: appRoles,
+                  setAppRoles: (roles: Array<string>) => {
+                    setAppRoles(roles);
+                  },
+                }}
+              >
+                <CreateUpdateResourceContext.Provider
+                  value={{
+                    openCreateForm: (
+                      createFormResource: CreateFormResource,
+                    ) => {
+                      setCreateFormResource(createFormResource);
+                      setCreateFormOpen(true);
+                    },
+                  }}
+                >
+                  <CreateUpdateResource
+                    isOpen={createFormOpen}
+                    onClose={() => setCreateFormOpen(false)}
+                    resourceType={createFormResource.resourceType}
+                    parentResource={createFormResource.resourceParent}
+                    onAddResource={createFormResource.onAdd}
+                    workspaceApplicationIdURI={
+                      createFormResource.workspaceApplicationIdURI
+                    }
+                    updateResource={createFormResource.updateResource}
+                  />
+                  <Flex
+                    direction="column"
+                    h="100vh"
+                    bg="white"
+                    className="tre-root"
+                  >
+                    <Box className="tre-top-nav">
+                      <TopNav />
+                    </Box>
+                    <Box className="tre-body" style={{ flex: 1 }}>
+                      <GenericErrorBoundary>
+                        <CostsContext.Provider
+                          value={{
+                            loadingState: costsLoadingState,
+                            costs: costs,
+                            setCosts: (costs: Array<CostResource>) => {
+                              setCosts(costs);
+                            },
+                            setLoadingState: (loadingState: LoadingState) => {
+                              setCostsLoadingState(loadingState);
+                            },
+                          }}
+                        >
+                          <Routes>
+                            <Route path="*" element={<RootLayout />} />
+                            <Route
+                              path="/workspaces/:workspaceId//*"
+                              element={
+                                <WorkspaceContext.Provider
+                                  value={{
+                                    roles: workspaceRoles,
+                                    setRoles: (roles: Array<string>) => {
+                                      setWorkspaceRoles(roles);
+                                    },
+                                    costs: workspaceCosts,
+                                    setCosts: (costs: Array<CostResource>) => {
+                                      setWorkspaceCosts(costs);
+                                    },
+                                    workspace: selectedWorkspace,
+                                    setWorkspace: (w: Workspace) => {
+                                      setSelectedWorkspace(w);
+                                    },
+                                    workspaceApplicationIdURI:
+                                      selectedWorkspace.properties?.scope_id,
+                                  }}
+                                >
+                                  <WorkspaceProvider />
+                                </WorkspaceContext.Provider>
+                              }
+                            />
+                          </Routes>
+                        </CostsContext.Provider>
+                      </GenericErrorBoundary>
+                    </Box>
+                    <Box>
+                      <Footer />
+                    </Box>
+                  </Flex>
+                </CreateUpdateResourceContext.Provider>
+              </AppRolesContext.Provider>
+            </AuthGate>
+          }
+        />
+        <Route
+          path="/logout"
+          element={
+            <div className="tre-logout-message">
+              <Alert color="teal" title="You are logged out.">
+                You are now logged out of the Open TRE portal. Please ensure
+                that you also log out and close all browser windows for other
+                TRE services, such as virtual machines, that you might have
+                open.
+              </Alert>
+            </div>
+          }
+        />
+      </Routes>
+    </>
+  );
+};
+
+export const Admin: React.FunctionComponent = () => {
+  return <h1>Admin (wip)</h1>;
+};
