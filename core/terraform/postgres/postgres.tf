@@ -36,24 +36,32 @@ resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_azure_exten
   name      = "azure.extensions"
   server_id = azurerm_postgresql_flexible_server.pg.id
   value     = local.postgres_allowed_extensions
+
+  depends_on = [azurerm_postgresql_flexible_server.pg]
 }
 
 resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_shared_preload_libraries" {
   name      = "shared_preload_libraries"
   server_id = azurerm_postgresql_flexible_server.pg.id
   value     = local.postgres_shared_preload_libraries
+
+  depends_on = [azurerm_postgresql_flexible_server_configuration.pg_conf_azure_extensions]
 }
 
 resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_stat_statements_track" {
   name      = "pg_stat_statements.track"
   server_id = azurerm_postgresql_flexible_server.pg.id
   value     = "top"
+
+  depends_on = [azurerm_postgresql_flexible_server_configuration.pg_conf_shared_preload_libraries]
 }
 
 resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_cron_database_name" {
   name      = "cron.database_name"
   server_id = azurerm_postgresql_flexible_server.pg.id
   value     = var.opentre_queue_db_name
+
+  depends_on = [azurerm_postgresql_flexible_server_configuration.pg_conf_stat_statements_track]
 }
 
 resource "azurerm_postgresql_flexible_server_active_directory_administrator" "pg_admin" {
