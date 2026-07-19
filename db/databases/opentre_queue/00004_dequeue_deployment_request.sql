@@ -28,17 +28,17 @@ begin
     return query
     with candidate as
     (
-      select id
-      from queue.deployment_requests
-      where (status = 'pending' or (status = 'processing' and lock_expires_at <= now()))
-      and resource_id not in   -- prevent the same resource from being processed concurrently
+      select r.id
+      from queue.deployment_requests r
+      where (r.status = 'pending' or (r.status = 'processing' and r.lock_expires_at <= now()))
+      and r.resource_id not in   -- prevent the same resource from being processed concurrently
       (
-        select resource_id
-        from queue.deployment_requests
-        where status = 'processing'
-        and lock_expires_at > now()
+        select r2.resource_id
+        from queue.deployment_requests r2
+        where r2.status = 'processing'
+        and r2.lock_expires_at > now()
       )
-      order by created_at
+      order by r.created_at
       limit 1
       for update skip locked
     )

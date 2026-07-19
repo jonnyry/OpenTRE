@@ -29,18 +29,18 @@ begin
     return query
     with candidate as
     (
-      select id
-      from queue.deployment_statuses
-      where consumed = false
-      and operation_id not in
+      select s.id
+      from queue.deployment_statuses s
+      where s.consumed = false
+      and s.operation_id not in
       (
-        select operation_id
-        from queue.deployment_statuses
-        where consumed = false
-        and locked_by is not null
-        and lock_expires_at > now()
+        select s2.operation_id
+        from queue.deployment_statuses s2
+        where s2.consumed = false
+        and s2.locked_by is not null
+        and s2.lock_expires_at > now()
       )
-      order by created_at
+      order by s.created_at
       limit p_limit
       for update skip locked
     )
