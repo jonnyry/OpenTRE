@@ -30,8 +30,8 @@ readonly LINTERS=(
   hadolint
   pyright
   ruff
-  shell_exec_bit
   shellcheck
+  shell_exec_bit
   tflint
   tofu_fmt
   tofu_validate
