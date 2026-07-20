@@ -10,13 +10,13 @@ import json
 from exceptions import NoFilesInRequestException, TooManyFilesInRequestException
 
 from shared_code import blob_operations, constants
-from pydantic import BaseModel, parse_obj_as
+from pydantic import BaseModel
 
 
 class RequestProperties(BaseModel):
     request_id: str
     new_status: str
-    previous_status: Optional[str]
+    previous_status: Optional[str] = None
     type: str
     workspace_id: str
 
@@ -87,7 +87,7 @@ def extract_properties(msg: func.QueueMessage) -> RequestProperties:
         body = msg.get_body().decode('utf-8')
         logging.debug('Python queue trigger processed message: %s', body)
         json_body = json.loads(body)
-        result = parse_obj_as(RequestProperties, json_body["data"])
+        result = RequestProperties.model_validate(json_body["data"])
         if not result:
             raise Exception("Failed parsing request properties")
     except json.decoder.JSONDecodeError:
