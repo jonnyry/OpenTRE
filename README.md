@@ -20,7 +20,7 @@
 2. Switch Terraform for OpenTofu - due to unclear licensing **[DONE]**
 3. Remove Porter - due to Mongo/Cosmos requirement and general project decay **[DONE]**
 4. Remove Cosmos - replace with Postgres **[DONE]**
-5. Remove Service Bus - replace with Postgres database queue **[IN PROGRESS]**
+5. Remove Service Bus - replace with Postgres database queue **[DONE]**
 6. Replace App Service/App Service plans with Azure Container Apps consumption plan **[UPCOMING]**
 7. Rewrite the airlock (fewer storage accounts, improve UX) **[UPCOMING]**
 8. Route all Guacamole connections through single instance **[UPCOMING]**
