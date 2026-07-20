@@ -21,7 +21,10 @@ def main(msg: func.QueueMessage,
 
     json_body = json.loads(body)
     topic = json_body["topic"]
-    request_id = re.search(r'/blobServices/default/containers/(.*?)/blobs', json_body["subject"]).group(1)
+    subject_match = re.search(r'/blobServices/default/containers/(.*?)/blobs', json_body["subject"])
+    if subject_match is None:
+        raise ValueError(f"Could not parse request id from subject: {json_body['subject']}")
+    request_id = subject_match.group(1)
 
     # message originated from in-progress blob creation
     if constants.STORAGE_ACCOUNT_NAME_IMPORT_INPROGRESS in topic or constants.STORAGE_ACCOUNT_NAME_EXPORT_INPROGRESS in topic:
@@ -55,6 +58,10 @@ def main(msg: func.QueueMessage,
     elif constants.STORAGE_ACCOUNT_NAME_IMPORT_BLOCKED in topic or constants.STORAGE_ACCOUNT_NAME_EXPORT_BLOCKED in topic:
         completed_step = constants.STAGE_BLOCKING_INPROGRESS
         new_status = constants.STAGE_BLOCKED_BY_SCAN
+    else:
+        error_message = f"Unable to determine airlock stage from topic: {topic}"
+        logging.error(error_message)
+        raise ValueError(error_message)
 
     # reply with a step completed event
     stepResultEvent.set(

@@ -82,6 +82,7 @@ def handle_status_changed(request_properties: RequestProperties, stepResultEvent
 
 
 def extract_properties(msg: func.QueueMessage) -> RequestProperties:
+    body = ""
     try:
         body = msg.get_body().decode('utf-8')
         logging.debug('Python queue trigger processed message: %s', body)
@@ -105,7 +106,7 @@ def is_require_data_copy(new_status: str):
     return False
 
 
-def get_source_dest_for_copy(new_status: str, previous_status: str, request_type: str, short_workspace_id: str) -> ContainersCopyMetadata:
+def get_source_dest_for_copy(new_status: str, previous_status: str | None, request_type: str, short_workspace_id: str) -> ContainersCopyMetadata:
     # sanity
     if is_require_data_copy(new_status) is False:
         raise Exception("Given new status is not supported")
@@ -122,7 +123,7 @@ def get_source_dest_for_copy(new_status: str, previous_status: str, request_type
     return ContainersCopyMetadata(source_account_name, dest_account_name)
 
 
-def get_storage_account(status: str, request_type: str, short_workspace_id: str) -> str:
+def get_storage_account(status: str | None, request_type: str, short_workspace_id: str) -> str:
     tre_id = _get_tre_id()
 
     if request_type == constants.IMPORT_TYPE:

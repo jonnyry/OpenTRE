@@ -78,7 +78,8 @@ jobs:
       - run: pip install -r services/resource-processor/requirements.txt
       - uses: jakebailey/pyright-action@v3
         with:
-          working-directory: services/resource-processor
+          working-directory: services/airlock-processor
+          extra-args: services/resource-processor
 
   ruff:
     name: Ruff

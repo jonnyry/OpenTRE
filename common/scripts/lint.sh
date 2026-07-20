@@ -148,7 +148,9 @@ function lint::eslint() {
 }
 
 function lint::pyright() {
-  pyright "$REPO_ROOT/services/resource-processor"
+  pyright \
+    "$REPO_ROOT/services/airlock-processor" \
+    "$REPO_ROOT/services/resource-processor"
 }
 
 function lint::ruff() {

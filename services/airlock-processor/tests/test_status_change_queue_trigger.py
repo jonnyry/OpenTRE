@@ -60,10 +60,10 @@ class TestDataCopyProperties():
         assert is_require_data_copy("blocking_in_progress")
 
     def test_wrong_status_raises_when_getting_storage_account_properties(self):
-        pytest.raises(Exception, get_source_dest_for_copy, "Miaow", "import")
+        pytest.raises(Exception, get_source_dest_for_copy, "Miaow", "import", "import", "ws1")
 
     def test_wrong_type_raises_when_getting_storage_account_properties(self):
-        pytest.raises(Exception, get_source_dest_for_copy, "accepted", "somethingelse")
+        pytest.raises(Exception, get_source_dest_for_copy, constants.STAGE_SUBMITTED, "draft", "somethingelse", "ws1")
 
 
 class TestFileEnumeration():
