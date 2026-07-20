@@ -158,4 +158,3 @@ jobs:
       - run: pip install yamllint --quiet
       - run: |
           yamllint -c .github/linters/.yamllint.yml .
-
