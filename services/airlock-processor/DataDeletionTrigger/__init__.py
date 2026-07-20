@@ -1,4 +1,3 @@
-import base64
 import logging
 import json
 
@@ -38,8 +37,7 @@ def delete_blob_and_container_if_last_blob(blob_url: str):
 
 
 def main(msg: func.QueueMessage):
-    # EventGrid's Storage Queue destination always base64-encodes the event payload.
-    body = base64.b64decode(msg.get_body()).decode('utf-8')
+    body = msg.get_body().decode('utf-8')
     logging.info(f'Python queue trigger processed message: {body}')
     json_body = json.loads(body)
 

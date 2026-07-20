@@ -1,4 +1,3 @@
-import base64
 import logging
 from typing import Optional
 
@@ -84,8 +83,7 @@ def handle_status_changed(request_properties: RequestProperties, stepResultEvent
 
 def extract_properties(msg: func.QueueMessage) -> RequestProperties:
     try:
-        # EventGrid's Storage Queue destination always base64-encodes the event payload.
-        body = base64.b64decode(msg.get_body()).decode('utf-8')
+        body = msg.get_body().decode('utf-8')
         logging.debug('Python queue trigger processed message: %s', body)
         json_body = json.loads(body)
         result = parse_obj_as(RequestProperties, json_body["data"])

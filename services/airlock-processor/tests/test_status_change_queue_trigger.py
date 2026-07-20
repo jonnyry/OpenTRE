@@ -1,4 +1,3 @@
-import base64
 from json import JSONDecodeError
 import os
 import pytest
@@ -138,8 +137,8 @@ class TestMainFailurePaths():
 
 
 def _mock_queue_message(body: str):
-    # EventGrid's Storage Queue destination always base64-encodes the event payload, and the
-    # trigger decodes it accordingly - so the fixture must encode it the same way.
-    encoded_body = base64.b64encode(body.encode("utf-8"))
-    message = QueueMessage(id="123", body=encoded_body)
+    # The Storage Queues extension decodes base64 for us (host.json:
+    # extensions.queues.messageEncoding = "base64"), so get_body() already returns the
+    # plain-text payload - the fixture doesn't need to encode anything.
+    message = QueueMessage(id="123", body=body.encode("utf-8"))
     return message

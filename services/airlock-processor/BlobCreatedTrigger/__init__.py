@@ -1,4 +1,3 @@
-import base64
 import logging
 import datetime
 import uuid
@@ -17,8 +16,7 @@ def main(msg: func.QueueMessage,
          dataDeletionEvent: func.Out[func.EventGridOutputEvent]):
 
     logging.info("Python queue trigger processed message - A new blob was created!.")
-    # EventGrid's Storage Queue destination always base64-encodes the event payload.
-    body = base64.b64decode(msg.get_body()).decode('utf-8')
+    body = msg.get_body().decode('utf-8')
     logging.info('Python queue trigger processed message: %s', body)
 
     json_body = json.loads(body)

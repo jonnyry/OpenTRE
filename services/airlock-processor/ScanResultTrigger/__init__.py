@@ -1,4 +1,3 @@
-import base64
 import logging
 
 import azure.functions as func
@@ -13,8 +12,7 @@ def main(msg: func.QueueMessage,
          outputEvent: func.Out[func.EventGridOutputEvent]):
 
     logging.info("Python queue trigger processed message - Malware scan result arrived!")
-    # EventGrid's Storage Queue destination always base64-encodes the event payload.
-    body = base64.b64decode(msg.get_body()).decode('utf-8')
+    body = msg.get_body().decode('utf-8')
     logging.info(f'Python queue trigger processed message: {body}')
     status_message = None
 
