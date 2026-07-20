@@ -63,7 +63,7 @@ def sample_airlock_review_object():
         id=AIRLOCK_REVIEW_ID,
         dateCreated=1660231576.328734,
         reviewDecision=AirlockReviewDecision.Approved,
-        decisionExplanation="test explaination"
+        decisionExplanation="test explanation"
     )
     return airlock_review
 

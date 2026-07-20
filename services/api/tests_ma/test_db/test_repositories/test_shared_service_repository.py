@@ -89,7 +89,7 @@ async def test_create_shared_service_item_creates_a_shared_with_the_right_values
     assert shared_service.templateName == basic_shared_service_request.templateName
     assert shared_service.resourceType == ResourceType.SharedService
 
-    # We expect tre_id to be overriden in the shared service created
+    # We expect tre_id to be overridden in the shared service created
     assert shared_service.properties["tre_id"] != shared_service_to_create.properties["tre_id"]
     assert shared_service.properties["tre_id"] == "1234"
 

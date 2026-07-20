@@ -69,7 +69,7 @@ def copy_data(source_account_name: str, destination_account_name: str, request_i
         logging.error(msg)
         raise NoFilesInRequestException(msg)
 
-    # token geneation with expiry of 1 hour. since its not shared, we can leave it to expire (no need to track/delete)
+    # token generation with expiry of 1 hour. since its not shared, we can leave it to expire (no need to track/delete)
     # Remove sas token if not needed: https://github.com/microsoft/AzureTRE/issues/2034
     start = datetime.now(UTC) - timedelta(minutes=15)
     expiry = datetime.now(UTC) + timedelta(hours=1)

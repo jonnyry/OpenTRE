@@ -94,7 +94,7 @@ export const RootLayout: React.FunctionComponent = () => {
             setLoadingCostState(LoadingState.NotSupported);
           } else if (
             e.status === 429 /*too many requests*/ ||
-            e.status === 503 /*service unavaiable*/
+            e.status === 503 /*service unavailable*/
           ) {
             let msg = JSON.parse(e.message);
             let retryAfter = Number(msg.error["retry-after"]);

@@ -159,7 +159,7 @@ def test_substitution_for_workspace_service_primary_resource__with_parents(
     )
     assert val == "I am a ws service, but my ws parent is 'ImTheParentWS'"
 
-    # ws service cant have more than a single parent
+    # ws service can't have more than a single parent
     val_to_sub = "{{ resource.parent.parent.properties.display_name }}"
     with pytest.raises(ValueError):
         val = substitute_value(
@@ -187,7 +187,7 @@ def test_substitution_for_workspace_primary_resource_parents(primary_resource):
     val = substitute_value(val_to_sub, primary_resource_dict, None, None)
     assert val == "I am a ws WITHOUT any parents, my name is 'test_resource name'"
 
-    # ws cant have any parents
+    # ws can't have any parents
     val_to_sub = "{{ resource.parent.properties.display_name }}"
     with pytest.raises(ValueError):
         val = substitute_value(val_to_sub, primary_resource_dict, None, None)
@@ -208,7 +208,7 @@ def test_substitution_for_shared_service_primary_resource_parents(basic_shared_s
         == "I am a shared service WITHOUT any parents, my name is 'shared_service_resource name'"
     )
 
-    # shared service cant have any parents
+    # shared service can't have any parents
     val_to_sub = "{{ resource.parent.properties.display_name }}"
     with pytest.raises(ValueError):
         val = substitute_value(val_to_sub, primary_resource_dict, None, None)

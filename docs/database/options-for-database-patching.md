@@ -12,4 +12,4 @@
 
 6. Switch to GitHub private runners
 
-7. Switch azure app service (for the API) to Azure Container Apps then re-use Container Apps to run a dbpatcher container
+7. Switch azure app service (for the API) to Azure Container Apps then reuse Container Apps to run a dbpatcher container

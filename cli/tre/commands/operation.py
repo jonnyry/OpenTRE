@@ -20,7 +20,7 @@ def is_operation_state_terminal(state: str) -> bool:
     # we maintain a list here.
     # Note that we test against 'active' states
     # This way, a new state will be considered terminal (and not a success)
-    # so we avoid a case where waiting for copmletion continues indefinitely
+    # so we avoid a case where waiting for completion continues indefinitely
     # when there is a new state (and we return a non-successful status to
     # highlight it)
     return state not in [

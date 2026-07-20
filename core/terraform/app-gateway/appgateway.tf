@@ -240,7 +240,7 @@ resource "azurerm_web_application_firewall_policy" "waf" {
     ignore_changes = [policy_settings, managed_rules]
   }
 
-  // terraform doesn't handle the downgrade from WAF_v2 > Standard_v2 SKU, this is required to detatch the policy from the app gateway before deletion of the policy
+  // terraform doesn't handle the downgrade from WAF_v2 > Standard_v2 SKU, this is required to detach the policy from the app gateway before deletion of the policy
   provisioner "local-exec" {
     when    = destroy
     command = <<EOT

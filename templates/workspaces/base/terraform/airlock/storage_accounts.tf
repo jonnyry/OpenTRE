@@ -11,7 +11,7 @@ resource "azurerm_storage_account" "sa_import_approved" {
   local_user_enabled                = false
   infrastructure_encryption_enabled = true
 
-  # Important! we rely on the fact that the blob craeted events are issued when the creation of the blobs are done.
+  # Important! we rely on the fact that the blob created events are issued when the creation of the blobs are done.
   # This is true ONLY when Hierarchical Namespace is DISABLED
   is_hns_enabled = false
 
@@ -55,7 +55,7 @@ resource "azurerm_storage_account" "sa_export_internal" {
   local_user_enabled                = false
   infrastructure_encryption_enabled = true
 
-  # Important! we rely on the fact that the blob craeted events are issued when the creation of the blobs are done.
+  # Important! we rely on the fact that the blob created events are issued when the creation of the blobs are done.
   # This is true ONLY when Hierarchical Namespace is DISABLED
   is_hns_enabled = false
 
@@ -184,7 +184,7 @@ resource "azurerm_storage_account" "sa_export_rejected" {
   shared_access_key_enabled        = false
   local_user_enabled               = false
 
-  # Important! we rely on the fact that the blob craeted events are issued when the creation of the blobs are done.
+  # Important! we rely on the fact that the blob created events are issued when the creation of the blobs are done.
   # This is true ONLY when Hierarchical Namespace is DISABLED
   is_hns_enabled = false
 
@@ -230,7 +230,7 @@ resource "azurerm_storage_account" "sa_export_blocked" {
   local_user_enabled                = false
   infrastructure_encryption_enabled = true
 
-  # Important! we rely on the fact that the blob craeted events are issued when the creation of the blobs are done.
+  # Important! we rely on the fact that the blob created events are issued when the creation of the blobs are done.
   # This is true ONLY when Hierarchical Namespace is DISABLED
   is_hns_enabled = false
 
@@ -270,7 +270,7 @@ resource "azurerm_role_assignment" "airlock_blob_data_contributor" {
   principal_id         = data.azurerm_user_assigned_identity.airlock_id.principal_id
 }
 
-# This might be considered redundent since we give Virtual Machine Contributor
+# This might be considered redundant since we give Virtual Machine Contributor
 # at the subscription level, but best to be explicit.
 resource "azurerm_role_assignment" "api_sa_data_contributor" {
   count                = length(local.api_sa_data_contributor)

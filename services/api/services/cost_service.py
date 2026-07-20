@@ -56,7 +56,7 @@ class TooManyRequests(Exception):
 
 
 class ServiceUnavailable(Exception):
-    """Raised when cost management is unavaiable, retry after given number of seconds"""
+    """Raised when cost management is unavailable, retry after given number of seconds"""
     retry_after: int
 
     def __init__(self, retry_after: int, *args: object) -> None:
@@ -65,7 +65,7 @@ class ServiceUnavailable(Exception):
 
 
 class CostCacheItem():
-    """Holds cost qery result and time to leave for storing in cache"""
+    """Holds cost query result and time to leave for storing in cache"""
     result: QueryResult
     ttl: datetime
 

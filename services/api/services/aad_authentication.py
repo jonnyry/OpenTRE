@@ -172,7 +172,7 @@ class AzureADAuthorization(AccessService):
 
     def _get_token_key(self, key_id: str) -> str:
         """
-        Rather tha use PyJWKClient.get_signing_key_from_jwt every time, we'll get all the keys from AAD and cache them.
+        Rather than use PyJWKClient.get_signing_key_from_jwt every time, we'll get all the keys from AAD and cache them.
         """
         if key_id not in AzureADAuthorization._jwt_keys:
             response = requests.get(f"{self.aad_instance}/{config.AAD_TENANT_ID}/v2.0/.well-known/openid-configuration", timeout=GRAPH_REQUEST_TIMEOUT)
@@ -257,7 +257,7 @@ class AzureADAuthorization(AccessService):
         batch_request_body_list = [requests_from_batch[i:i + max_number_request] for i in range(0, len(requests_from_batch), max_number_request)]
         users_graph_data = {"responses": []}
 
-        # For each sub-list it's required to call the batch endpoint for retrieveing user/group information
+        # For each sub-list it's required to call the batch endpoint for retrieving user/group information
         for request_body_element in batch_request_body_list:
             batch_request_body_tmp = {"requests": request_body_element}
             users_graph_data_tmp = requests.post(batch_endpoint, json=batch_request_body_tmp, headers=headers, timeout=GRAPH_REQUEST_TIMEOUT).json()

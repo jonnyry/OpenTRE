@@ -38,7 +38,7 @@
     "admin_username": {
       "type": "string",
       "title": "Admin username",
-      "description": "Overide automatic admin username generation.",
+      "description": "Override automatic admin username generation.",
       "default": ""
     },
     "vm_size": {

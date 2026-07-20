@@ -142,7 +142,7 @@ def substitute_value(val: str, primary_resource_dict: dict, primary_parent_ws_di
 
         prop_to_get = dict_to_use
         for i in range(1, len(path_tokens)):
-            # instead of failing, if the value is not found, return empty string. Used for backward compatability
+            # instead of failing, if the value is not found, return empty string. Used for backward compatibility
             if path_tokens[i] not in prop_to_get:
                 return ""
             prop_to_get = prop_to_get[path_tokens[i]]

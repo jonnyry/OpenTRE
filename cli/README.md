@@ -22,7 +22,7 @@ To log in using device code flow, run:
 tre login device-code --base-url https://mytre.westeurope.cloudapp.azure.com/ 
 ```
 
-This will prompt you to copy a device code and nagivate to <https://microsoft.com/devicelogin> to complete the login flow interactively.
+This will prompt you to copy a device code and navigate to <https://microsoft.com/devicelogin> to complete the login flow interactively.
 
 You can specify `--no-verify` to disable SSL cert verification.
 
@@ -46,7 +46,7 @@ NOTE 2: When using device code flow, you need to ensure that the app registratio
 Since the api scope for each workspace is different, the token returned when authenticating against the root API isn't valid against a workspace.
 When running interactively, the CLI will prompt you when it needs to reauthenticate for a workspace API.
 
-You can pre-emptively get an authentication token for a workspace using the `--workspace` option. This can be specified multiple times to authenticate against multiple workspaces at once. You can also using `--all-workspaces` to get a token for all workspaces in one command.
+You can preemptively get an authentication token for a workspace using the `--workspace` option. This can be specified multiple times to authenticate against multiple workspaces at once. You can also using `--all-workspaces` to get a token for all workspaces in one command.
 
 ### Client credentials (service)
 

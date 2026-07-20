@@ -38,7 +38,7 @@ async def delete_validation(resource: Resource, resource_repo: ResourceRepositor
 
 
 async def cascaded_update_resource(resource_patch: ResourcePatch, parent_resource: Resource, user: User, force_version_update: bool, resource_template_repo: ResourceTemplateRepository, resource_history_repo: ResourceHistoryRepository, resource_repo: ResourceRepository):
-    # Get dependecy list
+    # Get dependency list
     dependency_list = await resource_repo.get_resource_dependency_list(parent_resource)
     # Patch all resources
     for child_resource in dependency_list[:-1]:

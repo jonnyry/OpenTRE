@@ -28,7 +28,7 @@
 
   - [ ] Log library helper for inside bundles, also printing az/tofu commands
 
-  - [ ] consistenly use manifest::require_vars across shell scripts
+  - [ ] consistently use manifest::require_vars across shell scripts
 
   - DB
     - [ ] Add stored procedures
@@ -80,7 +80,7 @@
 
 ## Sporadic TF errors:
 
-  - [ ] Change the core vnet to declare seperate azurerm_subnet resources to fix this error:
+  - [ ] Change the core vnet to declare separate azurerm_subnet resources to fix this error:
 
       {"error":{"code":"SubnetsNotProvisioned","message":"Cannot proceed with operation because subnets airlockeventssubnet, airlocknotificationsubnet of the virtual network /subscriptions/***/resourceGroups/***/providers/Microsoft.Network/virtualNetworks/vnet-*** are not provisioned. They are in Updating state.","details":[]}}]
 
@@ -113,7 +113,7 @@ Large:
   - [X] Management/deploy 
     - [X] Potential rename outstanding
   - [X] Image builds
-    - [X] Allow individual image to be built seperately
+    - [X] Allow individual image to be built separately
     - [X] Allow selection of images in GHA
   - [X] Core deploy
   - [X] UI build

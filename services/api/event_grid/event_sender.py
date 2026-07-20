@@ -56,7 +56,7 @@ async def send_airlock_notification_event(airlock_request: AirlockRequest, works
     )
 
     # For EventGridEvent, data should be a Dict[str, object]
-    # Becuase data has nested objects, they all need to be recursively converted to dict
+    # Because data has nested objects, they all need to be recursively converted to dict
     # To do that, we use a json() method implemented for all objects in AzureTREModel, and convert it back from json
     data_dict = json.loads(data.json())
 

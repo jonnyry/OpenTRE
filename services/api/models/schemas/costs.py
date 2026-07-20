@@ -52,7 +52,7 @@ def get_cost_report_responses():
                     "example": {
                         "error": {
                             "code": "503",
-                            "message": "Azure cost management API is temporarly unavaiable. Please retry.",
+                            "message": "Azure cost management API is temporarily unavailable. Please retry.",
                             "retry-after": "30"
                         }
                     }
@@ -112,7 +112,7 @@ def get_workspace_cost_report_responses():
                     "example": {
                         "error": {
                             "code": "503",
-                            "message": "Azure cost management API is temporarly unavaiable. Please retry.",
+                            "message": "Azure cost management API is temporarily unavailable. Please retry.",
                             "retry-after": "30"
                         }
                     }

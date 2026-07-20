@@ -195,7 +195,7 @@ export const WorkspaceProvider: React.FunctionComponent = () => {
           if (e.status === 404 /*subscription not supported*/) {
           } else if (
             e.status === 429 /*too many requests*/ ||
-            e.status === 503 /*service unavaiable*/
+            e.status === 503 /*service unavailable*/
           ) {
             let msg = JSON.parse(e.message);
             let retryAfter = Number(msg.error["retry-after"]);
