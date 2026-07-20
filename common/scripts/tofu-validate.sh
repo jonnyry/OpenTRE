@@ -59,7 +59,7 @@ function validate_dir() {
   if [[ "$REL" == templates/* && "$REL" != templates/base-template/* ]]; then
     log::prop "(detected template dir, copying ${TOFU_BASE_PROVIDERS_FILENAME} to ${TF_DIR})"
     copy_providers_base "${TF_DIR}"
-    bash::add_exit_trap "rm -f ${TF_DIR}/${TOFU_BASE_PROVIDERS_FILENAME}"
+    bash::add_exit_trap --quiet "rm -f ${TF_DIR}/${TOFU_BASE_PROVIDERS_FILENAME}"
   fi
 
   if ! tofu::run -chdir="${TF_DIR}" init -upgrade -reconfigure -backend=false -input=false -no-color; then

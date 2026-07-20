@@ -4,14 +4,22 @@ function bash::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 source "$(bash::get_script_dir)/log.sh"
 
 _EXIT_TRAP_COMMANDS=()
+_EXIT_TRAP_QUIET=false
 
 function bash::add_exit_trap() {
+  if [[ "$1" == "--quiet" ]]; then
+    _EXIT_TRAP_QUIET=true
+    shift
+  fi
   _EXIT_TRAP_COMMANDS+=("$1")
   trap _bash_run_exit_traps EXIT
 }
 
 function _bash_run_exit_traps() {
-  log::h1 'Running bash exit traps'
+  if [ "$_EXIT_TRAP_QUIET" != true ]; then
+    log::h1 'Running bash exit traps'
+  fi
+
   for cmd in "${_EXIT_TRAP_COMMANDS[@]}"; do
     eval "$cmd"
   done
