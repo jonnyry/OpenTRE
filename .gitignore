@@ -6,6 +6,7 @@
 __pycache__/
 .pytest_cache/
 node_modules/
+.venv/
 
 # rendered sql migrations
 db/databases/**/rendered/

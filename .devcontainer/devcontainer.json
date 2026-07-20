@@ -10,15 +10,16 @@
     "vscode": {
       "extensions": [
         "anthropic.claude-code",
+        "charliermarsh.ruff",
+        "dbaeumer.vscode-eslint",
+        "editorconfig.editorconfig",
+        "github.vscode-github-actions",
+        "ms-azuretools.vscode-containers",
+        "ms-ossdata.vscode-pgsql",
         "ms-python.python",
         "ms-python.vscode-pylance",
-        "charliermarsh.ruff",
-        "timonwong.shellcheck",
         "opentofu.vscode-opentofu",
-        "github.vscode-github-actions",
-        "editorconfig.editorconfig",
-        "dbaeumer.vscode-eslint",
-        "ms-ossdata.vscode-pgsql"
+        "timonwong.shellcheck"
       ],
       "settings": {
         "shellcheck.customArgs": ["-x"]
