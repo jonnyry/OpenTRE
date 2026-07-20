@@ -80,18 +80,6 @@ module "keyvault" {
   application_admin_client_secret = var.application_admin_client_secret
 }
 
-module "servicebus" {
-  source                         = "./servicebus"
-  opentreid                      = var.opentreid
-  location                       = var.azure_location
-  resource_group_name            = azurerm_resource_group.core.name
-  airlock_events_subnet_id       = module.network.airlock_events_subnet_id
-  airlock_notification_subnet_id = module.network.airlock_notification_subnet_id
-  resource_processor_subnet_id   = module.network.resource_processor_subnet_id
-  servicebus_dns_zone_id         = module.network.servicebus_dns_zone_id
-  log_analytics_workspace_id     = module.azure-monitor.log_analytics_workspace_id
-}
-
 module "postgres" {
   source                       = "./postgres"
   location                     = var.azure_location
@@ -146,8 +134,6 @@ module "airlock" {
   airlock_app_service_plan_sku          = var.airlock_app_service_plan_sku
   acr_id                                = data.azurerm_container_registry.mgmt_acr.id
   acr_url                               = data.azurerm_container_registry.mgmt_acr.login_server
-  servicebus_namespace_id               = module.servicebus.servicebus_namespace_id
-  servicebus_fqdn                       = module.servicebus.servicebus_fqdn
   airlock_processor_subnet_id           = module.network.airlock_processor_subnet_id
   airlock_events_subnet_id              = module.network.airlock_events_subnet_id
   airlock_storage_subnet_id             = module.network.airlock_storage_subnet_id
@@ -249,11 +235,9 @@ module "api-webapp" {
   airlock_storage_account_export_approved_id      = module.airlock.airlock_storage_account_export_approved_id
   event_grid_status_changed_topic_endpoint        = module.airlock.event_grid_status_changed_topic_endpoint
   event_grid_airlock_notification_topic_endpoint  = module.airlock.event_grid_airlock_notification_topic_endpoint
-  servicebus_namespace_id                         = module.servicebus.servicebus_namespace_id
-  service_bus_namespace_fqdn                      = module.servicebus.servicebus_fqdn
-  servicebus_workspace_queue_name                 = module.servicebus.servicebus_workspace_queue_name
-  servicebus_deployment_status_update_queue_name  = module.servicebus.servicebus_deployment_status_update_queue_name
-  servicebus_airlock_step_result_queue_name       = module.airlock.service_bus_step_result_queue_name
+  airlock_processor_storage_account_name          = module.airlock.airlock_processor_storage_account_name
+  airlock_processor_storage_account_id            = module.airlock.airlock_processor_storage_account_id
+  airlock_step_result_queue_name                  = module.airlock.airlock_step_result_queue_name
   resource_processor_vmss_name                    = module.resource-processor.resource_processor_vmss_name
   app_insights_connection_string                  = module.azure-monitor.app_insights_connection_string
   log_analytics_workspace_id                      = module.azure-monitor.log_analytics_workspace_id

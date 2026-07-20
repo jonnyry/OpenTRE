@@ -4,13 +4,10 @@
   "bindings": [
     {
       "name": "msg",
-      "type": "serviceBusTrigger",
+      "type": "queueTrigger",
       "direction": "in",
-      "topicName": "%BLOB_CREATED_TOPIC_NAME%",
-      "subscriptionName": "%TOPIC_SUBSCRIPTION_NAME%",
-      "connection": "%SERVICEBUS_CONNECTION_NAME%",
-      "accessRights": "listen",
-      "autoComplete": true
+      "queueName": "%AIRLOCK_BLOB_CREATED_QUEUE_NAME%",
+      "connection": "AzureWebJobsStorage"
     },
     {
       "type": "eventGrid",

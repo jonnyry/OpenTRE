@@ -11,7 +11,7 @@ locals {
   api_msi_name                                   = "id-api-${var.tre_id}"
   vmss_msi_name                                  = "id-vmss-${var.tre_id}"
   airlock_msi_name                               = "id-airlock-${var.tre_id}"
-  sb_name                                        = "sb-${var.tre_id}"
+  airlock_processor_storage_account_name         = lower(replace("stairlockp${var.tre_id}", "-", ""))
   blob_created_topic_name                        = "airlock-blob-created"
   airlock_malware_scan_result_topic_name         = var.airlock_malware_scan_result_topic_name
   kv_secret_name_application_admin_client_id     = "application-admin-client-id"

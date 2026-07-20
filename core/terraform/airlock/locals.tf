@@ -26,8 +26,6 @@ locals {
   data_deletion_queue_name  = "airlock-data-deletion"
   blob_created_topic_name   = "airlock-blob-created"
 
-  blob_created_al_processor_subscription_name = "airlock-blob-created-airlock-processor"
-
   step_result_eventgrid_subscription_name       = "evgs-airlock-update-status"
   status_changed_eventgrid_subscription_name    = "evgs-airlock-status-changed"
   data_deletion_eventgrid_subscription_name     = "evgs-airlock-data-deletion"
@@ -40,7 +38,6 @@ locals {
   airlock_function_app_name = "func-airlock-processor-${var.opentreid}"
   airlock_function_sa_name  = lower(replace("stairlockp${var.opentreid}", "-", ""))
 
-  servicebus_connection              = "SERVICEBUS_CONNECTION"
   step_result_eventgrid_connection   = "EVENT_GRID_STEP_RESULT_CONNECTION"
   data_deletion_eventgrid_connection = "EVENT_GRID_DATA_DELETION_CONNECTION"
 }

@@ -168,18 +168,6 @@ resource "azurerm_private_dns_zone_virtual_network_link" "tablecore" {
   virtual_network_id    = azurerm_virtual_network.core.id
 }
 
-resource "azurerm_private_dns_zone" "servicebus" {
-  name                = "privatelink.servicebus.windows.net"
-  resource_group_name = var.resource_group_name
-}
-
-resource "azurerm_private_dns_zone_virtual_network_link" "servicebuslink" {
-  name                  = "servicebuslink"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.servicebus.name
-  virtual_network_id    = azurerm_virtual_network.core.id
-}
-
 resource "azurerm_private_dns_zone" "postgres" {
   name                = "privatelink.postgres.database.azure.com"
   resource_group_name = var.resource_group_name

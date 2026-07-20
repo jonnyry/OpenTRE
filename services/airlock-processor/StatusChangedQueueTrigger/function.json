@@ -3,12 +3,10 @@
   "bindings": [
     {
       "name": "msg",
-      "type": "serviceBusTrigger",
+      "type": "queueTrigger",
       "direction": "in",
       "queueName": "%AIRLOCK_STATUS_CHANGED_QUEUE_NAME%",
-      "connection": "%SERVICEBUS_CONNECTION_NAME%",
-      "accessRights": "listen",
-      "autoComplete": true
+      "connection": "AzureWebJobsStorage"
     },
     {
       "type": "eventGrid",

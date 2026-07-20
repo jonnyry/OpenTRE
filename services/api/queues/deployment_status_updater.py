@@ -14,7 +14,7 @@ from models.domain.resource import Output
 from db.repositories.resources_history import ResourceHistoryRepository
 from models.domain.request_action import RequestAction
 from db.repositories.resource_templates import ResourceTemplateRepository
-from service_bus.helpers import send_deployment_message, update_resource_for_step
+from queues.helpers import send_deployment_message, update_resource_for_step
 from db.repositories.operations import OperationRepository
 from db.errors import EntityDoesNotExist
 from db.repositories.resources import ResourceRepository

@@ -3,7 +3,7 @@ import json
 from db.repositories.resources import ResourceRepository
 from db.repositories.resource_templates import ResourceTemplateRepository
 from db.repositories.resources_history import ResourceHistoryRepository
-from service_bus.helpers import send_deployment_message, update_resource_for_step
+from queues.helpers import send_deployment_message, update_resource_for_step
 from models.domain.authentication import User
 
 from models.domain.request_action import RequestAction
@@ -16,7 +16,7 @@ from services.logging import tracer
 
 async def send_resource_request_message(resource: Resource, operations_repo: OperationRepository, resource_repo: ResourceRepository, user: User, resource_template_repo: ResourceTemplateRepository, resource_history_repo: ResourceHistoryRepository, action: RequestAction = RequestAction.Install, is_cascade: str = False) -> Operation:
     """
-    Creates and sends a resource request message for the resource to the Service Bus.
+    Creates and sends a resource request message for the resource to the deployment request queue.
     The resource ID is added to the message to serve as an correlation ID for the deployment process.
 
     :param resource: The resource to deploy.

@@ -18,8 +18,8 @@ from api.errors.generic_error import generic_error_handler
 from core import config
 from db.events import wait_for_database_ready, wait_for_queue_database_ready
 from services.logging import initialize_logging
-from service_bus.deployment_status_updater import DeploymentStatusUpdater
-from service_bus.airlock_request_status_update import AirlockStatusUpdater
+from queues.deployment_status_updater import DeploymentStatusUpdater
+from queues.airlock_request_status_update import AirlockStatusUpdater
 
 
 @asynccontextmanager

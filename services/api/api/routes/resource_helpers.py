@@ -20,7 +20,7 @@ from db.repositories.resource_templates import ResourceTemplateRepository
 from models.domain.resource import AvailableUpgrade, ResourceType, Resource
 from models.domain.operation import Operation
 from resources import strings
-from service_bus.resource_request_sender import (
+from queues.resource_request_sender import (
     send_resource_request_message,
     RequestAction,
 )

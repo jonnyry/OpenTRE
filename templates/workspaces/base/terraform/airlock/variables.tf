@@ -22,7 +22,7 @@ variable "api_msi_name" {
 variable "airlock_msi_name" {
   type = string
 }
-variable "sb_name" {
+variable "airlock_processor_storage_account_name" {
   type = string
 }
 variable "workspace_resource_name_suffix" {

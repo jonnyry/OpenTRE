@@ -23,15 +23,9 @@ resource "azurerm_role_assignment" "acrpull_role" {
   principal_id         = azurerm_user_assigned_identity.api_identity.principal_id
 }
 
-resource "azurerm_role_assignment" "servicebus_sender" {
-  scope                = var.servicebus_namespace_id
-  role_definition_name = "Azure Service Bus Data Sender"
-  principal_id         = azurerm_user_assigned_identity.api_identity.principal_id
-}
-
-resource "azurerm_role_assignment" "servicebus_receiver" {
-  scope                = var.servicebus_namespace_id
-  role_definition_name = "Azure Service Bus Data Receiver"
+resource "azurerm_role_assignment" "airlock_step_result_queue_processor" {
+  scope                = var.airlock_processor_storage_account_id
+  role_definition_name = "Storage Queue Data Message Processor"
   principal_id         = azurerm_user_assigned_identity.api_identity.principal_id
 }
 

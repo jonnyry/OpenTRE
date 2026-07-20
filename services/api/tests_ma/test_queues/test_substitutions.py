@@ -2,7 +2,7 @@ import copy
 import pytest
 
 from models.domain.resource_template import PipelineStep, PipelineStepProperty
-from service_bus.substitutions import substitute_properties, substitute_value
+from queues.substitutions import substitute_properties, substitute_value
 
 
 def test_substitution_for_primary_resource_no_parents(primary_resource):

@@ -15,7 +15,7 @@ class EventGridMessageData(AzureTREModel):
 
 class StepResultStatusUpdateMessage(AzureTREModel):
     """
-    Model for service bus message flowing back to API to update status in DB
+    Model for queue message flowing back to API to update status in DB
     """
     id: UUID4 = Field(title="", description="")
     subject: str = Field(title="", description="")

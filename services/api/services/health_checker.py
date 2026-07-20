@@ -1,8 +1,8 @@
 from typing import Tuple
 import psycopg
-from azure.servicebus.aio import ServiceBusClient
+from azure.core.exceptions import ClientAuthenticationError, ServiceRequestError
 from azure.mgmt.compute.aio import ComputeManagementClient
-from azure.servicebus.exceptions import ServiceBusConnectionError, ServiceBusAuthenticationError
+from azure.storage.queue.aio import QueueClient
 from api.dependencies.database import Database
 from core.config import POSTGRES_SCHEMA, DB_RESOURCES_TABLE
 
@@ -34,25 +34,27 @@ async def create_state_store_status() -> Tuple[StatusEnum, str]:
     return status, message
 
 
-async def create_service_bus_status(credential) -> Tuple[StatusEnum, str]:
+async def create_airlock_queue_status(credential) -> Tuple[StatusEnum, str]:
     status = StatusEnum.ok
     message = ""
     try:
-        service_bus_client = ServiceBusClient(config.SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE, credential, retry_total=0)
-        async with service_bus_client:
-            receiver = service_bus_client.get_queue_receiver(queue_name=config.SERVICE_BUS_STEP_RESULT_QUEUE)
-            async with receiver:
-                pass
-    except ServiceBusConnectionError:
-        logger.exception("Service Bus connection error")
+        queue_client = QueueClient(
+            account_url=f"https://{config.AIRLOCK_STORAGE_ACCOUNT_NAME}.queue.{config.STORAGE_ENDPOINT_SUFFIX}",
+            queue_name=config.AIRLOCK_STEP_RESULT_QUEUE_NAME,
+            credential=credential
+        )
+        async with queue_client:
+            await queue_client.get_queue_properties()
+    except ClientAuthenticationError:
+        logger.exception("Airlock Queue authentication error")
         status = StatusEnum.not_ok
-        message = strings.SERVICE_BUS_NOT_RESPONDING
-    except ServiceBusAuthenticationError:
-        logger.exception("Service Bus authentication error")
+        message = strings.AIRLOCK_QUEUE_AUTHENTICATION_ERROR
+    except ServiceRequestError:
+        logger.exception("Airlock Queue connection error")
         status = StatusEnum.not_ok
-        message = strings.SERVICE_BUS_AUTHENTICATION_ERROR
+        message = strings.AIRLOCK_QUEUE_NOT_RESPONDING
     except Exception:
-        logger.exception("Failed to query service bus status")
+        logger.exception("Failed to query airlock queue status")
         status = StatusEnum.not_ok
         message = strings.UNSPECIFIED_ERROR
     return status, message

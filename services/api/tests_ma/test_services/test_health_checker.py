@@ -2,7 +2,7 @@ import asyncio
 from unittest.mock import AsyncMock, MagicMock
 import psycopg
 import pytest
-from azure.servicebus.exceptions import ServiceBusConnectionError
+from azure.core.exceptions import ServiceRequestError
 from mock import patch
 from models.schemas.status import StatusEnum
 from resources import strings
@@ -56,35 +56,39 @@ async def test_get_state_store_status_other_exception(get_pool_mock) -> None:
 
 
 @patch("core.credentials.get_credential_async_context")
-@patch("services.health_checker.ServiceBusClient")
-async def test_get_service_bus_status_responding(service_bus_client_mock, get_credential_async_context) -> None:
+@patch("services.health_checker.QueueClient")
+async def test_get_airlock_queue_status_responding(queue_client_mock, get_credential_async_context) -> None:
     get_credential_async_context.return_value = AsyncMock()
-    service_bus_client_mock().get_queue_receiver.__aenter__.return_value = AsyncMock()
-    status, message = await health_checker.create_service_bus_status(get_credential_async_context)
+    queue_client_instance = queue_client_mock.return_value
+    queue_client_instance.__aenter__ = AsyncMock(return_value=queue_client_instance)
+    queue_client_instance.__aexit__ = AsyncMock(return_value=False)
+    queue_client_instance.get_queue_properties = AsyncMock()
+
+    status, message = await health_checker.create_airlock_queue_status(get_credential_async_context)
 
     assert status == StatusEnum.ok
     assert message == ""
 
 
 @patch("core.credentials.get_credential_async_context")
-@patch("services.health_checker.ServiceBusClient")
-async def test_get_service_bus_status_not_responding(service_bus_client_mock, get_credential_async_context) -> None:
+@patch("services.health_checker.QueueClient")
+async def test_get_airlock_queue_status_not_responding(queue_client_mock, get_credential_async_context) -> None:
     get_credential_async_context.return_value = AsyncMock()
-    service_bus_client_mock.return_value = None
-    service_bus_client_mock.side_effect = ServiceBusConnectionError(message="some message")
-    status, message = await health_checker.create_service_bus_status(get_credential_async_context)
+    queue_client_mock.return_value = None
+    queue_client_mock.side_effect = ServiceRequestError(message="some message")
+    status, message = await health_checker.create_airlock_queue_status(get_credential_async_context)
 
     assert status == StatusEnum.not_ok
-    assert message == strings.SERVICE_BUS_NOT_RESPONDING
+    assert message == strings.AIRLOCK_QUEUE_NOT_RESPONDING
 
 
 @patch("core.credentials.get_credential_async_context")
-@patch("services.health_checker.ServiceBusClient")
-async def test_get_service_bus_status_other_exception(service_bus_client_mock, get_credential_async_context) -> None:
+@patch("services.health_checker.QueueClient")
+async def test_get_airlock_queue_status_other_exception(queue_client_mock, get_credential_async_context) -> None:
     get_credential_async_context.return_value = AsyncMock()
-    service_bus_client_mock.return_value = None
-    service_bus_client_mock.side_effect = Exception()
-    status, message = await health_checker.create_service_bus_status(get_credential_async_context)
+    queue_client_mock.return_value = None
+    queue_client_mock.side_effect = Exception()
+    status, message = await health_checker.create_airlock_queue_status(get_credential_async_context)
 
     assert status == StatusEnum.not_ok
     assert message == strings.UNSPECIFIED_ERROR

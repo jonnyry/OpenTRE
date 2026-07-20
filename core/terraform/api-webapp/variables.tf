@@ -100,19 +100,13 @@ variable "event_grid_status_changed_topic_endpoint" {
 variable "event_grid_airlock_notification_topic_endpoint" {
   type = string
 }
-variable "servicebus_namespace_id" {
+variable "airlock_processor_storage_account_name" {
   type = string
 }
-variable "service_bus_namespace_fqdn" {
+variable "airlock_processor_storage_account_id" {
   type = string
 }
-variable "servicebus_workspace_queue_name" {
-  type = string
-}
-variable "servicebus_deployment_status_update_queue_name" {
-  type = string
-}
-variable "servicebus_airlock_step_result_queue_name" {
+variable "airlock_step_result_queue_name" {
   type = string
 }
 variable "resource_processor_vmss_name" {

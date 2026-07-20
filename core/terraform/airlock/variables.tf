@@ -22,12 +22,6 @@ variable "acr_id" {
 variable "acr_url" {
   type = string
 }
-variable "servicebus_namespace_id" {
-  type = string
-}
-variable "servicebus_fqdn" {
-  type = string
-}
 variable "airlock_processor_subnet_id" {
   type = string
 }

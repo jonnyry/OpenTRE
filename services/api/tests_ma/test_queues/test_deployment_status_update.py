@@ -6,7 +6,7 @@ import uuid
 
 from mock import AsyncMock, patch
 from tests_ma.test_api.test_routes.test_resource_helpers import FAKE_CREATE_TIMESTAMP, FAKE_UPDATE_TIMESTAMP
-from tests_ma.test_service_bus.queue_pool_mock import FakePool
+from tests_ma.test_queues.queue_pool_mock import FakePool
 from models.domain.request_action import RequestAction
 from models.domain.resource import ResourceType
 
@@ -14,7 +14,7 @@ from db.errors import EntityDoesNotExist
 from models.domain.workspace import Workspace
 from models.domain.operation import DeploymentStatusUpdateMessage, Operation, OperationStep, Status
 from resources import strings
-from service_bus.deployment_status_updater import DeploymentStatusUpdater, _FALLBACK_POLL_SECONDS
+from queues.deployment_status_updater import DeploymentStatusUpdater, _FALLBACK_POLL_SECONDS
 
 
 pytestmark = pytest.mark.asyncio
@@ -134,10 +134,10 @@ async def test_receiving_malformed_row_logs_error(logging_mock, row):
     assert error_message.startswith(strings.DEPLOYMENT_STATUS_MESSAGE_FORMAT_INCORRECT)
 
 
-@patch('service_bus.deployment_status_updater.ResourceHistoryRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceTemplateRepository.create')
-@patch('service_bus.deployment_status_updater.OperationRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceRepository.create')
+@patch('queues.deployment_status_updater.ResourceHistoryRepository.create')
+@patch('queues.deployment_status_updater.ResourceTemplateRepository.create')
+@patch('queues.deployment_status_updater.OperationRepository.create')
+@patch('queues.deployment_status_updater.ResourceRepository.create')
 @patch('services.logging.logger.exception')
 async def test_receiving_good_message(logging_mock, resource_repo, operation_repo, _, __):
     expected_workspace = create_sample_workspace_object(test_row["resource_id"])
@@ -156,10 +156,10 @@ async def test_receiving_good_message(logging_mock, resource_repo, operation_rep
     logging_mock.assert_not_called()
 
 
-@patch('service_bus.deployment_status_updater.ResourceHistoryRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceTemplateRepository.create')
-@patch('service_bus.deployment_status_updater.OperationRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceRepository.create')
+@patch('queues.deployment_status_updater.ResourceHistoryRepository.create')
+@patch('queues.deployment_status_updater.ResourceTemplateRepository.create')
+@patch('queues.deployment_status_updater.OperationRepository.create')
+@patch('queues.deployment_status_updater.ResourceRepository.create')
 @patch('services.logging.logger.exception')
 async def test_when_updating_non_existent_workspace_error_is_logged(logging_mock, resource_repo, operation_repo, _, __):
     resource_repo.return_value.get_resource_dict_by_id.side_effect = EntityDoesNotExist
@@ -176,10 +176,10 @@ async def test_when_updating_non_existent_workspace_error_is_logged(logging_mock
     logging_mock.assert_called_once_with(expected_error_message)
 
 
-@patch('service_bus.deployment_status_updater.ResourceHistoryRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceTemplateRepository.create')
-@patch('service_bus.deployment_status_updater.OperationRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceRepository.create')
+@patch('queues.deployment_status_updater.ResourceHistoryRepository.create')
+@patch('queues.deployment_status_updater.ResourceTemplateRepository.create')
+@patch('queues.deployment_status_updater.OperationRepository.create')
+@patch('queues.deployment_status_updater.ResourceRepository.create')
 @patch('services.logging.logger.exception')
 async def test_when_updating_and_state_store_exception(logging_mock, resource_repo, operation_repo, _, __):
     resource_repo.return_value.get_resource_dict_by_id.side_effect = Exception
@@ -195,11 +195,11 @@ async def test_when_updating_and_state_store_exception(logging_mock, resource_re
     assert complete_message is False
 
 
-@patch('service_bus.deployment_status_updater.ResourceHistoryRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceTemplateRepository.create')
-@patch("service_bus.deployment_status_updater.get_timestamp", return_value=FAKE_UPDATE_TIMESTAMP)
-@patch('service_bus.deployment_status_updater.OperationRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceRepository.create')
+@patch('queues.deployment_status_updater.ResourceHistoryRepository.create')
+@patch('queues.deployment_status_updater.ResourceTemplateRepository.create')
+@patch("queues.deployment_status_updater.get_timestamp", return_value=FAKE_UPDATE_TIMESTAMP)
+@patch('queues.deployment_status_updater.OperationRepository.create')
+@patch('queues.deployment_status_updater.ResourceRepository.create')
 async def test_state_transitions_from_deployed_to_deleted(resource_repo, operations_repo_mock, _, __, ___):
     updated_row = dict(test_row)
     updated_row["status"] = Status.Deleted
@@ -226,10 +226,10 @@ async def test_state_transitions_from_deployed_to_deleted(resource_repo, operati
     operations_repo_mock.return_value.update_item.assert_called_once_with(expected_operation)
 
 
-@patch('service_bus.deployment_status_updater.ResourceHistoryRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceTemplateRepository.create')
-@patch('service_bus.deployment_status_updater.OperationRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceRepository.create')
+@patch('queues.deployment_status_updater.ResourceHistoryRepository.create')
+@patch('queues.deployment_status_updater.ResourceTemplateRepository.create')
+@patch('queues.deployment_status_updater.OperationRepository.create')
+@patch('queues.deployment_status_updater.ResourceRepository.create')
 async def test_outputs_are_added_to_resource_item(resource_repo, operations_repo, _, __):
     received_row = dict(test_row_with_outputs)
     received_row["status"] = Status.Deployed
@@ -262,10 +262,10 @@ async def test_outputs_are_added_to_resource_item(resource_repo, operations_repo
     resource_repo.return_value.update_item_dict.assert_called_once_with(expected_resource)
 
 
-@patch('service_bus.deployment_status_updater.ResourceHistoryRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceTemplateRepository.create')
-@patch('service_bus.deployment_status_updater.OperationRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceRepository.create')
+@patch('queues.deployment_status_updater.ResourceHistoryRepository.create')
+@patch('queues.deployment_status_updater.ResourceTemplateRepository.create')
+@patch('queues.deployment_status_updater.OperationRepository.create')
+@patch('queues.deployment_status_updater.ResourceRepository.create')
 async def test_properties_dont_change_with_no_outputs(resource_repo, operations_repo, _, __):
     received_row = dict(test_row)
     received_row["status"] = Status.Deployed
@@ -287,12 +287,12 @@ async def test_properties_dont_change_with_no_outputs(resource_repo, operations_
     resource_repo.return_value.update_item_dict.assert_called_once_with(expected_resource.dict())
 
 
-@patch('service_bus.deployment_status_updater.ResourceHistoryRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceTemplateRepository.create')
-@patch('service_bus.deployment_status_updater.update_resource_for_step')
-@patch('service_bus.deployment_status_updater.OperationRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceRepository.create')
-@patch('service_bus.helpers.QueueDatabase')
+@patch('queues.deployment_status_updater.ResourceHistoryRepository.create')
+@patch('queues.deployment_status_updater.ResourceTemplateRepository.create')
+@patch('queues.deployment_status_updater.update_resource_for_step')
+@patch('queues.deployment_status_updater.OperationRepository.create')
+@patch('queues.deployment_status_updater.ResourceRepository.create')
+@patch('queues.helpers.QueueDatabase')
 async def test_multi_step_operation_sends_next_step(queue_database_mock, resource_repo, operations_repo, update_resource_for_step, _, __, multi_step_operation, user_resource_multi, basic_shared_service):
     fake_pool = FakePool()
     queue_database_mock.get_pool = AsyncMock(return_value=fake_pool)
@@ -343,11 +343,11 @@ async def test_multi_step_operation_sends_next_step(queue_database_mock, resourc
     assert "enqueue_deployment_request" in fake_pool.cursor.execute.call_args.args[0]
 
 
-@patch('service_bus.deployment_status_updater.ResourceHistoryRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceTemplateRepository.create')
-@patch('service_bus.deployment_status_updater.OperationRepository.create')
-@patch('service_bus.deployment_status_updater.ResourceRepository.create')
-@patch('service_bus.helpers.QueueDatabase')
+@patch('queues.deployment_status_updater.ResourceHistoryRepository.create')
+@patch('queues.deployment_status_updater.ResourceTemplateRepository.create')
+@patch('queues.deployment_status_updater.OperationRepository.create')
+@patch('queues.deployment_status_updater.ResourceRepository.create')
+@patch('queues.helpers.QueueDatabase')
 async def test_multi_step_operation_ends_at_last_step(queue_database_mock, resource_repo, operations_repo, _, __, multi_step_operation, user_resource_multi, basic_shared_service):
     fake_pool = FakePool()
     queue_database_mock.get_pool = AsyncMock(return_value=fake_pool)
@@ -439,7 +439,7 @@ class FakeListenConnection:
         self.closed = True
 
 
-@patch('service_bus.deployment_status_updater.QueueDatabase')
+@patch('queues.deployment_status_updater.QueueDatabase')
 @patch.object(DeploymentStatusUpdater, '_open_listen_connection')
 async def test_receive_messages_waits_on_notify_when_no_rows(open_listen_mock, queue_db_mock):
     # FakePool's cursor.fetchall defaults to returning [] - no rows to process.
@@ -457,7 +457,7 @@ async def test_receive_messages_waits_on_notify_when_no_rows(open_listen_mock, q
     listen_conn.notifies.assert_called_once_with(timeout=_FALLBACK_POLL_SECONDS, stop_after=1)
 
 
-@patch('service_bus.deployment_status_updater.QueueDatabase')
+@patch('queues.deployment_status_updater.QueueDatabase')
 @patch.object(DeploymentStatusUpdater, '_open_listen_connection')
 @patch.object(DeploymentStatusUpdater, 'process_message', new_callable=AsyncMock)
 async def test_receive_messages_does_not_wait_on_notify_when_rows_found(process_message_mock, open_listen_mock, queue_db_mock):
@@ -480,7 +480,7 @@ async def test_receive_messages_does_not_wait_on_notify_when_rows_found(process_
     listen_conn.notifies.assert_called_once()
 
 
-@patch('service_bus.deployment_status_updater.QueueDatabase')
+@patch('queues.deployment_status_updater.QueueDatabase')
 @patch.object(DeploymentStatusUpdater, '_open_listen_connection')
 async def test_receive_messages_closes_listen_connection_on_error(open_listen_mock, queue_db_mock):
     fake_pool = FakePool()
@@ -492,7 +492,7 @@ async def test_receive_messages_closes_listen_connection_on_error(open_listen_mo
 
     status_updater = DeploymentStatusUpdater()
 
-    with patch('service_bus.deployment_status_updater.asyncio.sleep', side_effect=StopLoop):
+    with patch('queues.deployment_status_updater.asyncio.sleep', side_effect=StopLoop):
         with pytest.raises(StopLoop):
             await status_updater.receive_messages()
 

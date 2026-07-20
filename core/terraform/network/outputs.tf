@@ -25,9 +25,6 @@ output "resource_processor_subnet_id" {
 output "airlock_processor_subnet_id" {
   value = "${azurerm_virtual_network.core.id}/subnets/AirlockProcessorSubnet"
 }
-output "airlock_notification_subnet_id" {
-  value = "${azurerm_virtual_network.core.id}/subnets/AirlockNotificationSubnet"
-}
 output "airlock_storage_subnet_id" {
   value = "${azurerm_virtual_network.core.id}/subnets/AirlockStorageSubnet"
 }
@@ -75,9 +72,6 @@ output "eventgrid_dns_zone_id" {
 }
 output "azurecr_dns_zone_id" {
   value = azurerm_private_dns_zone.azurecr.id
-}
-output "servicebus_dns_zone_id" {
-  value = azurerm_private_dns_zone.servicebus.id
 }
 output "postgres_dns_zone_id" {
   value = azurerm_private_dns_zone.postgres.id

@@ -137,7 +137,7 @@ async def patch_workspace(resource_patch: ResourcePatch, response: Response, use
         if is_disablement:
             await cascaded_update_resource(resource_patch, workspace, user, force_version_update, resource_template_repo=resource_template_repo, resource_history_repo=resource_history_repo, resource_repo=workspace_repo)
         patched_workspace, _ = await workspace_repo.patch_workspace(workspace, resource_patch, etag, resource_template_repo, resource_history_repo, user, force_version_update)
-        # Send the message to service bus
+
         operation = await send_resource_request_message(
             resource=patched_workspace,
             operations_repo=operations_repo,

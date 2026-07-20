@@ -38,12 +38,10 @@ resource "azurerm_linux_web_app" "api" {
     "OPENTRE_DB_SCHEMA_VERSION"                      = var.opentre_db_schema_version
     "OPENTRE_QUEUE_DB_NAME"                          = var.opentre_queue_db_name
     "OPENTRE_QUEUE_DB_SCHEMA_VERSION"                = var.opentre_queue_db_schema_version
-    "SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE"          = var.service_bus_namespace_fqdn
     "EVENT_GRID_STATUS_CHANGED_TOPIC_ENDPOINT"       = var.event_grid_status_changed_topic_endpoint
     "EVENT_GRID_AIRLOCK_NOTIFICATION_TOPIC_ENDPOINT" = var.event_grid_airlock_notification_topic_endpoint
-    "SERVICE_BUS_RESOURCE_REQUEST_QUEUE"             = var.servicebus_workspace_queue_name
-    "SERVICE_BUS_DEPLOYMENT_STATUS_UPDATE_QUEUE"     = var.servicebus_deployment_status_update_queue_name
-    "SERVICE_BUS_STEP_RESULT_QUEUE"                  = var.servicebus_airlock_step_result_queue_name
+    "AIRLOCK_STORAGE_ACCOUNT_NAME"                   = var.airlock_processor_storage_account_name
+    "AIRLOCK_STEP_RESULT_QUEUE_NAME"                 = var.airlock_step_result_queue_name
     "RESOURCE_PROCESSOR_VMSS_NAME"                   = var.resource_processor_vmss_name
     "MANAGED_IDENTITY_CLIENT_ID"                     = azurerm_user_assigned_identity.api_identity.client_id
     "TRE_ID"                                         = var.opentreid

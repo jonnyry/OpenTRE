@@ -102,7 +102,7 @@ module "airlock" {
   workspace_resource_name_suffix         = local.workspace_resource_name_suffix
   api_msi_name                           = local.api_msi_name
   airlock_msi_name                       = local.airlock_msi_name
-  sb_name                                = local.sb_name
+  airlock_processor_storage_account_name = local.airlock_processor_storage_account_name
   blob_created_topic_name                = local.blob_created_topic_name
   enable_airlock_malware_scanning        = var.enable_airlock_malware_scanning
   airlock_malware_scan_result_topic_name = var.enable_airlock_malware_scanning ? local.airlock_malware_scan_result_topic_name : null

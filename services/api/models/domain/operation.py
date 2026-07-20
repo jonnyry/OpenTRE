@@ -98,7 +98,7 @@ class Operation(AzureTREModel):
 
 class DeploymentStatusUpdateMessage(AzureTREModel):
     """
-    Model for service bus message flowing back to API to update status in DB
+    Model for queue message flowing back to API to update status in DB
     """
     operationId: UUID4 = Field(title="", description="")
     stepId: str = Field(title="", description="")

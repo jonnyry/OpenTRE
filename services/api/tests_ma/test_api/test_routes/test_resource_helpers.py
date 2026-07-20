@@ -251,7 +251,7 @@ class TestResourceHelpers:
     @patch("api.routes.resource_helpers.send_resource_request_message", side_effect=Exception)
     @patch("api.routes.workspaces.OperationRepository")
     @pytest.mark.asyncio
-    async def test_send_uninstall_message_raises_503_on_service_bus_exception(self, operations_repo, _, resource_template_repo, resource_repo, basic_resource_template, resource_history_repo):
+    async def test_send_uninstall_message_raises_503_on_queue_exception(self, operations_repo, _, resource_template_repo, resource_repo, basic_resource_template, resource_history_repo):
         with pytest.raises(HTTPException) as ex:
             await send_uninstall_message(
                 resource=sample_resource(),
@@ -265,7 +265,7 @@ class TestResourceHelpers:
         assert ex.value.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
 
     @patch("api.routes.workspaces.ResourceTemplateRepository")
-    @patch("service_bus.resource_request_sender.send_deployment_message")
+    @patch("queues.resource_request_sender.send_deployment_message")
     @pytest.mark.asyncio
     async def test_save_and_deploy_masks_secrets(self, send_deployment_message_mock, resource_template_repo, resource_repo, operations_repo, basic_resource_template, resource_history_repo):
         resource = sample_resource_with_secret()
@@ -290,7 +290,7 @@ class TestResourceHelpers:
             user=user,
             resource_template=basic_resource_template)
 
-        # Checking that the resource sent to ServiceBus was the same as the one created
+        # Checking that the resource sent to queue was the same as the one created
         send_deployment_message_mock.assert_called_once_with(
             content=json.dumps(resource.get_resource_request_message_payload(operation_id=operation_id, step_id=step_id, action="install")),
             correlation_id=operation_id,

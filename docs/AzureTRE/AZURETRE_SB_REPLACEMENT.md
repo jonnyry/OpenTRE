@@ -7,6 +7,16 @@
 > Storage Queues. CosmosDB (both SQL and MongoDB) is **unchanged**.
 >
 > **Saving: ~$668/month** (Service Bus Premium 1MU). One-time implementation effort: ~6.5 days.
+>
+> **Status: both parts now implemented, and Part 3 (cleanup) is also done — this doc is a
+> historical sketch only.** Part 1 (provisioning queues) shipped against Postgres, not Azure SQL
+> as originally proposed here — see
+> [`docs/database/AZURETRE_QUEUE_MIGRATION.md`](../database/AZURETRE_QUEUE_MIGRATION.md). Part 2
+> (Airlock) shipped as sketched, with two corrections found during implementation, and the Service
+> Bus namespace itself (plus `airlock_notification`'s dependency on it, and the never-removed
+> provisioning-queue Terraform resources) was removed on 2026-07-20 — see
+> [`AZURETRE_AIRLOCK_QUEUE_MIGRATION.md`](AZURETRE_AIRLOCK_QUEUE_MIGRATION.md)'s "Service Bus
+> namespace removal" section for exactly what changed.
 
 ---
 

@@ -1,9 +1,9 @@
 import asyncio
+import base64
 import json
 import time
 
-from azure.servicebus.aio import ServiceBusClient, AutoLockRenewer
-from azure.servicebus.exceptions import OperationTimeoutError, ServiceBusConnectionError
+from azure.storage.queue.aio import QueueClient
 from fastapi import HTTPException
 from pydantic import ValidationError, parse_obj_as
 
@@ -38,51 +38,43 @@ class AirlockStatusUpdater():
                     polling_count += 1
                     # Log a heartbeat message every 60 seconds to show the service is still working
                     if current_time - last_heartbeat_time >= 60:
-                        logger.info(f"Queue reader heartbeat: Polled {config.SERVICE_BUS_STEP_RESULT_QUEUE} queue {polling_count} times in the last minute")
+                        logger.info(f"Queue reader heartbeat: Polled {config.AIRLOCK_STEP_RESULT_QUEUE_NAME} queue {polling_count} times in the last minute")
                         last_heartbeat_time = current_time
                         polling_count = 0
 
                     async with credentials.get_credential_async_context() as credential:
-                        # ServiceBusClient is constructed fresh every poll cycle, so it must be
-                        # explicitly closed each time too - only wrapping the receiver in `async
-                        # with` (as before) leaves the client itself (and its underlying AMQP
-                        # connection) to be cleaned up whenever the garbage collector gets to it,
-                        # which under sustained polling leaks memory faster than GC reclaims it.
-                        async with ServiceBusClient(config.SERVICE_BUS_FULLY_QUALIFIED_NAMESPACE, credential) as service_bus_client:
-                            receiver = service_bus_client.get_queue_receiver(queue_name=config.SERVICE_BUS_STEP_RESULT_QUEUE)
-                            logger.debug(f"Looking for new messages on {config.SERVICE_BUS_STEP_RESULT_QUEUE} queue...")
-                            async with receiver:
-                                received_msgs = await receiver.receive_messages(max_message_count=10, max_wait_time=1)
-                                for msg in received_msgs:
-                                    async with AutoLockRenewer() as renewer:
-                                        renewer.register(receiver, msg, max_lock_renewal_duration=60)
-                                        complete_message = await self.process_message(msg)
-                                        if complete_message:
-                                            await receiver.complete_message(msg)
-                                        else:
-                                            # could have been any kind of transient issue, we'll abandon back to the queue, and retry
-                                            await receiver.abandon_message(msg)
+                        queue_client = QueueClient(
+                            account_url=f"https://{config.AIRLOCK_STORAGE_ACCOUNT_NAME}.queue.{config.STORAGE_ENDPOINT_SUFFIX}",
+                            queue_name=config.AIRLOCK_STEP_RESULT_QUEUE_NAME,
+                            credential=credential
+                        )
+                        logger.debug(f"Looking for new messages on {config.AIRLOCK_STEP_RESULT_QUEUE_NAME} queue...")
+                        async with queue_client:
+                            messages = queue_client.receive_messages(max_messages=10, visibility_timeout=60)
+                            async for msg in messages:
+                                complete_message = await self.process_message(msg)
+                                if complete_message:
+                                    await queue_client.delete_message(msg)
+                                # on failure: leave it - it becomes visible again once visibility_timeout
+                                # elapses and gets redelivered, the same at-least-once guarantee the
+                                # Service Bus abandon_message() call gave us before.
 
                         await asyncio.sleep(10)
 
-                except OperationTimeoutError:
-                    # Timeout occurred whilst connecting to a session - this is expected and indicates no non-empty sessions are available
-                    logger.debug("No sessions for this process. Will look again...")
-
-                except ServiceBusConnectionError:
-                    # Occasionally there will be a transient / network-level error in connecting to SB.
-                    logger.info("Unknown Service Bus connection error. Will retry...")
-
                 except Exception as e:
-                    # Catch all other exceptions, log them via .exception to get the stack trace, and reconnect
+                    # Catch all exceptions (including transient connection errors), log them via
+                    # .exception to get the stack trace, and retry after a short backoff.
                     logger.exception(f"Unknown exception. Will retry - {e}")
+                    await asyncio.sleep(5)
 
     async def process_message(self, msg):
         with tracer.start_as_current_span("process_message") as current_span:
             complete_message = False
 
             try:
-                message = parse_obj_as(StepResultStatusUpdateMessage, json.loads(str(msg)))
+                # EventGrid's Storage Queue destination always base64-encodes the event payload.
+                body = base64.b64decode(msg.content).decode('utf-8')
+                message = parse_obj_as(StepResultStatusUpdateMessage, json.loads(body))
 
                 current_span.set_attribute("step_id", message.id)
                 current_span.set_attribute("event_type", message.eventType)
@@ -92,10 +84,10 @@ class AirlockStatusUpdater():
                 complete_message = await self.update_status_in_database(message)
                 logger.info(f"Update status in DB for {message.id}")
             except (json.JSONDecodeError, ValidationError):
-                logger.exception(f"{strings.STEP_RESULT_MESSAGE_FORMAT_INCORRECT}: {msg.correlation_id}")
+                logger.exception(f"{strings.STEP_RESULT_MESSAGE_FORMAT_INCORRECT}: {msg.id}")
                 complete_message = True
             except Exception:
-                logger.exception(f"Exception processing message: {msg.correlation_id}")
+                logger.exception(f"Exception processing message: {msg.id}")
 
             return complete_message
 

@@ -30,8 +30,6 @@ resource "azurerm_log_analytics_query_pack_query" "api_logs" {
 traces
 | where cloud_RoleName == "api"
 | where message !in ("Looking for new session...")
-| where message !startswith ("AMQP error occurred:")
-| where customDimensions.fileName !startswith "/usr/local/lib/python3.8/site-packages/azure/servicebus/aio"
 | where message !startswith "Unclosed client session"
 | project timestamp, message, severityLevel, itemType, operation_Id, operation_ParentId, customDimensions
 | union (

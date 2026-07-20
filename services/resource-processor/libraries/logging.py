@@ -8,7 +8,6 @@ from libraries.config import get_log_config
 UNWANTED_LOGGERS = [
     "azure.core.pipeline.policies.http_logging_policy",
     "azure.eventhub._eventprocessor.event_processor",
-    "azure.servicebus._pyamqp.aio._session_async",
     "azure.identity.aio._credentials.managed_identity",
     "azure.identity.aio._credentials.environment",
     "azure.identity.aio._internal.get_token_mixin",
@@ -31,15 +30,8 @@ LOGGERS_FOR_ERRORS_ONLY = [
     "uamqp.async_ops.session_async",
     "uamqp.sender",
     "uamqp.client",
-    "azure.servicebus.aio._base_handler_async",
     "azure.monitor.opentelemetry.exporter.export._base",
-    "azure.servicebus.aio._base_handler_async",
-    "azure.servicebus._pyamqp.aio._connection_async",
-    "azure.servicebus._pyamqp.aio._link_async",
     "opentelemetry.attributes",
-    "azure.servicebus._pyamqp.aio._management_link_async",
-    "azure.servicebus._pyamqp.aio._cbs_async",
-    "azure.servicebus._pyamqp.aio._client_async",
     "urllib3.connectionpool"
 ]
 

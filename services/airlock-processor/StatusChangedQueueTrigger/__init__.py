@@ -1,3 +1,4 @@
+import base64
 import logging
 from typing import Optional
 
@@ -30,7 +31,7 @@ class ContainersCopyMetadata:
         self.dest_account_name = dest_account_name
 
 
-def main(msg: func.ServiceBusMessage, stepResultEvent: func.Out[func.EventGridOutputEvent], dataDeletionEvent: func.Out[func.EventGridOutputEvent]):
+def main(msg: func.QueueMessage, stepResultEvent: func.Out[func.EventGridOutputEvent], dataDeletionEvent: func.Out[func.EventGridOutputEvent]):
     request_properties = None
     request_files = None
 
@@ -81,10 +82,11 @@ def handle_status_changed(request_properties: RequestProperties, stepResultEvent
     # Other statuses which do not require data copy are dismissed as we don't need to do anything...
 
 
-def extract_properties(msg: func.ServiceBusMessage) -> RequestProperties:
+def extract_properties(msg: func.QueueMessage) -> RequestProperties:
     try:
-        body = msg.get_body().decode('utf-8')
-        logging.debug('Python ServiceBus queue trigger processed message: %s', body)
+        # EventGrid's Storage Queue destination always base64-encodes the event payload.
+        body = base64.b64decode(msg.get_body()).decode('utf-8')
+        logging.debug('Python queue trigger processed message: %s', body)
         json_body = json.loads(body)
         result = parse_obj_as(RequestProperties, json_body["data"])
         if not result:

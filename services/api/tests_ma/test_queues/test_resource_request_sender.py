@@ -5,18 +5,18 @@ import uuid
 from mock import AsyncMock, patch
 from resources import strings
 from models.schemas.resource import ResourcePatch
-from tests_ma.test_service_bus.queue_pool_mock import FakePool
-from service_bus.helpers import (
+from tests_ma.test_queues.queue_pool_mock import FakePool
+from queues.helpers import (
     try_update_with_retries,
     update_resource_for_step,
 )
 from tests_ma.test_api.conftest import create_test_user
-from tests_ma.test_service_bus.test_deployment_status_update import (
+from tests_ma.test_queues.test_deployment_status_update import (
     create_sample_operation,
 )
 from models.domain.workspace_service import WorkspaceService
 from models.domain.resource import Resource, ResourceType
-from service_bus.resource_request_sender import (
+from queues.resource_request_sender import (
     send_resource_request_message,
     RequestAction,
 )
@@ -40,11 +40,11 @@ def create_test_resource():
 @pytest.mark.parametrize(
     "request_action", [RequestAction.Install, RequestAction.UnInstall]
 )
-@patch("service_bus.resource_request_sender.ResourceHistoryRepository.create")
-@patch("service_bus.resource_request_sender.OperationRepository.create")
-@patch("service_bus.helpers.QueueDatabase")
-@patch("service_bus.resource_request_sender.ResourceRepository.create")
-@patch("service_bus.resource_request_sender.ResourceTemplateRepository.create")
+@patch("queues.resource_request_sender.ResourceHistoryRepository.create")
+@patch("queues.resource_request_sender.OperationRepository.create")
+@patch("queues.helpers.QueueDatabase")
+@patch("queues.resource_request_sender.ResourceRepository.create")
+@patch("queues.resource_request_sender.ResourceTemplateRepository.create")
 async def test_resource_request_message_generated_correctly(
     resource_template_repo,
     resource_repo,
@@ -84,10 +84,10 @@ async def test_resource_request_message_generated_correctly(
     assert params["action"] == request_action
 
 
-@patch("service_bus.resource_request_sender.ResourceHistoryRepository.create")
-@patch("service_bus.resource_request_sender.OperationRepository.create")
-@patch("service_bus.resource_request_sender.ResourceRepository.create")
-@patch("service_bus.resource_request_sender.ResourceTemplateRepository.create")
+@patch("queues.resource_request_sender.ResourceHistoryRepository.create")
+@patch("queues.resource_request_sender.OperationRepository.create")
+@patch("queues.resource_request_sender.ResourceRepository.create")
+@patch("queues.resource_request_sender.ResourceTemplateRepository.create")
 async def test_multi_step_document_sends_first_step(
     resource_template_repo,
     resource_repo,
@@ -147,9 +147,9 @@ async def test_multi_step_document_sends_first_step(
     )
 
 
-@patch("service_bus.resource_request_sender.ResourceHistoryRepository.create")
-@patch("service_bus.resource_request_sender.ResourceRepository.create")
-@patch("service_bus.resource_request_sender.ResourceTemplateRepository.create")
+@patch("queues.resource_request_sender.ResourceHistoryRepository.create")
+@patch("queues.resource_request_sender.ResourceRepository.create")
+@patch("queues.resource_request_sender.ResourceTemplateRepository.create")
 async def test_multi_step_document_retries(
     resource_template_repo,
     resource_repo,

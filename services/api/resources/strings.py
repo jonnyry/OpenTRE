@@ -96,10 +96,10 @@ STATE_STORE_ENDPOINT_NOT_RESPONDING = "State Store endpoint is not responding"
 STATE_STORE_ENDPOINT_NOT_ACCESSIBLE = "State Store endpoint is not accessible"
 UNSPECIFIED_ERROR = "Unspecified error"
 
-# Service bus status
-SERVICE_BUS = "Service Bus"
-SERVICE_BUS_NOT_RESPONDING = "Service Bus is not responding"
-SERVICE_BUS_AUTHENTICATION_ERROR = "Cannot authenticate Service Bus"
+# Airlock queue status
+AIRLOCK_QUEUE = "Airlock Queue"
+AIRLOCK_QUEUE_NOT_RESPONDING = "Airlock Queue is not responding"
+AIRLOCK_QUEUE_AUTHENTICATION_ERROR = "Cannot authenticate Airlock Queue"
 
 # Resource processor status
 RESOURCE_PROCESSOR = "Resource Processor"
@@ -251,14 +251,14 @@ RESOURCE_STATUS_AWAITING_UPDATE_MESSAGE = "This resource is waiting to be update
 RESOURCE_STATUS_AWAITING_DELETION_MESSAGE = "This resource is waiting to be deleted"
 RESOURCE_STATUS_AWAITING_ACTION_MESSAGE = "This resource is waiting for an action to be invoked"
 
-# Service bus
-SERVICE_BUS_GENERAL_ERROR_MESSAGE = "Service bus failure"
+# Queues
+SERVICE_BUS_GENERAL_ERROR_MESSAGE = "Message queue failure"
 DEPLOYMENT_STATUS_MESSAGE_FORMAT_INCORRECT = "Deployment status message is not formatted correctly"
 DEPLOYMENT_STATUS_ID_NOT_FOUND = "Deployment status message refers to resource id = {} which does not exist"
-STEP_RESULT_MESSAGE_FORMAT_INCORRECT = "Service bus message of step result is not formatted correctly"
-STEP_RESULT_ID_NOT_FOUND = "Service bus message of step result refers to resource id = {} which does not exist"
-STEP_RESULT_MESSAGE_STATUS_DOES_NOT_MATCH = "Service bus message of step result current status does not match the one in state store for request id = {}, status in step result = {}, status in state store = {}"
-STEP_RESULT_MESSAGE_INVALID_STATUS = "Service bus message has invalid status change request for request id = {}, current status is = {}, new status is = {}"
+STEP_RESULT_MESSAGE_FORMAT_INCORRECT = "step_result message is not formatted correctly"
+STEP_RESULT_ID_NOT_FOUND = "step_result message refers to resource id = {} which does not exist"
+STEP_RESULT_MESSAGE_STATUS_DOES_NOT_MATCH = "step_result message current status does not match the one in state store for request id = {}, status in step result = {}, status in state store = {}"
+STEP_RESULT_MESSAGE_INVALID_STATUS = "step_result message has invalid status change request for request id = {}, current status is = {}, new status is = {}"
 
 # Event grid
 EVENT_GRID_GENERAL_ERROR_MESSAGE = "Event grid failure"

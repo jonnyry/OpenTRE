@@ -19,8 +19,14 @@ output "event_grid_status_changed_topic_endpoint" {
 output "event_grid_airlock_notification_topic_endpoint" {
   value = azurerm_eventgrid_topic.airlock_notification.endpoint
 }
-output "service_bus_step_result_queue_name" {
-  value = azurerm_servicebus_queue.step_result.name
+output "airlock_processor_storage_account_name" {
+  value = azurerm_storage_account.sa_airlock_processor_func_app.name
+}
+output "airlock_processor_storage_account_id" {
+  value = azurerm_storage_account.sa_airlock_processor_func_app.id
+}
+output "airlock_step_result_queue_name" {
+  value = local.step_result_queue_name
 }
 output "event_grid_status_changed_topic_resource_id" {
   value = azurerm_eventgrid_topic.status_changed.id

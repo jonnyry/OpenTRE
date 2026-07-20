@@ -1,3 +1,4 @@
+import base64
 import logging
 import datetime
 import uuid
@@ -11,13 +12,14 @@ from shared_code import constants, parsers
 from shared_code.blob_operations import get_blob_info_from_topic_and_subject, get_blob_client_from_blob_info
 
 
-def main(msg: func.ServiceBusMessage,
+def main(msg: func.QueueMessage,
          stepResultEvent: func.Out[func.EventGridOutputEvent],
          dataDeletionEvent: func.Out[func.EventGridOutputEvent]):
 
-    logging.info("Python ServiceBus topic trigger processed message - A new blob was created!.")
-    body = msg.get_body().decode('utf-8')
-    logging.info('Python ServiceBus queue trigger processed message: %s', body)
+    logging.info("Python queue trigger processed message - A new blob was created!.")
+    # EventGrid's Storage Queue destination always base64-encodes the event payload.
+    body = base64.b64decode(msg.get_body()).decode('utf-8')
+    logging.info('Python queue trigger processed message: %s', body)
 
     json_body = json.loads(body)
     topic = json_body["topic"]

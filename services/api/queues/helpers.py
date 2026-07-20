@@ -3,7 +3,7 @@ import json
 from pydantic import parse_obj_as
 from resources import strings
 from db.repositories.resources_history import ResourceHistoryRepository
-from service_bus.substitutions import substitute_properties
+from queues.substitutions import substitute_properties
 from models.domain.resource_template import PipelineStep
 from models.domain.operation import OperationStep
 from models.domain.resource import Resource, ResourceType
@@ -18,8 +18,7 @@ from db.errors import PreconditionFailed
 
 async def send_deployment_message(content, correlation_id, session_id, action):
     """
-    Enqueues the next pipeline step for a resource in the queue.deployment_requests table
-    (replaces the old workspacequeue Service Bus queue).
+    Enqueues the next pipeline step for a resource in the queue.deployment_requests table.
 
     :param content: JSON-encoded resource request message body (includes stepId).
     :param correlation_id: the operation id.

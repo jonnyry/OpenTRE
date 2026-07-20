@@ -13,14 +13,9 @@ data "azurerm_private_dns_zone" "blobcore" {
   resource_group_name = var.core_resource_group_name
 }
 
-data "azurerm_servicebus_namespace" "airlock_sb" {
-  name                = var.sb_name
+data "azurerm_storage_account" "airlock_processor_func_app" {
+  name                = var.airlock_processor_storage_account_name
   resource_group_name = var.core_resource_group_name
-}
-
-data "azurerm_servicebus_topic" "blob_created" {
-  name         = var.blob_created_topic_name
-  namespace_id = data.azurerm_servicebus_namespace.airlock_sb.id
 }
 
 data "azurerm_eventgrid_topic" "scan_result" {

@@ -18,9 +18,9 @@ resource "azurerm_eventgrid_system_topic" "import_approved_blob_created" {
   ]
 }
 
-resource "azurerm_role_assignment" "servicebus_sender_import_approved_blob_created" {
-  scope                = data.azurerm_servicebus_namespace.airlock_sb.id
-  role_definition_name = "Azure Service Bus Data Sender"
+resource "azurerm_role_assignment" "storage_queue_sender_import_approved_blob_created" {
+  scope                = data.azurerm_storage_account.airlock_processor_func_app.id
+  role_definition_name = "Storage Queue Data Message Sender"
   principal_id         = azurerm_eventgrid_system_topic.import_approved_blob_created.identity[0].principal_id
 
   depends_on = [
@@ -44,9 +44,9 @@ resource "azurerm_eventgrid_system_topic" "export_inprogress_blob_created" {
   ]
 }
 
-resource "azurerm_role_assignment" "servicebus_sender_export_inprogress_blob_created" {
-  scope                = data.azurerm_servicebus_namespace.airlock_sb.id
-  role_definition_name = "Azure Service Bus Data Sender"
+resource "azurerm_role_assignment" "storage_queue_sender_export_inprogress_blob_created" {
+  scope                = data.azurerm_storage_account.airlock_processor_func_app.id
+  role_definition_name = "Storage Queue Data Message Sender"
   principal_id         = azurerm_eventgrid_system_topic.export_inprogress_blob_created.identity[0].principal_id
 
   depends_on = [
@@ -70,9 +70,9 @@ resource "azurerm_eventgrid_system_topic" "export_rejected_blob_created" {
   ]
 }
 
-resource "azurerm_role_assignment" "servicebus_sender_export_rejected_blob_created" {
-  scope                = data.azurerm_servicebus_namespace.airlock_sb.id
-  role_definition_name = "Azure Service Bus Data Sender"
+resource "azurerm_role_assignment" "storage_queue_sender_export_rejected_blob_created" {
+  scope                = data.azurerm_storage_account.airlock_processor_func_app.id
+  role_definition_name = "Storage Queue Data Message Sender"
   principal_id         = azurerm_eventgrid_system_topic.export_rejected_blob_created.identity[0].principal_id
 
   depends_on = [
@@ -96,9 +96,9 @@ resource "azurerm_eventgrid_system_topic" "export_blocked_blob_created" {
   ]
 }
 
-resource "azurerm_role_assignment" "servicebus_sender_export_blocked_blob_created" {
-  scope                = data.azurerm_servicebus_namespace.airlock_sb.id
-  role_definition_name = "Azure Service Bus Data Sender"
+resource "azurerm_role_assignment" "storage_queue_sender_export_blocked_blob_created" {
+  scope                = data.azurerm_storage_account.airlock_processor_func_app.id
+  role_definition_name = "Storage Queue Data Message Sender"
   principal_id         = azurerm_eventgrid_system_topic.export_blocked_blob_created.identity[0].principal_id
 
   depends_on = [
@@ -111,7 +111,10 @@ resource "azurerm_eventgrid_event_subscription" "import_approved_blob_created" {
   name  = "import-approved-blob-created-${var.short_workspace_id}"
   scope = azurerm_storage_account.sa_import_approved.id
 
-  service_bus_topic_endpoint_id = data.azurerm_servicebus_topic.blob_created.id
+  storage_queue_endpoint {
+    storage_account_id = data.azurerm_storage_account.airlock_processor_func_app.id
+    queue_name         = var.blob_created_topic_name
+  }
 
   delivery_identity {
     type = "SystemAssigned"
@@ -119,7 +122,7 @@ resource "azurerm_eventgrid_event_subscription" "import_approved_blob_created" {
 
   depends_on = [
     azurerm_eventgrid_system_topic.import_approved_blob_created,
-    azurerm_role_assignment.servicebus_sender_import_approved_blob_created
+    azurerm_role_assignment.storage_queue_sender_import_approved_blob_created
   ]
 }
 
@@ -127,7 +130,10 @@ resource "azurerm_eventgrid_event_subscription" "export_inprogress_blob_created"
   name  = "export-inprogress-blob-created-${var.short_workspace_id}"
   scope = azurerm_storage_account.sa_export_inprogress.id
 
-  service_bus_topic_endpoint_id = data.azurerm_servicebus_topic.blob_created.id
+  storage_queue_endpoint {
+    storage_account_id = data.azurerm_storage_account.airlock_processor_func_app.id
+    queue_name         = var.blob_created_topic_name
+  }
 
   delivery_identity {
     type = "SystemAssigned"
@@ -135,7 +141,7 @@ resource "azurerm_eventgrid_event_subscription" "export_inprogress_blob_created"
 
   depends_on = [
     azurerm_eventgrid_system_topic.export_inprogress_blob_created,
-    azurerm_role_assignment.servicebus_sender_export_inprogress_blob_created
+    azurerm_role_assignment.storage_queue_sender_export_inprogress_blob_created
   ]
 }
 
@@ -143,7 +149,10 @@ resource "azurerm_eventgrid_event_subscription" "export_rejected_blob_created" {
   name  = "export-rejected-blob-created-${var.short_workspace_id}"
   scope = azurerm_storage_account.sa_export_rejected.id
 
-  service_bus_topic_endpoint_id = data.azurerm_servicebus_topic.blob_created.id
+  storage_queue_endpoint {
+    storage_account_id = data.azurerm_storage_account.airlock_processor_func_app.id
+    queue_name         = var.blob_created_topic_name
+  }
 
   delivery_identity {
     type = "SystemAssigned"
@@ -151,7 +160,7 @@ resource "azurerm_eventgrid_event_subscription" "export_rejected_blob_created" {
 
   depends_on = [
     azurerm_eventgrid_system_topic.export_rejected_blob_created,
-    azurerm_role_assignment.servicebus_sender_export_rejected_blob_created
+    azurerm_role_assignment.storage_queue_sender_export_rejected_blob_created
   ]
 }
 
@@ -159,7 +168,10 @@ resource "azurerm_eventgrid_event_subscription" "export_blocked_blob_created" {
   name  = "export-blocked-blob-created-${var.short_workspace_id}"
   scope = azurerm_storage_account.sa_export_blocked.id
 
-  service_bus_topic_endpoint_id = data.azurerm_servicebus_topic.blob_created.id
+  storage_queue_endpoint {
+    storage_account_id = data.azurerm_storage_account.airlock_processor_func_app.id
+    queue_name         = var.blob_created_topic_name
+  }
 
   delivery_identity {
     type = "SystemAssigned"
@@ -167,6 +179,6 @@ resource "azurerm_eventgrid_event_subscription" "export_blocked_blob_created" {
 
   depends_on = [
     azurerm_eventgrid_system_topic.export_blocked_blob_created,
-    azurerm_role_assignment.servicebus_sender_export_blocked_blob_created
+    azurerm_role_assignment.storage_queue_sender_export_blocked_blob_created
   ]
 }

@@ -77,7 +77,7 @@ def format_param_value(value: Any) -> str:
     return str(value)
 
 
-# example service bus message for a workspace install operation:
+# example queue message for a workspace install operation:
 #
 # {
 #   "operationId": "456027cb-011f-425f-906b-c159aa16861d",

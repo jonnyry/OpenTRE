@@ -84,23 +84,6 @@ resource "azurerm_virtual_network" "core" {
   }
 
   subnet {
-    name                              = "AirlockNotificationSubnet"
-    address_prefixes                  = [local.airlock_notifications_subnet_address_prefix]
-    private_endpoint_network_policies = "Disabled"
-    security_group                    = azurerm_network_security_group.default_rules.id
-    default_outbound_access_enabled   = false
-    delegation {
-      name = "delegation"
-
-      service_delegation {
-        name    = "Microsoft.Web/serverFarms"
-        actions = ["Microsoft.Network/virtualNetworks/subnets/action"]
-      }
-    }
-    service_endpoints = ["Microsoft.ServiceBus"]
-  }
-
-  subnet {
     name                              = "AirlockStorageSubnet"
     address_prefixes                  = [local.airlock_storage_subnet_address_prefix]
     private_endpoint_network_policies = "Disabled"
@@ -116,8 +99,6 @@ resource "azurerm_virtual_network" "core" {
     security_group                    = azurerm_network_security_group.default_rules.id
     route_table_id                    = azurerm_route_table.rt.id
     default_outbound_access_enabled   = false
-
-    service_endpoints = ["Microsoft.ServiceBus"]
   }
 
   subnet {
