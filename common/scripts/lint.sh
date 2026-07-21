@@ -164,10 +164,10 @@ function lint::pyright() {
 function lint::pytest() {
   local STATUS=0
 
-  echo "Testing services/airlock-processor"
+  log::h2 "Testing services/airlock-processor"
   pytest -q "$REPO_ROOT/services/airlock-processor" || STATUS=1
 
-  echo "Testing services/api"
+  log::h2 "Testing services/api"
   pytest -q "$REPO_ROOT/services/api" || STATUS=1
 
   return "$STATUS"
