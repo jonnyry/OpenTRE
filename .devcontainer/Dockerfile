@@ -151,8 +151,8 @@ RUN curl -sL "https://github.com/terraform-linters/tflint/releases/download/v${T
 COPY .devcontainer/requirements.txt /tmp/requirements.txt
 COPY services/airlock-processor/requirements.txt /tmp/requirements-airlock-processor.txt
 COPY services/airlock-processor/requirements-dev.txt /tmp/requirements-airlock-processor-dev.txt
-#COPY services/api/requirements.txt /tmp/requirements-api.txt
-#COPY services/api/requirements-dev.txt /tmp/requirements-api-dev.txt
+COPY services/api/requirements.txt /tmp/requirements-api.txt
+COPY services/api/requirements-dev.txt /tmp/requirements-api-dev.txt
 COPY services/resource-processor/requirements.txt /tmp/requirements-resource-processor.txt
 
 RUN pip install --no-cache-dir --break-system-packages --upgrade "pip==26.1.2"  \
@@ -160,8 +160,8 @@ RUN pip install --no-cache-dir --break-system-packages --upgrade "pip==26.1.2"  
         -r /tmp/requirements.txt \
         -r /tmp/requirements-airlock-processor.txt \
         -r /tmp/requirements-airlock-processor-dev.txt \
-        #-r /tmp/requirements-api.txt \
-        #-r /tmp/requirements-api-dev.txt \
+        -r /tmp/requirements-api.txt \
+        -r /tmp/requirements-api-dev.txt \
         -r /tmp/requirements-resource-processor.txt
 
 # ------------------------------------------------------------------------------

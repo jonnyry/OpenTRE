@@ -127,7 +127,8 @@ def create_test_user_with_roles(roles):
 
 class TestAirlockRoutesThatRequireOwnerOrResearcherRights():
     @pytest_asyncio.fixture(autouse=True, scope='class')
-    def log_in_with_researcher_user(self, app, researcher_user):
+    @classmethod
+    def log_in_with_researcher_user(cls, app, researcher_user):
         app.dependency_overrides[get_current_workspace_owner_or_researcher_user] = researcher_user
         app.dependency_overrides[get_current_workspace_owner_or_researcher_user_or_airlock_manager] = researcher_user
         with patch("api.routes.airlock.AirlockRequestRepository.create_airlock_request_item", return_value=sample_airlock_request_object()), \
@@ -303,7 +304,8 @@ class TestAirlockRoutesThatRequireOwnerOrResearcherRights():
 
 class TestAirlockRoutesThatRequireAirlockManagerRights():
     @pytest_asyncio.fixture(autouse=True, scope='class')
-    def log_in_with_airlock_manager_user(self, app, airlock_manager_user):
+    @classmethod
+    def log_in_with_airlock_manager_user(cls, app, airlock_manager_user):
         app.dependency_overrides[get_current_airlock_manager_user] = airlock_manager_user
         app.dependency_overrides[get_current_workspace_owner_or_researcher_user_or_airlock_manager] = airlock_manager_user
         with patch("services.airlock.AirlockRequestRepository.create_airlock_request_item", return_value=sample_airlock_request_object()), \
@@ -470,7 +472,7 @@ class TestAirlockRoutesPermissions():
             app.dependency_overrides[get_current_workspace_owner_or_researcher_user_or_airlock_manager] = user
         return inner
 
-    @pytest.mark.parametrize("role", (role for role in get_required_roles(endpoint=create_draft_request)))
+    @pytest.mark.parametrize("role", [role for role in get_required_roles(endpoint=create_draft_request)])
     @patch("api.routes.workspaces.OperationRepository.resource_has_deployed_operation")
     @patch("api.dependencies.workspaces.WorkspaceRepository.get_workspace_by_id", return_value=sample_workspace(WORKSPACE_ID))
     @patch("api.routes.airlock.AirlockRequestRepository.read_item_by_id", return_value=sample_airlock_request_object(status=AirlockRequestStatus.Draft))

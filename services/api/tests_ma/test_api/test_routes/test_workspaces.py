@@ -247,7 +247,8 @@ def disabled_user_resource():
 
 class TestWorkspaceRoutesThatDontRequireAdminRights:
     @pytest.fixture(autouse=True, scope='class')
-    def log_in_with_non_admin_user(self, app, non_admin_user):
+    @classmethod
+    def log_in_with_non_admin_user(cls, app, non_admin_user):
         with patch('services.aad_authentication.AzureADAuthorization._get_user_from_token', return_value=non_admin_user()):
             yield
 
@@ -339,7 +340,8 @@ class TestWorkspaceRoutesThatDontRequireAdminRights:
 
 class TestWorkspaceRoutesThatRequireAdminRights:
     @pytest.fixture(autouse=True, scope='class')
-    def _prepare(self, app, admin_user):
+    @classmethod
+    def _prepare(cls, app, admin_user):
         with patch('services.aad_authentication.AzureADAuthorization._get_user_from_token', return_value=admin_user()):
             app.dependency_overrides[get_current_workspace_owner_or_researcher_user_or_airlock_manager_or_tre_admin] = admin_user
             app.dependency_overrides[get_current_tre_user_or_tre_admin] = admin_user
@@ -720,7 +722,8 @@ class TestWorkspaceRoutesThatRequireAdminRights:
 
 class TestWorkspaceServiceRoutesThatRequireOwnerRights:
     @pytest.fixture(autouse=True, scope='class')
-    def log_in_with_owner_user(self, app, owner_user):
+    @classmethod
+    def log_in_with_owner_user(cls, app, owner_user):
         # The following ws services requires the WS app registration
         app.dependency_overrides[get_current_workspace_owner_user] = owner_user
         app.dependency_overrides[get_current_workspace_owner_or_researcher_user_or_airlock_manager] = owner_user
@@ -1368,7 +1371,8 @@ class TestWorkspaceServiceRoutesThatRequireOwnerRights:
 
 class TestWorkspaceServiceRoutesThatRequireOwnerOrResearcherRights:
     @pytest.fixture(autouse=True, scope='class')
-    def log_in_with_researcher_user(self, app, researcher_user):
+    @classmethod
+    def log_in_with_researcher_user(cls, app, researcher_user):
         # The following ws services requires the WS app registration
         app.dependency_overrides[get_current_workspace_owner_or_researcher_user_or_airlock_manager] = researcher_user
         app.dependency_overrides[get_current_workspace_owner_or_researcher_user] = researcher_user

@@ -33,7 +33,8 @@ def sample_user_resource():
 # TEMPLATES
 class TestTemplateRoutesThatRequireAdminRights:
     @pytest.fixture(autouse=True, scope='class')
-    def log_in_with_non_admin(self, app, non_admin_user):
+    @classmethod
+    def log_in_with_non_admin(cls, app, non_admin_user):
         # try accessing the route with a non-admin user
         with patch('services.aad_authentication.AzureADAuthorization._get_user_from_token', return_value=non_admin_user()):
             yield
@@ -54,7 +55,8 @@ class TestTemplateRoutesThatRequireAdminRights:
 # RESOURCES
 class TestWorkspaceRoutesThatRequireAdminRights:
     @pytest.fixture(autouse=True, scope='class')
-    def log_in_with_non_owner(self, app, researcher_user):
+    @classmethod
+    def log_in_with_non_owner(cls, app, researcher_user):
         # try accessing the route with a non-owner user
         with patch('services.aad_authentication.AzureADAuthorization._get_user_from_token', return_value=researcher_user()):
             with patch("api.dependencies.workspaces.WorkspaceRepository.get_workspace_by_id", return_value=sample_workspace()):
@@ -75,7 +77,8 @@ class TestWorkspaceRoutesThatRequireAdminRights:
 
 class TestWorkspaceServiceOwnerRoutesAccess:
     @pytest.fixture(autouse=True, scope='class')
-    def log_in_with_non_owner(self, app, researcher_user):
+    @classmethod
+    def log_in_with_non_owner(cls, app, researcher_user):
         # try accessing the route with a non-admin user
         with patch('services.aad_authentication.AzureADAuthorization._get_user_from_token', return_value=researcher_user()):
             with patch("api.dependencies.workspaces.WorkspaceRepository.get_workspace_by_id", return_value=sample_workspace()):
@@ -102,7 +105,8 @@ class TestWorkspaceServiceOwnerRoutesAccess:
 
 class TestWorkspaceServiceOwnerOrResearcherRoutesAccess:
     @pytest.fixture(autouse=True, scope='class')
-    def log_in_with_non_owner_or_researcher(self, app, no_workspace_role_user):
+    @classmethod
+    def log_in_with_non_owner_or_researcher(cls, app, no_workspace_role_user):
         # try accessing the route with a non-admin user
         with patch('services.aad_authentication.AzureADAuthorization._get_user_from_token', return_value=no_workspace_role_user()):
             with patch("api.dependencies.workspaces.WorkspaceRepository.get_workspace_by_id", return_value=sample_workspace()):
@@ -129,7 +133,8 @@ class TestWorkspaceServiceOwnerOrResearcherRoutesAccess:
 
 class TestUserResourcesOwnerOrResearcherRoutesAccess:
     @pytest.fixture(autouse=True, scope='class')
-    def log_in_with_non_owner_or_researcher(self, app, no_workspace_role_user):
+    @classmethod
+    def log_in_with_non_owner_or_researcher(cls, app, no_workspace_role_user):
         # try accessing the route with a non-admin user
         with patch('services.aad_authentication.AzureADAuthorization._get_user_from_token', return_value=no_workspace_role_user()):
             with patch("api.dependencies.workspaces.WorkspaceRepository.get_workspace_by_id", return_value=sample_workspace()):
@@ -172,7 +177,8 @@ class TestUserResourcesOwnerOrResearcherRoutesAccess:
 
 class TestUserResourcesRoutesOwnerOrResourceOwnerAccess:
     @pytest.fixture(autouse=True, scope='class')
-    def log_in_with_non_owner(self, app, researcher_user):
+    @classmethod
+    def log_in_with_non_owner(cls, app, researcher_user):
         # try accessing the route with a non-admin user
         with patch('services.aad_authentication.AzureADAuthorization._get_user_from_token', return_value=researcher_user()):
             with patch("api.dependencies.workspaces.WorkspaceRepository.get_workspace_by_id", return_value=sample_workspace()):
