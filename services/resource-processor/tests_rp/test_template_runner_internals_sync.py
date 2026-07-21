@@ -4,7 +4,7 @@ import os
 import pytest
 from mock import patch
 
-from libraries.template_runner import _parse_output_value, _read_outputs, _write_inputs
+from libraries.template_runner import _output_type_label, _read_outputs, _write_inputs
 
 
 def test_write_inputs_writes_key_value_lines(tmp_path):
@@ -31,10 +31,12 @@ def test_read_outputs_returns_empty_list_and_logs_on_invalid_json(tmp_path):
 
 
 def test_read_outputs_parses_raw_outputs_into_named_list(tmp_path):
+    # this is `tofu output -json`'s native shape - a non-jsonencode()'d list output arrives
+    # with a real JSON array as its value, and a [kind, element-type] pair as its type.
     outputs_file = tmp_path / "outputs.json"
     outputs_file.write_text(json.dumps({
         "connection_uri": {"value": "https://ws.example.com", "type": "string"},
-        "address_spaces": {"value": "[\"10.1.0.0/24\"]", "type": "list"},
+        "address_spaces": {"value": ["10.1.0.0/24"], "type": ["list", "string"]},
     }))
 
     result = _read_outputs(str(outputs_file))
@@ -43,19 +45,16 @@ def test_read_outputs_parses_raw_outputs_into_named_list(tmp_path):
     assert {"name": "address_spaces", "value": ["10.1.0.0/24"], "type": "list"} in result
 
 
-@pytest.mark.parametrize("value, expected", [
-    ('["10.1.0.0/24", "10.1.1.0/24"]', ["10.1.0.0/24", "10.1.1.0/24"]),
-    ('{"key": "value"}', {"key": "value"}),
-    ("plain string", "plain string"),
-    ("not json but has a { brace", "not json but has a { brace"),
-    (42, 42),
-    (True, True),
-    (None, None),
+@pytest.mark.parametrize("tf_type, expected_label", [
+    ("string", "string"),
+    ("number", "number"),
+    ("bool", "boolean"),
+    (["list", "string"], "list"),
+    (["set", "string"], "set"),
+    (["map", "string"], "map"),
+    (["object", {"a": "string"}], "object"),
+    (["tuple", ["string", "number"]], "tuple"),
+    (None, "string"),
 ])
-def test_parse_output_value(value, expected):
-    assert _parse_output_value(value) == expected
-
-
-def test_parse_output_value_strips_backslashes_before_parsing():
-    # terraform/opentofu jsonencode() output arrives with the whole thing further escaped
-    assert _parse_output_value('[\\"10.1.0.0/24\\"]') == ["10.1.0.0/24"]
+def test_output_type_label(tf_type, expected_label):
+    assert _output_type_label(tf_type) == expected_label

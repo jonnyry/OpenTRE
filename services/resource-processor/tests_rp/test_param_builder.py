@@ -105,3 +105,9 @@ def test_format_param_value_encodes_lists_and_dicts_as_base64_json(value):
     result = format_param_value(value)
 
     assert json.loads(base64.b64decode(result)) == value
+
+
+def test_format_param_value_none_becomes_empty_string():
+    # not str(None): a literal "None" would previously get written into inputs.env for any
+    # parameter whose value is JSON null.
+    assert format_param_value(None) == ""

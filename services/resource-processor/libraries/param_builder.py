@@ -68,6 +68,9 @@ def build_template_params(inputs: list[TemplateInput], message: ResourceRequestM
 
 
 def format_param_value(value: Any) -> str:
+    if value is None:
+        return ""
+
     if isinstance(value, bool):
         return str(value).lower()
 

@@ -177,29 +177,33 @@ def _read_outputs(outputs_file: str) -> list[dict]:
         return []
 
     return [
-        {"name": name, "value": _parse_output_value(entry.get("value")), "type": entry.get("type")}
+        {"name": name, "value": entry.get("value"), "type": _output_type_label(entry.get("type"))}
         for name, entry in raw_outputs.items()
     ]
 
 
-def _parse_output_value(value: Any) -> Any:
+def _output_type_label(tf_type: Any) -> str:
     """
-    https://github.com/microsoft/AzureTRE/blob/d8bcd74d71a154dd3c21426e298a258cd53938d9/resource_processor/vmss_porter/runner.py#L266
+    `tofu output -json` (TemplatePaths.outputs_json) encodes each output's type as either a
+    bare string for primitives ("string", "number", "bool") or a [kind, ...] array/object for
+    complex types, e.g. ["list", "string"] or ["object", {...}] - and, since it comes straight
+    from the resolved HCL value, it's authoritative: unlike sniffing the value itself, it can't
+    be wrong. Complex outputs must NOT be jsonencode()'d in outputs.tf - that would force
+    Terraform to report type "string" and value as a double-encoded JSON string instead.
 
-    Terraform/OpenTofu outputs of list/map values are jsonencode()'d into plain
-    strings by convention (matching the string/bool/number/object/file types the
-    API's Output model expects). Deserialise those back into their native
-    dict/list before sending them on, same as the old Porter-based output handling.
-
-    TODO: Fix this properly (facepalm)
+    The API's Output model only wants the outer kind as a plain label: its Value field already
+    accepts list/dict/str as-is, and only the "string"/"boolean" labels get any special
+    handling (queues/deployment_status_updater.py's convert_outputs_to_dict), so collapse the
+    complex-type form down to its first element and normalise Terraform's "bool" to the
+    "boolean" spelling that side already checks for.
     """
-    if isinstance(value, str) and ("{" in value or "[" in value):
-        try:
-            return json.loads(value.replace("\\", ""))
-        except (json.JSONDecodeError, TypeError):
-            return value
-
-    return value
+    if isinstance(tf_type, list) and tf_type:
+        return tf_type[0]
+    if tf_type == "bool":
+        return "boolean"
+    if isinstance(tf_type, str):
+        return tf_type
+    return "string"
 
 
 async def cleanup_orphaned_containers() -> None:

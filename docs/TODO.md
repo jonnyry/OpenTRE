@@ -3,7 +3,6 @@
 ## Rewrite:
   - [X] Resource processor rewrite for Porter removal
     - [ ] Credential masking — Porter redacted credential-set values from logs/explain output; the Docker rewrite has no equivalent for secrets in the values pool (`arm_client_secret`, `application_admin_client_secret`, etc.) in `template_runner.py`
-    - [ ] Output encoding — `_parse_output_value` in `template_runner.py` guesses whether a jsonencode()'d list/dict output needs decoding by sniffing for `{`/`[` in the string, ported as-is from Porter's old behaviour. Replace with an explicit per-output attribute on the template (e.g. `encoding: base64`) instead of guessing from content
   - [X] Templates
     - [X] base template
     - [X] interface definition
@@ -120,6 +119,7 @@ Large:
   - [X] Airlock Service Bus -> Queues change
 
 Smaller:
+  - [X] Output encoding — `_parse_output_value` in `template_runner.py` guesses whether a jsonencode()'d list/dict output needs decoding by sniffing for `{`/`[` in the string, ported as-is from Porter's old behaviour. Replace with an explicit per-output attribute on the template (e.g. `encoding: base64`) instead of guessing from content
   - [X] Codespell
   - [X] Add API python test suite to linters
   - [X] Write delete TRE script

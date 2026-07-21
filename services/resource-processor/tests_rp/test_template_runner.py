@@ -116,6 +116,30 @@ async def test_run_template_success_returns_outputs(app_config, resource_request
     assert docker.calls[-1][0][:3] == ["docker", "rm", "-f"]  # container is always cleaned up
 
 
+async def test_run_template_success_returns_native_list_output(app_config, resource_request_message):
+    # a non-jsonencode()'d terraform list output: tofu reports a real JSON array as the value
+    # and a [kind, element-type] pair as the type - see libraries.template_runner._output_type_label
+    template_yaml_with_list_output = """
+inputs:
+  - name: display_name
+actions:
+  - name: install
+    script: install.sh
+outputs:
+  - name: address_spaces
+    applyTo: [install]
+"""
+    docker = FakeDockerRuntime(
+        template_yaml=template_yaml_with_list_output,
+        outputs_json=json.dumps({"address_spaces": {"value": ["10.1.0.0/24"], "type": ["list", "string"]}}),
+    )
+
+    result = await _run(docker, app_config, resource_request_message)
+
+    assert result.success is True
+    assert result.outputs == [{"name": "address_spaces", "value": ["10.1.0.0/24"], "type": "list"}]
+
+
 async def test_run_template_success_when_action_declares_no_outputs(app_config, resource_request_message):
     template_yaml_no_outputs = """
 inputs:
