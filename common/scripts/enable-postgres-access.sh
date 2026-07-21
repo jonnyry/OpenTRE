@@ -7,10 +7,10 @@ shopt -s inherit_errexit
 # ---------------------------------------------------------------------------
 # enable-postgres-access.sh
 #
-# Enables access to the PostgreSQL database on the core
-# Application Gateway.
-# Useful for test systems only where you need to allow access to the database.
-# WARNING: Not for use on production systems!
+# Enables network access to the core Postgres database to the current
+# machines IP address
+#
+# WARNING: Do not use on production systems!
 # ---------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
