@@ -154,6 +154,7 @@ COPY services/airlock-processor/requirements-dev.txt /tmp/requirements-airlock-p
 COPY services/api/requirements.txt /tmp/requirements-api.txt
 COPY services/api/requirements-dev.txt /tmp/requirements-api-dev.txt
 COPY services/resource-processor/requirements.txt /tmp/requirements-resource-processor.txt
+COPY services/resource-processor/requirements-dev.txt /tmp/requirements-resource-processor-dev.txt
 
 RUN pip install --no-cache-dir --break-system-packages --upgrade "pip==26.1.2"  \
     && pip install --no-cache-dir --break-system-packages \
@@ -162,7 +163,8 @@ RUN pip install --no-cache-dir --break-system-packages --upgrade "pip==26.1.2"  
         -r /tmp/requirements-airlock-processor-dev.txt \
         -r /tmp/requirements-api.txt \
         -r /tmp/requirements-api-dev.txt \
-        -r /tmp/requirements-resource-processor.txt
+        -r /tmp/requirements-resource-processor.txt \
+        -r /tmp/requirements-resource-processor-dev.txt
 
 # ------------------------------------------------------------------------------
 # Install certbot

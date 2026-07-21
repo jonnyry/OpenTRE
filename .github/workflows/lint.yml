@@ -74,11 +74,36 @@ jobs:
         with:
           python-version: "3.11"
           cache: 'pip'
-          cache-dependency-path: services/resource-processor/requirements.txt
-      - run: pip install -r services/resource-processor/requirements.txt
-      - uses: jakebailey/pyright-action@v3
+          cache-dependency-path: |
+            services/airlock-processor/requirements*.txt
+            services/resource-processor/requirements*.txt
+      - run: |
+          pip install pyright==1.1.411
+          pip install -r "services/airlock-processor/requirements.txt" -r "services/airlock-processor/requirements-dev.txt"
+          pip install -r "services/resource-processor/requirements.txt" -r "services/resource-processor/requirements-dev.txt"
+      - run: pyright services/airlock-processor services/resource-processor
+
+  pytest:
+    name: Pytest
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
         with:
-          working-directory: services/resource-processor
+          python-version: "3.11"
+          cache: 'pip'
+          cache-dependency-path: |
+            services/airlock-processor/requirements*.txt
+            services/api/requirements*.txt
+            services/resource-processor/requirements*.txt
+      - name: Run tests
+        run: |
+          pip install -r services/airlock-processor/requirements.txt -r services/airlock-processor/requirements-dev.txt
+          pytest services/airlock-processor
+          pip install -r services/api/requirements.txt -r services/api/requirements-dev.txt
+          pytest services/api
+          pip install -r services/resource-processor/requirements.txt -r services/resource-processor/requirements-dev.txt
+          pytest services/resource-processor
 
   ruff:
     name: Ruff

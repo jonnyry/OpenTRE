@@ -170,6 +170,9 @@ function lint::pytest() {
   log::h2 "Testing services/api"
   pytest -q "$REPO_ROOT/services/api" || STATUS=1
 
+  log::h2 "Testing services/resource-processor"
+  pytest -q "$REPO_ROOT/services/resource-processor" || STATUS=1
+
   return "$STATUS"
 }
 
