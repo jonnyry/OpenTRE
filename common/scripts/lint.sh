@@ -29,6 +29,7 @@ readonly LINTERS=(
   eslint
   hadolint
   pyright
+  pytest
   ruff
   shellcheck
   shell_exec_bit
@@ -48,7 +49,9 @@ function main() {
   WORK_DIR="$(mktemp -d)"
   bash::add_exit_trap --quiet "rm -rf $WORK_DIR"
 
-  log::h1 "Dispatching linters\n"
+  log::h1 "Dispatching ${#LINTERS[@]} linters\n"
+
+  DISPATCH_START="$SECONDS"
 
   local LINTER_NAME
   for LINTER_NAME in "${LINTERS[@]}"; do
@@ -59,6 +62,7 @@ function main() {
   log::h1 "Waiting for results"
 
   local FAILED=0
+  COMPLETED_COUNT=0
 
   while [ "${#JOB_NAMES[@]}" -gt 0 ]; do
     local PID=""
@@ -93,14 +97,18 @@ function process_completed_job() {
   local NAME="${JOB_NAMES[$PID]}"
   unset "JOB_NAMES[$PID]"
 
-  log::h1 "--- $NAME ---"
+  local ELAPSED=$((SECONDS - DISPATCH_START))
+
+  COMPLETED_COUNT=$((COMPLETED_COUNT + 1))
+
+  log::h1 "--- $NAME ($COMPLETED_COUNT of ${#LINTERS[@]}) ---"
   cat "$WORK_DIR/$NAME.log"
 
   if [ "$STATUS" -eq 0 ]; then
-    log::bold "[PASS]"
+    log::bold "[PASS] in ${ELAPSED}s"
     RESULTS["$NAME"]="PASS"
   else
-    log::redbold "[FAIL]"
+    log::redbold "[FAIL] in ${ELAPSED}s"
     RESULTS["$NAME"]="FAIL"
     return 1
   fi
@@ -151,6 +159,18 @@ function lint::pyright() {
   pyright \
     "$REPO_ROOT/services/airlock-processor" \
     "$REPO_ROOT/services/resource-processor"
+}
+
+function lint::pytest() {
+  local STATUS=0
+
+  echo "Testing services/airlock-processor"
+  pytest -q "$REPO_ROOT/services/airlock-processor" || STATUS=1
+
+  echo "Testing services/api"
+  pytest -q "$REPO_ROOT/services/api" || STATUS=1
+
+  return "$STATUS"
 }
 
 function lint::ruff() {
