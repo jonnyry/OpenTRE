@@ -7,12 +7,14 @@ from mock import patch
 from libraries.template_runner import _output_type_label, _read_outputs, _write_inputs
 
 
-def test_write_inputs_writes_key_value_lines(tmp_path):
-    path = _write_inputs(str(tmp_path), "inputs.env", {"display_name": "my workspace", "enabled": "true"})
+def test_write_inputs_writes_params_as_a_single_json_object(tmp_path):
+    params = {"display_name": "my workspace", "enable_backup": True, "address_spaces": ["10.1.0.0/24"]}
 
-    assert path == os.path.join(str(tmp_path), "inputs.env")
+    path = _write_inputs(str(tmp_path), "inputs.json", params)
+
+    assert path == os.path.join(str(tmp_path), "inputs.json")
     with open(path) as f:
-        assert f.read() == "display_name=my workspace\nenabled=true\n"
+        assert json.load(f) == params
 
 
 def test_read_outputs_returns_empty_list_when_file_missing(tmp_path):

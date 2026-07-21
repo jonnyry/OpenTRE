@@ -1,9 +1,8 @@
-import base64
 import json
 
 import pytest
 
-from libraries.param_builder import build_template_params, format_param_value
+from libraries.param_builder import build_template_params
 from models.resource_request_message import ResourceRequestMessage
 from models.template_definition import TemplateInput
 
@@ -78,36 +77,26 @@ def test_raises_listing_all_missing_params_when_no_value_or_default(app_config):
         build_template_params(inputs, _message({}), app_config)
 
 
-def test_boolean_values_are_not_treated_as_missing(app_config):
-    inputs = [TemplateInput(name="enable_backup")]
-    message = _message({"parameters": {"enable_backup": False}})
+def test_boolean_and_list_values_keep_their_real_type_and_are_not_treated_as_missing(app_config):
+    inputs = [TemplateInput(name="enable_backup"), TemplateInput(name="address_spaces")]
+    message = _message({"parameters": {"enable_backup": False, "address_spaces": ["10.1.0.0/24"]}})
 
     result = build_template_params(inputs, message, app_config)
 
-    assert result == {"enable_backup": "false"}
+    # these come straight from the already-parsed JSON message, so no encoding/decoding is
+    # needed at all - build_template_params just has to not mistake a falsy value for "missing".
+    assert result == {
+        "enable_backup": False,
+        "address_spaces": ["10.1.0.0/24"],
+    }
 
 
-@pytest.mark.parametrize("value, expected", [
-    (True, "true"),
-    (False, "false"),
-    ("plain string", "plain string"),
-    (42, "42"),
-])
-def test_format_param_value_scalars(value, expected):
-    assert format_param_value(value) == expected
+def test_null_parameter_value_becomes_empty_string(app_config):
+    # written as a genuine JSON null would decode (via inputs.sh's `jq -r`) to the literal
+    # 4-character text "null" for a `type=string` Terraform variable, not an empty value.
+    inputs = [TemplateInput(name="optional_field")]
+    message = _message({"parameters": {"optional_field": None}})
 
+    result = build_template_params(inputs, message, app_config)
 
-@pytest.mark.parametrize("value", [
-    ["10.1.0.0/24", "10.1.1.0/24"],
-    {"key": "value"},
-])
-def test_format_param_value_encodes_lists_and_dicts_as_base64_json(value):
-    result = format_param_value(value)
-
-    assert json.loads(base64.b64decode(result)) == value
-
-
-def test_format_param_value_none_becomes_empty_string():
-    # not str(None): a literal "None" would previously get written into inputs.env for any
-    # parameter whose value is JSON null.
-    assert format_param_value(None) == ""
+    assert result == {"optional_field": ""}

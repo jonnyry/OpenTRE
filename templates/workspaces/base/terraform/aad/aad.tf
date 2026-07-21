@@ -88,7 +88,7 @@ resource "azuread_application" "workspace" {
   }
 
   web {
-    redirect_uris = local.aad_redirect_uris[*].value
+    redirect_uris = var.aad_redirect_uris[*].value
   }
 }
 

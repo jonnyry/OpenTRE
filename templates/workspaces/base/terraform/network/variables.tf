@@ -26,7 +26,7 @@ variable "core_dns_policy_name" {
   type = string
 }
 variable "address_spaces" {
-  type = string
+  type = list(string)
 }
 variable "enable_dns_policy" {
   type = bool

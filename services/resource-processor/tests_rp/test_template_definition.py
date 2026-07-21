@@ -32,6 +32,28 @@ def test_parse_returns_populated_template_definition():
     assert template.outputs == {"connection_uri": ["install", "upgrade"], "internal_only": ["install"]}
 
 
+def test_parse_preserves_non_string_default_types():
+    # YAML parses `default: true`/`default: [...]` as a real bool/list, not a string - and
+    # TemplateInput.default is typed to allow that (format_param_value handles all of them).
+    template_yaml = """
+inputs:
+  - name: enable_backup
+    default: true
+  - name: address_spaces
+    default: [10.1.0.0/24]
+  - name: retry_count
+    default: 3
+"""
+    template = TemplateDefinition.parse(template_yaml)
+
+    assert template is not None
+    assert template.inputs == [
+        TemplateInput(name="enable_backup", default=True),
+        TemplateInput(name="address_spaces", default=["10.1.0.0/24"]),
+        TemplateInput(name="retry_count", default=3),
+    ]
+
+
 def test_parse_returns_none_and_logs_on_invalid_yaml():
     with patch("models.template_definition.logger") as mock_logger:
         template = TemplateDefinition.parse("actions: [unterminated")

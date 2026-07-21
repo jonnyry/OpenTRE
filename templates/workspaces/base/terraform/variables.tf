@@ -38,7 +38,7 @@ variable "workspace_owner_object_id" {
   type = string
 }
 variable "address_spaces" {
-  type = string
+  type = list(string)
 }
 variable "shared_storage_quota" {
   type = number
@@ -47,7 +47,10 @@ variable "create_aad_groups" {
   type = bool
 }
 variable "aad_redirect_uris" {
-  type = string
+  type = list(object({
+    name  = string
+    value = string
+  }))
 }
 variable "app_service_plan_sku" {
   type = string

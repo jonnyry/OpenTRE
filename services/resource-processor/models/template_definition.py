@@ -7,7 +7,10 @@ from libraries.logging import logger
 @dataclass
 class TemplateInput:
     name: str
-    default: str | None = None
+    # yaml.safe_load() can turn `default:` into any of these - e.g. `default: true` or
+    # `default: [1, 2]` parse as a real bool/list, not a string - and format_param_value()
+    # already handles all of them correctly, so this reflects what can actually flow through.
+    default: str | int | float | bool | list[Any] | dict[str, Any] | None = None
 
 
 @dataclass

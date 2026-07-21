@@ -1,5 +1,3 @@
-import base64
-import json
 from typing import Any
 from models.resource_request_message import ResourceRequestMessage
 from models.template_definition import TemplateInput
@@ -54,9 +52,9 @@ def build_template_params(inputs: list[TemplateInput], message: ResourceRequestM
                 found = True
 
         if found:
-            result[param_name] = format_param_value(param_value)
+            result[param_name] = _normalize_param_value(param_value)
         elif input.default is not None:
-            result[param_name] = format_param_value(input.default)
+            result[param_name] = _normalize_param_value(input.default)
         else:
             missing.append(param_name)
 
@@ -67,17 +65,15 @@ def build_template_params(inputs: list[TemplateInput], message: ResourceRequestM
     return result
 
 
-def format_param_value(value: Any) -> str:
-    if value is None:
-        return ""
-
-    if isinstance(value, bool):
-        return str(value).lower()
-
-    if isinstance(value, (list, dict)):
-        return base64.b64encode(json.dumps(value).encode()).decode()
-
-    return str(value)
+def _normalize_param_value(value: Any) -> Any:
+    """
+    inputs.json is written as a single JSON object (see template_runner._write_inputs), so
+    every value keeps its real type (string, bool, number, list, dict) straight through to
+    Terraform - nothing here needs encoding. The one exception is None: written as JSON `null`
+    it would decode via `jq -r` to the literal text "null" rather than an empty value, so it's
+    normalised to an empty string instead.
+    """
+    return "" if value is None else value
 
 
 # example queue message for a workspace install operation:

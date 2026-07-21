@@ -19,8 +19,8 @@ class RunTemplateResult:
 class TemplatePaths:
     template_yaml: str = "/template/template.yaml"
     template_base_yaml: str = "/template/template.base.yaml"
-    base_inputs_file: str = "/inputs/inputs.base.env"
-    inputs_file: str = "/inputs/inputs.env"
+    base_inputs_file: str = "/inputs/inputs.base.json"
+    inputs_file: str = "/inputs/inputs.json"
     outputs_json: str = "/outputs/outputs.json"
 
 
@@ -161,8 +161,7 @@ async def _copy_text_from_container(container_id: str, container_path: str, work
 def _write_inputs(inputs_dir: str, filename: str, params: dict[str, Any]) -> str:
     inputs_file = os.path.join(inputs_dir, filename)
     with open(inputs_file, "w") as f:
-        for key, value in params.items():
-            f.write(f"{key}={value}\n")
+        json.dump(params, f)
     return inputs_file
 
 

@@ -2,7 +2,7 @@ resource "azurerm_virtual_network" "ws" {
   name                = "vnet-${var.workspace_resource_name_suffix}"
   location            = var.location
   resource_group_name = var.ws_resource_group_name
-  address_space       = local.address_spaces
+  address_space       = var.address_spaces
 }
 
 resource "azurerm_subnet" "services" {

@@ -17,7 +17,10 @@ variable "ui_client_id" {
   type = string
 }
 variable "aad_redirect_uris" {
-  type = string
+  type = list(object({
+    name  = string
+    value = string
+  }))
 }
 variable "create_aad_groups" {
   type = string

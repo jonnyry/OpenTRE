@@ -5,8 +5,8 @@ variable "firewall_policy_id" {
   type = string
 }
 variable "rule_collections" {
-  type = string
+  type = list(any)
 }
 variable "network_rule_collections" {
-  type = string
+  type = list(any)
 }
