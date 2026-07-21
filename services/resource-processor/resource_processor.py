@@ -14,7 +14,7 @@ from libraries.httpserver import start_server
 from libraries.logging import initialize_logging, logger, tracer
 from libraries.template_runner import run_template, RunTemplateResult, cleanup_orphaned_containers
 from libraries.config import AppConfig, get_app_config
-from libraries.credentials import get_postgres_token_async
+from libraries.credentials import get_postgres_token_async, reset_postgres_credential
 from models.resource_request_message import ResourceRequestMessage
 from models import statuses
 
@@ -221,6 +221,9 @@ if __name__ == "__main__":
         asyncio.run(wait_until_queue_ready())
 
         asyncio.run(cleanup_orphaned_containers())
+
+        # Must happen before any Process() below forks - see reset_postgres_credential() docstring.
+        asyncio.run(reset_postgres_credential())
 
         httpserver = Process(target=start_server)
         httpserver.start()
