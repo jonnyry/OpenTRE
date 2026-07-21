@@ -10,7 +10,6 @@
     - [ ] migrate azuretre templates
 
 ## v1.1:
-  - [ ] Airlock rewrite for Service Bus -> Queues change
   - [ ] Azure tags?
 
 ## Smaller things:
@@ -19,7 +18,6 @@
   - [ ] Rename opentre.sh to names.sh
   - [ ] Change shell script variable names to lowercase where not env vars
   - [ ] Move vars that be derived from tofu output there
-  - [ ] Add API python test suite to linters
 
   - [ ] Embed a product version into the repo + UI
   - [ ] Rename VMSS_MSI_ID to VMSS_MSI_CLIENT_ID or VMSS_CLIENT_ID
@@ -55,7 +53,6 @@
     - [ ] Security linter Bandit
     - [ ] Consider unification of linting install and run. GitHub actions and local linting are managed separately
     - [ ] Config for Ruff to add more rules
-    - [ ] Codespell
   - Workspace
     - [ ] Add private endpoints to backup vault
   - CLI
@@ -120,8 +117,11 @@ Large:
   - [X] Letsencrypt
   - [X] Template registration
   - [X] Cosmos replacement
+  - [X] Airlock Service Bus -> Queues change
 
 Smaller:
+  - [X] Codespell
+  - [X] Add API python test suite to linters
   - [X] Write delete TRE script
   - [X] Rename terraform directories back to tofu
   - [X] Add terraform validate
