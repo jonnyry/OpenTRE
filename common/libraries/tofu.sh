@@ -35,6 +35,7 @@ function tofu::run_with_retry() {
 
   local RETRYABLE_PATTERNS=(
     "Error: error loading state: error reading azure blob: unexpected EOF"
+    "Client.Timeout or context cancellation while reading body"
   )
 
   local ATTEMPT

@@ -5,12 +5,28 @@ source "$(bash::get_script_dir)/log.sh"
 
 _EXIT_TRAP_COMMANDS=()
 _EXIT_TRAP_QUIET=false
+_EXIT_TRAP_OWNER_PID=""
 
 function bash::add_exit_trap() {
   if [[ "$1" == "--quiet" ]]; then
     _EXIT_TRAP_QUIET=true
     shift
   fi
+
+  # A forked subshell inherits a copy-on-write snapshot of these globals,
+  # including any commands its parent already registered. If we didn't
+  # reset here, the first call in the subshell would activate the EXIT
+  # trap for the subshell's own process (see bash's trap semantics) and,
+  # on exit, replay every inherited command too - e.g. deleting a shared
+  # work dir the parent set up, out from under sibling subshells still
+  # running. $BASHPID (the real current process ID) differs from $$
+  # (fixed to the top-level shell) inside a subshell, so it tells us
+  # whether these globals belong to us or were merely inherited.
+  if [[ "$_EXIT_TRAP_OWNER_PID" != "$BASHPID" ]]; then
+    _EXIT_TRAP_COMMANDS=()
+    _EXIT_TRAP_OWNER_PID="$BASHPID"
+  fi
+
   _EXIT_TRAP_COMMANDS+=("$1")
   trap _bash_run_exit_traps EXIT
 }
