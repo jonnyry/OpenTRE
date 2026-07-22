@@ -29,9 +29,6 @@ function inputs::inject_inputs_as_tf_vars() {
   local KEY
   while IFS= read -r KEY; do
     local VALUE
-    # each value keeps its real JSON type (string/bool/number/list/object) straight out of
-    # inputs.json - Terraform parses it natively for any variable not typed exactly `string`,
-    # and jq -r unwraps a JSON string to its raw text for those that are.
     VALUE=$(jq -r --arg key "${KEY}" '.[$key]' "${_INPUTS_FILE}")
     export "TF_VAR_${KEY}=${VALUE}"
   done < <(jq -r 'keys[]' "${_INPUTS_FILE}")
