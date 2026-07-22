@@ -2,7 +2,7 @@
 schemaVersion: "1.0"
 name: opentre-shared-service-certs
 templateType: shared_service
-version: 1.0.2
+version: 1.0.3
 description: "Letsencrypt certificate service for Open TRE"
 
 inputs:

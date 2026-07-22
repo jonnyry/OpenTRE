@@ -51,7 +51,7 @@
       {
         "stepId": "97713f47-a6d9-490b-9bf6-79a3b59df402",
         "stepTitle": "Add network firewall rules for certs/letsencrypt",
-        "resourceTemplateName": "tre-shared-service-firewall",
+        "resourceTemplateName": "opentre-shared-service-firewall",
         "resourceType": "shared-service",
         "resourceAction": "upgrade",
         "properties": [
@@ -97,7 +97,7 @@
       {
         "stepId": "250a65e6-6f66-4a27-b2bc-9c9890948b46",
         "stepTitle": "Update network firewall rules for certs/letsencrypt",
-        "resourceTemplateName": "tre-shared-service-firewall",
+        "resourceTemplateName": "opentre-shared-service-firewall",
         "resourceType": "shared-service",
         "resourceAction": "upgrade",
         "properties": [
@@ -146,7 +146,7 @@
       {
         "stepId": "a0bd5e34-5902-4589-94a7-27dbc22f0724",
         "stepTitle": "Remove network firewall rules for certs/letsencrypt",
-        "resourceTemplateName": "tre-shared-service-firewall",
+        "resourceTemplateName": "opentre-shared-service-firewall",
         "resourceType": "shared-service",
         "resourceAction": "upgrade",
         "properties": [
