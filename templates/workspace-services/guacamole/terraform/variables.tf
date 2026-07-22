@@ -40,6 +40,3 @@ variable "guac_disable_upload" {
 variable "is_exposed_externally" {
   type = bool
 }
-variable "guacamole_image_name" {
-  type = string
-}

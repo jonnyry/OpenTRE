@@ -18,8 +18,10 @@ locals {
   webapp_suffix = "azurewebsites.net"
   api_url       = "https://api-${var.tre_id}.${local.webapp_suffix}"
 
+  template_definition = yamldecode(file("${path.module}/../template.yaml"))
+  guac_img_name_local = local.template_definition.docker.build.runtime_image.name
   guacamole_image_tag  = replace(replace(replace(data.local_file.version.content, "__version__ = \"", ""), "\"", ""), "\n", "")
-  guacamole_image_name = "opentre/runtime/${var.guacamole_image_name}:${local.guacamole_image_tag}"
+  guacamole_image_name = "opentre/runtime/${local.guac_img_name_local}:${local.guacamole_image_tag}"
 
   guac_drive_name_default    = "transfer"
   guac_drive_path_default    = "/guac-transfer"
