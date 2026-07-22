@@ -62,6 +62,34 @@ function templates::get_docker_additional_context() {
   fi
 }
 
+function templates::does_runtime_image_require_import() {
+  local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
+
+  templates::ensure_template_yaml_exists "${TEMPLATE_PATH}"
+
+  local result
+  result="$(yq '.docker.build.runtime_image // {} | has("import")' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}")" || return 2
+
+  [[ "${result}" == "true" ]]
+}
+
+function templates::get_runtime_image_import_source() {
+  local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
+
+  templates::ensure_template_yaml_exists "${TEMPLATE_PATH}"
+
+  yq -r '.docker.build.runtime_image.import.source // ""' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}"
+}
+
+function templates::get_runtime_image_import_tag() {
+  local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
+
+  templates::ensure_template_yaml_exists "${TEMPLATE_PATH}"
+
+  yq -r '.docker.build.runtime_image.import.tag // ""' "${TEMPLATE_PATH}/${_TEMPLATE_YAML}"
+}
+
+
 function templates::get_runtime_image_name() {
   local TEMPLATE_PATH="${1:?TEMPLATE_PATH not set}"
 

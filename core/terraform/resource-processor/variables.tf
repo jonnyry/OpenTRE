@@ -55,6 +55,9 @@ variable "mgmt_tfstate_container_name" {
 variable "app_insights_connection_string" {
   type = string
 }
+variable "core_storage_account_name" {
+  type = string
+}
 variable "key_vault_id" {
   type = string
 }

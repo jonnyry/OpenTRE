@@ -3,7 +3,7 @@ schemaVersion: "1.0"
 name: opentre-workspace-service-guacamole
 templateType: workspace_service
 version: 1.0.2
-description: "Guacamole service for Azure TRE"
+description: "Guacamole service for Open TRE"
 
 docker:
   build:

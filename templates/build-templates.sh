@@ -71,11 +71,17 @@ function main() {
       continue
     fi
 
+    local RUNTIME_IMAGE_NAME
     RUNTIME_IMAGE_NAME=$(templates::get_runtime_image_name "${SCRIPT_DIR}/${TEMPLATE_PATH}")
 
     if [[ -n "${RUNTIME_IMAGE_NAME}" ]]; then
-      log::h1 "Build runtime image ${RUNTIME_IMAGE_NAME} for template $TEMPLATE_PATH"
-      build_runtime_image "${SCRIPT_DIR}/${TEMPLATE_PATH}"
+      if templates::does_runtime_image_require_import "${SCRIPT_DIR}/${TEMPLATE_PATH}"; then
+        log::h1 "Import runtime image ${RUNTIME_IMAGE_NAME} for template $TEMPLATE_PATH"
+        import_runtime_image "${SCRIPT_DIR}/${TEMPLATE_PATH}"
+      else
+        log::h1 "Build runtime image ${RUNTIME_IMAGE_NAME} for template $TEMPLATE_PATH"
+        build_runtime_image "${SCRIPT_DIR}/${TEMPLATE_PATH}"
+      fi
     fi
 
     log::h1 "Build template $TEMPLATE_PATH"
@@ -93,6 +99,27 @@ function parse_args() {
     esac
     shift
   done
+}
+
+function import_runtime_image() {
+  local TEMPLATE_DIR="${1:?TEMPLATE_DIR not set}"
+
+  local IMAGE_NAME
+  local IMPORT_SOURCE
+  local IMPORT_TAG
+
+  IMAGE_NAME=$(templates::get_runtime_image_name "${TEMPLATE_DIR}")
+  IMPORT_SOURCE=$(templates::get_runtime_image_import_source "${TEMPLATE_DIR}")
+  IMPORT_TAG=$(templates::get_runtime_image_import_tag "${TEMPLATE_DIR}")
+
+  echo "Importing ${IMPORT_SOURCE}:${IMPORT_TAG} to ACR as ${IMAGE_NAME}:${IMPORT_TAG}..."
+  az::run acr import \
+    --name "${ACR_NAME}" \
+    --source "${IMPORT_SOURCE}:${IMPORT_TAG}" \
+    --image "${IMAGE_NAME}:${IMPORT_TAG}" \
+    --force
+
+  echo "Image imported successfully"
 }
 
 function build_runtime_image() {

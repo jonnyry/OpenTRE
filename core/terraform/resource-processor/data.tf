@@ -31,6 +31,7 @@ data "cloudinit_config" "config" {
         azure_location                                  = var.location
         core_resource_group_name                        = var.resource_group_name
         core_keyvault_name                              = var.key_vault_name
+        core_storage_account_name                       = var.core_storage_account_name
         core_log_analytics_workspace_name               = var.log_analytics_workspace_name
         mgmt_resource_group_name                        = var.mgmt_resource_group_name
         mgmt_storage_account_name                       = var.mgmt_storage_account_name

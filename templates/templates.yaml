@@ -9,5 +9,6 @@ templates:
     - workspace-services/guacamole
   shared-services:
     - shared-services/firewall
+    - shared-services/sonatype-nexus
   user-resources:
     - user-resources/guacamole-windowsvm
