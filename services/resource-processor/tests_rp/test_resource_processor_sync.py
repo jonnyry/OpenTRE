@@ -1,6 +1,6 @@
-import pytest
-from mock import patch
+from unittest.mock import patch
 
+import pytest
 from resource_processor import set_up_config
 
 

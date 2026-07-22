@@ -1,9 +1,10 @@
 import logging
 import re
-from opentelemetry.instrumentation.logging import LoggingInstrumentor
-from opentelemetry import trace
+
 from azure.monitor.opentelemetry import configure_azure_monitor
 from libraries.config import get_log_config
+from opentelemetry import trace
+from opentelemetry.instrumentation.logging import LoggingInstrumentor
 
 UNWANTED_LOGGERS = [
     "azure.core.pipeline.policies.http_logging_policy",

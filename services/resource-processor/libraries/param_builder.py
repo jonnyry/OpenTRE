@@ -1,7 +1,8 @@
 from typing import Any
+
+from libraries.config import AppConfig
 from models.resource_request_message import ResourceRequestMessage
 from models.template_definition import TemplateInput
-from libraries.config import AppConfig
 
 
 def build_template_params(inputs: list[TemplateInput], message: ResourceRequestMessage, config: AppConfig) -> dict[str, Any]:

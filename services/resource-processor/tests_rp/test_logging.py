@@ -1,14 +1,13 @@
 import logging
-
-from mock import patch
+from unittest.mock import patch
 
 from libraries.logging import (
+    LOGGERS_FOR_ERRORS_ONLY,
+    UNWANTED_LOGGERS,
     chunk_log_output,
     configure_loggers,
     initialize_logging,
     shell_output_logger,
-    LOGGERS_FOR_ERRORS_ONLY,
-    UNWANTED_LOGGERS,
 )
 
 

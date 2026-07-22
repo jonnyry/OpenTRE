@@ -1,8 +1,7 @@
 import asyncio
+from unittest.mock import AsyncMock, patch
 
 import pytest
-from mock import AsyncMock, patch
-
 from libraries.shell_helper import run_shell_command
 
 pytestmark = pytest.mark.asyncio

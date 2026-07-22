@@ -1,22 +1,27 @@
-import os
-import time
-import json
 import asyncio
+import json
+import os
 import sys
+import time
 from collections.abc import Callable
 from multiprocessing import Process
 from typing import Any
+
 import psycopg
+from libraries.config import AppConfig, get_app_config
+from libraries.credentials import get_postgres_token_async, reset_postgres_credential
+from libraries.httpserver import start_server
+from libraries.logging import initialize_logging, logger, tracer
+from libraries.template_runner import (
+    RunTemplateResult,
+    cleanup_orphaned_containers,
+    run_template,
+)
+from models import statuses
+from models.resource_request_message import ResourceRequestMessage
 from psycopg import AsyncConnection
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
-from libraries.httpserver import start_server
-from libraries.logging import initialize_logging, logger, tracer
-from libraries.template_runner import run_template, RunTemplateResult, cleanup_orphaned_containers
-from libraries.config import AppConfig, get_app_config
-from libraries.credentials import get_postgres_token_async, reset_postgres_credential
-from models.resource_request_message import ResourceRequestMessage
-from models import statuses
 
 POSTGRES_PORT = 5432
 
@@ -233,7 +238,7 @@ if __name__ == "__main__":
         processes = []
 
         for i in range(config.number_processes):
-            logger.info(f"Starting process {str(i)}")
+            logger.info(f"Starting process {i!s}")
             process = Process(target=lambda i=i: asyncio.run(runner(i, config)))
             processes.append(process)
             process.start()

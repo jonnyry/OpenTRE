@@ -1,6 +1,6 @@
-import pytest
-from mock import MagicMock, patch
+from unittest.mock import MagicMock, patch
 
+import pytest
 from libraries import config
 from libraries.config import get_app_config, get_log_config, try_int
 

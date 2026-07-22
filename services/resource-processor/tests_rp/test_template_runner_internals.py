@@ -1,6 +1,6 @@
-import pytest
-from mock import AsyncMock, patch
+from unittest.mock import AsyncMock, patch
 
+import pytest
 from libraries.shell_helper import ShellCommandResult
 from libraries.template_runner import _copy_text_from_container
 

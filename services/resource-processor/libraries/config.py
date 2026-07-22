@@ -1,9 +1,11 @@
 import os
 from dataclasses import dataclass
 from typing import Any
+
+from _version import __version__
 from azure.identity import ManagedIdentityCredential
 from azure.keyvault.secrets import SecretClient
-from _version import __version__
+
 
 @dataclass(frozen=True)
 class LogConfig:
@@ -82,8 +84,8 @@ def get_app_config() -> AppConfig:
 def _get_env_var(key: str) -> str:
     try:
         return os.environ[key]
-    except KeyError:
-        raise KeyError(f"Environment variable {key} is not set")
+    except KeyError as e:
+        raise KeyError(f"Environment variable {key} is not set") from e
 
 def _fetch_aad_credentials_from_kv(vmss_msi_id: str, key_vault_url: str) -> tuple[str, str]:
     credential = ManagedIdentityCredential(client_id=vmss_msi_id)

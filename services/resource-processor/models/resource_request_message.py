@@ -2,6 +2,7 @@ import json as json
 from dataclasses import dataclass
 from typing import Any
 
+
 @dataclass
 class ResourceRequestMessage:
     id: str

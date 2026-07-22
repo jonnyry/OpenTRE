@@ -1,10 +1,10 @@
 import json
+from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import psycopg
 import pytest
-from mock import AsyncMock, MagicMock, Mock, patch
-
 import resource_processor
+from models import statuses
 from resource_processor import (
     check_runners,
     complete_deployment_request,
@@ -14,7 +14,6 @@ from resource_processor import (
     send_status,
     wait_for_queue_database_ready,
 )
-from models import statuses
 
 from tests_rp.conftest import make_fake_pool
 

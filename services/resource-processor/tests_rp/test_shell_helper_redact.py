@@ -1,5 +1,4 @@
 import pytest
-
 from libraries.shell_helper import _redact_cmd
 
 

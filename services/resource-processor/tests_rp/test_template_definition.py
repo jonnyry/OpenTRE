@@ -1,4 +1,4 @@
-from mock import patch
+from unittest.mock import patch
 
 from models.template_definition import TemplateDefinition, TemplateInput
 

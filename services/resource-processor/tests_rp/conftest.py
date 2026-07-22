@@ -1,11 +1,10 @@
 import json
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 import pytest_asyncio
-from mock import AsyncMock, MagicMock
-
-from libraries.config import AppConfig
 from libraries import credentials
+from libraries.config import AppConfig
 from models.resource_request_message import ResourceRequestMessage
 
 

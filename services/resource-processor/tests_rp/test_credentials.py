@@ -1,6 +1,6 @@
-import pytest
-from mock import AsyncMock, patch
+from unittest.mock import AsyncMock, patch
 
+import pytest
 from libraries import credentials
 
 pytestmark = pytest.mark.asyncio

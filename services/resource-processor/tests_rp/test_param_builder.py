@@ -1,7 +1,6 @@
 import json
 
 import pytest
-
 from libraries.param_builder import build_template_params
 from models.resource_request_message import ResourceRequestMessage
 from models.template_definition import TemplateInput

@@ -1,8 +1,7 @@
 import json
+from unittest.mock import AsyncMock, patch
 
 import pytest
-from mock import AsyncMock, patch
-
 from libraries.shell_helper import ShellCommandResult
 from libraries.template_runner import (
     TemplatePaths,
