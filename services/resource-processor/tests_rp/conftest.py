@@ -39,6 +39,7 @@ def app_config() -> AppConfig:
             "core_resource_group_name": "rg-opentre",
             "core_vnet_name": "vnet-opentre",
             "core_keyvault_name": "kv-opentre",
+            "core_storage_account_name": "stopentre",
             "core_log_analytics_workspace_name": "log-opentre",
             "mgmt_resource_group_name": "rg-opentre-mgmt",
             "mgmt_storage_account_name": "stopentre",

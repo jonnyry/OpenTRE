@@ -266,7 +266,7 @@ outputs: []
     result = await _run(docker, app_config, resource_request_message)
 
     assert result.success is False
-    assert "Template declared parameters not found" in result.message
+    assert "Template declared inputs not found" in result.message
     assert any(desc.startswith("Remove container") for desc in docker.command_descriptions())
 
 

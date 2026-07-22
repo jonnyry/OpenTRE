@@ -20,6 +20,7 @@ REQUIRED_ENV_VARS = {
     "CORE_RESOURCE_GROUP_NAME": "rg-opentre",
     "CORE_VNET_NAME": "vnet-opentre",
     "CORE_KEYVAULT_NAME": "kv-opentre",
+    "CORE_STORAGE_ACCOUNT_NAME": "stopentre",
     "CORE_LOG_ANALYTICS_WORKSPACE_NAME": "log-opentre",
     "MGMT_RESOURCE_GROUP_NAME": "rg-opentre-mgmt",
     "MGMT_STORAGE_ACCOUNT_NAME": "stopentre",
