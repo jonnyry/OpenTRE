@@ -21,17 +21,17 @@ data "cloudinit_config" "nexus_config" {
       write_files = concat(
         [
           {
-            content     = file("${path.module}/scripts/configure_nexus_repos.sh")
+            content     = file("${path.module}/../scripts/configure_nexus_repos.sh")
             path        = "/etc/nexus-data/scripts/configure_nexus_repos.sh"
             permissions = "0744"
           },
           {
-            content     = file("${path.module}/scripts/nexus_realms_config.json")
+            content     = file("${path.module}/../scripts/nexus_realms_config.json")
             path        = "/etc/nexus-data/scripts/nexus_realms_config.json"
             permissions = "0744"
           },
           {
-            content = templatefile("${path.module}/scripts/configure_nexus_ssl.sh", {
+            content = templatefile("${path.module}/../scripts/configure_nexus_ssl.sh", {
               MSI_ID        = azurerm_user_assigned_identity.nexus_msi.id
               VAULT_NAME    = data.azurerm_key_vault.kv.name
               SSL_CERT_NAME = data.azurerm_key_vault_certificate.nexus_cert.name
@@ -45,19 +45,19 @@ data "cloudinit_config" "nexus_config" {
             permissions = "0755"
           },
           {
-            content     = file("${path.module}/scripts/reset_nexus_password.sh")
+            content     = file("${path.module}/../scripts/reset_nexus_password.sh")
             path        = "/etc/nexus-data/scripts/reset_nexus_password.sh"
             permissions = "0744"
           },
           {
-            content     = file("${path.module}/scripts/deploy_nexus_container.sh")
+            content     = file("${path.module}/../scripts/deploy_nexus_container.sh")
             path        = "/etc/nexus-data/scripts/deploy_nexus_container.sh"
             permissions = "0744"
           },
         ],
         [
-          for file in fileset("${path.module}/scripts/nexus_repos_config", "*") : {
-            content     = file("${path.module}/scripts/nexus_repos_config/${file}")
+          for file in fileset("${path.module}/../scripts/nexus_repos_config", "*") : {
+            content     = file("${path.module}/../scripts/nexus_repos_config/${file}")
             path        = "/etc/nexus-data/scripts/nexus_repos_config/${file}"
             permissions = "0744"
           }

@@ -1,11 +1,11 @@
 data "azurerm_virtual_network" "core" {
-  name                = local.core_vnet_name
+  name                = var.mgmt_resource_group_name
   resource_group_name = var.core_resource_group_name
 }
 
 data "azurerm_subnet" "shared" {
   resource_group_name  = var.core_resource_group_name
-  virtual_network_name = local.core_vnet_name
+  virtual_network_name = var.core_vnet_name
   name                 = "SharedSubnet"
 }
 

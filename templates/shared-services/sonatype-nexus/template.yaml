@@ -17,6 +17,7 @@ inputs:
   - name: tre_id
   - name: mgmt_resource_group_name
   - name: core_resource_group_name
+  - name: core_vnet_name
   - name: core_storage_account_name
   - name: core_keyvault_name
   - name: acr_name

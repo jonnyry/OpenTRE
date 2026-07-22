@@ -1,5 +1,4 @@
 locals {
-  core_vnet_name             = "vnet-${var.tre_id}"
   app_gateway_public_ip_name = "pip-agw-${var.tre_id}"
 
   template_definition             = yamldecode(file("${path.module}/../template.yaml"))

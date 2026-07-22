@@ -116,8 +116,6 @@ resource "azurerm_linux_virtual_machine" "nexus" {
   }
 }
 
-
-
 resource "azurerm_virtual_machine_extension" "keyvault" {
   virtual_machine_id         = azurerm_linux_virtual_machine.nexus.id
   name                       = "${azurerm_linux_virtual_machine.nexus.name}-KeyVault"
