@@ -27,13 +27,23 @@
       "$id": "#/properties/domain_prefix",
       "type": "string",
       "title": "Domain prefix",
-      "description": "The FQDN prefix (which will be prepended to {TRE_ID}.{LOCATION}.cloudapp.azure.com) to generate a certificate for"
+      "description": "The FQDN prefix (which will be prepended to {TRE_ID}.{LOCATION}.cloudapp.azure.com) to generate a certificate for",
+      "default": "nexus",
+      "enum": [
+        "nexus"
+      ],
+      "updateable": false
     },
     "cert_name": {
       "$id": "#/properties/cert_name",
       "type": "string",
       "title": "Certificate name",
-      "description": "What to call the certificate that's exported to KeyVault (alphanumeric and '-' only)"
+      "description": "What to call the certificate that's exported to KeyVault (alphanumeric and '-' only)",
+      "default": "nexus-ssl",
+      "enum": [
+        "nexus-ssl"
+      ],
+      "updateable": false
     }
   },
   "pipeline": {
