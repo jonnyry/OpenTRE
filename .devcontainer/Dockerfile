@@ -148,6 +148,8 @@ RUN curl -sL "https://github.com/terraform-linters/tflint/releases/download/v${T
 # Install python packages
 # ------------------------------------------------------------------------------
 
+ARG PIP_VER=26.1.2
+
 COPY .devcontainer/requirements.txt /tmp/requirements.txt
 COPY services/airlock-processor/requirements.txt /tmp/requirements-airlock-processor.txt
 COPY services/airlock-processor/requirements-dev.txt /tmp/requirements-airlock-processor-dev.txt
@@ -156,7 +158,7 @@ COPY services/api/requirements-dev.txt /tmp/requirements-api-dev.txt
 COPY services/resource-processor/requirements.txt /tmp/requirements-resource-processor.txt
 COPY services/resource-processor/requirements-dev.txt /tmp/requirements-resource-processor-dev.txt
 
-RUN pip install --no-cache-dir --break-system-packages --upgrade "pip==26.1.2"  \
+RUN pip install --no-cache-dir --break-system-packages --upgrade "pip==${PIP_VER}"  \
     && pip install --no-cache-dir --break-system-packages \
         -r /tmp/requirements.txt \
         -r /tmp/requirements-airlock-processor.txt \
@@ -170,10 +172,11 @@ RUN pip install --no-cache-dir --break-system-packages --upgrade "pip==26.1.2"  
 # Install certbot
 # ------------------------------------------------------------------------------
 
-COPY .devcontainer/requirements-certbot.txt /tmp/requirements-certbot.txt
+ARG CERTBOT_VER=5.7.0
+
 RUN python3 -m venv /opt/certbot-venv \
-    && /opt/certbot-venv/bin/pip install --no-cache-dir \
-        -r /tmp/requirements-certbot.txt \
+    && /opt/certbot-venv/bin/pip install --no-cache-dir --upgrade "pip==${PIP_VER}" \
+    && /opt/certbot-venv/bin/pip install --no-cache-dir "certbot==${CERTBOT_VER}" \
     && ln -sf /opt/certbot-venv/bin/certbot /usr/local/bin/certbot
 
 # ------------------------------------------------------------------------------
