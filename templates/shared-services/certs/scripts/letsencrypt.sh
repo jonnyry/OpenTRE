@@ -28,7 +28,7 @@ function main() {
 
   echo "Initiating ACME challenge"
   export STORAGE_ACCOUNT_NAME="${storage_account_name}"
-  /opt/certbot/bin/certbot certonly \
+  /usr/local/bin/certbot certonly \
       --config-dir "${ledir}" \
       --work-dir "${ledir}" \
       --logs-dir "${ledir}"/logs \
@@ -77,14 +77,14 @@ function main() {
 function parse_args() {
   while [ "${1:-}" != "" ]; do
       case $1 in
-      --storage_account_name)      shift; storage_account_name=$1 ;;
+      --storage-account-name)      shift; storage_account_name=$1 ;;
       --fqdn)                      shift; fqdn=$1 ;;
-      --keyvault_name)             shift; keyvault_name=$1 ;;
-      --resource_group_name)       shift; resource_group_name=$1 ;;
-      --application_gateway_name)  shift; application_gateway_name=$1 ;;
-      --cert_name)                 shift; cert_name=$1 ;;
-      --password_name)             shift; password_name=$1 ;;
-      *)                           echo "Unexpected argument: '$1'"; usage ;;
+      --keyvault-name)             shift; keyvault_name=$1 ;;
+      --resource-group-name)       shift; resource_group_name=$1 ;;
+      --application-gateway-name)  shift; application_gateway_name=$1 ;;
+      --cert-name)                 shift; cert_name=$1 ;;
+      --password-name)             shift; password_name=$1 ;;
+      *)                           echo "Unexpected argument: '$1'"; exit 1 ;;
       esac
 
       if [[ -z "${2:-}" ]]; then

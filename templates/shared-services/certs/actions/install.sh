@@ -5,6 +5,9 @@ set -o nounset
 shopt -s inherit_errexit
 
 # shellcheck disable=SC1091
+source /template/base/libraries/az.sh
+
+# shellcheck disable=SC1091
 source /template/base/libraries/tofu.sh
 
 function main() {
