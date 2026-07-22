@@ -4,7 +4,7 @@ resource "azurerm_firewall_policy_rule_collection_group" "dynamic_network" {
   priority           = 510
 
   dynamic "network_rule_collection" {
-    for_each = { for i, v in local.api_driven_network_rule_collection : i => v }
+    for_each = { for i, v in var.network_rule_collections : i => v }
 
     content {
       name     = network_rule_collection.value.name
@@ -39,7 +39,7 @@ resource "azurerm_firewall_policy_rule_collection_group" "dynamic_application" {
   priority           = 520
 
   dynamic "application_rule_collection" {
-    for_each = { for i, v in local.api_driven_application_rule_collection : i => v }
+    for_each = { for i, v in var.rule_collections : i => v }
 
     content {
       name     = application_rule_collection.value.name
