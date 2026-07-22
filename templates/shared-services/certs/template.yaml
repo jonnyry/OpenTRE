@@ -1,0 +1,40 @@
+---
+schemaVersion: "1.0"
+name: opentre-shared-service-certs
+templateType: shared_service
+version: 1.0.1
+description: "Letsencrypt certificate service for Open TRE"
+
+inputs:
+  - name: tre_id
+  - name: tre_resource_id
+  - name: core_resource_group_name
+  - name: core_keyvault_name
+  - name: core_vnet_name
+  - name: id_vmss_name
+  - name: domain_prefix
+  - name: cert_name
+
+outputs:
+  - name: fqdn
+    applyTo: [install, upgrade]
+  - name: application_gateway_name
+    applyTo: [install, upgrade]
+  - name: storage_account_name
+    applyTo: [install, upgrade]
+  - name: resource_group_name
+    applyTo: [install, upgrade]
+  - name: keyvault_name
+    applyTo: [install, upgrade]
+  - name: password_name
+    applyTo: [install, upgrade]
+
+actions:
+  - name: install
+    script: scripts/install.sh
+  - name: upgrade
+    script: scripts/upgrade.sh
+  - name: uninstall
+    script: scripts/uninstall.sh
+  - name: renew
+    script: scripts/renew.sh
