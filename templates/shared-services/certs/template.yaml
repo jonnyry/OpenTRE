@@ -26,6 +26,8 @@ outputs:
     applyTo: [install, upgrade]
   - name: keyvault_name
     applyTo: [install, upgrade]
+  - name: cert_name
+    applyTo: [install, upgrade]
   - name: password_name
     applyTo: [install, upgrade]
 
