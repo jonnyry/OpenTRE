@@ -6,7 +6,7 @@ from typing import Any
 
 from libraries.config import AppConfig
 from libraries.logging import logger
-from libraries.param_builder import build_template_params
+from libraries.param_builder import build_template_inputs
 from libraries.shell_helper import run_shell_command
 from models.resource_request_message import ResourceRequestMessage
 from models.template_definition import TemplateDefinition
@@ -100,11 +100,13 @@ async def _run_container(image: str, message: ResourceRequestMessage, config: Ap
 
             expected_outputs = template.outputs_for_action(message.action)
 
-            base_params = build_template_params(base_template.inputs, message, config)
-            params = build_template_params(template.inputs, message, config)
+            base_inputs = build_template_inputs(base_template.inputs, message, config)
+            inputs = build_template_inputs(template.inputs, message, config)
 
-            base_inputs_file = _write_inputs(work_dir, os.path.basename(TemplatePaths.base_inputs_file), base_params)
-            inputs_file = _write_inputs(work_dir, os.path.basename(TemplatePaths.inputs_file), params)
+            logger.debug("Template inputs: %s", json.dumps(inputs, indent=2))
+
+            base_inputs_file = _write_inputs(work_dir, os.path.basename(TemplatePaths.base_inputs_file), base_inputs)
+            inputs_file = _write_inputs(work_dir, os.path.basename(TemplatePaths.inputs_file), inputs)
 
             copy_in_result = await run_shell_command(
                 ["docker", "cp", base_inputs_file, f"{container_id}:{TemplatePaths.base_inputs_file}"],
@@ -135,6 +137,8 @@ async def _run_container(image: str, message: ResourceRequestMessage, config: Ap
             return RunTemplateResult(success=False, message=f"Container exited with code {run_result.returncode}: {run_result.stderr}")
 
         outputs = _read_outputs(outputs_file) if expected_outputs else []
+
+        logger.debug("Template outputs: %s", json.dumps(outputs, indent=2))
 
         reported_names = {output["name"] for output in outputs}
         missing_outputs = [name for name in expected_outputs if name not in reported_names]

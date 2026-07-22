@@ -5,7 +5,7 @@ from models.resource_request_message import ResourceRequestMessage
 from models.template_definition import TemplateInput
 
 
-def build_template_params(inputs: list[TemplateInput], message: ResourceRequestMessage, config: AppConfig) -> dict[str, Any]:
+def build_template_inputs(inputs: list[TemplateInput], message: ResourceRequestMessage, config: AppConfig) -> dict[str, Any]:
     if inputs is None:
         raise ValueError("inputs cannot be None")
 
@@ -53,9 +53,9 @@ def build_template_params(inputs: list[TemplateInput], message: ResourceRequestM
                 found = True
 
         if found:
-            result[param_name] = _normalize_param_value(param_value)
+            result[param_name] = _normalize_input_value(param_value)
         elif input.default is not None:
-            result[param_name] = _normalize_param_value(input.default)
+            result[param_name] = _normalize_input_value(input.default)
         else:
             missing.append(param_name)
 
@@ -66,7 +66,7 @@ def build_template_params(inputs: list[TemplateInput], message: ResourceRequestM
     return result
 
 
-def _normalize_param_value(value: Any) -> Any:
+def _normalize_input_value(value: Any) -> Any:
     """
     inputs.json is written as a single JSON object (see template_runner._write_inputs), so
     every value keeps its real type (string, bool, number, list, dict) straight through to
