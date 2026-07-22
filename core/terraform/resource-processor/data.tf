@@ -30,6 +30,7 @@ data "cloudinit_config" "config" {
         azure_subscription_id                           = var.subscription_id
         azure_location                                  = var.location
         core_resource_group_name                        = var.resource_group_name
+        core_vnet_name                                  = var.core_vnet_name
         core_keyvault_name                              = var.key_vault_name
         core_storage_account_name                       = var.core_storage_account_name
         core_log_analytics_workspace_name               = var.log_analytics_workspace_name
@@ -39,6 +40,7 @@ data "cloudinit_config" "config" {
         acr_name                                        = var.acr_name
         api_client_id                                   = var.api_client_id
         ui_client_id                                    = var.ui_client_id
+        id_vmss_name                                    = var.rp_identity_name
         auto_grant_workspace_consent                    = var.auto_grant_workspace_consent
         enable_airlock_malware_scanning                 = var.enable_airlock_malware_scanning
         airlock_malware_scan_result_topic_name          = var.airlock_malware_scan_result_topic_name

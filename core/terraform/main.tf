@@ -173,6 +173,7 @@ module "resource-processor" {
   mgmt_storage_account_name                        = var.mgmt_storage_account_name
   mgmt_tfstate_container_name                      = var.mgmt_tfstate_container_name
   core_storage_account_name                        = module.storage.core_storage_account_name
+  core_vnet_name                                   = module.network.core_vnet_name
   app_insights_connection_string                   = module.azure-monitor.app_insights_connection_string
   key_vault_id                                     = module.keyvault.key_vault_id
   key_vault_name                                   = var.core_keyvault_name

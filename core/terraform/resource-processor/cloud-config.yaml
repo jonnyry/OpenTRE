@@ -49,6 +49,7 @@ write_files:
       AZURE_SUBSCRIPTION_ID=${azure_subscription_id}
       AZURE_LOCATION=${azure_location}
       CORE_RESOURCE_GROUP_NAME=${core_resource_group_name}
+      CORE_VNET_NAME=${core_vnet_name}
       CORE_KEYVAULT_NAME=${core_keyvault_name}
       CORE_STORAGE_ACCOUNT_NAME=${core_storage_account_name}
       CORE_LOG_ANALYTICS_WORKSPACE_NAME=${core_log_analytics_workspace_name}
@@ -58,6 +59,7 @@ write_files:
       ACR_NAME=${acr_name}
       API_CLIENT_ID=${api_client_id}
       UI_CLIENT_ID=${ui_client_id}
+      ID_VMSS_NAME=${id_vmss_name}
       AUTO_GRANT_WORKSPACE_CONSENT=${auto_grant_workspace_consent}
       ENABLE_AIRLOCK_MALWARE_SCANNING=${enable_airlock_malware_scanning}
       AIRLOCK_MALWARE_SCAN_RESULT_TOPIC_NAME=${airlock_malware_scan_result_topic_name}

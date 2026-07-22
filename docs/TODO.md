@@ -13,6 +13,7 @@
 
 ## Smaller things:
 
+  - [ ] Fix id-vmss-name / rp-identity-name naming confusion
   - [ ] Switch bash scripts to say "make deploy-core" rather than "deploy-core.sh"?
   - [ ] Rename opentre.sh to names.sh
   - [ ] Change shell script variable names to lowercase where not env vars
