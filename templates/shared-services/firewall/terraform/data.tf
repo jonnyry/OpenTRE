@@ -1,6 +1,6 @@
 data "azurerm_ip_group" "referenced" {
   for_each = toset(distinct(flatten(
-    [for collection in concat(local.api_driven_network_rule_collection, local.api_driven_application_rule_collection) :
+    [for collection in concat(var.network_rule_collections, var.rule_collections) :
       [for rule in collection.rules : try(rule.source_ip_groups_in_core, [])]
     ]
   )))
