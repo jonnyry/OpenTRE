@@ -8,6 +8,7 @@ templates:
   workspace-services:
     - workspace-services/guacamole
   shared-services:
+    - shared-services/certs
     - shared-services/firewall
     - shared-services/sonatype-nexus
   user-resources:
