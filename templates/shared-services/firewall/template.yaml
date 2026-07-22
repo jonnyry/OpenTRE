@@ -2,7 +2,7 @@
 schemaVersion: "1.0"
 name: opentre-shared-service-firewall
 templateType: shared_service
-version: 1.0.0
+version: 1.0.1
 description: "Open TRE firewall shared service"
 
 inputs:

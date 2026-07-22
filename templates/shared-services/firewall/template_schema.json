@@ -359,5 +359,13 @@
         }
       }
     }
+  },
+  "uiSchema": {
+    "rule_collections": {
+      "classNames": "tre-hidden"
+    },
+    "network_rule_collections": {
+      "classNames": "tre-hidden"
+    }
   }
 }
