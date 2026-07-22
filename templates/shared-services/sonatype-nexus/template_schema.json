@@ -40,7 +40,10 @@
       "type": "string",
       "title": "SSL certificate name",
       "description": "The name of the certificate to use (located in the core KeyVault) for configuring Nexus SSL",
-      "default": "nexus-ssl"
+      "default": "nexus-ssl",
+      "enum": [
+        "nexus-ssl"
+      ]
     },
     "vm_size": {
       "type": "string",
@@ -71,7 +74,7 @@
       {
         "stepId": "42024559-3a88-4518-b1ea-713aebc91cfd",
         "stepTitle": "Add Nexus rule collection to firewall",
-        "resourceTemplateName": "tre-shared-service-firewall",
+        "resourceTemplateName": "opentre-shared-service-firewall",
         "resourceType": "shared-service",
         "resourceAction": "upgrade",
         "properties": [
@@ -130,7 +133,7 @@
       {
         "stepId": "a794e818-0807-4012-90be-3e78f530383c",
         "stepTitle": "Update Nexus rule collection in firewall",
-        "resourceTemplateName": "tre-shared-service-firewall",
+        "resourceTemplateName": "opentre-shared-service-firewall",
         "resourceType": "shared-service",
         "resourceAction": "upgrade",
         "properties": [
@@ -187,7 +190,7 @@
       {
         "stepId": "c3f95f9f-d125-4937-9403-84e4957a26b8",
         "stepTitle": "Remove Nexus rule collection from firewall",
-        "resourceTemplateName": "tre-shared-service-firewall",
+        "resourceTemplateName": "opentre-shared-service-firewall",
         "resourceType": "shared-service",
         "resourceAction": "upgrade",
         "properties": [

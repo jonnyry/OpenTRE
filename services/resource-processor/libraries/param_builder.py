@@ -61,7 +61,7 @@ def build_template_params(inputs: list[TemplateInput], message: ResourceRequestM
 
 
     if missing:
-        raise ValueError(f"Template declared parameters not found: {', '.join(missing)}")
+        raise ValueError(f"Template declared inputs not found: {', '.join(missing)}")
 
     return result
 

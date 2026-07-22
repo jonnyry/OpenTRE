@@ -2,7 +2,7 @@
 schemaVersion: "1.0"
 name: opentre-shared-service-sonatype-nexus
 templateType: shared_service
-version: 1.0.2
+version: 1.0.5
 description: "Sonatype Nexus service for Open TRE"
 
 docker:
