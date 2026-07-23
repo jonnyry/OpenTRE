@@ -63,6 +63,23 @@ resource "azurerm_linux_virtual_machine" "linuxvm" {
   lifecycle { ignore_changes = [admin_username, custom_data, os_disk[0].storage_account_type] }
 }
 
+resource "azurerm_virtual_machine_extension" "cloud_init_wait" {
+  virtual_machine_id         = azurerm_linux_virtual_machine.linuxvm.id
+  name                       = "${azurerm_linux_virtual_machine.linuxvm.name}-CloudInitWait"
+  publisher                  = "Microsoft.Azure.Extensions"
+  type                       = "CustomScript"
+  type_handler_version       = "2.1"
+  auto_upgrade_minor_version = true
+
+  protected_settings = jsonencode({
+    "commandToExecute" : "cloud-init status --wait && cloud-init status | grep -q 'status: done' || (echo 'Cloud-init failed'; exit 1)"
+  })
+
+  timeouts {
+    create = "30m"
+  }
+}
+
 resource "azurerm_key_vault_secret" "linuxvm_password" {
   name         = local.kv_secret_name_vm_password
   value        = "${local.admin_username}\n${random_password.password.result}"

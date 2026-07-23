@@ -3,6 +3,16 @@ set -o errexit
 set -o pipefail
 set -o nounset
 
+#################################################################################
+#
+# Note 23-07-2026 - many applications are commented out in order to speed up
+# Linux VM creation.  These should be baked into a Gallery image rather than
+# be installed at VM creation time.  These will be fully removed once Gallery
+# images are available for use.
+#
+#################################################################################
+
+
 # Remove apt sources not included in sources.list file
 sudo rm -f /etc/apt/sources.list.d/*
 
@@ -24,14 +34,14 @@ echo /usr/sbin/gdm3 > /etc/X11/default-display-manager
 sudo apt install -y jupyter-notebook microsoft-edge-dev
 
 ## VS Code
-echo "init_vm.sh: VS Code"
-echo code code/add-microsoft-repo boolean false | sudo debconf-set-selections
-sudo apt install -y code
-sudo apt install -y gvfs-bin || true
+# echo "init_vm.sh: VS Code"
+# echo code code/add-microsoft-repo boolean false | sudo debconf-set-selections
+# sudo apt install -y code
+# sudo apt install -y gvfs-bin || true
 
-echo "init_vm.sh: Folders"
-sudo mkdir -p /opt/vscode/user-data
-sudo mkdir -p /opt/vscode/extensions
+# echo "init_vm.sh: Folders"
+# sudo mkdir -p /opt/vscode/user-data
+# sudo mkdir -p /opt/vscode/extensions
 
 # echo "init_vm.sh: azure-cli"
 sudo apt install azure-cli -y
@@ -44,46 +54,46 @@ sudo apt install azure-cli -y
 # code --extensions-dir="/opt/vscode/extensions" --user-data-dir="/opt/vscode/user-data" --install-extension RDebugger.r-debugger
 
 # Azure Storage Explorer
-sudo apt-get remove -y dotnet-host-7.0
-sudo apt-get remove -y dotnet-sdk-7.0
-sudo apt-get install -y dotnet-sdk-8.0
-sudo apt install gnome-keyring -y
+# sudo apt-get remove -y dotnet-host-7.0
+# sudo apt-get remove -y dotnet-sdk-7.0
+# sudo apt-get install -y dotnet-sdk-8.0
+# sudo apt install gnome-keyring -y
 
-sudo chmod 666 /etc/profile
+# sudo chmod 666 /etc/profile
 
-echo "export DOTNET_ROOT=/usr/share/dotnet
-export PATH=$PATH:/usr/share/dotnet
-" | sudo tee -a /etc/profile
+# echo "export DOTNET_ROOT=/usr/share/dotnet
+# export PATH=$PATH:/usr/share/dotnet
+# " | sudo tee -a /etc/profile
 
-sudo chmod 644 /etc/profile
+# sudo chmod 644 /etc/profile
 
-wget -q "${NEXUS_PROXY_URL}"/repository/microsoft-download/A/E/3/AE32C485-B62B-4437-92F7-8B6B2C48CB40/StorageExplorer-linux-x64.tar.gz -P /tmp
-sudo mkdir /opt/storage-explorer
-sudo tar xvf /tmp/StorageExplorer-linux-x64.tar.gz -C /opt/storage-explorer
-sudo chmod +x /opt/storage-explorer/*
+# wget -q "${NEXUS_PROXY_URL}"/repository/microsoft-download/A/E/3/AE32C485-B62B-4437-92F7-8B6B2C48CB40/StorageExplorer-linux-x64.tar.gz -P /tmp
+# sudo mkdir /opt/storage-explorer
+# sudo tar xvf /tmp/StorageExplorer-linux-x64.tar.gz -C /opt/storage-explorer
+# sudo chmod +x /opt/storage-explorer/*
 
-sudo tee /usr/share/applications/storage-explorer.desktop << END
-[Desktop Entry]
-Name=Storage Explorer
-Comment=Azure Storage Explorer
-Exec=/opt/storage-explorer/StorageExplorer
-Icon=/opt/storage-explorer/resources/app/out/app/icon.png
-Terminal=false
-Type=Application
-StartupNotify=false
-StartupWMClass=Code
-Categories=Development;
-END
+# sudo tee /usr/share/applications/storage-explorer.desktop << END
+# [Desktop Entry]
+# Name=Storage Explorer
+# Comment=Azure Storage Explorer
+# Exec=/opt/storage-explorer/StorageExplorer
+# Icon=/opt/storage-explorer/resources/app/out/app/icon.png
+# Terminal=false
+# Type=Application
+# StartupNotify=false
+# StartupWMClass=Code
+# Categories=Development;
+# END
 
 ## R
-echo "init_vm.sh: R Setup"
-sudo apt install -y r-base
+# echo "init_vm.sh: R Setup"
+# sudo apt install -y r-base
 
 # RStudio Desktop
-echo "init_vm.sh: RStudio"
-wget "${NEXUS_PROXY_URL}"/repository/r-studio-download/electron/jammy/amd64/rstudio-2023.12.1-402-amd64.deb -P /tmp/2204
-wget "${NEXUS_PROXY_URL}"/repository/r-studio-download/electron/focal/amd64/rstudio-2023.12.1-402-amd64.deb -P /tmp/2004
-sudo gdebi --non-interactive /tmp/"${APT_SKU}"/rstudio-2023.12.1-402-amd64.deb
+# echo "init_vm.sh: RStudio"
+# wget "${NEXUS_PROXY_URL}"/repository/r-studio-download/electron/jammy/amd64/rstudio-2023.12.1-402-amd64.deb -P /tmp/2204
+# wget "${NEXUS_PROXY_URL}"/repository/r-studio-download/electron/focal/amd64/rstudio-2023.12.1-402-amd64.deb -P /tmp/2004
+# sudo gdebi --non-interactive /tmp/"${APT_SKU}"/rstudio-2023.12.1-402-amd64.deb
 
 if [ "${SHARED_STORAGE_ACCESS}" -eq 1 ]; then
   # Install required packages
@@ -143,18 +153,18 @@ if [ "${CONDA_CONFIG}" -eq 1 ]; then
 fi
 
 # Docker install and config
-sudo apt-get remove -y moby-tini || true
-sudo apt-get install -y r-base-core
-sudo apt-get install -y ca-certificates curl gnupg lsb-release
-sudo apt-get install -y docker-compose-plugin docker-ce-cli containerd.io jq
-sudo apt-get install -y docker-ce
-jq -n --arg proxy "${NEXUS_PROXY_URL}:8083" '{"registry-mirrors": [$proxy]}' > /etc/docker/daemon.json
-sudo usermod -aG docker "${VM_USER}"
-sudo systemctl daemon-reload
-sudo systemctl restart docker
+# sudo apt-get remove -y moby-tini || true
+# sudo apt-get install -y r-base-core
+# sudo apt-get install -y ca-certificates curl gnupg lsb-release
+# sudo apt-get install -y docker-compose-plugin docker-ce-cli containerd.io jq
+# sudo apt-get install -y docker-ce
+# jq -n --arg proxy "${NEXUS_PROXY_URL}:8083" '{"registry-mirrors": [$proxy]}' > /etc/docker/daemon.json
+# sudo usermod -aG docker "${VM_USER}"
+# sudo systemctl daemon-reload
+# sudo systemctl restart docker
 
 # R config
-sudo echo -e "local({\n    r <- getOption(\"repos\")\n    r[\"Nexus\"] <- \"${NEXUS_PROXY_URL}/repository/r-proxy/\"\n    options(repos = r)\n})" | sudo tee /etc/R/Rprofile.site
+# sudo echo -e "local({\n    r <- getOption(\"repos\")\n    r[\"Nexus\"] <- \"${NEXUS_PROXY_URL}/repository/r-proxy/\"\n    options(repos = r)\n})" | sudo tee /etc/R/Rprofile.site
 
 # Jupiter Notebook Config
 sudo sed -i -e 's/Terminal=true/Terminal=false/g' /usr/share/applications/jupyter-notebook.desktop
