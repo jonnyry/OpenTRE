@@ -1,0 +1,26 @@
+---
+vm_options:
+  vm_sizes:
+    "2 CPU | 8GB RAM": Standard_D2s_v6
+    "4 CPU | 16GB RAM": Standard_D4s_v6
+    "8 CPU | 32GB RAM": Standard_D8s_v6
+    "16 CPU | 64GB RAM": Standard_D16s_v6
+  image_options:
+    "Ubuntu 22.04 LTS":
+      source_image_reference:
+        publisher: canonical
+        offer: 0001-com-ubuntu-server-jammy
+        sku: 22_04-lts-gen2
+        version: latest
+        apt_sku: 22.04
+      install_ui: true
+      conda_config: false
+      secure_boot_enabled: true
+      vtpm_enabled: true
+    # For information on using custom images, see README.me in the guacamole/user-resources folder
+    # "Custom Image From Gallery":
+    #   source_image_name: your-image
+    #   install_ui: true
+    #   conda_config: true
+    #   secure_boot_enabled: false
+    #   vtpm_enabled: false
