@@ -89,7 +89,7 @@ resource "azurerm_linux_virtual_machine" "nexus" {
   os_disk {
     name                 = "osdisk-nexus-${var.tre_id}"
     caching              = "ReadWrite"
-    storage_account_type = "Standard_LRS"
+    storage_account_type = "StandardSSD_LRS"
     disk_size_gb         = 64
   }
 
