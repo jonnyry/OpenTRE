@@ -1,5 +1,5 @@
 resource "azurerm_network_interface" "internal" {
-  name                = local.nic_name
+  name                = local.vm_nic_name
   location            = data.azurerm_resource_group.ws.location
   resource_group_name = data.azurerm_resource_group.ws.name
 
@@ -40,9 +40,9 @@ resource "azurerm_windows_virtual_machine" "windowsvm" {
     "${path.module}/vm_config.ps1", {
       nexus_proxy_url        = local.nexus_proxy_url
       SharedStorageAccess    = var.shared_storage_access ? 1 : 0
-      StorageAccountName     = data.azurerm_storage_account.stg.name
-      StorageAccountKey      = data.azurerm_storage_account.stg.primary_access_key
-      StorageAccountFileHost = data.azurerm_storage_account.stg.primary_file_host
+      StorageAccountName     = data.azurerm_storage_account.ws_storage.name
+      StorageAccountKey      = data.azurerm_storage_account.ws_storage.primary_access_key
+      StorageAccountFileHost = data.azurerm_storage_account.ws_storage.primary_file_host
       FileShareName          = var.shared_storage_access ? local.shared_storage_name : ""
       CondaConfig            = local.selected_image.conda_config ? 1 : 0
     }
@@ -94,7 +94,7 @@ PROT
 resource "azurerm_key_vault_secret" "windowsvm_password" {
   name         = "${local.vm_name}-admin-credentials"
   value        = "${local.admin_username}\n${random_password.password.result}"
-  key_vault_id = data.azurerm_key_vault.ws.id
+  key_vault_id = data.azurerm_key_vault.ws_keyvault.id
 }
 
 resource "azurerm_dev_test_global_vm_shutdown_schedule" "shutdown_schedule" {

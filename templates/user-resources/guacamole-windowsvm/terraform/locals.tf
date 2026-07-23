@@ -4,18 +4,20 @@ locals {
   short_parent_id                = substr(var.parent_service_id, -4, -1)
   workspace_resource_name_suffix = "${var.tre_id}-ws-${local.short_workspace_id}"
   service_resource_name_suffix   = "${var.tre_id}-ws-${local.short_workspace_id}-svc-${local.short_service_id}"
-  ws_resource_group_name         = "rg-${var.tre_id}-ws-${local.short_workspace_id}"
-  ws_vnet_name                   = "vnet-${var.tre_id}-ws-${local.short_workspace_id}"
-  ws_keyvault_name               = lower("kv-${substr(local.workspace_resource_name_suffix, -20, -1)}")
-  ws_storage_name                = lower(replace("sa${substr(local.workspace_resource_name_suffix, -8, -1)}", "-", ""))
-  guacamole_service_id           = "guacamole-${var.tre_id}-ws-${local.short_workspace_id}-svc-${local.short_parent_id}"
-  core_app_gateway_id            = "pip-agw-${var.tre_id}"
-  vm_name                        = "windowsvm${local.short_service_id}"
-  nic_name                       = "internal-nic-${local.service_resource_name_suffix}"
-  shared_storage_name            = "vm-shared-storage"
+
+  vm_name                   = "windowsvm${local.short_service_id}"
+  vm_nic_name               = "internal-nic-${local.service_resource_name_suffix}"
+  ws_resource_group_name    = "rg-${var.tre_id}-ws-${local.short_workspace_id}"
+  ws_vnet_name              = "vnet-${var.tre_id}-ws-${local.short_workspace_id}"
+  ws_keyvault_name          = lower("kv-${substr(local.workspace_resource_name_suffix, -20, -1)}")
+  ws_storage_name           = lower(replace("sa${substr(local.workspace_resource_name_suffix, -8, -1)}", "-", ""))
+  ws_guacamole_service_name = "guacamole-${var.tre_id}-ws-${local.short_workspace_id}-svc-${local.short_parent_id}"
+  core_app_gateway_pip_name = "pip-agw-${var.tre_id}"
+  shared_storage_name       = "vm-shared-storage"
 
   kv_secret_name_application_admin_client_id     = "application-admin-client-id"
   kv_secret_name_application_admin_client_secret = "application-admin-client-secret"
+  kv_secret_name_vm_password                     = "${local.vm_name}-admin-credentials"
 
   is_admin_username_empty = (var.admin_username == "")
   user_upn                = local.is_admin_username_empty ? data.azuread_user.user.user_principal_name : ""
@@ -34,8 +36,7 @@ locals {
     var.admin_username
   )
 
-  vm_password_secret_name = "${local.vm_name}-admin-credentials"
-  nexus_proxy_url         = "https://nexus-${data.azurerm_public_ip.core_app_gateway_ip.fqdn}"
+  nexus_proxy_url = "https://nexus-${data.azurerm_public_ip.core_app_gateway_ip.fqdn}"
 
   vm_options_yaml            = yamldecode(file("${path.module}/vm_options.yaml"))
   vm_sizes                   = local.vm_options_yaml["vm_options"]["vm_sizes"]
