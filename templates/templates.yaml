@@ -12,4 +12,5 @@ templates:
     - shared-services/firewall
     - shared-services/sonatype-nexus
   user-resources:
+    - user-resources/guacamole-linuxvm
     - user-resources/guacamole-windowsvm
