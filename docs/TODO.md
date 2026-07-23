@@ -10,6 +10,11 @@
 
 ## v1.1:
   - [ ] Azure tags?
+  - [ ] Template features:
+    - [ ] Add/edit resource to be able to load dynamic data - e.g. users, VMs/workspaces for airlock review etc
+    - [ ] Template requires - e.g. Linux VM requires the Package mirror to be deployed, package mirror requires the certs service to be deployed
+    - [ ] Max instances of template deployments (e.g. 1 guac instance per workspace, 1 package mirror instance per TRE) 
+  - [ ] Create an internally accessible TRE portal / docs site
 
 ## Smaller things:
 
@@ -18,11 +23,12 @@
   - [ ] Rename opentre.sh to names.sh
   - [ ] Change shell script variable names to lowercase where not env vars
   - [ ] Move vars that be derived from tofu output there
-
+  - [ ] Azure Update Manager support
   - [ ] Embed a product version into the repo + UI
   - [ ] Rename VMSS_MSI_ID to VMSS_MSI_CLIENT_ID or VMSS_CLIENT_ID
   - [ ] Fix this:  "log-${var.opentreid}-francecentral"
   - [ ] Check whether dependency tool picks up packages in cloudinit config
+  - [ ] Test reset password on windows / linux VM
 
   - [ ] Log library helper for inside bundles, also printing az/tofu commands
 
