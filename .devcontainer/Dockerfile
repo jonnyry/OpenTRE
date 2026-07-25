@@ -14,6 +14,7 @@ RUN apt-get update \
         dnsutils \
         git \
         gnupg \
+        iputils-ping \
         jq \
         lsb-release \
         postgresql-client \

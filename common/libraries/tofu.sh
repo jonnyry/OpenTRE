@@ -28,24 +28,23 @@ function tofu::run() {
 }
 
 function tofu::run_with_retry() {
+  local -
+  set -o pipefail
+
   local MAX_ATTEMPTS=3
   local DELAY_SECONDS=5
   local TMPFILE
   TMPFILE=$(mktemp)
 
   local RETRYABLE_PATTERNS=(
-    "Error: error loading state: error reading azure blob: unexpected EOF"
+    "error reading azure blob: unexpected EOF"
     "Client.Timeout or context cancellation while reading body"
   )
 
   local ATTEMPT
   for ATTEMPT in $(seq 1 "${MAX_ATTEMPTS}"); do
 
-    tofu::run "$@" 2>&1 | tee "${TMPFILE}"
-
-    local EXIT_CODE=${PIPESTATUS[0]}
-
-    if [[ "${EXIT_CODE}" -eq 0 ]]; then
+    if tofu::run "$@" 2>&1 | tee "${TMPFILE}"; then
       rm -f "${TMPFILE}"
       return 0
     fi

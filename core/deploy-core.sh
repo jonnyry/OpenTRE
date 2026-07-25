@@ -86,13 +86,13 @@ main() {
     POSTGRES_ADMIN_GROUP_NAME
 
   log::h1 "OpenTofu Init"
-  tofu::run init
+  tofu::run_with_retry init
 
   TS=$(date +"%s")
   local PLAN_FILE="${TS}-opentre-core.tfplan"
 
   log::h1 "OpenTofu Plan"
-  tofu::run plan -out "$PLAN_FILE"
+  tofu::run_with_retry plan -out "$PLAN_FILE"
 
   log::h1 "OpenTofu Apply"
   tofu::run apply -auto-approve "$PLAN_FILE"
