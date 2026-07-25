@@ -10,5 +10,6 @@
   "activeDirectoryUri": "",
   "userManagementEnabled": false,
   "uiSiteName": "Open TRE",
-  "uiFooterText": "Open Trusted Research Environment"
+  "uiFooterText": "Open Trusted Research Environment",
+  "costReportingEnabled": true
 }
