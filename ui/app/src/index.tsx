@@ -1,5 +1,5 @@
 import { App } from "./App";
-import { mergeStyles } from "@fluentui/react";
+import { loadTheme, mergeStyles } from "@fluentui/react";
 import reportWebVitals from "./reportWebVitals";
 import { BrowserRouter } from "react-router-dom";
 import { pca } from "./authConfig";
@@ -7,6 +7,7 @@ import { MsalProvider } from "@azure/msal-react";
 import { Provider } from "react-redux";
 import { store } from "./store/store";
 import { createRoot } from "react-dom/client";
+import "@fontsource-variable/inter";
 
 // Inject some global styles
 mergeStyles({
@@ -14,6 +15,15 @@ mergeStyles({
     margin: 0,
     padding: 0,
     height: "100vh",
+  },
+});
+
+// Fluent UI components set their own font-family from the theme rather than
+// inheriting from the body, so it has to be overridden here too.
+loadTheme({
+  defaultFontStyle: {
+    fontFamily:
+      "'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
   },
 });
 
