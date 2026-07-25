@@ -202,7 +202,7 @@ module "resource-processor" {
 # ─────────────────────────────────────────────────────────────────
 
 module "api-webapp" {
-  source                                          = "./api-webapp"
+  source                                          = "./api"
   opentreid                                       = var.opentreid
   location                                        = var.azure_location
   subscription_id                                 = var.azure_subscription_id
@@ -210,12 +210,11 @@ module "api-webapp" {
   resource_group_name                             = azurerm_resource_group.core.name
   resource_group_id                               = azurerm_resource_group.core.id
   api_identity_name                               = var.api_identity_name
-  core_app_service_plan_sku                       = var.core_app_service_plan_sku
+  api_container_app_allocation                    = var.api_container_app_allocation
   opentre_address_space                           = var.tre_address_space
   core_address_space                              = var.core_address_space
-  shared_subnet_id                                = module.network.shared_subnet_id
   web_app_subnet_id                               = module.network.web_app_subnet_id
-  azurewebsites_dns_zone_id                       = module.network.azurewebsites_dns_zone_id
+  core_vnet_id                                    = module.network.core_vnet_id
   acr_id                                          = data.azurerm_container_registry.mgmt_acr.id
   api_image_repository                            = local.api_image_repository
   acr_login_server                                = data.azurerm_container_registry.mgmt_acr.login_server

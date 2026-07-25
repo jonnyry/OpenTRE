@@ -84,7 +84,7 @@ properties:
       - resource_processor_vmss_sku
       - app_gateway_sku
       - firewall_sku
-      - core_app_service_plan_sku
+      - api_container_app_allocation
       - airlock_app_service_plan_sku
       - postgres_sku
       - enable_airlock_malware_scanning
@@ -122,10 +122,15 @@ properties:
           - Basic
           - Standard
           - Premium
-      core_app_service_plan_sku:
+      api_container_app_allocation:
         type: string
-        description: Core App Service Plan SKU
-        minLength: 1
+        description: CPU and memory allocation of the API container app
+        enum:
+          - 0.5,1Gi
+          - 1.0,2Gi
+          - 2.0,4Gi
+          - 3.0,6Gi
+          - 4.0,8Gi
       airlock_app_service_plan_sku:
         type: string
         description: Airlock App Service Plan SKU

@@ -20,7 +20,7 @@ opentre:
   app_gateway_sku: Standard_v2
   firewall_sku: Basic
   resource_processor_vmss_sku: Standard_B2s
-  core_app_service_plan_sku: P0v3
+  api_container_app_allocation: 2.0,4Gi
   airlock_app_service_plan_sku: P0v3
   postgres_sku: B_Standard_B1ms
   enable_airlock_malware_scanning: true

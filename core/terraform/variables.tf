@@ -64,7 +64,7 @@ variable "firewall_sku" {
 variable "resource_processor_vmss_sku" {
   type = string
 }
-variable "core_app_service_plan_sku" {
+variable "api_container_app_allocation" {
   type = string
 }
 variable "airlock_app_service_plan_sku" {

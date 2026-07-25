@@ -39,7 +39,7 @@ resource "azurerm_virtual_network" "core" {
       name = "delegation"
 
       service_delegation {
-        name    = "Microsoft.Web/serverFarms"
+        name    = "Microsoft.App/environments"
         actions = ["Microsoft.Network/virtualNetworks/subnets/action"]
       }
     }

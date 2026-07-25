@@ -19,7 +19,7 @@ variable "resource_group_id" {
 variable "api_identity_name" {
   type = string
 }
-variable "core_app_service_plan_sku" {
+variable "api_container_app_allocation" {
   type = string
 }
 variable "opentre_address_space" {
@@ -28,13 +28,10 @@ variable "opentre_address_space" {
 variable "core_address_space" {
   type = string
 }
-variable "shared_subnet_id" {
-  type = string
-}
 variable "web_app_subnet_id" {
   type = string
 }
-variable "azurewebsites_dns_zone_id" {
+variable "core_vnet_id" {
   type = string
 }
 variable "acr_id" {
