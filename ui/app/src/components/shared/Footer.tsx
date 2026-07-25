@@ -56,7 +56,7 @@ export const Footer: React.FunctionComponent = () => {
     <div className={contentClass}>
       <Stack horizontal style={{ alignItems: "center" }}>
         <StackItem grow={1}>
-          {(uiConfig.uiFooterText ?? "") === "" ? "Azure Trusted Research Environment" : uiConfig.uiFooterText}
+          {(uiConfig.uiFooterText ?? "") === "" ? "Open Trusted Research Environment" : uiConfig.uiFooterText}
         </StackItem>
         <StackItem>
           <IconButton
@@ -79,7 +79,7 @@ export const Footer: React.FunctionComponent = () => {
           setInitialFocus
         >
           <Text block variant="xLarge" className={styles.title} id="info-label">
-            Azure TRE
+            Open TRE
           </Text>
           <Stack tokens={{ childrenGap: 5 }}>
             {uiConfig.version && (

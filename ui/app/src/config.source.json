@@ -9,6 +9,6 @@
   "version": "0.0.0",
   "activeDirectoryUri": "",
   "userManagementEnabled": false,
-  "uiSiteName": "Azure TRE",
-  "uiFooterText": "Azure Trusted Research Environment"
+  "uiSiteName": "Open TRE",
+  "uiFooterText": "Open Trusted Research Environment"
 }

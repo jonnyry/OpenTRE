@@ -71,7 +71,7 @@ describe("Footer Component", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("Azure TRE")).toBeInTheDocument();
+      expect(screen.getByText("Open TRE")).toBeInTheDocument();
     });
 
     expect(screen.getByText("UI Version:")).toBeInTheDocument();
@@ -148,7 +148,7 @@ describe("Footer Component", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("Azure TRE")).toBeInTheDocument();
+      expect(screen.getByText("Open TRE")).toBeInTheDocument();
     });
 
     // Should not crash and should render the basic info

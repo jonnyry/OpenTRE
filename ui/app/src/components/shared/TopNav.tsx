@@ -21,7 +21,7 @@ export const TopNav: React.FunctionComponent = () => {
                 }}
               />
               <h5 style={{ display: "inline" }}>
-                {(config.uiSiteName ?? "") === "" ? "Azure TRE" : config.uiSiteName}
+                {(config.uiSiteName ?? "") === "" ? "Open TRE" : config.uiSiteName}
               </h5>
             </Link>
           </Stack.Item>
