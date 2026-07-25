@@ -89,5 +89,11 @@
   },
   "overrides": {
     "esbuild": "^0.28.1"
+  },
+  "allowScripts": {
+    "@swc/core@1.15.3": true,
+    "esbuild@0.28.1": true,
+    "@parcel/watcher@2.5.1": true,
+    "fsevents": false
   }
 }
