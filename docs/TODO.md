@@ -83,12 +83,6 @@
 
 ## Sporadic TF errors:
 
-  - [ ] Change the core vnet to declare separate azurerm_subnet resources to fix this error:
-
-      {"error":{"code":"SubnetsNotProvisioned","message":"Cannot proceed with operation because subnets airlockeventssubnet, airlocknotificationsubnet of the virtual network /subscriptions/***/resourceGroups/***/providers/Microsoft.Network/virtualNetworks/vnet-*** are not provisioned. They are in Updating state.","details":[]}}]
-
-      When Azure accepts the VNet PUT, it returns success once the request is accepted, but subnets — especially ones with delegations and service endpoints, like AirlockEventsSubnet and AirlockNotificationSubnet — can still be provisioning asynchronously in the background ("Updating" state) for a few seconds after that. The azurerm_virtual_network resource only polls the VNet's own provisioning state, not each subnet's, so Terraform marks it "complete" too early.
-
   - [ ] Tricky one, as a plain retry will then cause an error, because the resource already exists and not in the state
 
       │ Error: Provider produced inconsistent result after apply
@@ -149,6 +143,10 @@ Smaller:
         user_management_enabled                         = false
         auto_grant_workspace_consent                     = true
   - [X] Do we need something to restart the API and RP on deploy? (RP is restarted when cloud config changes)
+
+  - [X] Change the core vnet to declare separate azurerm_subnet resources to fix this error:
+
+      {"error":{"code":"SubnetsNotProvisioned","message":"Cannot proceed with operation because subnets airlockeventssubnet, airlocknotificationsubnet of the virtual network /subscriptions/***/resourceGroups/***/providers/Microsoft.Network/virtualNetworks/vnet-*** are not provisioned. They are in Updating state.","details":[]}}]
 
 Old/Not done:
   - [NO] move resource names into locals.tf
