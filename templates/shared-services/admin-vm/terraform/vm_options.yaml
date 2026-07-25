@@ -1,0 +1,16 @@
+---
+vm_options:
+  image_options:
+    "Windows 11":
+      source_image_reference:
+        publisher: MicrosoftWindowsDesktop
+        offer: windows-11
+        sku: win11-24h2-pro
+        version: latest
+      secure_boot_enabled: true
+      vtpm_enabled: true
+    # For information on using custom images, see README.me in the guacamole/user-resources folder
+    # "Custom Image From Gallery":
+    #   source_image_name: your-image
+    #   secure_boot_enabled: false
+    #   vtpm_enabled: false
