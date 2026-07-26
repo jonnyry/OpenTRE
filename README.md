@@ -27,3 +27,4 @@
 9. Create software bill of materials and live version report **[UPCOMING]**
 10. Replace Linux passwords with SSH keys **[UPCOMING]**
 11. Remove secrets from Terraform state **[UPCOMING]**
+12. Support a custom domain name on all user visible endpoints (Guacamole/Airlock) **[UPCOMING]** 
