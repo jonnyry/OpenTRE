@@ -48,6 +48,27 @@ resource "azurerm_firewall_policy_rule_collection_group" "core" {
     }
   }
 
+  network_rule_collection {
+    name     = "nrc-container-app-subnet"
+    priority = 204
+    action   = "Allow"
+
+    rule {
+      name = "azure-services"
+      protocols = [
+        "TCP"
+      ]
+      destination_addresses = [
+        "AzureActiveDirectory",
+        "AzureResourceManager"
+      ]
+      destination_ports = [
+        "443"
+      ]
+      source_ip_groups = [var.container_app_ip_group_id]
+    }
+  }
+
   application_rule_collection {
     name     = "arc-resource-processor-subnet"
     priority = 301
@@ -102,8 +123,6 @@ resource "azurerm_firewall_policy_rule_collection_group" "core" {
       ]
       source_ip_groups = [var.resource_processor_ip_group_id]
     }
-
-
   }
 
   application_rule_collection {
@@ -167,24 +186,10 @@ resource "azurerm_firewall_policy_rule_collection_group" "core" {
     }
   }
 
-  # https://learn.microsoft.com/en-us/azure/container-apps/use-azure-firewall#application-rules
   application_rule_collection {
     name     = "arc-container-app-subnet"
     priority = 305
     action   = "Allow"
-
-    rule {
-      name = "microsoft-artifact-registry"
-      protocols {
-        port = "443"
-        type = "Https"
-      }
-      destination_fqdns = [
-        "mcr.microsoft.com",
-        "*.data.mcr.microsoft.com"
-      ]
-      source_ip_groups = [var.container_app_ip_group_id]
-    }
 
     rule {
       name = "container-app-runtime"
@@ -193,6 +198,8 @@ resource "azurerm_firewall_policy_rule_collection_group" "core" {
         type = "Https"
       }
       destination_fqdns = [
+        "mcr.microsoft.com",
+        "*.data.mcr.microsoft.com",
         "packages.aks.azure.com",
         "acs-mirror.azureedge.net"
       ]
@@ -200,16 +207,13 @@ resource "azurerm_firewall_policy_rule_collection_group" "core" {
     }
 
     rule {
-      name = "managed-identity"
+      name = "microsoft-graph"
       protocols {
         port = "443"
         type = "Https"
       }
       destination_fqdns = [
-        "*.identity.azure.net",
-        "login.microsoftonline.com",
-        "*.login.microsoftonline.com",
-        "*.login.microsoft.com"
+        "graph.microsoft.com"
       ]
       source_ip_groups = [var.container_app_ip_group_id]
     }

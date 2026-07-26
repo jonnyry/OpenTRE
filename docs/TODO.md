@@ -35,6 +35,7 @@
   - [ ] consistently use manifest::require_vars across shell scripts
 
   - DB
+    - [ ] Ensure the permissions / user creation runs everytime in case the principal IDs change
     - [ ] Add stored procedures
     - [ ] Add tests/invocation of stored functions as part of test/linting suite
 

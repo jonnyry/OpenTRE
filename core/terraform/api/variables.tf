@@ -16,25 +16,19 @@ variable "resource_group_name" {
 variable "resource_group_id" {
   type = string
 }
-variable "api_identity_name" {
+variable "container_app_environment_id" {
   type = string
 }
-variable "core_app_service_plan_sku" {
+variable "api_container_app_size" {
+  type = string
+}
+variable "api_identity_name" {
   type = string
 }
 variable "opentre_address_space" {
   type = string
 }
 variable "core_address_space" {
-  type = string
-}
-variable "shared_subnet_id" {
-  type = string
-}
-variable "web_app_subnet_id" {
-  type = string
-}
-variable "azurewebsites_dns_zone_id" {
   type = string
 }
 variable "acr_id" {
@@ -113,9 +107,6 @@ variable "resource_processor_vmss_name" {
   type = string
 }
 variable "app_insights_connection_string" {
-  type = string
-}
-variable "log_analytics_workspace_id" {
   type = string
 }
 variable "enable_airlock_email_check" {
