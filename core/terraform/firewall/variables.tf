@@ -34,3 +34,6 @@ variable "airlock_processor_ip_group_id" {
 variable "shared_services_ip_group_id" {
   type = string
 }
+variable "container_app_ip_group_id" {
+  type = string
+}

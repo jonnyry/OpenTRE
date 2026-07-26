@@ -34,6 +34,9 @@ output "airlock_storage_subnet_id" {
 output "airlock_events_subnet_id" {
   value = azurerm_subnet.airlock_events.id
 }
+output "container_app_subnet_id" {
+  value = azurerm_subnet.container_app.id
+}
 output "route_table_name" {
   value = azurerm_route_table.rt.name
 }
@@ -90,4 +93,7 @@ output "airlock_processor_ip_group_id" {
 }
 output "web_app_ip_group_id" {
   value = azurerm_ip_group.webapp.id
+}
+output "container_app_ip_group_id" {
+  value = azurerm_ip_group.container_app.id
 }

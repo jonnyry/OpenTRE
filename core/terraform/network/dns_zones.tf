@@ -1,5 +1,8 @@
 # For recommended Azure private DNS zone names see https://docs.microsoft.com/azure/private-link/private-endpoint-dns#azure-services-dns-zone-configuration
 
+# note: there is additionally a container app environment zone that lives
+# in the container apps module due to having a dependency on its fqdn
+
 # Azure Monitor requires 5 DNS zones:
 # - privatelink.monitor.azure.com
 # - privatelink.oms.opinsights.azure.com

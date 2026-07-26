@@ -184,6 +184,35 @@ resource "azurerm_subnet" "firewall_management" {
   default_outbound_access_enabled = false
 }
 
+resource "azurerm_subnet" "container_app" {
+  name                                          = "ContainerAppSubnet"
+  resource_group_name                           = var.resource_group_name
+  virtual_network_name                          = azurerm_virtual_network.core.name
+  address_prefixes                              = [local.container_app_subnet_address_prefix]
+  private_endpoint_network_policies             = "Disabled"
+  private_link_service_network_policies_enabled = true
+  default_outbound_access_enabled               = false
+
+  delegation {
+    name = "delegation"
+
+    service_delegation {
+      name    = "Microsoft.App/environments"
+      actions = ["Microsoft.Network/virtualNetworks/subnets/join/action"]
+    }
+  }
+}
+
+resource "azurerm_subnet_network_security_group_association" "container_app" {
+  subnet_id                 = azurerm_subnet.container_app.id
+  network_security_group_id = azurerm_network_security_group.default_rules.id
+}
+
+resource "azurerm_subnet_route_table_association" "container_app" {
+  subnet_id      = azurerm_subnet.container_app.id
+  route_table_id = azurerm_route_table.rt.id
+}
+
 resource "azurerm_ip_group" "resource_processor" {
   name                = "ipg-resource-processor"
   location            = var.location
@@ -210,4 +239,11 @@ resource "azurerm_ip_group" "airlock_processor" {
   location            = var.location
   resource_group_name = var.resource_group_name
   cidrs               = [local.airlock_processor_subnet_address_prefix]
+}
+
+resource "azurerm_ip_group" "container_app" {
+  name                = "ipg-container-app"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+  cidrs               = [local.container_app_subnet_address_prefix]
 }

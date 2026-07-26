@@ -62,6 +62,7 @@ module "firewall" {
   web_app_ip_group_id            = module.network.web_app_ip_group_id
   airlock_processor_ip_group_id  = module.network.airlock_processor_ip_group_id
   shared_services_ip_group_id    = module.network.shared_services_ip_group_id
+  container_app_ip_group_id      = module.network.container_app_ip_group_id
 }
 
 module "keyvault" {
@@ -118,6 +119,16 @@ module "mgmt" {
   shared_subnet_id             = module.network.shared_subnet_id
   blob_core_dns_zone_id        = module.network.blob_core_dns_zone_id
   acr_dns_zone_id              = module.network.azurecr_dns_zone_id
+}
+
+module "container-app-env" {
+  source                     = "./container-app-env"
+  opentreid                  = var.opentreid
+  location                   = var.azure_location
+  resource_group_name        = azurerm_resource_group.core.name
+  core_vnet_id               = module.network.core_vnet_id
+  container_app_subnet_id    = module.network.container_app_subnet_id
+  log_analytics_workspace_id = module.azure-monitor.log_analytics_workspace_id
 }
 
 # ─────────────────────────────────────────────────────────────────
