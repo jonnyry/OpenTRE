@@ -26,10 +26,13 @@
 
 #### In progress / Upcoming:
 
-6. Replace App Service/App Service plans with Azure Container Apps consumption plan **[IN PROGRESS]**
 7. Rewrite the airlock (fewer storage accounts, improve UX) **[UPCOMING]**
 8. Route all Guacamole connections through single instance **[UPCOMING]**
 9. Create software bill of materials and live version report **[UPCOMING]**
 10. Replace Linux passwords with SSH keys **[UPCOMING]**
 11. Remove secrets from Terraform state **[UPCOMING]**
 12. Support a custom domain name on all user visible endpoints (Guacamole/Airlock) **[UPCOMING]** 
+
+#### Cancelled:
+
+6. Replace App Service/App Service plans with Azure Container Apps **[CANCELLED]**
