@@ -21,7 +21,7 @@ function manifest::load_manifest() {
   MANIFEST="${SCRIPT_DIR}/../../$MANIFEST_REL_PATH"
 
   if [[ ! -f "${MANIFEST}" ]]; then
-    echo "error: ${MANIFEST_REL_PATH} not found. Run ./config/apply-config.sh first." >&2
+    log::error "Manifest ${MANIFEST_REL_PATH} not found. Please run 'make config' to generate the manifest." >&2
     exit 1
   fi
 

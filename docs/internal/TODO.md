@@ -34,6 +34,10 @@
 
   - [ ] consistently use manifest::require_vars across shell scripts
 
+  - Docs
+    - [ ] Setup github pages
+    - [ ] Look at pkgdown https://pkgdown.r-lib.org/articles/pkgdown.html / https://aptemus.github.io/bodsr2/
+
   - DB
     - [ ] Ensure the permissions / user creation runs every time in case the principal IDs change
     - [ ] Add stored procedures

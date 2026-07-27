@@ -31,7 +31,7 @@ function tofu::run_with_retry() {
   local -
   set -o pipefail
 
-  local MAX_ATTEMPTS=3
+  local MAX_ATTEMPTS=5
   local DELAY_SECONDS=5
   local TMPFILE
   TMPFILE=$(mktemp)

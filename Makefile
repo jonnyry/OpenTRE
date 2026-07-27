@@ -1,8 +1,11 @@
-.PHONY: help config deploy-mgmt deploy-core migrate-db build-services build-service build-templates build-template register-templates register-template build-ui check-api-health letsencrypt install-cli deploy-firewall lint destroy-all
+.PHONY: help config deploy-mgmt build-services build-service deploy-core migrate-db build-ui check-api-health install-cli build-templates build-template register-templates register-template deploy-firewall letsencrypt lint destroy-all
 
 ## Show this help
 help:
 	@awk '/^## /{desc=substr($$0,4)} /^[a-z][a-z-]+:/{printf "  %-20s %s\n", substr($$1,1,length($$1)-1), desc}' $(MAKEFILE_LIST)
+
+## Deploy the entire Open TRE
+all: deploy-mgmt build-services deploy-core migrate-db build-ui check-api-health install-cli build-templates register-templates deploy-firewall
 
 ## Set up configuration
 config:
@@ -12,14 +15,6 @@ config:
 deploy-mgmt:
 	@./mgmt/deploy-mgmt.sh
 
-## Deploy core
-deploy-core:
-	@./core/deploy-core.sh
-
-## Migrate the database
-migrate-db:
-	@./db/migrate-db.sh
-
 ## Build services
 build-services:
 	@./services/build-services.sh
@@ -28,6 +23,26 @@ build-services:
 build-service:
 	$(if $(SERVICE),,$(error SERVICE is required, e.g. make build-service SERVICE=api))
 	@./services/build-services.sh --service $(SERVICE)
+
+## Deploy core
+deploy-core:
+	@./core/deploy-core.sh
+
+## Migrate the database
+migrate-db:
+	@./db/migrate-db.sh
+
+## Build UI
+build-ui:
+	@./ui/build-ui.sh
+
+## Check API health
+check-api-health:
+	@./services/check-api-health.sh
+
+## Install Open TRE CLI
+install-cli:
+	@./cli/install-cli.sh
 
 ## Build templates
 build-templates:
@@ -47,25 +62,13 @@ register-template:
 	$(if $(TEMPLATE),,$(error TEMPLATE is required, e.g. make register-template TEMPLATE=workspaces/base))
 	@./templates/register-templates.sh --template $(TEMPLATE)
 
-## Build UI
-build-ui:
-	@./ui/build-ui.sh
-
-## Check API health
-check-api-health:
-	@./services/check-api-health.sh
+## Deploy firewall shared service
+deploy-firewall:
+	@./common/scripts/deploy-firewall-shared-service.sh
 
 ## Obtain Let's Encrypt certificate
 letsencrypt:
 	@./common/scripts/letsencrypt/letsencrypt.sh
-
-## Install Open TRE CLI
-install-cli:
-	@./cli/install-cli.sh
-
-## Deploy firewall shared service
-deploy-firewall:
-	@./common/scripts/deploy-firewall-shared-service.sh
 
 ## Lint
 lint:

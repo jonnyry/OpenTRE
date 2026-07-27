@@ -57,10 +57,10 @@ main() {
   local PLAN_FILE="${TS}-opentre-deploy.tfplan"
 
   log::h1 "OpenTofu Plan"
-  tofu::run plan -out "$PLAN_FILE"
+  tofu::run_with_retry plan -out "$PLAN_FILE"
 
   log::h1 "OpenTofu Apply"
-  tofu::run apply -auto-approve "$PLAN_FILE"
+  tofu::run_with_retry apply -auto-approve "$PLAN_FILE"
 
   rm --force "$PLAN_FILE"
 

@@ -36,7 +36,7 @@ function az::check_subscription() {
 
   local ACCOUNT
   ACCOUNT=$(az account show --output json 2>/dev/null) || {
-    echo "error: not logged in to Azure CLI. Run 'az login' first." >&2
+    log::error "Error: not logged in to Azure CLI. Run 'az login' first." >&2
     exit 1
   }
 
@@ -44,7 +44,7 @@ function az::check_subscription() {
   CURRENT=$(echo "${ACCOUNT}" | jq -r '.id')
 
   if [[ "${CURRENT}" != "${EXPECTED_SUBSCRIPTION_ID}" ]]; then
-    echo "error: active subscription is ${CURRENT}, expected ${EXPECTED_SUBSCRIPTION_ID}." >&2
+    log::error "Error: active subscription is ${CURRENT}, expected ${EXPECTED_SUBSCRIPTION_ID}." >&2
     echo "       Run 'az account set --subscription ${EXPECTED_SUBSCRIPTION_ID}' to switch." >&2
     exit 1
   fi
@@ -81,4 +81,3 @@ function az::print_banner() {
   printf "  │  %-*s  │\n" "${WIDTH}" "${LINE2}"
   echo "  └${BOT}┘"
 }
-

@@ -187,12 +187,12 @@ jobs:
       - name: Check API health
         run: ./services/check-api-health.sh
 
+      - name: Install CLI
+        run: ./cli/install-cli.sh
+
       - name: Build template images
         if: ${{ inputs.build_template_images }}
         run: ./templates/build-templates.sh
-
-      - name: Install CLI
-        run: ./cli/install-cli.sh
 
       - name: Register template images
         run: ./templates/register-templates.sh
