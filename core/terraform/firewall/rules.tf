@@ -167,54 +167,6 @@ resource "azurerm_firewall_policy_rule_collection_group" "core" {
     }
   }
 
-  # https://learn.microsoft.com/en-us/azure/container-apps/use-azure-firewall#application-rules
-  application_rule_collection {
-    name     = "arc-container-app-subnet"
-    priority = 305
-    action   = "Allow"
-
-    rule {
-      name = "microsoft-artifact-registry"
-      protocols {
-        port = "443"
-        type = "Https"
-      }
-      destination_fqdns = [
-        "mcr.microsoft.com",
-        "*.data.mcr.microsoft.com"
-      ]
-      source_ip_groups = [var.container_app_ip_group_id]
-    }
-
-    rule {
-      name = "container-app-runtime"
-      protocols {
-        port = "443"
-        type = "Https"
-      }
-      destination_fqdns = [
-        "packages.aks.azure.com",
-        "acs-mirror.azureedge.net"
-      ]
-      source_ip_groups = [var.container_app_ip_group_id]
-    }
-
-    rule {
-      name = "managed-identity"
-      protocols {
-        port = "443"
-        type = "Https"
-      }
-      destination_fqdns = [
-        "*.identity.azure.net",
-        "login.microsoftonline.com",
-        "*.login.microsoftonline.com",
-        "*.login.microsoft.com"
-      ]
-      source_ip_groups = [var.container_app_ip_group_id]
-    }
-  }
-
   depends_on = [
     azurerm_firewall.fw
   ]
