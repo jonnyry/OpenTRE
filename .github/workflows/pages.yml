@@ -40,7 +40,7 @@ jobs:
         run: python3 common/tools/dep_report.py .
 
       - name: Add report into site
-        run: cp dep_report.html ./_site/dep_report.html
+        run: sudo cp dep_report.html ./_site/dep_report.html
 
       - name: Deploy to GitHub Pages
         id: deployment
