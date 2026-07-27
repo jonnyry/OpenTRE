@@ -4,6 +4,9 @@
 help:
 	@awk '/^## /{desc=substr($$0,4)} /^[a-z][a-z-]+:/{printf "  %-20s %s\n", substr($$1,1,length($$1)-1), desc}' $(MAKEFILE_LIST)
 
+## Deploy the entire Open TRE
+all: deploy-mgmt deploy-core migrate-db build-services build-templates register-templates build-ui check-api-health
+
 ## Set up configuration
 config:
 	@./config/apply-config.sh
