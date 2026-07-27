@@ -212,19 +212,21 @@ module "resource-processor" {
 # ── Layer 5 — API ────────────────────────────────────────────────
 # ─────────────────────────────────────────────────────────────────
 
-module "api" {
-  source                                          = "./api"
+module "api-webapp" {
+  source                                          = "./api-webapp"
   opentreid                                       = var.opentreid
   location                                        = var.azure_location
   subscription_id                                 = var.azure_subscription_id
   tenant_id                                       = var.azure_tenant_id
   resource_group_name                             = azurerm_resource_group.core.name
   resource_group_id                               = azurerm_resource_group.core.id
-  container_app_environment_id                    = module.container-app-env.container_app_environment_id
-  api_container_app_size                          = var.api_container_app_size
   api_identity_name                               = var.api_identity_name
+  core_app_service_plan_sku                       = var.core_app_service_plan_sku
   opentre_address_space                           = var.tre_address_space
   core_address_space                              = var.core_address_space
+  shared_subnet_id                                = module.network.shared_subnet_id
+  web_app_subnet_id                               = module.network.web_app_subnet_id
+  azurewebsites_dns_zone_id                       = module.network.azurewebsites_dns_zone_id
   acr_id                                          = data.azurerm_container_registry.mgmt_acr.id
   api_image_repository                            = local.api_image_repository
   acr_login_server                                = data.azurerm_container_registry.mgmt_acr.login_server
@@ -251,6 +253,7 @@ module "api" {
   airlock_step_result_queue_name                  = module.airlock.airlock_step_result_queue_name
   resource_processor_vmss_name                    = module.resource-processor.resource_processor_vmss_name
   app_insights_connection_string                  = module.azure-monitor.app_insights_connection_string
+  log_analytics_workspace_id                      = module.azure-monitor.log_analytics_workspace_id
   enable_airlock_email_check                      = false
   logging_level                                   = "WARNING"
   user_management_enabled                         = var.user_management_enabled
@@ -270,7 +273,7 @@ module "app-gateway" {
   app_gw_subnet_id           = module.network.app_gw_subnet_id
   shared_subnet_id           = module.network.shared_subnet_id
   static_web_dns_zone_id     = module.network.static_web_dns_zone_id
-  api_fqdn                   = module.api.api_fqdn
+  api_fqdn                   = module.api-webapp.api_fqdn
   key_vault_id               = module.keyvault.key_vault_id
   web_storage_account_name   = var.web_storage_account_name
   log_analytics_workspace_id = module.azure-monitor.log_analytics_workspace_id

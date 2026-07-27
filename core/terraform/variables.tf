@@ -61,10 +61,10 @@ variable "app_gateway_sku" {
 variable "firewall_sku" {
   type = string
 }
-variable "api_container_app_size" {
+variable "resource_processor_vmss_sku" {
   type = string
 }
-variable "resource_processor_vmss_sku" {
+variable "core_app_service_plan_sku" {
   type = string
 }
 variable "airlock_app_service_plan_sku" {
