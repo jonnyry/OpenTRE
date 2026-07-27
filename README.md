@@ -11,13 +11,16 @@
 ### Aims:
 1. Reduce cost, scale to zero where possible
 
-2. Improve developer & administrator experience
+2. Improve administrator & developer experience
 
-3. Improve user experience
+3. Enable a stable production grade platform
+
+4. Improve user experience
 
 ### Key tasks:
 
 #### Completed:
+
 1. Simplify and tidy the build system, make deployment output more readable **[DONE]**
 2. Switch Terraform for OpenTofu - due to unclear licensing **[DONE]**
 3. Remove Porter - due to Mongo/Cosmos requirement and general project decay **[DONE]**
