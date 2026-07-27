@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Generate Dependency Report
+      - name: Generate dependency report
         run: python3 common/tools/dep_report.py .
 
       - name: Add report into site
