@@ -173,11 +173,11 @@ RUN pip install --no-cache-dir --break-system-packages --upgrade "pip==${PIP_VER
 # Install certbot
 # ------------------------------------------------------------------------------
 
-ARG CERTBOT_VER=5.7.0
+COPY .devcontainer/requirements-certbot.txt /tmp/requirements-certbot.txt
 
 RUN python3 -m venv /opt/certbot-venv \
     && /opt/certbot-venv/bin/pip install --no-cache-dir --upgrade "pip==${PIP_VER}" \
-    && /opt/certbot-venv/bin/pip install --no-cache-dir "certbot==${CERTBOT_VER}" \
+    && /opt/certbot-venv/bin/pip install --no-cache-dir -r /tmp/requirements-certbot.txt \
     && ln -sf /opt/certbot-venv/bin/certbot /usr/local/bin/certbot
 
 # ------------------------------------------------------------------------------
