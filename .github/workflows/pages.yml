@@ -28,9 +28,6 @@ jobs:
           source: ./docs
           destination: ./_site
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
-
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
@@ -41,6 +38,9 @@ jobs:
 
       - name: Add report into site
         run: sudo cp dep_report.html ./_site/dep_report.html
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
 
       - name: Deploy to GitHub Pages
         id: deployment
