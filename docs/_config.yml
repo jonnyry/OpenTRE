@@ -1,5 +1,6 @@
 title: Open TRE
 description: Open Trusted Research Environment
+remote_theme: just-the-docs/just-the-docs
 
 exclude:
   - internal

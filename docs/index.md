@@ -1,3 +1,5 @@
+An open source Trusted Research Environment, built for Azure. 
+
 ## Aims:
 
 1. Reduce cost, scale to zero where possible
@@ -74,8 +76,8 @@ In order to deploy via GitHub Actions, please:
 
 2. Fill in any mandatory values marked `__REPLACE__`:
 
-> [!NOTE]
-> The `github` section is undergoing development.  If you are deploying locally only, please set the following defaults for now: `github_owner: jonnyry`, `github_repo: OpenTRE`, `github_env: dev`.
+  > [!NOTE]
+  > The `github` section is undergoing development.  If you are deploying locally only, please set the following defaults for now: `github_owner: jonnyry`, `github_repo: OpenTRE`, `github_env: dev`.
 
   | config variable | description |
   |-----|-----|
