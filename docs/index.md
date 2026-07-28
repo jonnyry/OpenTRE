@@ -55,15 +55,17 @@ Optionally if you wish to deploy from GitHub Actions:
    <img src="images/vscode-explorer-pane.png" width="350px" alt="VS Code explorer pane" />
 
 
-### Part 2: Determine your deployment options
+### Part 2: Determine your deployment method
 
-You may deploy via one of the following methods:
+Open TRE can be deployed:
 
-- Deployment via `make` commands from the devcontainer terminal
+- From your local machine via `make` commands within the devcontainer
 
-- Deploy via GitHub Actions
+- Or via GitHub Actions
 
-You may also use both, for example if you initially deploy Open TRE with GitHub Actions, a subsequent upgrade may be run using `make` commands in the devcontainer.
+You may switch between them, for example if you initially deploy using `make` commands, you may run subsequent upgrades via GitHub Actions.
+
+If you 
 
 In order to deploy via GitHub Actions, please:
 - fork the Open TRE repository into an organisation or personal GitHub account

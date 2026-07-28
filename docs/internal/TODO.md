@@ -54,13 +54,16 @@
     - [ ] opentreid vs treid?
     - [ ] Fix this:  "log-${var.opentreid}-francecentral"
 
+  - Guacamole VMs
+    - [ ] Test reset password on windows / linux VM
+    - [ ] Something to re-run cloud init where a machine init failed?
+
   - Bash
     - [ ] Switch bash scripts to say "make deploy-core" rather than "deploy-core.sh"?
     - [ ] Change shell script variable names to lowercase where not env vars
     - [ ] consistently use manifest::require_vars across shell scripts
   
   - Templates
-    - [ ] Test reset password on windows / linux VM
     - [ ] Log library helper for inside bundles, also printing az/tofu commands
 
   - Docs

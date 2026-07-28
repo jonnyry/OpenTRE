@@ -33,6 +33,7 @@ provider "azurerm" {
   subscription_id                 = var.azure_subscription_id
   storage_use_azuread             = true
   resource_provider_registrations = "none"
+
   features {
     key_vault {
       purge_soft_delete_on_destroy               = false
@@ -53,4 +54,10 @@ provider "azurerm" {
     resource_providers = false
     locations          = false
   }
+}
+
+provider "azapi" {
+  tenant_id                  = var.azure_tenant_id
+  subscription_id            = var.azure_subscription_id
+  skip_provider_registration = true
 }
