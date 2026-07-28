@@ -45,9 +45,7 @@ properties:
         minLength: 1
       github_env:
         type: string
-        description: >
-          Deployment environment name (e.g. dev, staging, prod).
-          Used as a component in all generated resource names.
+        description: Deployment environment name (e.g. dev, staging, prod).
         minLength: 1
 
   azure:

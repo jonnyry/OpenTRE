@@ -54,5 +54,58 @@ Optionally if you wish to deploy from GitHub Actions:
    <img src="images/vscode-explorer-pane.png" width="350px" alt="VS Code explorer pane" />
 
 
-### Part 2: Set up your Open TRE config 
+### Part 2: Determine your deployment options
 
+1. Deployment via `make` commands from the devcontainer
+2. Deploy via GitHub Actions
+
+You may one or the other, or use both, for example if you initially deploy Open TRE with GitHub Actions, a subsequent upgrade may be run using `make` commands in the devcontainer.
+
+In order to deploy via GitHub Actions, please:
+- fork the Open TRE repository into an organisation or personal GitHub account
+- set up an [environment](https://docs.github.com/en/actions/concepts/workflows-and-actions/deployment-environments) under the repository, e.g. `test`
+
+### Part 3: Set up your Open TRE `config.yaml`
+
+1. Open `config/config.sample.yaml` and then save it as `config.yaml` to create your own personalised copy.
+
+   <img src="images/vscode-config-yaml.png" width="800px" alt="VS Code config.yaml" />
+   <p></p>
+
+2. Fill in any mandatory values marked `__REPLACE__`:
+
+> [!NOTE]
+> The `github` section is undergoing development.  If you are deploying locally only, please set the following defaults for now: `github_owner: jonnyry`, `github_repo: OpenTRE`, `github_env: dev`.
+
+  | config variable | description |
+  |-----|-----|
+  | `opentreid` | Short identifier for this Open TRE instance. Used as a component in all generated resource names. Must be lowercase alphanumeric only — no hyphens, underscores, or spaces.  |
+  | `github_owner` | If deploying via GitHub Actions, the GitHub organisation or user.  |
+  | `github_repo` | If deploying via GitHub Actions, the GitHub repo. |
+  | `github_env` | If deploying via GitHub Actions, the [GitHub environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) | 
+  | `azure_tenant_id` | Microsoft Tenant ID |
+  | `azure_subscription_id` | Azure Subscription ID |
+  | `azure_location` | Azure region for resource deployment (e.g. `uksouth`, `eastus`) |
+
+3. Customise optional values under the `opentre` section.  Please refer to the [`config/schema.yaml`](https://github.com/jonnyry/OpenTRE/blob/main/config/schema/schema.yaml) for details on each field
+
+### Part 4: Apply the config
+
+1. From the devcontainer terminal, run:
+
+  ```
+  az login
+  ```
+
+  Ensure you are logged in to the subscription you wish to deploy to.
+
+2. Then run:
+
+  ```
+  make config
+  ```
+  and follow the prompts.
+  
+  This will setup Entra authentication for the application.
+
+### Part 5: Deploy Open TRE
