@@ -1,6 +1,6 @@
 ---
 # ───────────────────────────────────────────────────────────────────────────
-# Configuration — fill these in before running bootstrap
+# Configuration — fill these in before running make config
 #
 opentreid: __REPLACE__
 
