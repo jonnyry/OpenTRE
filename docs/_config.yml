@@ -1,8 +1,5 @@
 title: Open TRE
 description: Open Trusted Research Environment
-url: "https://jonnyry.github.io"
-baseurl: "/OpenTRE"
-theme: jekyll-theme-minimal
 
 exclude:
   - internal
