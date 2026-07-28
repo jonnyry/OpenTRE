@@ -41,6 +41,7 @@ function tofu::run_with_retry() {
     "Client.Timeout or context cancellation while reading body"
     "could not query provider registry"
     "Could not resolve provider"
+    "Error: Encountered an error whilst ensuring Resource Providers are registered."
   )
 
   local ATTEMPT

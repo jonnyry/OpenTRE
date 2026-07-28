@@ -13,6 +13,11 @@ source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 source "${SCRIPT_DIR}/../common/libraries/tofu.sh"
 
+RESOURCE_PROVIDERS=(
+  "Microsoft.ContainerRegistry"
+  "Microsoft.Storage"
+)
+
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 main() {
@@ -23,6 +28,9 @@ main() {
 
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
+
+  log::h1 "Ensuring resource providers are registered"
+  az::register_resource_providers "${RESOURCE_PROVIDERS[@]}"
 
   log::h1 "Creating Azure resource group"
   create_azure_resource_group "$MGMT_RESOURCE_GROUP_NAME"
@@ -49,7 +57,7 @@ main() {
     ACR_NAME
 
   log::h1 "OpenTofu Init"
-  tofu::run init
+  tofu::run_with_retry init
 
   log::h1 "OpenTofu Import"
   import_resources "$AZURE_SUBSCRIPTION_ID" "$MGMT_RESOURCE_GROUP_NAME" "$MGMT_STORAGE_ACCOUNT_NAME" "$MGMT_TFSTATE_CONTAINER_NAME"

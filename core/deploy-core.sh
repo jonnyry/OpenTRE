@@ -15,6 +15,24 @@ source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 source "${SCRIPT_DIR}/../common/libraries/tofu.sh"
 
+RESOURCE_PROVIDERS=(
+  "Microsoft.AlertsManagement"
+  "Microsoft.Compute"
+  "Microsoft.ContainerRegistry"
+  "Microsoft.DBforPostgreSQL"
+  "Microsoft.EventGrid"
+  "Microsoft.GuestConfiguration"
+  "Microsoft.Insights"
+  "Microsoft.KeyVault"
+  "Microsoft.ManagedIdentity"
+  "Microsoft.Network"
+  "Microsoft.OperationalInsights"
+  "Microsoft.Security"
+  "Microsoft.Storage"
+  "Microsoft.Sql"
+  "Microsoft.Web"
+)
+
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 main() {
@@ -25,6 +43,10 @@ main() {
 
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
+
+  log::h1 "Ensuring resource providers are registered"
+  az::register_resource_providers "${RESOURCE_PROVIDERS[@]}"
+  az::register_encryption_at_host_feature
 
   log::h1 "Add storage account network exception"
   sa::add_network_exception "$MGMT_STORAGE_ACCOUNT_NAME"

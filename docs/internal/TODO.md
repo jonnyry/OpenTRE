@@ -1,8 +1,17 @@
 # TODO
 
+## v0.5.0 preview release
+
+- [X] fix initial provider registrations + encryption at host feature
+- [X] end to end make all local deployment
+- [ ] change config to make GitHub settings optional
+- [ ] check user permissions, and grant permissions during make config
+- [ ] check whether its possible to create an environment in a github free account
+- [ ] getting started docs page
+- [ ] clean current repo commit messages
+- [ ] tag a v0.5.0 release
+
 ## Rewrite:
-  - [X] Resource processor rewrite for Porter removal
-    - [ ] Credential masking — Porter redacted credential-set values from logs/explain output; the Docker rewrite has no equivalent for secrets in the values pool (`arm_client_secret`, `application_admin_client_secret`, etc.) in `template_runner.py`
   - [X] Templates
     - [X] base template
     - [X] interface definition
@@ -15,28 +24,33 @@
     - [ ] Template requires - e.g. Linux VM requires the Package mirror to be deployed, package mirror requires the certs service to be deployed
     - [ ] Max instances of template deployments (e.g. 1 guac instance per workspace, 1 package mirror instance per TRE) 
   - [ ] Create an internally accessible TRE portal / docs site
+  - [ ] Management screens within the TRE:
+    - [ ] View firewall / DNS allows plus blocks
+    - [ ] View RP runs
+    - [ ] View logins
+    - [ ] Audit from workspaces
+    - [ ] Costs
 
 ## Smaller things:
 
-  - [ ] Fix id-vmss-name / rp-identity-name naming confusion
-  - [ ] Switch bash scripts to say "make deploy-core" rather than "deploy-core.sh"?
-  - [ ] Rename opentre.sh to names.sh
-  - [ ] Change shell script variable names to lowercase where not env vars
-  - [ ] Move vars that be derived from tofu output there
-  - [ ] Azure Update Manager support
-  - [ ] Embed a product version into the repo + UI
-  - [ ] Rename VMSS_MSI_ID to VMSS_MSI_CLIENT_ID or VMSS_CLIENT_ID
-  - [ ] Fix this:  "log-${var.opentreid}-francecentral"
-  - [ ] Check whether dependency tool picks up packages in cloudinit config
-  - [ ] Test reset password on windows / linux VM
+  - Naming
+    - [ ] Fix id-vmss-name / rp-identity-name naming confusion
+    - [ ] Rename VMSS_MSI_ID to VMSS_MSI_CLIENT_ID or VMSS_CLIENT_ID
+    - [ ] opentreid vs treid?
+    - [ ] Fix this:  "log-${var.opentreid}-francecentral"
 
-  - [ ] Log library helper for inside bundles, also printing az/tofu commands
-
-  - [ ] consistently use manifest::require_vars across shell scripts
+  - Bash
+    - [ ] Switch bash scripts to say "make deploy-core" rather than "deploy-core.sh"?
+    - [ ] Change shell script variable names to lowercase where not env vars
+    - [ ] consistently use manifest::require_vars across shell scripts
+  
+  - Templates
+    - [ ] Test reset password on windows / linux VM
+    - [ ] Log library helper for inside bundles, also printing az/tofu commands
 
   - Docs
-    - [ ] Setup github pages
     - [ ] Look at pkgdown https://pkgdown.r-lib.org/articles/pkgdown.html / https://aptemus.github.io/bodsr2/
+    - [ ] Consider adding additional aim around production ready/grade/quality
 
   - DB
     - [ ] Ensure the permissions / user creation runs every time in case the principal IDs change
@@ -45,6 +59,7 @@
 
   - Config
     - [ ] Add something that checks available resource names during make apply-config
+    - [ ] the github options don't make sense for someone just wanting to deploy directly from my repo
 
   - UI
     - [ ] Sort out UI unit tests
@@ -52,39 +67,52 @@
     - [ ] Reskin UI
     - [ ] Show template version in UI when adding/updating
     - [ ] Add workspace short ID to workspace card
+
   - Build
     - [ ] Add user permissions check for make config - and possibly other build steps?
     - [ ] Shift tre_url to config, currently calculated in common/libraries/opentre.sh
+
   - Terraform
+    - [ ] Use versionless secret identifiers 
     - [ ] See whether zones can be taken out of ignore lifecycle
     - [ ] Auto injection of tfvars?
     - [ ] Convert RP VM to use SSH key
-  - Linters
-    - [ ] Security linter Checkov
-    - [ ] Security linter Bandit
-    - [ ] Consider unification of linting install and run. GitHub actions and local linting are managed separately
-    - [ ] Config for Ruff to add more rules
-  - Workspace
-    - [ ] Add private endpoints to backup vault
-  - CLI
-    - [ ] Look into why you can't log on as a local user
-
-  - [ ] look into these three:
+    - [ ] look into these three:
 
         enable_airlock_email_check                      = false
         logging_level                                   = "WARNING"
         rp_bundle_values                                 = {}
 
+  - Linters
+    - [ ] Security linter Checkov
+    - [ ] Security linter Bandit
+    - [ ] Consider unification of linting install and run. GitHub actions and local linting are managed separately
+    - [ ] Config for Ruff to add more rules
+
+  - Workspace
+    - [ ] Add private endpoints to backup vault
+
+  - CLI
+    - [ ] Look into why you can't log on as a local user
+
+  - Other
+
+  - [ ] Azure Update Manager support
+  - [ ] Embed a product version into the repo + UI
+  - [ ] Check whether dependency tool picks up packages in cloudinit config
   - [ ] sort out api client id & secret
     - [ ] either go to managed identity (passwordless)
     - [ ] or use ephemeral resources to keep the credentials out of state
   - [ ] flatten common out into libraries and tools/scripts (as in move them up to the root)
   - [ ] Turn on Defender for Cloud
   - [ ] Consider switching log:: commands to stderr So that on GitHub actions stdout and stderr ordering doesn't mix up
-  - [ ] Decide and implement how manifest vars are passed to tofu
   - [ ] Create deploy-mgmt and core resource groups in config, and apply roles to these
-  - [ ] Investigate globally-unique naming requirements and define a conflict-avoidance strategy
-  - [ ] Create derived names in common/names.sh
+  - [ ] Investigate globally-unique naming requirements and define a conflict-avoidance strategy  
+
+## Maybes:
+
+  - [ ] Move vars that be derived from tofu output there
+  - [ ] Rename opentre.sh to names.sh
 
 ## Sporadic TF errors:
 
@@ -105,8 +133,6 @@
 
       Error: Failed to delete resource deleting Resource: (ResourceId "/subscriptions/f2dc984e-2c1e-46b3-a4e4-8fec14928106/resourceGroups/rg-opentre-ws-0d06/providers/Microsoft.Storage/storageAccounts/saws0d06/fileServices/default/shares/vm-shared-storage" / Api Version "2023-05-01"): DELETE https://management.azure.com/subscriptions/f2dc984e-2c1e-46b3-a4e4-8fec14928106/resourceGroups/rg-opentre-ws-0d06/providers/Microsoft.Storage/storageAccounts/saws0d06/fileServices/default/shares/vm-shared-storage -------------------------------------------------------------------------------- RESPONSE 409: 409 Conflict ERROR CODE: DeleteShareWhenSnapshotLeased -------------------------------------------------------------------------------- { "error": { "code": "DeleteShareWhenSnapshotLeased", "message": "Unable to delete share because one or more share snapshots have active leases. Release the share snapshot leases or delete the share with the include-leased parameter for x-ms-delete-snapshots.\nRequestId:d5419eab-501a-0040-36c2-11ca57000000\nTime:2026-07-12T05:52:54.9918522Z" } }  
 
-
-
 ## Done:
 
 Large:
@@ -123,10 +149,14 @@ Large:
   - [X] Template registration
   - [X] Cosmos replacement
   - [X] Airlock Service Bus -> Queues change
+  - [X] Resource processor rewrite for Porter removal
+    - [X] Credential masking — Porter redacted credential-set values from logs/explain output; the Docker rewrite has no equivalent for secrets in the values pool (`arm_client_secret`, `application_admin_client_secret`, etc.) in `template_runner.py`
 
 Smaller:
+  - [X] Setup github pages
   - [X] Output encoding — `_parse_output_value` in `template_runner.py` guesses whether a jsonencode()'d list/dict output needs decoding by sniffing for `{`/`[` in the string, ported as-is from Porter's old behaviour. Replace with an explicit per-output attribute on the template (e.g. `encoding: base64`) instead of guessing from content
   - [X] Codespell
+  - [X] Create derived names in common/opentre.sh
   - [X] Add API python test suite to linters
   - [X] Write delete TRE script
   - [X] Rename terraform directories back to tofu
@@ -148,6 +178,7 @@ Smaller:
         user_management_enabled                         = false
         auto_grant_workspace_consent                     = true
   - [X] Do we need something to restart the API and RP on deploy? (RP is restarted when cloud config changes)
+  - [X] Decide and implement how manifest vars are passed to tofu (keep current explicit strategy)
 
   - [X] Change the core vnet to declare separate azurerm_subnet resources to fix this error:
 

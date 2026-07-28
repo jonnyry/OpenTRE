@@ -81,3 +81,104 @@ function az::print_banner() {
   printf "  │  %-*s  │\n" "${WIDTH}" "${LINE2}"
   echo "  └${BOT}┘"
 }
+
+function az::register_resource_provider() {
+  local NAMESPACE="${1:?NAMESPACE not set}"
+
+  local MAX_ATTEMPTS=5
+  local RETRY_DELAY=5
+  local ATTEMPT=1
+  local REGISTRATION_STATE
+  local LOG_PREFIX="[${NAMESPACE}]"
+
+  while [[ "${ATTEMPT}" -le "${MAX_ATTEMPTS}" ]]; do
+    if REGISTRATION_STATE=$(az::get_resource_provider_registration_state "${NAMESPACE}" 2> >(sed "s/^/${LOG_PREFIX} /" >&2)); then
+
+      if [[ "${REGISTRATION_STATE}" == "Registered" ]]; then
+        echo "${LOG_PREFIX} already registered"
+        return 0
+      fi
+
+      echo "${LOG_PREFIX} registering..."
+
+      if az::run --quiet provider register --namespace "${NAMESPACE}" --wait 2> >(sed "s/^/${LOG_PREFIX} /" >&2); then
+        echo "${LOG_PREFIX} registration complete"
+        return 0
+      fi
+
+      echo "${LOG_PREFIX} register call failed"
+    else
+      echo "${LOG_PREFIX} state check failed"
+    fi
+
+    ATTEMPT=$((ATTEMPT + 1))
+    [[ "${ATTEMPT}" -le "${MAX_ATTEMPTS}" ]] && sleep "${RETRY_DELAY}"
+    echo "${LOG_PREFIX} retrying (${ATTEMPT}/${MAX_ATTEMPTS})..."
+  done
+
+  echo "${LOG_PREFIX} giving up after ${MAX_ATTEMPTS} attempts" >&2
+  return 1
+}
+
+function az::get_resource_provider_registration_state() {
+  local NAMESPACE="${1:?NAMESPACE not set}"
+
+  az::run --quiet provider show --namespace "${NAMESPACE}" --query "registrationState" --output tsv
+}
+
+function az::register_resource_providers() {
+  local NAMESPACES=("$@")
+  local NAMESPACE
+  local PIDS=()
+  local FAILED=0
+
+  if [[ ${#NAMESPACES[@]} -eq 0 ]]; then
+    echo "No resource providers supplied" >&2
+    return 1
+  fi
+
+  for NAMESPACE in "${NAMESPACES[@]}"; do
+    az::register_resource_provider "${NAMESPACE}" &
+    PIDS+=("$!")
+    sleep 1
+  done
+
+  for PID in "${PIDS[@]}"; do
+    if ! wait "${PID}"; then
+      FAILED=1
+    fi
+  done
+
+  if [[ "${FAILED}" -eq 1 ]]; then
+    echo "Error: One or more resource provider registrations failed" >&2
+    exit 1
+  fi
+
+  return 0
+}
+
+function az::register_encryption_at_host_feature() {
+  local PROVIDER_NAMESPACE="Microsoft.Compute"
+  local FEATURE_NAME="EncryptionAtHost"
+  local LOG_PREFIX="[${PROVIDER_NAMESPACE}]"
+  local FEATURE_STATUS
+
+  FEATURE_STATUS=$(az feature show --namespace "${PROVIDER_NAMESPACE}" --name "${FEATURE_NAME}" --query properties.state --output tsv 2>/dev/null || echo "NotRegistered")
+
+  if [[ "${FEATURE_STATUS}" != "Registered" ]]; then
+    echo "${LOG_PREFIX} Registering ${FEATURE_NAME} feature..."
+
+    az::run --quiet feature register \
+      --namespace "${PROVIDER_NAMESPACE}" \
+      --name "${FEATURE_NAME}" \
+      --output none \
+      --only-show-errors \
+        2> >(sed "s/^/${LOG_PREFIX} /" >&2)
+
+    echo "${LOG_PREFIX} ${FEATURE_NAME} feature registered"
+
+    az::run --quiet provider register --namespace "${PROVIDER_NAMESPACE}" --wait 2> >(sed "s/^/${LOG_PREFIX} /" >&2)
+  else
+    echo "${LOG_PREFIX} ${FEATURE_NAME} feature already registered"
+  fi
+}
