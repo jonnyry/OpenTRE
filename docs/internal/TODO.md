@@ -5,7 +5,8 @@
 - [X] fix initial provider registrations + encryption at host feature
 - [X] end to end make all local deployment
 - [ ] change config to make GitHub settings optional
-- [ ] check user permissions, and grant permissions during make config
+- [ ] deploying user permissions, and grant permissions during make config
+- [ ] initial user, are they added as a TRE user?
 - [ ] check whether its possible to create an environment in a github free account
 - [ ] getting started docs page
 - [ ] clean current repo commit messages
@@ -32,6 +33,20 @@
     - [ ] Costs
 
 ## Smaller things:
+
+  - UI
+    - [ ] Switch to Inter font
+    - [ ] Change app icon - to CubeShape? but then what for workspace?
+    - [ ] Get rid of sharepoint link
+    - [ ] Fix issue regarding chunk size on UI build
+    - [ ] Sort out UI unit tests
+    - [ ] Upgrade UI packages
+    - [ ] Reskin UI
+    - [ ] Show template version in UI when adding/updating
+    - [ ] Add workspace short ID to workspace card
+
+  - DNS
+    - [ ] Have something polling "core" DNS names and updating CNAMES underneath where they fail
 
   - Naming
     - [ ] Fix id-vmss-name / rp-identity-name naming confusion
@@ -60,13 +75,6 @@
   - Config
     - [ ] Add something that checks available resource names during make apply-config
     - [ ] the github options don't make sense for someone just wanting to deploy directly from my repo
-
-  - UI
-    - [ ] Sort out UI unit tests
-    - [ ] Upgrade UI packages
-    - [ ] Reskin UI
-    - [ ] Show template version in UI when adding/updating
-    - [ ] Add workspace short ID to workspace card
 
   - Build
     - [ ] Add user permissions check for make config - and possibly other build steps?
