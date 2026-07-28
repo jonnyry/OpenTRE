@@ -6,6 +6,11 @@
 
 3. Improve user experience
 
+## Issues / suggestions?
+
+Please [create a GitHub issue](https://github.com/jonnyry/OpenTRE/issues) or reach out to [jonny@vitalsigns.net](mailto:jonny@vitalsigns.net).
+
+
 ## Pre-requisites
 
 A local machine with:
@@ -36,18 +41,18 @@ Optionally if you wish to deploy from GitHub Actions:
 2. Open the cloned directory in VS Code.
 3. The following prompt will show, click Reopen in Container:
 
-![VS Code open in container prompt](images/vscode-open-in-container.png)
+   <img src="images/vscode-open-in-container.png" width="450px" alt="VS Code open in container prompt" />
+   <p></p>
 
-4. Click the Trust Folder & Continue prompt and the devcontainer will be built
+4. Click the Trust Folder & Continue prompt and the devcontainer will be built:
 
-![VS Code trust folder prompt](images/vscode-trust-folder.png)
+   <img src="images/vscode-trust-folder.png" width="450px" alt="VS Code trust folder prompt" />
+   <p></p>
 
-5. This may take several minutes to build.  Once the devcontainer is built the explorer pane will show the project is opened in a devcontainer:   
+5. The devcontainer will take several minutes to build.  Once the devcontainer is built the explorer pane will show the project is opened in a devcontainer:   
 
-![VS Code explorer pane](images/vscode-explorer-pane.png)
+   <img src="images/vscode-explorer-pane.png" width="350px" alt="VS Code explorer pane" />
+
 
 ### Part 2: Set up your Open TRE config 
 
-## Issues / suggestions?
-
-Please [create a GitHub issue](https://github.com/jonnyry/OpenTRE/issues) or reach out to [jonny@vitalsigns.net](mailto:jonny@vitalsigns.net).
