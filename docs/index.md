@@ -1,4 +1,4 @@
-An open source Trusted Research Environment, built for Azure. 
+An Open Source Trusted Research Environment, built for Azure. 
 
 ## Aims:
 
@@ -59,7 +59,7 @@ Optionally if you wish to deploy from GitHub Actions:
 
 You may deploy via one of the following methods:
 
-- Deployment via `make` commands from the devcontainer
+- Deployment via `make` commands from the devcontainer terminal
 
 - Deploy via GitHub Actions
 
@@ -111,7 +111,12 @@ In order to deploy via GitHub Actions, please:
    ```
    make config
    ```
+
+   <img src="images/vscode-make-config.png" width="500px" alt="VS Code terminal running make config" />
+   <p></p>
+
    and follow the prompts.
+
 
 ### Part 5: Deploy Open TRE
 
