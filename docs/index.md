@@ -31,8 +31,7 @@ A Microsoft Tenant with:
 
 Optionally if you wish to deploy from GitHub Actions:
 
-- a GitHub account
-- [TBD]
+   > **TODO**
 
 
 ## Getting Started
@@ -58,10 +57,13 @@ Optionally if you wish to deploy from GitHub Actions:
 
 ### Part 2: Determine your deployment options
 
-1. Deployment via `make` commands from the devcontainer
-2. Deploy via GitHub Actions
+You may deploy via one of the following methods:
 
-You may one or the other, or use both, for example if you initially deploy Open TRE with GitHub Actions, a subsequent upgrade may be run using `make` commands in the devcontainer.
+- Deployment via `make` commands from the devcontainer
+
+- Deploy via GitHub Actions
+
+You may also use both, for example if you initially deploy Open TRE with GitHub Actions, a subsequent upgrade may be run using `make` commands in the devcontainer.
 
 In order to deploy via GitHub Actions, please:
 - fork the Open TRE repository into an organisation or personal GitHub account
@@ -76,18 +78,21 @@ In order to deploy via GitHub Actions, please:
 
 2. Fill in any mandatory values marked `__REPLACE__`:
 
-  > [!NOTE]
-  > The `github` section is undergoing development.  If you are deploying locally only, please set the following defaults for now: `github_owner: jonnyry`, `github_repo: OpenTRE`, `github_env: dev`.
+   | config variable | description |
+   |-----|-----|
+   | `opentreid` | Short identifier for this Open TRE instance. Used as a component in all generated resource names. Must be lowercase alphanumeric only — no hyphens, underscores, or spaces.  |
+   | `github_owner` | If deploying via GitHub Actions, the GitHub organisation or user.  |
+   | `github_repo` | If deploying via GitHub Actions, the GitHub repo. |
+   | `github_env` | If deploying via GitHub Actions, the [GitHub environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) | 
+   | `azure_tenant_id` | Microsoft Tenant ID |
+   | `azure_subscription_id` | Azure Subscription ID |
+   | `azure_location` | Azure region for resource deployment (e.g. `uksouth`, `eastus`) |
 
-  | config variable | description |
-  |-----|-----|
-  | `opentreid` | Short identifier for this Open TRE instance. Used as a component in all generated resource names. Must be lowercase alphanumeric only — no hyphens, underscores, or spaces.  |
-  | `github_owner` | If deploying via GitHub Actions, the GitHub organisation or user.  |
-  | `github_repo` | If deploying via GitHub Actions, the GitHub repo. |
-  | `github_env` | If deploying via GitHub Actions, the [GitHub environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) | 
-  | `azure_tenant_id` | Microsoft Tenant ID |
-  | `azure_subscription_id` | Azure Subscription ID |
-  | `azure_location` | Azure region for resource deployment (e.g. `uksouth`, `eastus`) |
+   > **NOTE** The `github` section is undergoing development.  If you are deploying locally only, please set the following defaults for now:
+   > - `github_owner: jonnyry`
+   > - `github_repo: OpenTRE`
+   > - `github_env: dev`
+
 
 3. Customise optional values under the `opentre` section.  Please refer to the [`config/schema.yaml`](https://github.com/jonnyry/OpenTRE/blob/main/config/schema/schema.yaml) for details on each field
 
@@ -95,19 +100,45 @@ In order to deploy via GitHub Actions, please:
 
 1. From the devcontainer terminal, run:
 
-  ```
-  az login
-  ```
+   ```
+   az login
+   ```
 
-  Ensure you are logged in to the subscription you wish to deploy to.
+   Ensure you are logged in to the subscription you wish to deploy to.
 
 2. Then run:
 
-  ```
-  make config
-  ```
-  and follow the prompts.
-  
-  This will setup Entra authentication for the application.
+   ```
+   make config
+   ```
+   and follow the prompts.
 
 ### Part 5: Deploy Open TRE
+
+#### Deploying using `make` from the devcontainer
+
+1. Run:
+
+   ```
+   make all
+   ```
+
+2. Get a cup of tea - this will take roughly an hour.
+
+3. Once this complete, run:
+
+   ```
+   make letsencrypt
+   ```
+   to provision a certificate for the Open TRE portal.
+
+
+#### Deploying using GitHub Actions
+
+> **[TODO]** 
+
+### Part 6: Set up an initial user
+
+1. Visit the Open TRE portal at:
+
+   `https://[opentreid].[azure_location].cloudapp.azure.com/`
