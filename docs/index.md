@@ -30,8 +30,23 @@ Optionally if you wish to deploy from GitHub Actions:
 
 ## Getting Started
 
+### Part 1: Set up Open TRE in VS Code
+
 1. Clone the Open TRE GitHub repo to your local machine https://github.com/jonnyry/OpenTRE
-2. Open the cloned directory in VS Code 
+2. Open the cloned directory in VS Code.
+3. The following prompt will show, click Reopen in Container:
+
+![VS Code open in container prompt](images/vscode-open-in-container.png)
+
+4. Click the Trust Folder & Continue prompt and the devcontainer will be built
+
+![VS Code trust folder prompt](images/vscode-trust-folder.png)
+
+5. This may take several minutes to build.  Once the devcontainer is built the explorer pane will show the project is opened in a devcontainer:   
+
+![VS Code explorer pane](images/vscode-explorer-pane.png)
+
+### Part 2: Set up your Open TRE config 
 
 ## Issues / suggestions?
 
