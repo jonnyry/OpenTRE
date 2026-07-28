@@ -13,9 +13,7 @@
 
 2. Improve administrator & developer experience
 
-3. Enable a stable production grade platform
-
-4. Improve user experience
+3. Improve user experience
 
 ### Key tasks:
 
