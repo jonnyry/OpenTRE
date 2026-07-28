@@ -6,11 +6,11 @@ variable "opentreid" {
   }
 }
 
-variable "azure_location" {
+variable "azure_tenant_id" {
   type = string
   validation {
-    condition     = length(var.azure_location) > 0
-    error_message = "azure_location must not be empty."
+    condition     = length(var.azure_tenant_id) > 0
+    error_message = "azure_tenant_id must not be empty."
   }
 }
 
@@ -21,6 +21,15 @@ variable "azure_subscription_id" {
     error_message = "azure_subscription_id must not be empty."
   }
 }
+
+variable "azure_location" {
+  type = string
+  validation {
+    condition     = length(var.azure_location) > 0
+    error_message = "azure_location must not be empty."
+  }
+}
+
 
 variable "mgmt_resource_group_name" {
   type = string
