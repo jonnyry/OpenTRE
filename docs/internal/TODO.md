@@ -8,7 +8,7 @@
 - [ ] change config to make GitHub settings optional
 - [ ] deploying user permissions, and grant permissions during make config
 - [ ] initial user, are they added as a TRE user?
-- [ ] check whether its possible to create an environment in a github free account
+- [X] check whether its possible to create an environment in a github free account (yes it is)
 - [ ] clean current repo commit messages
 - [ ] tag a v0.5.0 release
 
@@ -33,6 +33,9 @@
     - [ ] Costs
 
 ## Smaller things:
+
+  - Config
+    - [ ] Change to `make setup`?
 
   - UI
     - [ ] Switch to Inter font
