@@ -26,7 +26,7 @@ A Microsoft Tenant with:
 - an Azure Subscription to deploy to
 - a Microsoft account with:
   - access to the Tenant
-  - Either Entra [Global Administrator role](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference), or (Application Administrator or Cloud Application Administrator) + Groups Administrator) role over the tenant
+  - Either Entra [Global Administrator role](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference), or (Application Administrator + User Administrator) role over the tenant
   - [Owner role](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) over the Azure subscription
 
 Optionally if you wish to deploy from GitHub Actions:

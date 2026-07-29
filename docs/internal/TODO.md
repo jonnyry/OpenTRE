@@ -4,11 +4,11 @@
 
 - [X] fix initial provider registrations + encryption at host feature
 - [X] end to end make all local deployment
+- [ ] getting started docs page
 - [ ] change config to make GitHub settings optional
 - [ ] deploying user permissions, and grant permissions during make config
 - [ ] initial user, are they added as a TRE user?
 - [ ] check whether its possible to create an environment in a github free account
-- [ ] getting started docs page
 - [ ] clean current repo commit messages
 - [ ] tag a v0.5.0 release
 
