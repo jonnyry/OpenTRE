@@ -17,62 +17,68 @@ SCHEMA="$SCRIPT_DIR/schema/schema.yaml"
 MANIFEST="$SCRIPT_DIR/$(manifest::get_manifest_filename)"
 CONFIG_TOOL="python3 $SCRIPT_DIR/schema/config_tool.py"
 
+PREREQUISITE_ROLE="Owner"
+
 DEPLOYMENT_ROLES=(
   "Owner"
-  "Storage Blob Data Contributor"
+  "Storage Blob Data Owner"
   "Key Vault Administrator"
 )
-
-GH_CLIENT_ID=""
-API_CLIENT_ID=""
-API_CLIENT_SECRET=""
-UI_CLIENT_ID=""
-POSTGRES_ADMIN_GROUP_OBJECT_ID=""
-POSTGRES_ADMIN_GROUP_NAME=""
 
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 function main() {
   log::banner "config/apply-config.sh"
 
-  log::h1 "Check config file"
+  log::h1 "Validate config"
   check_config_file_exists
-
-  log::h1 "Validate config against schema"
   schema_validate_config_ignore_auto_generated
 
   log::h1 "Generating manifest"
   generate_manifest
 
   log::h1 "Loading manifest"
-  manifest::load_manifest "verbose"
+  manifest::load_manifest "terse"
+
+  manifest::require_vars \
+    OPENTREID \
+    AZURE_SUBSCRIPTION_ID \
+    AZURE_LOCATION \
+    API_CLIENT_ID \
+    API_CLIENT_SECRET \
+    UI_CLIENT_ID \
+    APPLICATION_ADMIN_CLIENT_ID \
+    APPLICATION_ADMIN_CLIENT_SECRET \
+    AUTOMATION_ADMIN_CLIENT_ID \
+    AUTOMATION_ADMIN_CLIENT_SECRET \
+    POSTGRES_ADMIN_GROUP_OBJECT_ID \
+    POSTGRES_ADMIN_GROUP_NAME \
+    GH_CLIENT_ID \
+    GITHUB_OWNER \
+    GITHUB_REPO \
+    GITHUB_ENV
 
   log::h1 "Checking az cli is logged in"
   az::check_subscription "$AZURE_SUBSCRIPTION_ID"
 
-  log::h1 "Setting up Entra authentication"
-  setup_entra_authentication
+  log::h1 "Setting up application Entra identities"
+  setup_application_authentication
 
-  log::h1 "Azure service principal (OIDC) for GitHub"
+  log::h1 "Checking signed in user's permissions for deployment from local machine"
+  setup_local_deployment_authentication
 
-  if log::user_confirm "Set up GitHub deployment service principal for CI/CD? (No if deploying locally only)"; then
+  log::h1 "Setting up service principal for deployment from GitHub Actions"
+  setup_github_deployment_authentication
 
-    log::h1 "Creating Azure service principal (OIDC) for GitHub"
-    create_github_service_principal
-
-    log::h1 "Granting Azure permissions to GitHub service principal"
-    assign_roles_to_gh_service_principal
-  else
-    log::body "Skipped GitHub deployment service principal setup"
-  fi
-
-  log::h1 "Validate config against schema"
+  log::h1 "Re-validate config"
   schema_validate_config
 
   log::h1 "Re-generating manifest"
   generate_manifest
 
-  push_secrets
+  if [[ -n "$GH_CLIENT_ID" ]]; then
+    push_secrets
+  fi
 
   log::h1 "Done"
 }
@@ -99,41 +105,57 @@ function generate_manifest() {
   $CONFIG_TOOL to-manifest --config "$CONFIG" --output "$MANIFEST"
 }
 
-function setup_entra_authentication() {
-  if [[ -n "$API_CLIENT_ID" && -n "$API_CLIENT_SECRET" && -n "$UI_CLIENT_ID"
-        && -n "$APPLICATION_ADMIN_CLIENT_ID" && -n "$APPLICATION_ADMIN_CLIENT_SECRET"
-        && -n "$AUTOMATION_ADMIN_CLIENT_ID" && -n "$AUTOMATION_ADMIN_CLIENT_SECRET"
-        && -n "$POSTGRES_ADMIN_GROUP_OBJECT_ID" && -n "$POSTGRES_ADMIN_GROUP_NAME" ]]; then
+function setup_application_authentication() {
+  local ALL_AUTHENTICATION_VALUES_PRESENT="false"
+  if [[ -n "$API_CLIENT_ID"
+        && -n "$API_CLIENT_SECRET"
+        && -n "$UI_CLIENT_ID"
+        && -n "$APPLICATION_ADMIN_CLIENT_ID"
+        && -n "$APPLICATION_ADMIN_CLIENT_SECRET"
+        && -n "$AUTOMATION_ADMIN_CLIENT_ID"
+        && -n "$AUTOMATION_ADMIN_CLIENT_SECRET"
+        && -n "$POSTGRES_ADMIN_GROUP_OBJECT_ID"
+        && -n "$POSTGRES_ADMIN_GROUP_NAME" ]]; then
+    ALL_AUTHENTICATION_VALUES_PRESENT="true"
+  fi
+
+  local ALL_SECRETS_PRESENT="false"
+  if [[ -n "$API_CLIENT_SECRET"
+        && -n "$APPLICATION_ADMIN_CLIENT_SECRET"
+        && -n "$AUTOMATION_ADMIN_CLIENT_SECRET" ]]; then
+    ALL_SECRETS_PRESENT="true"
+  fi
+
+  if $ALL_AUTHENTICATION_VALUES_PRESENT; then
     if ! log::user_confirm "Entra identities are already populated in config/config.yaml, re-run again?"; then
       log::body "Skipped Entra authentication setup."
       return
     fi
   fi
 
-  local RESET_PASSWORD="false"
-  [[ -z "$API_CLIENT_SECRET" || -z "$APPLICATION_ADMIN_CLIENT_SECRET" || -z "$AUTOMATION_ADMIN_CLIENT_SECRET" ]] && RESET_PASSWORD="true"
+  local RESET_PASSWORD="true"
 
-  if [[ -n "$API_CLIENT_SECRET" && -n "$APPLICATION_ADMIN_CLIENT_SECRET" && -n "$AUTOMATION_ADMIN_CLIENT_SECRET" ]]; then
+  if $ALL_SECRETS_PRESENT; then
+    RESET_PASSWORD="false"
     if log::user_confirm "Would you like to reset the service principal secrets?"; then
       RESET_PASSWORD="true"
     fi
   fi
 
-  log::h1 "Creating Application Administrator"
+  log::h2 "Creating Application Administrator"
   create_application_admin
 
-  log::h1 "Creating Automation Administrator"
+  log::h2 "Creating Automation Administrator"
   create_automation_admin
 
-  log::h1 "Creating API and UI Applications"
+  log::h2 "Creating API and UI Applications"
   create_api_and_ui_apps
 
-  log::h1 "Creating Postgres admin group"
+  log::h2 "Creating Postgres admin group"
   create_postgres_admin_group
 }
 
 function create_application_admin() {
-
   local SP_OUTPUT
   SP_OUTPUT=$("$SCRIPT_DIR"/../common/scripts/entra/entra-create-application-admin.sh \
       --name "${OPENTREID}" \
@@ -145,13 +167,12 @@ function create_application_admin() {
   APPLICATION_ADMIN_CLIENT_ID=$(bash::parse_output "APPLICATION_ADMIN_CLIENT_ID" "$SP_OUTPUT" true)
   APPLICATION_ADMIN_CLIENT_SECRET=$(bash::parse_output "APPLICATION_ADMIN_CLIENT_SECRET" "$SP_OUTPUT" "$RESET_PASSWORD")
 
-  log::h1 "Writing values back to ${CONFIG}"
+  log::h2 "Writing values back to ${CONFIG}"
   set_value_in_config "$CONFIG" "auto_generated.application_admin_client_id" "$APPLICATION_ADMIN_CLIENT_ID"
   [[ -z "$APPLICATION_ADMIN_CLIENT_SECRET" ]] || set_value_in_config "$CONFIG" "auto_generated.application_admin_client_secret" "$APPLICATION_ADMIN_CLIENT_SECRET"
 }
 
 function create_automation_admin() {
-
   local SP_OUTPUT
   SP_OUTPUT=$("$SCRIPT_DIR"/../common/scripts/entra/entra-create-automation-admin.sh \
       --name "${OPENTREID}" \
@@ -160,7 +181,7 @@ function create_automation_admin() {
   AUTOMATION_ADMIN_CLIENT_ID=$(bash::parse_output "AUTOMATION_ADMIN_CLIENT_ID" "$SP_OUTPUT" true)
   AUTOMATION_ADMIN_CLIENT_SECRET=$(bash::parse_output "AUTOMATION_ADMIN_CLIENT_SECRET" "$SP_OUTPUT" "$RESET_PASSWORD")
 
-  log::h1 "Writing values back to ${CONFIG}"
+  log::h2 "Writing values back to ${CONFIG}"
   set_value_in_config "$CONFIG" "auto_generated.automation_admin_client_id" "$AUTOMATION_ADMIN_CLIENT_ID"
   [[ -z "$AUTOMATION_ADMIN_CLIENT_SECRET" ]] || set_value_in_config "$CONFIG" "auto_generated.automation_admin_client_secret" "$AUTOMATION_ADMIN_CLIENT_SECRET"
 }
@@ -181,7 +202,7 @@ function create_api_and_ui_apps() {
   API_CLIENT_SECRET=$(bash::parse_output "API_CLIENT_SECRET" "$SP_OUTPUT" "$RESET_PASSWORD")
   UI_CLIENT_ID=$(bash::parse_output "UI_CLIENT_ID" "$SP_OUTPUT" true)
 
-  log::h1 "Writing values back to ${CONFIG}"
+  log::h2 "Writing values back to ${CONFIG}"
   set_value_in_config "$CONFIG" "auto_generated.api_client_id" "$API_CLIENT_ID"
   [[ -z "$API_CLIENT_SECRET" ]] || set_value_in_config "$CONFIG" "auto_generated.api_client_secret" "$API_CLIENT_SECRET"
   set_value_in_config "$CONFIG" "auto_generated.ui_client_id" "$UI_CLIENT_ID"
@@ -195,9 +216,80 @@ function create_postgres_admin_group() {
   POSTGRES_ADMIN_GROUP_OBJECT_ID=$(bash::parse_output "POSTGRES_ADMIN_GROUP_OBJECT_ID" "$SP_OUTPUT" true)
   POSTGRES_ADMIN_GROUP_NAME=$(bash::parse_output "POSTGRES_ADMIN_GROUP_NAME" "$SP_OUTPUT" true)
 
-  log::h1 "Writing values back to ${CONFIG}"
+  log::h2 "Writing values back to ${CONFIG}"
   set_value_in_config "$CONFIG" "auto_generated.postgres_admin_group_object_id" "$POSTGRES_ADMIN_GROUP_OBJECT_ID"
   set_value_in_config "$CONFIG" "auto_generated.postgres_admin_group_name" "$POSTGRES_ADMIN_GROUP_NAME"
+}
+
+function setup_local_deployment_authentication() {
+
+  local USER_ID
+  local USER_UPN
+
+  USER_ID=$(az::get_signed_in_user_id)
+  USER_UPN=$(az::get_signed_in_user_upn)
+
+  log::h2 "Checking Postgres admin group membership"
+
+  if az::is_user_in_security_group "$USER_ID" "$POSTGRES_ADMIN_GROUP_NAME"; then
+    echo " [OK]   Member of security group: $POSTGRES_ADMIN_GROUP_NAME"
+  else
+    echo -e "\n Adding signed-in user ${USER_UPN} to Postgres admin group ${POSTGRES_ADMIN_GROUP_NAME}"
+
+    az::run --quiet ad group member add --group "$POSTGRES_ADMIN_GROUP_NAME" --member-id "$USER_ID" --only-show-errors
+  fi
+
+  log::h2 "Checking Azure roles"
+
+  echo -e "\nUser ${USER_UPN}:"
+
+  local MISSING_ROLES=()
+
+  for DEPLOYMENT_ROLE in "${DEPLOYMENT_ROLES[@]}"; do
+    if az::does_user_have_role "$USER_ID" "/subscriptions/$AZURE_SUBSCRIPTION_ID" "$DEPLOYMENT_ROLE"; then
+      echo " [OK]   Azure Role: $DEPLOYMENT_ROLE"
+    else
+      MISSING_ROLES+=("$DEPLOYMENT_ROLE")
+      echo " [FAIL] Azure Role: $DEPLOYMENT_ROLE"
+    fi
+  done
+
+  if [[ ${#MISSING_ROLES[@]} -gt 0 ]]; then
+
+    if bash::arr_contains "$PREREQUISITE_ROLE" "${MISSING_ROLES[@]}"; then
+      echo -e "\nError: The signed-in user does not have the '$PREREQUISITE_ROLE' role, which is required to grant roles."
+      echo "       Please contact your Azure subscription administrator to assign $PREREQUISITE_ROLE."
+      exit 1
+    fi
+
+    if log::user_confirm "Assign signed-in user ${USER_UPN} the missing permissions for local deployment: ($(bash::arr_to_csv "${MISSING_ROLES[@]}"))?"; then
+      for MISSING_ROLE in "${MISSING_ROLES[@]}"; do
+        echo " Assigning role ${MISSING_ROLE} to signed-in user ${USER_UPN}"
+        az::run --quiet role assignment create --assignee "${USER_ID}" --role "${MISSING_ROLE}" --scope "/subscriptions/${AZURE_SUBSCRIPTION_ID}" --output none --only-show-errors
+      done
+    else
+      log::h2 "Please note: local deployment as the signed in user will currently fail. To grant the missing roles, run:\n"
+
+      for MISSING_ROLE in "${MISSING_ROLES[@]}"; do
+        echo "az role assignment create --assignee ${USER_ID} --role \"${MISSING_ROLE}\" --scope /subscriptions/${AZURE_SUBSCRIPTION_ID}"
+      done
+
+    fi
+  fi
+}
+
+function setup_github_deployment_authentication() {
+
+  if log::user_confirm "Set up service principal for GitHub Actions deploymment? (No if deploying locally only)"; then
+
+    log::h2 "Creating Azure service principal (OIDC) for GitHub Actions deployment"
+    create_github_service_principal
+
+    log::h2 "Granting Azure permissions to GitHub service principal"
+    assign_roles_to_gh_service_principal
+  else
+    log::body "Skipped GitHub deployment service principal setup"
+  fi
 }
 
 function create_github_service_principal() {
@@ -210,7 +302,7 @@ function create_github_service_principal() {
 
   GH_CLIENT_ID=$(bash::parse_output "GH_CLIENT_ID" "$SP_OUTPUT" true)
 
-  log::h1 "Writing values back to ${CONFIG}"
+  log::h2 "Writing values back to ${CONFIG}"
   set_value_in_config "$CONFIG" "auto_generated.gh_client_id" "$GH_CLIENT_ID"
 }
 
@@ -250,10 +342,10 @@ function push_secrets() {
   echo "  Environment: ${GITHUB_ENV}"
 
   if log::user_confirm "Would you like to upload secrets and variables to GitHub now?"; then
-    log::h1 "Pushing secrets to GitHub"
+    log::h2 "Pushing secrets to GitHub"
     $push_cmd
   else
-    log::h1 "Skipped. To push secrets manually, run:"
+    log::h2 "Skipped. To push secrets manually, run:"
     echo ""
     echo "  $push_cmd"
   fi
