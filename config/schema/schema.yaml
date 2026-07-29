@@ -21,8 +21,8 @@ properties:
       generated resource names. Must be lowercase alphanumeric only —
       no hyphens, underscores, or spaces.
     pattern: "^[a-z0-9]+$"
-    minLength: 2
-    maxLength: 16
+    minLength: 3
+    maxLength: 12
 
   azure:
     type: object
