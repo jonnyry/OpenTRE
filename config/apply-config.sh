@@ -22,6 +22,7 @@ DEPLOYMENT_ROLES=(
   "Storage Blob Data Contributor"
   "Key Vault Administrator"
 )
+
 GH_CLIENT_ID=""
 API_CLIENT_ID=""
 API_CLIENT_SECRET=""
@@ -33,6 +34,9 @@ POSTGRES_ADMIN_GROUP_NAME=""
 
 function main() {
   log::banner "config/apply-config.sh"
+
+  log::h1 "Check config file"
+  check_config_file_exists
 
   log::h1 "Validate config against schema"
   schema_validate_config_ignore_auto_generated
@@ -51,15 +55,15 @@ function main() {
 
   log::h1 "Azure service principal (OIDC) for GitHub"
 
-  if log::user_confirm "Set up GitHub service principal for CI/CD? (No if deploying locally only)"; then
+  if log::user_confirm "Set up GitHub deployment service principal for CI/CD? (No if deploying locally only)"; then
 
     log::h1 "Creating Azure service principal (OIDC) for GitHub"
     create_github_service_principal
 
-    log::h1 "Assigning Azure roles to service principal"
+    log::h1 "Granting Azure permissions to GitHub service principal"
     assign_roles_to_gh_service_principal
   else
-    log::body "Skipped GitHub service principal setup."
+    log::body "Skipped GitHub deployment service principal setup"
   fi
 
   log::h1 "Validate config against schema"
@@ -74,6 +78,14 @@ function main() {
 }
 
 # ── Steps ─────────────────────────────────────────────────────────────────────
+
+function check_config_file_exists() {
+  if [[ ! -f "$CONFIG" ]]; then
+    log::error "Config file not found: $CONFIG"
+    echo "Please create a config/config.yaml file based on the template config/config.sample.yaml"
+    exit 1
+  fi
+}
 
 function schema_validate_config() {
   $CONFIG_TOOL validate --config "$CONFIG" --schema "$SCHEMA"
@@ -92,7 +104,7 @@ function setup_entra_authentication() {
         && -n "$APPLICATION_ADMIN_CLIENT_ID" && -n "$APPLICATION_ADMIN_CLIENT_SECRET"
         && -n "$AUTOMATION_ADMIN_CLIENT_ID" && -n "$AUTOMATION_ADMIN_CLIENT_SECRET"
         && -n "$POSTGRES_ADMIN_GROUP_OBJECT_ID" && -n "$POSTGRES_ADMIN_GROUP_NAME" ]]; then
-    if ! log::user_confirm "Entra identities are already populated in config.yaml, re-run again?"; then
+    if ! log::user_confirm "Entra identities are already populated in config/config.yaml, re-run again?"; then
       log::body "Skipped Entra authentication setup."
       return
     fi
@@ -200,22 +212,22 @@ function create_github_service_principal() {
 
   log::h1 "Writing values back to ${CONFIG}"
   set_value_in_config "$CONFIG" "auto_generated.gh_client_id" "$GH_CLIENT_ID"
-
-  log::h1 "Adding GitHub service principal to Postgres admin group"
-  "$SCRIPT_DIR"/../common/scripts/entra/entra-create-postgres-admin-group.sh \
-      --name "${OPENTREID}" --sp-app-id "${GH_CLIENT_ID}" >/dev/null
 }
 
 function assign_roles_to_gh_service_principal() {
   local DEPLOYMENT_ROLE
   for DEPLOYMENT_ROLE in "${DEPLOYMENT_ROLES[@]}"; do
-    log::h1 "Assigning role ${DEPLOYMENT_ROLE} to GitHub service principal"
+    log::h2 "Assigning role ${DEPLOYMENT_ROLE} to GitHub service principal"
 
     "$SCRIPT_DIR"/../common/scripts/azure-assign-role.sh \
         --assignee "$GH_CLIENT_ID" \
         --role "$DEPLOYMENT_ROLE" \
         --subscription "$AZURE_SUBSCRIPTION_ID"
   done
+
+  log::h2 "Adding GitHub service principal to Postgres admin group"
+  "$SCRIPT_DIR"/../common/scripts/entra/entra-create-postgres-admin-group.sh \
+      --name "${OPENTREID}" --sp-app-id "${GH_CLIENT_ID}" >/dev/null
 }
 
 function set_value_in_config() {
@@ -227,7 +239,10 @@ function set_value_in_config() {
 }
 
 function push_secrets() {
-  local push_cmd="$SCRIPT_DIR/../common/scripts/push-gh-secrets.sh push --manifest $MANIFEST --repo ${GITHUB_OWNER}/${GITHUB_REPO} --env ${GITHUB_ENV}"
+  local push_script
+  push_script=$(realpath "$SCRIPT_DIR/../common/scripts/push-gh-secrets.sh")
+
+  local push_cmd="$push_script push --manifest $MANIFEST --repo ${GITHUB_OWNER}/${GITHUB_REPO} --env ${GITHUB_ENV}"
 
   log::h1 "Push secrets to GitHub?"
   echo ""
