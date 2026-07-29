@@ -4,11 +4,15 @@
 
 - [X] fix initial provider registrations + encryption at host feature
 - [X] end to end make all local deployment
-- [ ] getting started docs page
-- [ ] change config to make GitHub settings optional
-- [ ] deploying user permissions, and grant permissions during make config
-- [ ] initial user, are they added as a TRE user?
 - [X] check whether its possible to create an environment in a github free account (yes it is)
+- [ ] deploying user permissions, and grant permissions during make config
+- [ ] getting started docs page
+
+
+## v0.6.0 preview release
+- [ ] change config to make GitHub settings optional
+- [ ] initial user, are they added as a TRE user?
+- [ ] create a make check-permissions and call at the start of make all
 - [ ] clean current repo commit messages
 - [ ] tag a v0.5.0 release
 
@@ -34,8 +38,9 @@
 
 ## Smaller things:
 
-  - Config
-    - [ ] Change to `make setup`?
+  - Make
+    - [ ] Change `make config` to `make setup`?
+    - [ ] Change `make all` to `make deploy-all`?
 
   - UI
     - [ ] Switch to Inter font
