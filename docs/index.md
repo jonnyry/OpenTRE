@@ -111,10 +111,10 @@ In order to deploy via GitHub Actions, please:
 2. Then run:
 
    ```
-   make config
+   make setup
    ```
 
-   <img src="images/vscode-make-config.png" width="500px" alt="VS Code terminal running make config" />
+   <img src="images/vscode-make-config.png" width="500px" alt="VS Code terminal running make setup" />
    <p></p>
 
    and follow the prompts.

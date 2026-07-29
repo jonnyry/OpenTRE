@@ -5,12 +5,12 @@
 - [X] fix initial provider registrations + encryption at host feature
 - [X] end to end make all local deployment
 - [X] check whether its possible to create an environment in a github free account (yes it is)
-- [ ] deploying user permissions, and grant permissions during make config
+- [X] deploying user permissions, and grant permissions during make setup
+- [X] change config to make GitHub settings optional
 - [ ] getting started docs page
 
 
 ## v0.6.0 preview release
-- [ ] change config to make GitHub settings optional
 - [ ] initial user, are they added as a TRE user?
 - [ ] create a make check-permissions and call at the start of make all
 - [ ] clean current repo commit messages
@@ -39,8 +39,6 @@
 ## Smaller things:
 
   - Make
-    - [ ] Change `make config` to `make setup`?
-    - [ ] Change `make all` to `make deploy-all`?
 
   - UI
     - [ ] Switch to Inter font
@@ -84,11 +82,11 @@
     - [ ] Add tests/invocation of stored functions as part of test/linting suite
 
   - Config
-    - [ ] Add something that checks available resource names during make apply-config
+    - [ ] Add something that checks available resource names during make setup
     - [ ] the github options don't make sense for someone just wanting to deploy directly from my repo
 
   - Build
-    - [ ] Add user permissions check for make config - and possibly other build steps?
+    - [ ] Add user permissions check for make setup - and possibly other build steps?
     - [ ] Shift tre_url to config, currently calculated in common/libraries/opentre.sh
 
   - Terraform
@@ -172,6 +170,7 @@ Large:
     - [X] Credential masking — Porter redacted credential-set values from logs/explain output; the Docker rewrite has no equivalent for secrets in the values pool (`arm_client_secret`, `application_admin_client_secret`, etc.) in `template_runner.py`
 
 Smaller:
+  - [X] Change `make config` to `make setup`?
   - [X] Setup github pages
   - [X] Output encoding — `_parse_output_value` in `template_runner.py` guesses whether a jsonencode()'d list/dict output needs decoding by sniffing for `{`/`[` in the string, ported as-is from Porter's old behaviour. Replace with an explicit per-output attribute on the template (e.g. `encoding: base64`) instead of guessing from content
   - [X] Codespell
@@ -204,6 +203,7 @@ Smaller:
       {"error":{"code":"SubnetsNotProvisioned","message":"Cannot proceed with operation because subnets airlockeventssubnet, airlocknotificationsubnet of the virtual network /subscriptions/***/resourceGroups/***/providers/Microsoft.Network/virtualNetworks/vnet-*** are not provisioned. They are in Updating state.","details":[]}}]
 
 Old/Not done:
+  - [NO] Change `make all` to `make deploy-all`?
   - [NO] move resource names into locals.tf
   - [NO] Move keyvault to mgmt resource group?
   - [OLD] Switch from `az deployment sub create` to Azure Deployment Stacks

@@ -8,6 +8,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 source "${SCRIPT_DIR}/../common/libraries/az.sh"
 source "${SCRIPT_DIR}/../common/libraries/bash.sh"
+source "${SCRIPT_DIR}/../common/libraries/entra.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
 source "${SCRIPT_DIR}/../common/libraries/opentre.sh"
@@ -28,7 +29,7 @@ DEPLOYMENT_ROLES=(
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 function main() {
-  log::banner "config/apply-config.sh"
+  log::banner "config/setup.sh"
 
   log::h1 "Validate config"
   check_config_file_exists
@@ -76,9 +77,7 @@ function main() {
   log::h1 "Re-generating manifest"
   generate_manifest
 
-  if [[ -n "$GH_CLIENT_ID" ]]; then
-    push_secrets
-  fi
+  push_secrets
 
   log::h1 "Done"
 }
@@ -229,19 +228,19 @@ function setup_local_deployment_authentication() {
   USER_ID=$(az::get_signed_in_user_id)
   USER_UPN=$(az::get_signed_in_user_upn)
 
+  echo -e "\nUser ${USER_UPN}"
+
   log::h2 "Checking Postgres admin group membership"
 
-  if az::is_user_in_security_group "$USER_ID" "$POSTGRES_ADMIN_GROUP_NAME"; then
+  if entra::is_user_in_security_group "$USER_ID" "$POSTGRES_ADMIN_GROUP_NAME"; then
     echo " [OK]   Member of security group: $POSTGRES_ADMIN_GROUP_NAME"
   else
     echo -e "\n Adding signed-in user ${USER_UPN} to Postgres admin group ${POSTGRES_ADMIN_GROUP_NAME}"
 
-    az::run --quiet ad group member add --group "$POSTGRES_ADMIN_GROUP_NAME" --member-id "$USER_ID" --only-show-errors
+    entra::add_user_to_security_group "$USER_ID" "$POSTGRES_ADMIN_GROUP_NAME"
   fi
 
   log::h2 "Checking Azure roles"
-
-  echo -e "\nUser ${USER_UPN}:"
 
   local MISSING_ROLES=()
 
@@ -257,7 +256,7 @@ function setup_local_deployment_authentication() {
   if [[ ${#MISSING_ROLES[@]} -gt 0 ]]; then
 
     if bash::arr_contains "$PREREQUISITE_ROLE" "${MISSING_ROLES[@]}"; then
-      echo -e "\nError: The signed-in user does not have the '$PREREQUISITE_ROLE' role, which is required to grant roles."
+      echo -e "\nError: The signed-in user does not have the pre-requisite '$PREREQUISITE_ROLE' role."
       echo "       Please contact your Azure subscription administrator to assign $PREREQUISITE_ROLE."
       exit 1
     fi
@@ -280,16 +279,28 @@ function setup_local_deployment_authentication() {
 
 function setup_github_deployment_authentication() {
 
-  if log::user_confirm "Set up service principal for GitHub Actions deploymment? (No if deploying locally only)"; then
-
-    log::h2 "Creating Azure service principal (OIDC) for GitHub Actions deployment"
-    create_github_service_principal
-
-    log::h2 "Granting Azure permissions to GitHub service principal"
-    assign_roles_to_gh_service_principal
-  else
-    log::body "Skipped GitHub deployment service principal setup"
+  if [[ -z "$GITHUB_OWNER" || -z "$GITHUB_REPO" || -z "$GITHUB_ENV" ]]; then
+    log::body "Skipped GitHub deployment service principal setup (github entries not set in config/config.yaml)."
+    return
   fi
+
+  if [[ -n "$GH_CLIENT_ID" ]]; then
+    if ! log::user_confirm "GitHub deployment service principal is already populated in config/config.yaml, re-run again?"; then
+      log::body "Skipped GitHub deployment service principal setup."
+      return
+    fi
+  else
+    if ! log::user_confirm "Set up service principal for GitHub Actions deploymment? (No if deploying locally only)"; then
+      log::body "Skipped GitHub deployment service principal setup."
+      return
+    fi
+  fi
+
+  log::h2 "Creating Azure service principal (OIDC) for GitHub Actions deployment"
+  create_github_service_principal
+
+  log::h2 "Granting Azure permissions to GitHub service principal"
+  assign_roles_to_gh_service_principal
 }
 
 function create_github_service_principal() {
@@ -331,6 +342,11 @@ function set_value_in_config() {
 }
 
 function push_secrets() {
+
+  if [[ -z "$GITHUB_OWNER" || -z "$GITHUB_REPO" || -z "$GITHUB_ENV" || -z "$GH_CLIENT_ID" ]]; then
+    return
+  fi
+
   local push_script
   push_script=$(realpath "$SCRIPT_DIR/../common/scripts/push-gh-secrets.sh")
 

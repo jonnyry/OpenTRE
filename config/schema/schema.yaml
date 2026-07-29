@@ -5,9 +5,9 @@ type: object
 
 required:
   - opentreid
-  - github
   - azure
   - opentre
+  - github
   - auto_generated
 
 additionalProperties: false
@@ -23,30 +23,6 @@ properties:
     pattern: "^[a-z0-9]+$"
     minLength: 2
     maxLength: 16
-
-  github:
-    type: object
-    description: GitHub repository configuration.
-    required:
-      - github_owner
-      - github_repo
-      - github_env
-    additionalProperties: false
-    properties:
-      github_owner:
-        type: string
-        description: GitHub organisation or user that owns the repository.
-        pattern: "^[a-zA-Z0-9_-]+$"
-        minLength: 1
-      github_repo:
-        type: string
-        description: Name of the GitHub repository.
-        pattern: "^[a-zA-Z0-9_.-]+$"
-        minLength: 1
-      github_env:
-        type: string
-        description: Deployment environment name (e.g. dev, staging, prod).
-        minLength: 1
 
   azure:
     type: object
@@ -173,6 +149,32 @@ properties:
       custom_domain:
         type: ["string", "null"]
         description: Support a custom domain for the TRE URL
+
+  github:
+    type: object
+    description: |
+      GitHub repository configuration for GitHub Actions deployment.
+      Not required for deployment from a local machine.
+    required:
+      - github_owner
+      - github_repo
+      - github_env
+    additionalProperties: false
+    properties:
+      github_owner:
+        type: ["string", "null"]
+        description: GitHub organisation or user that owns the repository.
+        pattern: "^[a-zA-Z0-9_-]+$"
+        minLength: 1
+      github_repo:
+        type: ["string", "null"]
+        description: Name of the GitHub repository.
+        pattern: "^[a-zA-Z0-9_.-]+$"
+        minLength: 1
+      github_env:
+        type: ["string", "null"]
+        description: Deployment environment name (e.g. dev, staging, prod).
+        minLength: 1
 
   auto_generated:
     type: object

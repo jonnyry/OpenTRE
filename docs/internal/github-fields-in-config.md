@@ -16,7 +16,7 @@ github:
   repo:
   environment:
 ```
-Then make config can simply say:
+Then make setup can simply say:
 Deployment method? [local/github]
 
 If local, it skips all the GitHub setup.
@@ -75,7 +75,7 @@ Deployment method?
 If they choose local, the generated config simply doesn't contain any GitHub section at all.
 If they later decide to use CI, they can run
 
-make config github
+make setup github
 
 or
 make configure-github
@@ -119,7 +119,7 @@ github:
   environment:
 ```
 
-Then make config behaves accordingly:
+Then make setup behaves accordingly:
 Local → ask only for Azure/OpenTRE settings.
 GitHub → additionally create the OIDC service principal and upload repository secrets.
 That keeps the common path simple while still making the CI/CD workflow discoverable, and it explains why the GitHub fields exist instead of leaving users wondering whether they're mandatory.
@@ -163,7 +163,7 @@ automation:
   github:
     # Optional.
     #
-    # Used by `make config` to:
+    # Used by `make setup` to:
     #  - configure GitHub Actions OIDC authentication
     #  - upload repository secrets
     #
@@ -173,7 +173,7 @@ automation:
     environment:
 ```
 
-I also wonder if the issue is less about the config file and more about make config itself.
+I also wonder if the issue is less about the config file and more about make setup itself.
 At the moment it sounds like it asks for GitHub values because it might configure GitHub. Instead it could ask a higher-level question:
 
 Configure GitHub Actions integration? [y/N]
@@ -194,10 +194,10 @@ Azure settings are always required.
 OpenTRE settings are always required.
 GitHub integration is optional and can be added later.
 I think that's a more accurate mental model than trying to encode "deployment mode", because, as you've pointed out, users can legitimately mix local and CI workflows over the lifetime of the same deployment.
-One other thought: the name github may be contributing to the confusion. The fields aren't needed because you're using GitHub—they're needed because make config is going to configure GitHub Actions authentication. A heading like github_actions, automation.github, or integrations.github makes it clearer that this is an optional integration rather than a core requirement.
+One other thought: the name github may be contributing to the confusion. The fields aren't needed because you're using GitHub—they're needed because make setup is going to configure GitHub Actions authentication. A heading like github_actions, automation.github, or integrations.github makes it clearer that this is an optional integration rather than a core requirement.
 
 Ah, that changes the design constraints quite a bit.
-If the user is editing the YAML before running make config, then I'd lean towards not prompting at all. The config should be declarative.
+If the user is editing the YAML before running make setup, then I'd lean towards not prompting at all. The config should be declarative.
 
 For example:
 
@@ -211,7 +211,7 @@ github:
   environment:
 ```
 
-Then make config simply does:
+Then make setup simply does:
 enabled: false → skip GitHub entirely.
 enabled: true → validate that owner, repo and environment are present, then configure OIDC and secrets.
 That makes the configuration self-documenting and deterministic.
@@ -234,9 +234,9 @@ github:
 ```
 
 reads more naturally:
-If setup: true, make config will configure GitHub Actions authentication and repository secrets.
+If setup: true, make setup will configure GitHub Actions authentication and repository secrets.
 That feels a little less like a runtime feature flag and more like an instruction to the setup process.
-Overall, I think if the configuration file is intended to be the thing users edit before running make config, then I'd trust it completely and remove the interactive prompt. That gives users one place to express their intent and avoids having the YAML and the prompt potentially disagree.
+Overall, I think if the configuration file is intended to be the thing users edit before running make setup, then I'd trust it completely and remove the interactive prompt. That gives users one place to express their intent and avoids having the YAML and the prompt potentially disagree.
 
 I think that is a very reasonable option, and it might actually be the best trade-off given the maturity of the project.
 The danger with adding integrations: or a new boolean is that you are changing the conceptual model and potentially making the config more complicated to explain. If the current structure is already understood by existing users, a well-written comment may solve 90% of the problem.
@@ -249,7 +249,7 @@ github:
   #
   # If deploying OpenTRE locally using make commands, leave these blank.
   #
-  # When populated, `make config` will:
+  # When populated, `make setup` will:
   # - create the GitHub OIDC service principal
   # - configure repository secrets
   #
@@ -297,7 +297,7 @@ github:
   # Why are these empty? Are they broken?
 ```
 
-The other thing I like about this approach is that it keeps make config as an intent-aware tool. It can simply detect:
+The other thing I like about this approach is that it keeps make setup as an intent-aware tool. It can simply detect:
 github.owner != empty
 
 and decide:

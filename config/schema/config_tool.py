@@ -3,7 +3,7 @@
 """
 config_tool.py
 
-Manages the bootstrap configuration lifecycle.
+Manages the Open TRE configuration lifecycle.
 
 Commands:
     validate           Validate config.yaml against schema.yaml

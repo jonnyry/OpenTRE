@@ -1,13 +1,8 @@
 ---
 # ───────────────────────────────────────────────────────────────────────────
-# Configuration — fill these in before running make config
+# Configuration — fill these in before running make setup
 #
 opentreid: __REPLACE__
-
-github:
-  github_owner: __REPLACE__
-  github_repo: __REPLACE__
-  github_env: __REPLACE__
 
 azure:
   azure_tenant_id: __REPLACE__
@@ -31,6 +26,15 @@ opentre:
   cost_reporting_enabled: true
   user_management_enabled: false
   custom_domain:
+
+# ──────────────────────────────────────────────────────────────────────────────
+# GitHub configuration - required only if using GitHub Actions for deployment
+#
+
+github:
+  github_owner:
+  github_repo:
+  github_env:
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Setup outputs — populated automatically, do not edit

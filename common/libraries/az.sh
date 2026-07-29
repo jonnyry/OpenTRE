@@ -109,24 +109,6 @@ function az::does_user_have_role() {
   [[ -n "$ASSIGNMENT_ID" ]]
 }
 
-function az::is_user_in_security_group() {
-  local USER_OBJECT_ID="${1:?USER_OBJECT_ID not set}"
-  local GROUP_NAME="${2:?GROUP_NAME not set}"
-
-  local GROUP_ID
-  GROUP_ID=$(az::run --quiet ad group show --group "$GROUP_NAME" --query id -o tsv 2>/dev/null || true)
-
-  if [[ -z "$GROUP_ID" ]]; then
-    echo "Error: Security group not found: $GROUP_NAME" >&2
-    exit 1
-  fi
-
-  local IS_MEMBER
-  IS_MEMBER=$(az::run --quiet ad group member check --group "$GROUP_ID" --member-id "$USER_OBJECT_ID" --query value --output tsv)
-
- [[ "${IS_MEMBER,,}" == "true" ]]
-}
-
 function az::register_resource_provider() {
   local NAMESPACE="${1:?NAMESPACE not set}"
 

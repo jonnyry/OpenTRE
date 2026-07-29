@@ -1,15 +1,15 @@
-.PHONY: help config deploy-mgmt build-services build-service deploy-core migrate-db build-ui check-api-health install-cli build-templates build-template register-templates register-template deploy-firewall letsencrypt lint destroy-all
+.PHONY: help setup all deploy-mgmt build-services build-service deploy-core migrate-db build-ui check-api-health install-cli build-templates build-template register-templates register-template deploy-firewall letsencrypt lint destroy-all
 
 ## Show this help
 help:
 	@awk '/^## /{desc=substr($$0,4)} /^[a-z][a-z-]+:/{printf "  %-20s %s\n", substr($$1,1,length($$1)-1), desc}' $(MAKEFILE_LIST)
 
+## Set up configuration
+setup:
+	@./config/setup.sh
+
 ## Deploy the entire Open TRE
 all: deploy-mgmt build-services deploy-core migrate-db build-ui check-api-health install-cli build-templates register-templates deploy-firewall
-
-## Set up configuration
-config:
-	@./config/apply-config.sh
 
 ## Deploy management
 deploy-mgmt:

@@ -3,6 +3,39 @@
 function entra::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 source "$(entra::get_script_dir)/az.sh"
 
+function entra::is_user_in_security_group() {
+  local USER_OBJECT_ID="${1:?USER_OBJECT_ID not set}"
+  local GROUP_NAME="${2:?GROUP_NAME not set}"
+
+  local GROUP_ID
+  GROUP_ID=$(az::run --quiet ad group show --group "$GROUP_NAME" --query id -o tsv 2>/dev/null || true)
+
+  if [[ -z "$GROUP_ID" ]]; then
+    echo "Error: Security group not found: $GROUP_NAME" >&2
+    exit 1
+  fi
+
+  local IS_MEMBER
+  IS_MEMBER=$(az::run --quiet ad group member check --group "$GROUP_ID" --member-id "$USER_OBJECT_ID" --query value --output tsv)
+
+ [[ "${IS_MEMBER,,}" == "true" ]]
+}
+
+function entra::add_user_to_security_group() {
+  local USER_OBJECT_ID="${1:?USER_OBJECT_ID not set}"
+  local GROUP_NAME="${2:?GROUP_NAME not set}"
+
+  local GROUP_ID
+  GROUP_ID=$(az::run --quiet ad group show --group "$GROUP_NAME" --query id -o tsv 2>/dev/null || true)
+
+  if [[ -z "$GROUP_ID" ]]; then
+    echo "Error: Security group not found: $GROUP_NAME" >&2
+    exit 1
+  fi
+
+  az::run --quiet ad group member add --group "$GROUP_ID" --member-id "$USER_OBJECT_ID" --only-show-errors
+}
+
 function entra::get_msgraph_url() {
   echo "https://graph.microsoft.com/v1.0"
 }
@@ -36,9 +69,12 @@ function entra::get_msgraph_role_id() {
 function entra::get_msgraph_sp() {
     local msGraphAppId
     msGraphAppId=$(entra::get_msgraph_appid)
-    az ad sp show --id "${msGraphAppId}" \
-      --query "{id: id, appRoles: appRoles, oauth2PermissionScopes: oauth2PermissionScopes}" \
-      -o json --only-show-errors
+
+    az ad sp list \
+      --filter "appId eq '${msGraphAppId}'" \
+      --query "[0].{id: id, appRoles: appRoles, oauth2PermissionScopes: oauth2PermissionScopes}" \
+      --output json \
+      --only-show-errors
 }
 
 function entra::get_msgraph_role_id_from_sp() {
@@ -163,7 +199,6 @@ function entra::wait_for_new_service_principal() {
 
   echo "Service principal with ID ${servicePrincipalId} found" >&2
 }
-
 
 function entra::get_existing_app_by_name() {
   local appName="${1:?appName not set}"
