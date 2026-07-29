@@ -56,6 +56,26 @@ function bash::require_cmd() {
   command -v "$CMD_NAME" &>/dev/null || die "'$CMD_NAME' is required but not installed."
 }
 
+function bash::arr_contains() {
+  local NEEDLE="${1:?NEEDLE not set}"
+  shift
+  local HAYSTACK=("$@")
+
+  local ITEM
+  for ITEM in "${HAYSTACK[@]}"; do
+      [[ "$ITEM" == "$NEEDLE" ]] && return 0
+  done
+  return 1
+}
+
+function bash::arr_to_csv() {
+  local ARR=("$@")
+  local CSV
+
+  CSV=$(printf ", %s" "${ARR[@]}")
+  echo "${CSV:2}"
+}
+
 function bash::parse_output() {
   local KEY="${1:?KEY not set}"
   local OUTPUT="${2:?OUTPUT not set}"

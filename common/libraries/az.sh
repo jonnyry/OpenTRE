@@ -82,6 +82,51 @@ function az::print_banner() {
   echo "  └${BOT}┘"
 }
 
+function az::get_signed_in_user_id() {
+  az ad signed-in-user show --query id --output tsv
+}
+
+function az::get_signed_in_user_upn() {
+  az ad signed-in-user show --query userPrincipalName --output tsv
+}
+
+function az::does_user_have_role() {
+  local ASSIGNEE="${1:?ASSIGNEE not set}"
+  local SCOPE="${2:?SCOPE not set}"
+  local ROLE="${3:?ROLE not set}"
+
+  local ASSIGNMENT_ID
+  ASSIGNMENT_ID=$(az role assignment list \
+    --assignee "$ASSIGNEE" \
+    --scope "$SCOPE" \
+    --role "$ROLE" \
+    --include-inherited \
+    --include-groups \
+    --query '[].id' \
+    --only-show-errors \
+    --output tsv)
+
+  [[ -n "$ASSIGNMENT_ID" ]]
+}
+
+function az::is_user_in_security_group() {
+  local USER_OBJECT_ID="${1:?USER_OBJECT_ID not set}"
+  local GROUP_NAME="${2:?GROUP_NAME not set}"
+
+  local GROUP_ID
+  GROUP_ID=$(az::run --quiet ad group show --group "$GROUP_NAME" --query id -o tsv 2>/dev/null || true)
+
+  if [[ -z "$GROUP_ID" ]]; then
+    echo "Error: Security group not found: $GROUP_NAME" >&2
+    exit 1
+  fi
+
+  local IS_MEMBER
+  IS_MEMBER=$(az::run --quiet ad group member check --group "$GROUP_ID" --member-id "$USER_OBJECT_ID" --query value --output tsv)
+
+ [[ "${IS_MEMBER,,}" == "true" ]]
+}
+
 function az::register_resource_provider() {
   local NAMESPACE="${1:?NAMESPACE not set}"
 

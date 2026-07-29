@@ -12,8 +12,6 @@ shopt -s inherit_errexit
 # this group, so the Postgres admin is always principal_type "Group" — no need
 # to detect whether a member is a User or a Service Principal.
 #
-# Always adds the current signed-in principal as a member. Optionally adds a
-# service principal (by its app/client id), used for the GitHub CI identity.
 #
 # Usage:
 #   ./entra-create-postgres-admin-group.sh [OPTIONS]
@@ -60,7 +58,6 @@ main() {
     || die "Not logged in. Run: az login"
 
   ensure_group
-  add_current_principal
   add_sp_member
 
   print_outputs
@@ -113,16 +110,6 @@ ensure_group() {
   else
     log "Security group ${groupName} already exists — Object ID: ${groupObjectId}"
   fi
-}
-
-add_current_principal() {
-  local oid
-  if [[ "$(az account show --query user.type --output tsv)" == "servicePrincipal" ]]; then
-    oid=$(az ad sp show --id "$(az account show --query user.name --output tsv)" --query id --output tsv --only-show-errors)
-  else
-    oid=$(az ad signed-in-user show --query id --output tsv --only-show-errors)
-  fi
-  add_member "${oid}"
 }
 
 add_sp_member() {
