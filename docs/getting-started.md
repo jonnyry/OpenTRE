@@ -170,9 +170,9 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
 > **Note** `make setup` is an initial bootstrap step, before running the Open TRE deployment.  It performs the following actions:
 >
-> - generates an application manifest file `manifest.generated.env`, used by subquent deployment steps
-> - creates application Entra identities for your Open TRE instance
-> - ensures the deploying user's account has permissions for local deployment
+> - generates an application manifest file `config/manifest.generated.env`, used by subquent deployment steps
+> - creates application Entra identities and groups for your Open TRE instance
+> - ensures the deploying user's account has permissions for deployment from the local machine
 > - if are deploying from GitHub, it also:
 >   - creates a GitHub OIDC service principal
 >   - upload secrets from the manifest to your GitHub repository
@@ -195,6 +195,8 @@ The `opentreid` is used to construct most Azure resource names, such as resource
    make letsencrypt
    ```
    to provision a certificate for the Open TRE portal.
+
+> **Deployment failed?** Please log a ticket on the [Open TRE GitHub site](https://github.com/jonnyry/OpenTRE/issues) and we endeavour to assist.
 
 
 ## Part 6b: Deploying using GitHub Actions
