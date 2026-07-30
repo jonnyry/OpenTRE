@@ -1,6 +1,7 @@
 ---
 title: Open TRE
 description: Open Trusted Research Environment
+theme: minimal
 
 exclude:
   - internal
