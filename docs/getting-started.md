@@ -4,9 +4,9 @@ title: Getting started
 permalink: /getting-started/
 ---
 
-# Open TRE
+# Getting started
 
-## Pre-requisites
+## Part 1: Pre-requisites
 
 A local machine with:
 
@@ -31,9 +31,7 @@ Optionally if you wish to deploy from GitHub Actions:
 
   - a GitHub account
 
-## Getting Started
-
-### Part 1: Set up Open TRE Dev Container in Visual Studio Code
+## Part 2: Set up Open TRE Dev Container in Visual Studio Code
 
 The Open TRE deployment process uses a [Dev Container](https://code.visualstudio.com/docs/devcontainers/containers) - a self contained development environment - within Visual Studio Code.  Follow the steps below to set up your Dev Container
 
@@ -60,7 +58,7 @@ The Open TRE deployment process uses a [Dev Container](https://code.visualstudio
 
    <img src="images/vscode-explorer-pane.png" width="300px" alt="VS Code explorer pane" />
 
-### Part 2: Determine your deployment method
+## Part 3: Determine your deployment method
 
 Open TRE can be deployed:
 
@@ -77,7 +75,7 @@ If you wish to deploy via GitHub Actions, please:
 
 If you decide to use local `make` commands now, you can set up GitHub Actions at a later date.
 
-### Part 3: Choose an identifier for your Open TRE instance
+## Part 4: Choose an identifier for your Open TRE instance
 
 Choose an `opentreid` for your Open TRE instance:
 
@@ -89,7 +87,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
 > **[TODO]** Add details of name check tool
 
-### Part 4: Set up your Open TRE `config.yaml`
+## Part 5: Set up your Open TRE `config.yaml`
 
 1. Open `config/config.sample.yaml` and then save it as `config.yaml` to create your own copy.
 
@@ -126,7 +124,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
    > **[TODO]** Add page on optional fields
 
-### Part 4: Run `make setup`
+## Part 6: Run `make setup`
 
 1. Ensure your user account has:
 
@@ -177,9 +175,9 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 >   - creates a GitHub OIDC service principal
 >   - upload secrets from the manifest to your GitHub repository
 
-### Part 5: Deploy Open TRE
+## Part 6: Deploy Open TRE
 
-#### Part 5a: Deploying using `make` from the devcontainer
+### Part 6a: Deploying using `make` from the devcontainer
 
 1. Run:
 
@@ -197,11 +195,11 @@ The `opentreid` is used to construct most Azure resource names, such as resource
    to provision a certificate for the Open TRE portal.
 
 
-#### Deploying using GitHub Actions
+## Part 6b: Deploying using GitHub Actions
 
 > **[TODO]** 
 
-### Part 6: Set up an initial user
+## Part 7: Set up an initial user
 
 1. Visit the Open TRE portal at:
 
