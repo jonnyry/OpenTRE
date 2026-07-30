@@ -18,7 +18,7 @@ Thank you for your support.
 
 A local machine with:
 
-  - an x86-64 processor
+  - an x86 64 bit processor
   - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
   - [Visual Studio Code](https://code.visualstudio.com/)
   - [Visual Studio Code Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
@@ -29,8 +29,11 @@ A Microsoft Entra Tenant with:
 
 A user account with:
   - access to the Tenant
-  - either Entra [Global Administrator role, or Application Administrator + User Administrator](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference) roles over the Tenant
-  - [Owner role](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) over the Azure Subscription
+  - for the initial `make setup` phase:
+    - either Entra [Global Administrator role, or Application Administrator + User Administrator](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference) roles over the Tenant
+    - [Owner role](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) over the Azure Subscription
+  - for the subsequent deployment phase:
+    - [Owner role](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) over the Azure Subscription
 
 Optionally if you wish to deploy from GitHub Actions:
 
@@ -86,10 +89,11 @@ If you decide to use local `make` commands now, you can set up GitHub Actions at
 
 Choose an `opentreid` for your Open TRE instance:
 
- - This must be between 3 and 12 lowercase alphanumeric characters long.
+ - It must be between 3 and 12 lowercase alphanumeric characters long.
+ - It must be globally unique
  - If you are planning to deploy multiple Open TRE instances, use a seperate identifier for each, for example: `mytredev`, `mytreprod`.
 
-The `opentreid` is used to construct most Azure resource names, such as resource groups and storage accounts, and the default URL, hence the character and length restrictions.
+The `opentreid` is used to construct most Azure resource names, such as resource groups and storage accounts, and the default URL.
 
 > **[TODO]** Add details of name check tool
 
@@ -145,7 +149,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
    Ensure you have selected the subscription you wish to deploy to.
 
-4. If you are planning to deploy from GitHub Actions, also run:
+4. If you are deploying from GitHub Actions, also run:
 
    ```
    gh auth login

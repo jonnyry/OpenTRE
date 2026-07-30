@@ -38,7 +38,16 @@
 
 ## Smaller things:
 
+  - Docs
+    - [ ] Look at pkgdown https://pkgdown.r-lib.org/articles/pkgdown.html / https://aptemus.github.io/bodsr2/
+    - [ ] Consider adding additional aim around production ready/grade/quality
+    - [ ] Look at VitePress
+
   - Make
+
+  - Groups / User provisioning
+    - [ ] Logic app to sync group membership with Enterprise App membership?
+    - [ ] Group name customisation
 
   - UI
     - [ ] Switch to Inter font
@@ -71,10 +80,6 @@
   
   - Templates
     - [ ] Log library helper for inside bundles, also printing az/tofu commands
-
-  - Docs
-    - [ ] Look at pkgdown https://pkgdown.r-lib.org/articles/pkgdown.html / https://aptemus.github.io/bodsr2/
-    - [ ] Consider adding additional aim around production ready/grade/quality
 
   - DB
     - [ ] Ensure the permissions / user creation runs every time in case the principal IDs change
