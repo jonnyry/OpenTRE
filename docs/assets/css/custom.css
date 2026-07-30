@@ -13,7 +13,7 @@ body,
 }
 
 .site-header {
-  background: #24292f;
+  background: #fff;
   border-bottom: 1px solid #d0d7de;
 }
 
@@ -22,12 +22,7 @@ body,
   padding: 1rem 0;
   font-size: 1.25rem;
   font-weight: 600;
-  color: #fff;
-  text-decoration: none;
-}
-
-.site-title:hover {
-  color: #7ee787;
+  color: #1b1f24;
 }
 
 .site-layout {
