@@ -42,24 +42,24 @@ The Open TRE deployment process uses a [Dev Container](https://code.visualstudio
 
    For GitHub Desktop, visit the Open TRE repo, click Code and then 'Open with GitHub Desktop':
 
-   <img src="images/github-clone-in-desktop.png" width="350px" alt="VS Code open in container prompt" />
+   <img src="../images/github-clone-in-desktop.png" width="350px" alt="VS Code open in container prompt" />
    <p></p>
 
 2. Open the cloned directory in VS Code.
 
 3. The following prompt will show, typically in the bottom right corner, click 'Reopen in Container':
 
-   <img src="images/vscode-open-in-container.png" width="450px" alt="VS Code open in container prompt" />
+   <img src="../images/vscode-open-in-container.png" width="450px" alt="VS Code open in container prompt" />
    <p></p>
 
 4. Click the 'Trust Folder & Continue' prompt and the [Dev Container](https://code.visualstudio.com/docs/devcontainers/containers) will be built:
 
-   <img src="images/vscode-trust-folder.png" width="450px" alt="VS Code trust folder prompt" />
+   <img src="../images/vscode-trust-folder.png" width="450px" alt="VS Code trust folder prompt" />
    <p></p>
 
 5. The Dev Container will take several minutes to build.  Once the Dev Container is built the explorer pane will show the project is opened in a Dev Container:   
 
-   <img src="images/vscode-explorer-pane.png" width="300px" alt="VS Code explorer pane" />
+   <img src="../images/vscode-explorer-pane.png" width="300px" alt="VS Code explorer pane" />
 
 ## Part 3: Determine your deployment method
 
@@ -94,7 +94,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
 1. Open `config/config.sample.yaml` and then save it as `config.yaml` to create your own copy.
 
-   <img src="images/vscode-config-yaml.png" width="800px" alt="VS Code config.yaml" />
+   <img src="../images/vscode-config-yaml.png" width="800px" alt="VS Code config.yaml" />
    <p></p>
 
 2. Fill in mandatory values marked `__REPLACE__`:
@@ -161,7 +161,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
    make setup
    ```
 
-   <img src="images/vscode-make-setup.png" width="800px" alt="VS Code terminal running make setup" />
+   <img src="../images/vscode-make-setup.png" width="800px" alt="VS Code terminal running make setup" />
    <p></p>
 
    and follow the prompts.
