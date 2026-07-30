@@ -8,28 +8,30 @@ permalink: /getting-started/
 
 ## Part 1: Pre-requisites
 
-A local machine with:
+In order to deploy Open TRE to Azure, the following are required:
 
-  - an x86 64 bit processor
-  - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-  - [Visual Studio Code](https://code.visualstudio.com/)
-  - [Visual Studio Code Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
-  - A Git client such as [GitHub Desktop](https://desktop.github.com/download/)
+1. A local machine with:
 
-A Microsoft Entra Tenant with:
-  - an Azure Subscription to deploy to
+   - an x86 64 bit processor
+   - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+   - [Visual Studio Code](https://code.visualstudio.com/)
+   - [Visual Studio Code Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+   - A Git client such as [GitHub Desktop](https://desktop.github.com/download/)
 
-A user account with:
-  - access to the Tenant
-  - for the initial `make setup` phase:
-    - either Entra [Global Administrator role, or Application Administrator + User Administrator](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference) roles over the Tenant
-    - [Owner role](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) over the Azure Subscription
-  - for the subsequent deployment phase:
-    - [Owner role](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) over the Azure Subscription
+2. A Microsoft Entra Tenant with:
+   - an Azure Subscription to deploy to
 
-Optionally if you wish to deploy from GitHub Actions:
+3. A user account with:
+   - access to the Tenant
+   - for the initial `make setup` phase:
+     - either Entra [Global Administrator role, or Application Administrator + User Administrator](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference) roles over the Tenant
+     - [Owner role](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) over the Azure Subscription
+   - for the subsequent deployment phase:
+     - [Owner role](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) over the Azure Subscription
 
-  - a GitHub account
+4. Optionally if you wish to deploy from GitHub Actions:
+
+   - a GitHub account
 
 ## Part 2: Set up Open TRE Dev Container in Visual Studio Code
 
