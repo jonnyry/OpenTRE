@@ -8,31 +8,6 @@ name: Deploy
         description: Environment
         required: true
         type: environment
-      build_devcontainer:
-        description: Build devcontainer?
-        required: false
-        type: boolean
-        default: true
-      deploy_mgmt:
-        description: Deploy management resources?
-        required: false
-        type: boolean
-        default: true
-      build_service_images:
-        description: Build service images?
-        required: false
-        type: boolean
-        default: true
-      build_template_images:
-        description: Build template images?
-        required: false
-        type: boolean
-        default: true
-      build_ui:
-        description: Build UI?
-        required: false
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -51,7 +26,6 @@ jobs:
         run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}/devcontainer" >> "$GITHUB_OUTPUT"
 
   build-devcontainer:
-    if: ${{ inputs.build_devcontainer }}
     runs-on: ubuntu-latest
     needs: set-image-name
 
@@ -160,11 +134,9 @@ jobs:
             --schema   config/schema/schema.yaml
 
       - name: Deploy management
-        if: ${{ inputs.deploy_mgmt }}
         run: ./mgmt/deploy-mgmt.sh
 
       - name: Build service images
-        if: ${{ inputs.build_service_images }}
         run: ./services/build-services.sh
 
       - name: Deploy core
@@ -181,7 +153,6 @@ jobs:
         run: ./db/migrate-db.sh
 
       - name: Build UI
-        if: ${{ inputs.build_ui }}
         run: ./ui/build-ui.sh
 
       - name: Check API health
@@ -191,7 +162,6 @@ jobs:
         run: ./cli/install-cli.sh
 
       - name: Build template images
-        if: ${{ inputs.build_template_images }}
         run: ./templates/build-templates.sh
 
       - name: Register template images
