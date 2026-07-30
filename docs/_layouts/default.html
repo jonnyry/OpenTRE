@@ -9,10 +9,12 @@
   <link rel="stylesheet" href="{{ '/assets/css/custom.css' | relative_url }}">
 </head>
 <body>
-  <div class="container-lg px-3 my-5">
-    <header class="site-header">
+  <header class="site-header">
+    <div class="container-lg px-3">
       <a href="{{ "/" | relative_url }}" class="site-title">Open TRE</a>
-    </header>
+    </div>
+  </header>
+  <div class="container-lg px-3 my-5">
     <div class="site-layout">
       <nav class="site-nav">
         <a href="{{ "/" | relative_url }}"{% if page.url == "/" %} class="active"{% endif %}>Welcome</a>
