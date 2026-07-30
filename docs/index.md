@@ -1,3 +1,8 @@
+---
+layout: default
+title: Getting started
+---
+
 An Open Source Trusted Research Environment, built for Azure. 
 
 ## Aims:
@@ -113,7 +118,13 @@ The `opentreid` is used to construct most Azure resource names, such as resource
    | `azure_subscription_id` | [Azure Subscription ID](https://learn.microsoft.com/en-us/azure/azure-portal/get-subscription-tenant-id) |
    | `azure_location` | [Azure region](https://learn.microsoft.com/en-us/azure/reliability/regions-list) for resource deployment (e.g. `uksouth`, `eastus`) |
 
-3. If you are planning to deploy via GitHub Actions, please also fill in the `github` section.
+3. The `deployer` section is optional and can be left blank for standard local deployment.
+
+   | config variable | description |
+   |-----|-----|
+   | `deployer.local.deploying_user_upn` | Only needed if a different user will deploy locally than the one running `make setup` — fill in their UPN to grant them deployment access instead. |
+
+3. If you are planning to deploy via GitHub Actions, please also fill in the `deployer.github_actions` section.
 
    Ensure you have forked the Open TRE repository, and set up an [environment](https://docs.github.com/en/actions/concepts/workflows-and-actions/deployment-environments) under the repository first.
 
@@ -174,7 +185,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 >
 > - generates an application manifest file `manifest.generated.env`, used by subquent deployment steps
 > - creates application Entra identities for your Open TRE instance
-> - ensures your user account has permissions for local deployment
+> - ensures the deploying user's account has permissions for local deployment (yours, by default — see `deployer.local.deploying_user_upn`)
 > - if are deploying from GitHub, it also:
 >   - creates a GitHub OIDC service principal
 >   - upload secrets from the manifest to your GitHub repository
