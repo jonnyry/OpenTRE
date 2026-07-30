@@ -40,9 +40,9 @@ Porter has been replaced with plain Docker bundles, and a rewritten Resource Pro
   - shared tooling (Open Tofu, az cli)
   - Terraform providers (e.g. azurerum, azapi)
   - helper scripts
+  - authentication and backend initialisation for Open Tofu, and authentication for az cli is performed in the base image
 - a less verbose [`template.yaml`](https://github.com/jonnyry/OpenTRE/blob/main/templates/workspace-services/guacamole/template.yaml) replaces [`porter.yaml`](https://github.com/microsoft/AzureTRE/blob/main/templates/workspace_services/guacamole/porter.yaml)
 - `template_schema.json` remains unchanged
-- authentication and backend initialisation for Open Tofu, and authentication for az cli is performed in the base image
 - the Resource Processor now supports list and complex types, removing the need for base 64 encoding
 - template actions are defined as [shell scripts defined within the template](https://github.com/jonnyry/OpenTRE/blob/main/templates/workspace-services/guacamole/actions/install.sh)
 - a standard `Dockerfile` is used instead of the old `Dockerfile.tmpl`
