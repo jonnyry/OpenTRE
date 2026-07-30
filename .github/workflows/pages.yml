@@ -33,16 +33,16 @@ jobs:
           source: ./docs
           destination: ./_site
 
-      - name: Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.11"
+      # - name: Setup Python
+      #   uses: actions/setup-python@v7
+      #   with:
+      #     python-version: "3.11"
 
-      - name: Generate dependency report
-        run: python3 common/tools/dep_report.py .
+      # - name: Generate dependency report
+      #   run: python3 common/tools/dep_report.py .
 
-      - name: Add report into site
-        run: sudo cp dep_report.html ./_site/dep_report.html
+      # - name: Add report into site
+      #   run: sudo cp dep_report.html ./_site/dep_report.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
