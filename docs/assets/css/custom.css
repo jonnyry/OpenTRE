@@ -3,6 +3,15 @@ body,
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
 }
 
+.markdown-body table {
+  table-layout: fixed;
+}
+
+.markdown-body table th:first-child,
+.markdown-body table td:first-child {
+  width: 220px;
+}
+
 .site-layout {
   display: flex;
   align-items: flex-start;
