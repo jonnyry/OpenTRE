@@ -12,6 +12,23 @@ body,
   width: 220px;
 }
 
+.site-header {
+  border-bottom: 1px solid #d0d7de;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+}
+
+.site-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-title:hover {
+  color: #1a7f37;
+}
+
 .site-layout {
   display: flex;
   align-items: flex-start;

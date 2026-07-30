@@ -3,7 +3,7 @@ layout: default
 title: Welcome
 ---
 
-# Open TRE
+# Welcome to Open TRE
 
 An Open Source Trusted Research Environment, built for Azure.
 
