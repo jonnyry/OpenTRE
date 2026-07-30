@@ -17,7 +17,7 @@ An Open Source Trusted Research Environment, built for Azure.
 
 ## Deploying
 
-To deploy Open TRE follow the [Getting started](getting-started/) guide.
+To deploy Open TRE please follow the [Getting started](getting-started/) guide.
 
 ## Issues / suggestions?
 
