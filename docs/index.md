@@ -3,6 +3,8 @@ layout: default
 title: Getting started
 ---
 
+# Open TRE
+
 An Open Source Trusted Research Environment, built for Azure. 
 
 ## Aims:
