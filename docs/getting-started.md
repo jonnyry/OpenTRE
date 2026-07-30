@@ -34,7 +34,7 @@ In order to deploy Open TRE to Azure, the following are required:
 
    - a GitHub account
 
-## Part 2: Set up Open TRE Dev Container in Visual Studio Code
+## Part 2: Set up the Open TRE in Visual Studio Code
 
 The Open TRE deployment process uses a [Dev Container](https://code.visualstudio.com/docs/devcontainers/containers) - a self contained development environment - within Visual Studio Code.  Follow the steps below to set up your Dev Container:
 
