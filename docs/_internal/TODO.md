@@ -91,7 +91,6 @@
     - [ ] the github options don't make sense for someone just wanting to deploy directly from my repo
 
   - Build
-    - [ ] Add user permissions check for make setup - and possibly other build steps?
     - [ ] Shift tre_url to config, currently calculated in common/libraries/opentre.sh
 
   - Terraform
@@ -175,6 +174,7 @@ Large:
     - [X] Credential masking — Porter redacted credential-set values from logs/explain output; the Docker rewrite has no equivalent for secrets in the values pool (`arm_client_secret`, `application_admin_client_secret`, etc.) in `template_runner.py`
 
 Smaller:
+  - [X] Add user permissions check for make setup - and possibly other build steps?
   - [X] Change `make config` to `make setup`?
   - [X] Setup github pages
   - [X] Output encoding — `_parse_output_value` in `template_runner.py` guesses whether a jsonencode()'d list/dict output needs decoding by sniffing for `{`/`[` in the string, ported as-is from Porter's old behaviour. Replace with an explicit per-output attribute on the template (e.g. `encoding: base64`) instead of guessing from content
