@@ -4,7 +4,7 @@ title: Getting started
 permalink: /getting-started/
 ---
 
-# Getting started
+# Open TRE
 
 ## Pre-requisites
 
