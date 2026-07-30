@@ -18,11 +18,17 @@ body,
 }
 
 .site-title {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 1rem 0;
   font-size: 1.25rem;
   font-weight: 600;
   color: #1b1f24;
+}
+
+.site-logo {
+  flex-shrink: 0;
 }
 
 .site-layout {
