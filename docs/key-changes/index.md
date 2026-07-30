@@ -54,9 +54,10 @@ Terraform was replaced with [OpenTofu](https://opentofu.org/), which is availabl
 
 ## Build system rewrite
 
-The build system has been significantly rewritten to provide clearer code paths for developers and deployers:
+The build system has been significantly rewritten to provide clearer code paths for developers and deployers, particularly when troubleshooting issues:
 
 - a simpler [Makefile](https://github.com/jonnyry/OpenTRE/blob/main/Makefile) which each action calling a single script
+- clearer console output
 - a reduction in the use of environment and global variables
 - a set of [Bash libraries](https://github.com/jonnyry/OpenTRE/tree/main/common/libraries) for common tasks
 
