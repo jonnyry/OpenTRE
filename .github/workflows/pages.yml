@@ -5,7 +5,7 @@ name: Pages
   push:
     paths:
       - 'docs/**'
-      - '!docs/internal/**'
+      - '!docs/_internal/**'
   workflow_dispatch:
 
 permissions:
