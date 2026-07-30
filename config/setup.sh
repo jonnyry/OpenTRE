@@ -26,6 +26,8 @@ DEPLOYMENT_ROLES=(
   "Key Vault Administrator"
 )
 
+PLACEHOLDER="__REPLACE__"
+
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 function main() {
@@ -33,6 +35,7 @@ function main() {
 
   log::h1 "Validate config"
   check_config_file_exists
+  ensure_no_placeholders_in_config
   schema_validate_config_ignore_auto_generated
 
   log::h1 "Generating manifest"
@@ -88,6 +91,14 @@ function check_config_file_exists() {
   if [[ ! -f "$CONFIG" ]]; then
     log::error "Config file not found: $CONFIG"
     echo "Please create a config/config.yaml file based on the template config/config.sample.yaml"
+    exit 1
+  fi
+}
+
+function ensure_no_placeholders_in_config() {
+  if grep -q "$PLACEHOLDER" "$CONFIG"; then
+    log::error "Config file contains placeholder values: $PLACEHOLDER"
+    echo "Please replace all placeholder values in config/config.yaml with your values."
     exit 1
   fi
 }
