@@ -77,6 +77,7 @@ body,
   }
 
   .site-nav {
+    flex-basis: auto;
     position: static;
     border-right: none;
     border-bottom: 1px solid #d0d7de;
