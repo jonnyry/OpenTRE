@@ -4,4 +4,4 @@ description: Open Trusted Research Environment
 theme: jekyll-theme-primer
 
 exclude:
-  - internal
+  - _internal
