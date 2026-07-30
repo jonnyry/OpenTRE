@@ -64,7 +64,7 @@ The Open TRE deployment process uses a [Dev Container](https://code.visualstudio
    <img src="images/vscode-open-in-container.png" width="450px" alt="VS Code open in container prompt" />
    <p></p>
 
-4. Click the Trust Folder & Continue prompt and the [Dev Conntainer](https://code.visualstudio.com/docs/devcontainers/containers) will be built:
+4. Click the Trust Folder & Continue prompt and the [Dev Container](https://code.visualstudio.com/docs/devcontainers/containers) will be built:
 
    <img src="images/vscode-trust-folder.png" width="450px" alt="VS Code trust folder prompt" />
    <p></p>
@@ -96,7 +96,7 @@ Choose an `opentreid` for your Open TRE instance:
 
  - It must be between 3 and 12 lowercase alphanumeric characters long.
  - It must be globally unique
- - If you are planning to deploy multiple Open TRE instances, use a seperate identifier for each, for example: `mytredev`, `mytreprod`.
+ - If you are planning to deploy multiple Open TRE instances, use a separate identifier for each, for example: `mytredev`, `mytreprod`.
 
 The `opentreid` is used to construct most Azure resource names, such as resource groups and storage accounts, and the default URL.
 
