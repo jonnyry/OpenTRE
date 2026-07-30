@@ -28,13 +28,15 @@ opentre:
   custom_domain:
 
 # ──────────────────────────────────────────────────────────────────────────────
-# GitHub configuration - required only if using GitHub Actions for deployment
+# Deployer configuration — leave blank for standard deployment from local machine
 #
-
-github:
-  github_owner:
-  github_repo:
-  github_env:
+deployer:
+  local:
+    deploying_user_upn:
+  github_actions:
+    github_owner:
+    github_repo:
+    github_env:
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Setup outputs — populated automatically, do not edit

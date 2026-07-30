@@ -80,12 +80,11 @@ def cmd_validate(args):
 # ---------------------------------------------------------------------------
 
 def _flatten(config: dict) -> dict:
-    """Flatten one level of nesting; top-level scalars are kept as-is."""
+    """Flatten arbitrarily nested sections down to their leaf scalars."""
     flat = {}
     for key, value in config.items():
         if isinstance(value, dict):
-            for subkey, subvalue in value.items():
-                flat[subkey] = "" if subvalue is None else subvalue
+            flat.update(_flatten(value))
         else:
             flat[key] = "" if value is None else value
     return flat
@@ -94,23 +93,15 @@ def _flatten(config: dict) -> dict:
 def cmd_to_manifest(args):
     config = load_yaml(args.config)
 
-    auto_generated = config.get("auto_generated", {}) or {}
+    deployer = config.get("deployer", {}) or {}
 
-    meta_keys = {"auto_generated"}
-    user_config = {k: v for k, v in config.items() if k not in meta_keys}
-    flat = _flatten(user_config)
+    # deployer is handled separately below — it goes to `internal`, not `secrets`
+    user_config = {k: v for k, v in config.items() if k != "deployer"}
 
-    for key, value in auto_generated.items():
-        flat[key] = "" if value is None else value
-
-    internal = {}
-    github_secrets = {}
-
-    for key, value in flat.items():
-        if key.startswith("github_"):
-            internal[key] = value
-        else:
-            github_secrets[key] = value
+    # Deployer settings (who/where deployment runs from) stay local; they're
+    # never pushed to GitHub as secrets.
+    internal = _flatten(deployer)
+    secrets = _flatten(user_config)
 
     with open(args.output, "w") as f:
         f.write("# manifest.generated.env\n")
@@ -118,8 +109,8 @@ def cmd_to_manifest(args):
         f.write("# Add this file to .gitignore.\n")
 
         for section, values in [
-            ("internal",       internal),
-            ("github_secrets", github_secrets),
+            ("internal", internal),
+            ("secrets",  secrets),
         ]:
             f.write(f"\n# --- {section} ---\n")
             for k, v in values.items():
@@ -146,29 +137,33 @@ def _parse_manifest(path: Path) -> dict:
     return flat
 
 
-def _rehydrate(flat: dict, schema: dict) -> dict:
-    key_to_section = {}
-    key_to_type = {}
-    for section, defn in schema["properties"].items():
+def _collect_schema_paths(properties: dict, path: list, key_to_path: dict, key_to_type: dict) -> None:
+    """Walk a schema's properties recursively, recording the section path to each leaf key."""
+    for key, defn in properties.items():
         if defn.get("type") == "object" and "properties" in defn:
-            for subkey, subdefn in defn["properties"].items():
-                key_to_section[subkey] = section
-                key_to_type[subkey] = subdefn.get("type")
+            _collect_schema_paths(defn["properties"], path + [key], key_to_path, key_to_type)
         else:
-            key_to_section[section] = None
-            key_to_type[section] = defn.get("type")
+            key_to_path[key] = path
+            key_to_type[key] = defn.get("type")
+
+
+def _rehydrate(flat: dict, schema: dict) -> dict:
+    key_to_path = {}
+    key_to_type = {}
+    _collect_schema_paths(schema["properties"], [], key_to_path, key_to_type)
 
     config = {}
     for key, value in flat.items():
-        if key not in key_to_section:
+        if key not in key_to_path:
             continue
         if key_to_type.get(key) == "boolean" and isinstance(value, str) and value.lower() in ("true", "false"):
             value = value.lower() == "true"
-        section = key_to_section[key]
-        if section is None:
-            config[key] = value
-        else:
-            config.setdefault(section, {})[key] = value
+        elif value == "":
+            value = None
+        node = config
+        for section in key_to_path[key]:
+            node = node.setdefault(section, {})
+        node[key] = value
 
     return config
 

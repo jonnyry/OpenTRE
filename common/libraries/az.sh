@@ -82,14 +82,6 @@ function az::print_banner() {
   echo "  └${BOT}┘"
 }
 
-function az::get_signed_in_user_id() {
-  az ad signed-in-user show --query id --output tsv
-}
-
-function az::get_signed_in_user_upn() {
-  az ad signed-in-user show --query userPrincipalName --output tsv
-}
-
 function az::does_user_have_role() {
   local ASSIGNEE="${1:?ASSIGNEE not set}"
   local SCOPE="${2:?SCOPE not set}"

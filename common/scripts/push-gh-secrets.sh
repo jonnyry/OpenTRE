@@ -23,12 +23,12 @@ shopt -s inherit_errexit
 #   GITHUB_REPO=myrepo
 #   GITHUB_ENV=dev
 #
-#   # --- github_vars ---
+#   # --- variables ---
 #   OPENTREID=opentre
 #   AZ_LOCATION=uksouth
 #   ...
 #
-#   # --- github_secrets ---
+#   # --- secrets ---
 #   AZ_TENANT=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 #   AZ_SUBSCRIPTION=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 #   ...
@@ -116,11 +116,11 @@ cmd_push() {
   prompt_clear_if_populated
 
   echo "--- Pushing variables ---"
-  push_section "github_vars" set_var
+  push_section "variables" set_var
   echo ""
 
   echo "--- Pushing secrets ---"
-  push_section "github_secrets" set_secret
+  push_section "secrets" set_secret
   echo ""
 
   echo "Push complete."

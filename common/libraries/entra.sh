@@ -3,6 +3,28 @@
 function entra::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
 source "$(entra::get_script_dir)/az.sh"
 
+function entra::get_signed_in_user_id() {
+  az::run --quiet ad signed-in-user show --query id --output tsv
+}
+
+function entra::get_signed_in_user_upn() {
+  az::run --quiet ad signed-in-user show --query userPrincipalName --output tsv
+}
+
+function entra::get_user_id_by_upn() {
+  local UPN="${1:?UPN not set}"
+
+  local USER_ID
+  USER_ID=$(az::run --quiet ad user list --upn "$UPN" --query "[].id" --output tsv --only-show-errors)
+
+  if [[ -z "$USER_ID" ]]; then
+    echo "Error: User not found: $UPN" >&2
+    exit 1
+  fi
+
+  echo "$USER_ID"
+}
+
 function entra::is_user_in_security_group() {
   local USER_OBJECT_ID="${1:?USER_OBJECT_ID not set}"
   local GROUP_NAME="${2:?GROUP_NAME not set}"

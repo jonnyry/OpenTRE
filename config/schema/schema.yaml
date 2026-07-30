@@ -7,7 +7,7 @@ required:
   - opentreid
   - azure
   - opentre
-  - github
+  - deployer
   - auto_generated
 
 additionalProperties: false
@@ -150,31 +150,55 @@ properties:
         type: ["string", "null"]
         description: Support a custom domain for the TRE URL
 
-  github:
+  deployer:
     type: object
     description: |
-      GitHub repository configuration for GitHub Actions deployment.
-      Not required for deployment from a local machine.
+      Deployment source configuration. Optional — leave blank for standard
+      local deployment as the user running `make setup`.
     required:
-      - github_owner
-      - github_repo
-      - github_env
+      - local
+      - github_actions
     additionalProperties: false
     properties:
-      github_owner:
-        type: ["string", "null"]
-        description: GitHub organisation or user that owns the repository.
-        pattern: "^[a-zA-Z0-9_-]+$"
-        minLength: 1
-      github_repo:
-        type: ["string", "null"]
-        description: Name of the GitHub repository.
-        pattern: "^[a-zA-Z0-9_.-]+$"
-        minLength: 1
-      github_env:
-        type: ["string", "null"]
-        description: Deployment environment name (e.g. dev, staging, prod).
-        minLength: 1
+      local:
+        type: object
+        description: Local `make` deployment configuration.
+        required:
+          - deploying_user_upn
+        additionalProperties: false
+        properties:
+          deploying_user_upn:
+            type: ["string", "null"]
+            description: >
+              UPN of the user who will deploy locally, if different from the
+              user running `make setup`. Leave blank to grant deployment
+              access to the signed-in user.
+            minLength: 1
+      github_actions:
+        type: object
+        description: |
+          GitHub repository configuration for GitHub Actions deployment.
+          Not required for deployment from a local machine.
+        required:
+          - github_owner
+          - github_repo
+          - github_env
+        additionalProperties: false
+        properties:
+          github_owner:
+            type: ["string", "null"]
+            description: GitHub organisation or user that owns the repository.
+            pattern: "^[a-zA-Z0-9_-]+$"
+            minLength: 1
+          github_repo:
+            type: ["string", "null"]
+            description: Name of the GitHub repository.
+            pattern: "^[a-zA-Z0-9_.-]+$"
+            minLength: 1
+          github_env:
+            type: ["string", "null"]
+            description: Deployment environment name (e.g. dev, staging, prod).
+            minLength: 1
 
   auto_generated:
     type: object

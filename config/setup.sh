@@ -57,6 +57,7 @@ function main() {
     AUTOMATION_ADMIN_CLIENT_SECRET \
     POSTGRES_ADMIN_GROUP_OBJECT_ID \
     POSTGRES_ADMIN_GROUP_NAME \
+    DEPLOYING_USER_UPN \
     GH_CLIENT_ID \
     GITHUB_OWNER \
     GITHUB_REPO \
@@ -68,7 +69,7 @@ function main() {
   log::h1 "Setting up application Entra identities"
   setup_application_authentication
 
-  log::h1 "Checking signed in user's permissions for deployment from local machine"
+  log::h1 "Checking user permissions for deployment from local machine"
   setup_local_deployment_authentication
 
   log::h1 "Setting up service principal for deployment from GitHub Actions"
@@ -235,18 +236,28 @@ function setup_local_deployment_authentication() {
 
   local USER_ID
   local USER_UPN
+  local IS_SELF="true"
 
-  USER_ID=$(az::get_signed_in_user_id)
-  USER_UPN=$(az::get_signed_in_user_upn)
+  if [[ -n "$DEPLOYING_USER_UPN" ]]; then
+    USER_UPN="$DEPLOYING_USER_UPN"
+    USER_ID=$(entra::get_user_id_by_upn "$USER_UPN")
+    IS_SELF="false"
 
-  echo -e "\nUser ${USER_UPN}"
+    echo -e "\nUser: ${USER_UPN} (specified in config/config.yaml)"
+
+  else
+    USER_ID=$(entra::get_signed_in_user_id)
+    USER_UPN=$(entra::get_signed_in_user_upn)
+
+    echo -e "\nUser: ${USER_UPN} (signed-in user)"
+  fi
 
   log::h2 "Checking Postgres admin group membership"
 
   if entra::is_user_in_security_group "$USER_ID" "$POSTGRES_ADMIN_GROUP_NAME"; then
     echo " [OK]   Member of security group: $POSTGRES_ADMIN_GROUP_NAME"
   else
-    echo -e "\n Adding signed-in user ${USER_UPN} to Postgres admin group ${POSTGRES_ADMIN_GROUP_NAME}"
+    echo -e "\n Adding user ${USER_UPN} to Postgres admin group ${POSTGRES_ADMIN_GROUP_NAME}"
 
     entra::add_user_to_security_group "$USER_ID" "$POSTGRES_ADMIN_GROUP_NAME"
   fi
@@ -266,19 +277,19 @@ function setup_local_deployment_authentication() {
 
   if [[ ${#MISSING_ROLES[@]} -gt 0 ]]; then
 
-    if bash::arr_contains "$PREREQUISITE_ROLE" "${MISSING_ROLES[@]}"; then
-      echo -e "\nError: The signed-in user does not have the pre-requisite '$PREREQUISITE_ROLE' role."
+    if [[ "$IS_SELF" == "true" ]] && bash::arr_contains "$PREREQUISITE_ROLE" "${MISSING_ROLES[@]}"; then
+      echo -e "\nError: User ${USER_UPN} does not have the pre-requisite '$PREREQUISITE_ROLE' role."
       echo "       Please contact your Azure subscription administrator to assign $PREREQUISITE_ROLE."
       exit 1
     fi
 
-    if log::user_confirm "Assign signed-in user ${USER_UPN} the missing permissions for local deployment: ($(bash::arr_to_csv "${MISSING_ROLES[@]}"))?"; then
+    if log::user_confirm "Assign user ${USER_UPN} the missing permissions for local deployment: ($(bash::arr_to_csv "${MISSING_ROLES[@]}"))?"; then
       for MISSING_ROLE in "${MISSING_ROLES[@]}"; do
-        echo " Assigning role ${MISSING_ROLE} to signed-in user ${USER_UPN}"
+        echo " Assigning role ${MISSING_ROLE} to user ${USER_UPN}"
         az::run --quiet role assignment create --assignee "${USER_ID}" --role "${MISSING_ROLE}" --scope "/subscriptions/${AZURE_SUBSCRIPTION_ID}" --output none --only-show-errors
       done
     else
-      log::h2 "Please note: local deployment as the signed in user will currently fail. To grant the missing roles, run:\n"
+      log::h2 "Please note: deployment as user ${USER_UPN} will currently fail. To grant the missing roles, run:\n"
 
       for MISSING_ROLE in "${MISSING_ROLES[@]}"; do
         echo "az role assignment create --assignee ${USER_ID} --role \"${MISSING_ROLE}\" --scope /subscriptions/${AZURE_SUBSCRIPTION_ID}"
