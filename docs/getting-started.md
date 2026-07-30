@@ -26,7 +26,7 @@ In order to deploy Open TRE to Azure, the following are required:
      - either Entra [Global Administrator role, or Application Administrator + User Administrator](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference) roles over the Tenant
      - Azure [Owner role](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) over the Subscription
    - for the subsequent deployment phase (deploying from local machine):
-     - Azure [Owner, Storage Blob Data Owner & Key Vault Administrator](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) roles over the  Subscription
+     - Azure [Owner, Storage Blob Data Owner and Key Vault Administrator](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) roles over the  Subscription
 
    If the Entra roles aren't available to you, ask your Entra administrator to run `make setup` on your behalf.
 
@@ -110,7 +110,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
    | config variable | description |
    |-----|-----|
-   | `deploying_user_upn` | User Principal Name of the deploying user. Only required when the deploying user is different from the user (e.g. an Entra administrator) that runs `make setup`, otherwise leave blank. To determine your UPN please run `az ad signed-in-user show`.  |
+   | `deploying_user_upn` | User Principal Name of the deploying user. Only required when the deploying user is different from the user (e.g. an Entra administrator) that will run `make setup`, otherwise leave blank. To determine your UPN please run `az ad signed-in-user show`.  |
 
 4. If you are planning to deploy via GitHub Actions, please also fill in the `deployer.github_actions` fields.
 
@@ -203,8 +203,14 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
 > **[TODO]** 
 
-## Part 7: Set up an initial user
+## Part 7: Verifying your Open TRE deployment
 
-1. Visit the Open TRE portal at:
+> **[TODO]** 
 
-   `https://[opentreid].[azure_location].cloudapp.azure.com/`
+## Part 8: Set up an initial user
+
+> **[TODO]** 
+
+## Part 9: Creating a workspace
+
+> **[TODO]** 
