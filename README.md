@@ -6,7 +6,7 @@
  \___/| .__/ \___|_| |_| |_| |_| \_\_____|
       |_|
 
-        -- launching soon --
+        -- private preview --
 ```
 ### Aims
 1. Reduce cost, scale to zero where possible
