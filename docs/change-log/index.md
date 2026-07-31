@@ -34,7 +34,7 @@ The `jsonb` datatype are used to maintain the existing schema, and create minima
 
 ## Template system rewrite
 
-Porter has been replaced with plain Docker bundles, and a rewritten Resource Processor, providing the same install mechanism, but differences in template declaration and invocation:
+Porter has been replaced with plain Docker containers, and a rewritten Resource Processor, providing the same install mechanism, but differences in template declaration and invocation:
 
 - all templates inherit from a common [base template image](https://github.com/jonnyry/OpenTRE/tree/main/templates/base-template), containing:
   - shared tooling (Open Tofu, az cli)
