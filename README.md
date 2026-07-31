@@ -15,6 +15,10 @@
 
 3. Improve user experience
 
+### Documentation:
+
+Please see our documentation page at [https://jonnyry.github.io/OpenTRE/](https://jonnyry.github.io/OpenTRE/)
+
 ### Key tasks:
 
 #### Completed:
@@ -27,13 +31,9 @@
 
 #### In progress / Upcoming:
 
-7. Rewrite the airlock (fewer storage accounts, improve UX) **[UPCOMING]**
-8. Route all Guacamole connections through single instance **[UPCOMING]**
-9. Create software bill of materials and live version report **[UPCOMING]**
-10. Replace Linux passwords with SSH keys **[UPCOMING]**
-11. Remove secrets from Terraform state **[UPCOMING]**
-12. Support a custom domain name on all user visible endpoints (Guacamole/Airlock) **[UPCOMING]** 
-
-#### Cancelled:
-
-6. Replace App Service/App Service plans with Azure Container Apps **[CANCELLED]**
+6. Rewrite the airlock (fewer storage accounts, improve UX) **[UPCOMING]**
+7. Route all Guacamole connections through single instance **[UPCOMING]**
+8. Create software bill of materials and live version report **[UPCOMING]**
+9. Replace Linux passwords with SSH keys **[UPCOMING]**
+10. Remove secrets from Terraform state **[UPCOMING]**
+11. Support a custom domain name on all user visible endpoints (Guacamole/Airlock) **[UPCOMING]** 
