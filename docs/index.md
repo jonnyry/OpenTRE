@@ -17,7 +17,7 @@ An Open Source Trusted Research Environment, built for Azure.
 
 ## Project evolution
 
-This project is a fork of Microsoft's [Azure TRE](https://github.com/microsoft/azuretre). Please see [Change log](change-log/) for a summary of the divergence. 
+This project is a fork of Microsoft's [Azure TRE](https://github.com/microsoft/azuretre). Please see [Change log](change-log/) for a summary of what's changed. 
 
 ## Deploying
 
