@@ -259,7 +259,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
    You will see an 'Access Denied' message currently - follow the next section to set yourself up a user.
 
-   <img src="../images/opentre-no-roles.png" width="700px" alt="VS Code terminal running make all" />
+   <img src="../images/opentre-no-roles.png" width="700px" alt="Open TRE portal access denied" />
    <p></p>
 
 
@@ -282,6 +282,10 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
 4. Visit the Open TRE portal, log out, and log back in to pick up the new role change:
 
+   <img src="../images/opentre-first-login.png" width="700px" alt="Open TRE portal first login" />
+   <p></p>
+
+5. Your Open TRE instance is now ready for workspace creation. 
 
 ## Part 9: Creating a workspace
 
