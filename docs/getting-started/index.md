@@ -29,7 +29,7 @@ A user account with:
     - Or [Application Administrator + User Administrator + Privileged Role Administrator](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference) roles over the Tenant
 
 - for the subsequent deployment phase (deploying from local machine):
-  - Azure [Owner, Storage Blob Data Owner and Key Vault Administrator](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) roles over the Subscription
+  - Azure [Owner + Storage Blob Data Owner + Key Vault Administrator](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) roles over the Subscription
 
   If the Entra roles aren't available to you, ask your Entra administrator to run `make setup` on your behalf.
 
