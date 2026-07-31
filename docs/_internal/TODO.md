@@ -7,7 +7,7 @@
 - [X] check whether its possible to create an environment in a github free account (yes it is)
 - [X] deploying user permissions, and grant permissions during make setup
 - [X] change config to make GitHub settings optional
-- [ ] getting started docs page
+- [X] getting started docs page
 
 
 ## v0.6.0 preview release
