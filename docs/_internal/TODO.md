@@ -15,6 +15,12 @@
 - [ ] create a make check-permissions and call at the start of make all
 - [ ] clean current repo commit messages
 - [ ] tag a v0.5.0 release
+- [ ] implement a workspace archive/unarchive or dehydrate/rehydrate
+
+## Plan
+
+- [ ] implement make plan-core
+- [ ] implement plan for templates
 
 ## Rewrite:
   - [X] Templates
