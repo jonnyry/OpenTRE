@@ -17,7 +17,7 @@
 
 ### Documentation
 
-Please see our documentation page at [https://jonnyry.github.io/OpenTRE/](https://jonnyry.github.io/OpenTRE/)
+Please see Open TRE documentation at [https://jonnyry.github.io/OpenTRE/](https://jonnyry.github.io/OpenTRE/)
 
 ### Key tasks
 
