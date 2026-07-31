@@ -53,6 +53,7 @@
     - [ ] Add final summary step to make all 
 
   - UI
+    - [X] Remove current Microsoft favicon.ico
     - [ ] Switch to Inter font
     - [ ] Change app icon - to CubeShape? but then what for workspace?
     - [ ] Get rid of sharepoint link
@@ -62,6 +63,7 @@
     - [ ] Reskin UI
     - [ ] Show template version in UI when adding/updating
     - [ ] Add workspace short ID to workspace card
+    - [ ] Why are there two index.html files
 
   - DNS
     - [ ] Have something polling "core" DNS names and updating CNAMES underneath where they fail
