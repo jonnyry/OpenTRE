@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Reference
-permalink: /key-changes/
+permalink: /change-log/
 ---
 
 # Change log
