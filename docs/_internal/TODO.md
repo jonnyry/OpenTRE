@@ -38,17 +38,19 @@
 
 ## Smaller things:
 
+  - Entra
+    - [ ] Rename Enterprise apps - include opentre and the opentreid in name to make easier to find
+    - [ ] Logic app to sync group membership with Enterprise App membership?
+    - [ ] Group name customisation
+
   - Docs
     - [ ] Look at pkgdown https://pkgdown.r-lib.org/articles/pkgdown.html / https://aptemus.github.io/bodsr2/
     - [ ] Consider adding additional aim around production ready/grade/quality
-    - [|] Look at VitePress
+    - [ ] Look at VitePress
     - [ ] Implement link checker
 
   - Make
-
-  - Groups / User provisioning
-    - [ ] Logic app to sync group membership with Enterprise App membership?
-    - [ ] Group name customisation
+    - [ ] Add final summary step to make all 
 
   - UI
     - [ ] Switch to Inter font

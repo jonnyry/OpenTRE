@@ -189,7 +189,7 @@ module "resource-processor" {
   airlock_malware_scan_result_topic_name           = module.airlock.airlock_malware_scan_result_topic_name
   airlock_import_in_progress_storage_account_name  = module.airlock.airlock_import_in_progress_storage_account_name
   auto_grant_workspace_consent                     = var.auto_grant_workspace_consent
-  logging_level                                    = "WARNING"
+  logging_level                                    = "DEBUG"
 
   depends_on = [
     module.firewall,

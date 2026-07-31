@@ -82,3 +82,4 @@ Cost lookups fail on some subscriptions. A new [configuration flag](https://gith
 ### GitHub Actions
 
 [GitHub Actions workflows](https://github.com/jonnyry/OpenTRE/tree/main/.github/workflows) have been rewritten to make them more user friendly, and mirror the new build system.
+
