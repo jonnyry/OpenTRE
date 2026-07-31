@@ -9,30 +9,33 @@ title: Getting started
 
 In order to deploy Open TRE to Azure, the following are required:
 
-1. A local machine with:
+A local machine with:
 
-   - an x86 64 bit processor
-   - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-   - [Visual Studio Code](https://code.visualstudio.com/)
-   - [Visual Studio Code Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
-   - A Git client such as [GitHub Desktop](https://desktop.github.com/download/)
+- an x86 64 bit processor
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- [Visual Studio Code](https://code.visualstudio.com/)
+- [Visual Studio Code Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+- A Git client such as [GitHub Desktop](https://desktop.github.com/download/)
 
-2. A Microsoft Entra Tenant with:
-   - an Azure Subscription to deploy to
+A Microsoft Entra Tenant with:
+ - an Azure Subscription to deploy to
 
-3. A user account with:
-   - access to the Tenant
-   - for the initial `make setup` phase:
-     - either Entra [Global Administrator role, or Application Administrator + User Administrator](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference) roles over the Tenant
-     - Azure [Owner role](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) over the Subscription
-   - for the subsequent deployment phase (deploying from local machine):
-     - Azure [Owner, Storage Blob Data Owner and Key Vault Administrator](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) roles over the  Subscription
+A user account with:
+- access to the Tenant
+- for the initial `make setup` phase:
+  - Azure [Owner role](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) over the Subscription
+  - and:
+    - Either Entra [Global Administrator](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference) role over the Tenant
+    - Or [Application Administrator + User Administrator + Privileged Role Administrator](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference) roles over the Tenant
 
-   If the Entra roles aren't available to you, ask your Entra administrator to run `make setup` on your behalf.
+- for the subsequent deployment phase (deploying from local machine):
+  - Azure [Owner, Storage Blob Data Owner and Key Vault Administrator](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) roles over the Subscription
 
-4. Optionally if you wish to deploy from GitHub Actions:
+  If the Entra roles aren't available to you, ask your Entra administrator to run `make setup` on your behalf.
 
-   - a GitHub account
+Optionally if you wish to deploy from GitHub Actions:
+
+ - a GitHub account
 
 ## Part 2: Set up the Open TRE in Visual Studio Code
 
@@ -150,12 +153,9 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
 ## Part 6: Run `make setup`
 
-1. Ensure your user account has:
+1. Ensure your user account has the necessary Entra and Azure roles listed in the pre requisites.
 
-   - either Entra [Global Administrator role, or Application Administrator + User Administrator](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference) roles over the Tenant
-   - [Owner role](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) over the Azure Subscription
-
-   Alternatively an Entra Administrator (with the above roles) may run this step your behalf.  In this case, please set `deploying_user_upn` in `config.yaml` to *your* [User Principal Name](https://learn.microsoft.com/en-us/cli/azure/ad/signed-in-user?view=azure-cli-latest#az-ad-signed-in-user-show).  
+   Alternatively an Entra Administrator may run this step your behalf.  In this case, please set `deploying_user_upn` in `config.yaml` to *your* [User Principal Name](https://learn.microsoft.com/en-us/cli/azure/ad/signed-in-user?view=azure-cli-latest#az-ad-signed-in-user-show).  
 
 2. Open a Dev Container terminal:
 
