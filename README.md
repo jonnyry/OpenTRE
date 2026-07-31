@@ -8,18 +8,18 @@
 
         -- launching soon --
 ```
-### Aims:
+### Aims
 1. Reduce cost, scale to zero where possible
 
 2. Improve administrator & developer experience
 
 3. Improve user experience
 
-### Documentation:
+### Documentation
 
 Please see our documentation page at [https://jonnyry.github.io/OpenTRE/](https://jonnyry.github.io/OpenTRE/)
 
-### Key tasks:
+### Key tasks
 
 #### Completed:
 
