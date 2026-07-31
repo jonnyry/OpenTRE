@@ -6,7 +6,7 @@ permalink: /change-log/
 
 # Change log
 
-**v0.5.0 Private Preview - 31 July 2026**
+**v0.5.0-preview - 31 July 2026**
 
 ## Azure Service Bus → Postgres
 
