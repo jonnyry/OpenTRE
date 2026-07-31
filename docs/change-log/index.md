@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Reference
+title: Change log
 permalink: /change-log/
 ---
 
