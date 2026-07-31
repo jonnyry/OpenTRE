@@ -4,7 +4,7 @@ title: Reference
 permalink: /key-changes/
 ---
 
-# Key changes
+# Change log
 
 **v0.5.0 Private Preview - 31 July 2026**
 
