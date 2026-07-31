@@ -1,0 +1,4 @@
+httpx==0.28.1
+mock==5.2.0
+pytest-asyncio==1.4.0
+pytest==9.1.1

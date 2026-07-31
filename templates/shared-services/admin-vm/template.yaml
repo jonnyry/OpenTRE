@@ -1,0 +1,26 @@
+---
+schemaVersion: "1.0"
+name: opentre-shared-admin-vm
+templateType: shared_service
+version: 1.0.1
+description: "Open TRE admin VM shared service"
+
+inputs:
+  - name: tre_id
+  - name: core_resource_group_name
+  - name: core_vnet_name
+  - name: core_keyvault_name
+  - name: admin_jumpbox_vm_sku
+  - name: os_image
+  - name: image_gallery_id
+    default: ""
+
+outputs:
+
+actions:
+  - name: install
+    script: scripts/install.sh
+  - name: upgrade
+    script: scripts/upgrade.sh
+  - name: uninstall
+    script: scripts/uninstall.sh

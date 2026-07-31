@@ -1,0 +1,67 @@
+---
+schemaVersion: "1.0"
+name: opentre-workspace-base
+templateType: workspace
+version: 1.0.1
+description: "Open TRE base workspace"
+
+inputs:
+  - name: tre_id
+  - name: tre_resource_id
+  - name: azure_tenant_id
+  - name: azure_subscription_id
+  - name: azure_location
+  - name: core_resource_group_name
+  - name: core_keyvault_name
+  - name: vmss_msi_id
+  - name: api_client_id
+  - name: ui_client_id
+  - name: auto_grant_workspace_consent
+  - name: enable_airlock_malware_scanning
+  - name: airlock_malware_scan_result_topic_name
+  - name: workspace_owner_object_id
+  - name: address_spaces
+  - name: shared_storage_quota
+  - name: create_aad_groups
+  - name: aad_redirect_uris
+  - name: app_service_plan_sku
+  - name: enable_airlock
+  - name: storage_account_redundancy
+  - name: enable_backup
+  - name: enable_dns_policy
+
+outputs:
+  - name: app_role_id_workspace_owner
+    applyTo: [install, upgrade]
+  - name: app_role_id_workspace_researcher
+    applyTo: [install, upgrade]
+  - name: app_role_id_workspace_airlock_manager
+    applyTo: [install, upgrade]
+  - name: client_id
+    applyTo: [install, upgrade]
+  - name: scope_id
+    applyTo: [install, upgrade]
+  - name: sp_id
+    applyTo: [install, upgrade]
+  - name: backup_vault_name
+    applyTo: [install, upgrade]
+  - name: vm_backup_policy_id
+    applyTo: [install, upgrade]
+  - name: fileshare_backup_policy_id
+    applyTo: [install, upgrade]
+  - name: log_analytics_workspace_name
+    applyTo: [install, upgrade]
+  - name: workspace_owners_group_id
+    applyTo: [install, upgrade]
+  - name: workspace_researchers_group_id
+    applyTo: [install, upgrade]
+  - name: workspace_airlock_managers_group_id
+    applyTo: [install, upgrade]
+
+actions:
+  - name: install
+    script: scripts/install.sh
+  - name: upgrade
+    script: scripts/upgrade.sh
+  - name: uninstall
+    script: scripts/uninstall.sh

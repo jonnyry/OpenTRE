@@ -1,0 +1,54 @@
+---
+# ───────────────────────────────────────────────────────────────────────────
+# Configuration — fill these in before running make setup
+#
+opentreid: __REPLACE__
+
+azure:
+  azure_tenant_id: __REPLACE__
+  azure_subscription_id: __REPLACE__
+  azure_location: __REPLACE__
+
+opentre:
+  tre_address_space: 10.0.0.0/12
+  core_address_space: 10.1.0.0/22
+  app_gateway_sku: Standard_v2
+  firewall_sku: Basic
+  resource_processor_vmss_sku: Standard_B2s
+  core_app_service_plan_sku: P0v3
+  airlock_app_service_plan_sku: P0v3
+  postgres_sku: B_Standard_B1ms
+  enable_airlock_malware_scanning: true
+  deploy_bastion: true
+  bastion_sku: Developer
+  auto_workspace_group_creation: false
+  auto_grant_workspace_consent: false
+  cost_reporting_enabled: true
+  user_management_enabled: false
+  custom_domain:
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Deployer configuration — leave blank for standard deployment from local machine
+#
+deployer:
+  local:
+    deploying_user_upn:
+  github_actions:
+    github_owner:
+    github_repo:
+    github_env:
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Setup outputs — populated automatically, do not edit
+#
+auto_generated:
+  gh_client_id:
+  api_client_id:
+  api_client_secret:
+  ui_client_id:
+  application_admin_client_id:
+  application_admin_client_secret:
+  automation_admin_client_id:
+  automation_admin_client_secret:
+  postgres_admin_group_object_id:
+  postgres_admin_group_name:

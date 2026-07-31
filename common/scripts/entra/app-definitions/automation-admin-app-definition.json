@@ -1,0 +1,7 @@
+{
+    "displayName": "${appName}",
+    "api": {
+        "requestedAccessTokenVersion": 2
+    },
+    "signInAudience": "AzureADMyOrg"
+}

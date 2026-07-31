@@ -1,0 +1,19 @@
+{
+  "scriptFile": "__init__.py",
+  "entryPoint": "main",
+  "bindings": [
+    {
+      "name": "msg",
+      "type": "queueTrigger",
+      "direction": "in",
+      "queueName": "%AIRLOCK_SCAN_RESULT_QUEUE_NAME%",
+      "connection": "AzureWebJobsStorage"
+    },
+    {
+      "type": "eventGrid",
+      "name": "outputEvent",
+      "connection": "EVENT_GRID_STEP_RESULT_CONNECTION",
+      "direction": "out"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+**/.git
+**/.terraform
+**/.terraform.lock.hcl
+**/terraform.tfstate
+**/*_base.tf
+
+guacamole-server/
+!guacamole-server/docker/version.txt
+user_resources/

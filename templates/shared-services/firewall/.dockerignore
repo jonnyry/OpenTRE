@@ -1,0 +1,5 @@
+**/.git
+**/.terraform
+**/.terraform.lock.hcl
+**/terraform.tfstate
+**/*_base.tf

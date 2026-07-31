@@ -1,0 +1,32 @@
+{
+  "name": "opentre-devcontainer",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "mounts": [
+      "type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "charliermarsh.ruff",
+        "dbaeumer.vscode-eslint",
+        "editorconfig.editorconfig",
+        "github.vscode-github-actions",
+        "ms-azuretools.vscode-containers",
+        "ms-ossdata.vscode-pgsql",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "opentofu.vscode-opentofu",
+        "timonwong.shellcheck"
+      ],
+      "settings": {
+        "shellcheck.customArgs": ["-x"]
+      }
+    }
+  },
+  "remoteUser": "vscode",
+  "postStartCommand": "bash .devcontainer/post-start-command.sh"
+}

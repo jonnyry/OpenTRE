@@ -1,0 +1,58 @@
+---
+schemaVersion: "1.0"
+name: opentre-user-resource-guacamole-linuxvm
+templateType: user_resource
+workspaceService: opentre-workspace-service-guacamole
+version: 1.0.1
+description: "Linux Virtual Machine template for the Open TRE Guacamole service"
+
+inputs:
+  - name: tre_id
+  - name: tre_resource_id
+  - name: workspace_id
+  - name: parent_service_id
+  - name: core_resource_group_name
+  - name: core_keyvault_name
+  - name: azure_tenant_id
+  - name: os_image
+  - name: admin_username
+  - name: vm_size
+  - name: shared_storage_access
+  - name: owner_id
+  - name: enable_shutdown_schedule
+  - name: image_gallery_id
+    default: ""
+  - name: shutdown_time
+    default: ""
+  - name: shutdown_timezone
+    default: ""
+
+outputs:
+  - name: ip
+    applyTo: [install, upgrade]
+  - name: hostname
+    applyTo: [install, upgrade]
+  - name: connection_uri
+    applyTo: [install, upgrade]
+  - name: azure_resource_id
+    applyTo: [install, upgrade, start, stop, reset_password]
+  - name: vm_username
+    applyTo: [reset_password]
+  - name: vm_password_secret_name
+    applyTo: [reset_password]
+  - name: keyvault_name
+    applyTo: [reset_password]
+
+actions:
+  - name: install
+    script: scripts/install.sh
+  - name: upgrade
+    script: scripts/upgrade.sh
+  - name: uninstall
+    script: scripts/uninstall.sh
+  - name: start
+    script: scripts/start.sh
+  - name: stop
+    script: scripts/stop.sh
+  - name: reset_password
+    script: scripts/reset_password.sh

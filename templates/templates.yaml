@@ -1,0 +1,17 @@
+---
+templates:
+  base-template: base-template
+  workspaces:
+    - workspaces/base
+    - workspaces/unrestricted
+    - workspaces/airlock-import-review
+  workspace-services:
+    - workspace-services/guacamole
+  shared-services:
+    - shared-services/admin-vm
+    - shared-services/certs
+    - shared-services/firewall
+    - shared-services/sonatype-nexus
+  user-resources:
+    - user-resources/guacamole-linuxvm
+    - user-resources/guacamole-windowsvm

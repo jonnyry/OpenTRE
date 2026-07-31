@@ -1,0 +1,66 @@
+{
+  "displayName": "${appName}",
+  "api": {
+      "requestedAccessTokenVersion": 2,
+      "oauth2PermissionScopes": [
+        {
+          "adminConsentDescription": "Allow the app to access the TRE API on behalf of the signed-in user.",
+          "adminConsentDisplayName": "Access the TRE API on behalf of signed-in user",
+          "id": "${userImpersonationScopeId}",
+          "isEnabled": true,
+          "type": "User",
+          "userConsentDescription": "Allow the app to access the TRE API on your behalf.",
+          "userConsentDisplayName": "Access the TRE API",
+          "value": "user_impersonation"
+        }
+      ]
+  },
+  "appRoles": [
+    {
+        "id": "${userRoleId}",
+        "allowedMemberTypes": [ "User", "Application" ],
+        "description": "Provides access to the ${appName} application.",
+        "displayName": "TRE Users",
+        "isEnabled": true,
+        "origin": "Application",
+        "value": "TREUser"
+    },
+    {
+        "id": "${adminRoleId}",
+        "allowedMemberTypes": [ "User", "Application" ],
+        "description": "Provides resource administrator access to the ${appName}.",
+        "displayName": "TRE Administrators",
+        "isEnabled": true,
+        "origin": "Application",
+        "value": "TREAdmin"
+    }
+  ],
+  "signInAudience": "AzureADMyOrg",
+  "requiredResourceAccess": [
+    {
+      "resourceAppId": "${msGraphAppId}",
+      "resourceAccess": [
+        {
+            "id": "${roleUserReadAll}",
+            "type": "Role"
+        },
+        {
+            "id": "${roleDirectoryReadAll}",
+            "type": "Role"
+        },
+        {
+            "id": "${scope_email}",
+            "type": "Scope"
+        },
+        {
+            "id": "${scope_openid}",
+            "type": "Scope"
+        },
+        {
+            "id": "${scope_profile}",
+            "type": "Scope"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+#!/bin/bash
+
+# ---------------------------------------------------------------------------
+# Library: ACR firewall management
+#
+# Provides acr::add_network_exception <acr-name>, which opens the ACR
+# network firewall and registers an EXIT trap to close it when the
+# calling script exits.
+#
+# Source this library at the top of your script alongside other libraries.
+# ---------------------------------------------------------------------------
+
+function acr::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+source "$(acr::get_script_dir)/az.sh"
+source "$(acr::get_script_dir)/bash.sh"
+source "$(acr::get_script_dir)/log.sh"
+
+
+function acr::add_network_exception() {
+  local ACR_NAME="${1:?ACR_NAME not set}"
+
+  bash::add_exit_trap "acr::remove_network_exception '$ACR_NAME'"
+
+  echo -e "Adding deployment network exception to ACR $ACR_NAME..."
+
+  if ! acr::does_acr_exist "$ACR_NAME"; then
+    return 0   # don't cause outer sourced script to fail
+  fi
+
+  az::run acr update --name "$ACR_NAME" --public-network-enabled "true" --default-action Allow --output none
+
+  local ATTEMPT=1
+  local MAX_ATTEMPTS=10
+
+  while true; do
+
+    local ACR_OUTPUT
+
+    if ACR_OUTPUT=$(az::run acr repository list --name "$ACR_NAME" --output tsv 2>&1); then
+      echo -e " ACR $ACR_NAME is now accessible"
+      break
+    fi
+
+    if [ $ATTEMPT -eq $MAX_ATTEMPTS ]; then
+      echo -e "Could not add deployment network exception for $ACR_NAME"
+      echo -e "Unable to access ACR $ACR_NAME after $ATTEMPT/$MAX_ATTEMPTS.\n"
+      echo -e "$ACR_OUTPUT\n"
+
+      exit 1
+    fi
+
+    echo " Unable to access ACR $ACR_NAME after $ATTEMPT/$MAX_ATTEMPTS. Waiting for network rules to take effect."
+    sleep 5
+    ((ATTEMPT++))
+
+  done
+
+}
+
+function acr::remove_network_exception() {
+  local ACR_NAME="${1:?ACR_NAME not set}"
+
+  echo -e "Removing deployment network exception from ACR $ACR_NAME..."
+
+  if ! acr::does_acr_exist "$ACR_NAME"; then
+    return 0   # don't cause outer sourced script to fail
+  fi
+
+  if acr::is_acr_rg_deleting "$ACR_NAME"; then
+    return 0   # don't cause outer sourced script to fail
+  fi
+
+  az::run acr update --name "$ACR_NAME" --public-network-enabled "true" --default-action Deny --output none
+  echo -e " Deployment network exception removed\n"
+}
+
+function acr::does_acr_exist() {
+
+  local ACR_NAME="$1"
+
+  if [[ -z $(az::run --quiet acr show --name "$ACR_NAME" --query "id" --output tsv 2>/dev/null) ]]; then
+    echo -e " ACR $ACR_NAME not found\n"
+    return 1
+  fi
+
+  return 0
+}
+
+function acr::is_acr_rg_deleting() {
+
+  local ACR_NAME="$1"
+
+  local ACR_RG_NAME
+  ACR_RG_NAME=$(az::run --quiet acr show --name "$ACR_NAME" --query "resourceGroup" --output tsv)
+
+  if [[ $(az::run --quiet group show --name "${ACR_RG_NAME}" --query "properties.provisioningState" --output tsv) == "Deleting" ]]; then
+    echo -e " Resource group ${ACR_RG_NAME} is being deleted\n"
+    return 0
+  fi
+
+  return 1
+}

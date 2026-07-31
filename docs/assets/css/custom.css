@@ -1,0 +1,87 @@
+body,
+.markdown-body {
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+}
+
+.markdown-body table {
+  table-layout: fixed;
+}
+
+.markdown-body table th:first-child,
+.markdown-body table td:first-child {
+  width: 220px;
+}
+
+.site-header {
+  background: #fff;
+  border-bottom: 1px solid #d0d7de;
+}
+
+.site-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1b1f24;
+}
+
+.site-logo {
+  flex-shrink: 0;
+  position: relative;
+  top: 1px;
+}
+
+.site-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.site-nav {
+  flex: 0 0 180px;
+  position: sticky;
+  top: 2rem;
+  border-right: 1px solid #d0d7de;
+  padding-right: 1.5rem;
+}
+
+.site-nav a {
+  display: block;
+  padding: 0.35rem 0.5rem;
+  margin: 0 -0.5rem;
+  border-radius: 6px;
+  border-left: 3px solid transparent;
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  background: #eff1f3;
+}
+
+.site-nav a.active {
+  border-left-color: #1a7f37;
+  font-weight: 600;
+}
+
+.site-content {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  .site-layout {
+    flex-direction: column;
+  }
+
+  .site-nav {
+    flex-basis: auto;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid #d0d7de;
+    padding-right: 0;
+    padding-bottom: 1rem;
+  }
+}

@@ -1,0 +1,52 @@
+---
+name: Pages
+
+"on":
+  push:
+    paths:
+      - 'docs/**'
+      - '!docs/_internal/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Build with Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_site
+
+      # - name: Setup Python
+      #   uses: actions/setup-python@v7
+      #   with:
+      #     python-version: "3.11"
+
+      # - name: Generate dependency report
+      #   run: python3 common/tools/dep_report.py .
+
+      # - name: Add report into site
+      #   run: sudo cp dep_report.html ./_site/dep_report.html
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,140 @@
+---
+package_upgrade: true
+apt:
+  sources:
+    docker.list:
+      source: deb [arch=amd64]
+        https://download.docker.com/linux/ubuntu $RELEASE stable
+      keyid: 9DC858229FC7DD38854AE2D88D81803C0EBFCD88
+      keyserver: hkp://keyserver.ubuntu.com:80
+    azure-cli.list:
+      source: deb [arch=amd64]
+        https://packages.microsoft.com/repos/azure-cli/ $RELEASE main
+      keyid: BC528686B50D79E339D3721CEB3E94ADBE1229CF
+      keyserver: hkp://keyserver.ubuntu.com:80
+
+packages:
+  - [docker-ce, 5:29.1.3-1~ubuntu.22.04~jammy]
+  - [docker-ce-cli, 5:29.1.3-1~ubuntu.22.04~jammy]
+  - [containerd.io, 2.2.1-1~ubuntu.22.04~jammy]
+  - [azure-cli, 2.81.0-1~jammy]
+
+groups:
+  - docker
+
+system_info:
+  default_user:
+    groups: [docker]
+
+write_files:
+  - path: /opt/rp/rp.env
+    content: |
+      # required for operation of the resource processor
+      VMSS_MSI_ID=${vmss_msi_id}
+      NUMBER_PROCESSES=${number_processes}
+      KEY_VAULT_URL=${key_vault_url}
+      REGISTRY_SERVER=${registry_server}
+      POSTGRES_FQDN=${postgres_fqdn}
+      POSTGRES_USER=${postgres_user}
+      OPENTRE_QUEUE_DB_NAME=${opentre_queue_db_name}
+      OPENTRE_QUEUE_DB_SCHEMA_VERSION=${opentre_queue_db_schema_version}
+      LOGGING_LEVEL=${logging_level}
+      APPLICATIONINSIGHTS_CONNECTION_STRING=${application_insights_connection_string}
+      OTEL_RESOURCE_ATTRIBUTES=service.name=resource_processor,service.version=${resource_processor_image_tag}
+      OTEL_EXPERIMENTAL_RESOURCE_DETECTORS=azure_vm
+
+      # additional variables used by templates
+      TRE_ID=${tre_id}
+      AZURE_TENANT_ID=${azure_tenant_id}
+      AZURE_SUBSCRIPTION_ID=${azure_subscription_id}
+      AZURE_LOCATION=${azure_location}
+      CORE_RESOURCE_GROUP_NAME=${core_resource_group_name}
+      CORE_VNET_NAME=${core_vnet_name}
+      CORE_KEYVAULT_NAME=${core_keyvault_name}
+      CORE_STORAGE_ACCOUNT_NAME=${core_storage_account_name}
+      CORE_LOG_ANALYTICS_WORKSPACE_NAME=${core_log_analytics_workspace_name}
+      MGMT_RESOURCE_GROUP_NAME=${mgmt_resource_group_name}
+      MGMT_STORAGE_ACCOUNT_NAME=${mgmt_storage_account_name}
+      MGMT_TFSTATE_CONTAINER_NAME=${mgmt_tfstate_container_name}
+      ACR_NAME=${acr_name}
+      API_CLIENT_ID=${api_client_id}
+      UI_CLIENT_ID=${ui_client_id}
+      ID_VMSS_NAME=${id_vmss_name}
+      AUTO_GRANT_WORKSPACE_CONSENT=${auto_grant_workspace_consent}
+      ENABLE_AIRLOCK_MALWARE_SCANNING=${enable_airlock_malware_scanning}
+      AIRLOCK_MALWARE_SCAN_RESULT_TOPIC_NAME=${airlock_malware_scan_result_topic_name}
+      AIRLOCK_IMPORT_IN_PROGRESS_STORAGE_ACCOUNT_NAME=${airlock_import_in_progress_storage_account_name}
+      FIREWALL_POLICY_ID=${firewall_policy_id}
+
+      # rp bundle values (also used by templates)
+      ${rp_bundle_values}
+  - path: /opt/rp/run.sh
+    content: |
+      #!/bin/bash
+
+      set -o errexit
+      set -o pipefail
+      set -o nounset
+
+      IMAGE_NAME="${registry_server}/${resource_processor_image_repository}:${resource_processor_image_tag}"
+      CONTAINER_NAME="resource_processor1"
+
+      echo -e "\n> Logging in to Azure\n"
+      az login --identity --client-id "${vmss_msi_id}" --output table
+
+      echo -e "\n> Logging in to ACR\n"
+      az acr login --name "${acr_name}"
+
+      echo -e "\n> Pulling $${IMAGE_NAME} from ACR\n"
+      docker pull "$${IMAGE_NAME}"
+
+      echo -e "\n> Stopping existing container (if any)\n"
+      docker rm -f "$${CONTAINER_NAME}" >/dev/null 2>&1 || true
+
+      echo -e "\n> Starting $${IMAGE_NAME}\n"
+      docker run \
+        --detach \
+        --publish 8080:8080 \
+        --volume /var/run/docker.sock:/var/run/docker.sock \
+        --restart always \
+        --env-file /opt/rp/rp.env \
+        --name "$${CONTAINER_NAME}" \
+        --log-driver local \
+        "$${IMAGE_NAME}"
+
+      echo -e "\n> Container $${IMAGE_NAME} started\n"
+    permissions: "0755"
+  - path: /opt/rp/logs.sh
+    content: |
+      #!/bin/bash
+
+      set -o errexit
+      set -o pipefail
+      set -o nounset
+
+      docker logs -f resource_processor1
+    permissions: "0755"
+  - path: /opt/rp/cloud-init-logs.sh
+    content: |
+      #!/bin/bash
+
+      set -o errexit
+      set -o pipefail
+      set -o nounset
+
+      sudo tail -f -n 100 /var/log/cloud-init-output.log
+    permissions: "0755"
+  - path: /etc/cron.hourly/docker-prune
+    content: |
+      #!/bin/bash
+      set -o errexit
+      used_percent=$(df / --output=pcent | tail -1 | sed 's/[^0-9]//g')
+      echo "Used disk space percent: $${used_percent}"
+      if (( used_percent > 75 )); then
+        echo "Free space too low, pruning..."
+        docker system prune -f
+      fi
+    permissions: "0755"
+
+runcmd:
+  - /opt/rp/run.sh

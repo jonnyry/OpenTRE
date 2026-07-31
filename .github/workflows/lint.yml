@@ -1,0 +1,186 @@
+---
+name: Lint
+
+"on":
+  # push:
+  # pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  actionlint:
+    name: Actionlint
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install actionlint
+        run: |
+          ACTIONLINT_VER=1.7.12
+          ACTIONLINT_FILENAME=actionlint_${ACTIONLINT_VER}_linux_amd64.tar.gz
+          curl -sL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VER}/${ACTIONLINT_FILENAME}" \
+              | tar -xz -C /usr/local/bin actionlint
+      - name: Run actionlint
+        run: actionlint
+
+  codespell:
+    name: Codespell
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install codespell==2.4.2 --quiet
+      - run: codespell --config .github/linters/.codespellrc .
+
+  eslint:
+    name: ESLint
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+          cache-dependency-path: ui/app/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+        working-directory: ui/app
+      - name: Lint
+        run: npm run lint
+        working-directory: ui/app
+
+  hadolint:
+    name: Hadolint
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install hadolint
+        run: |
+          HADOLINT_VER=2.14.0
+          HADOLINT_FILENAME=hadolint-Linux-x86_64
+          curl -sL "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VER}/${HADOLINT_FILENAME}" \
+              -o /usr/local/bin/hadolint \
+              && chmod +x /usr/local/bin/hadolint
+      - name: Run hadolint
+        run: find . -name 'Dockerfile*' -print0 | xargs -0 hadolint
+
+  pyright:
+    name: Pyright
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: 'pip'
+          cache-dependency-path: |
+            .devcontainer/requirements.txt
+            services/airlock-processor/requirements*.txt
+            services/resource-processor/requirements*.txt
+      - run: |
+          pip install -r ".devcontainer/requirements.txt"
+          pip install -r "services/airlock-processor/requirements.txt" -r "services/airlock-processor/requirements-dev.txt"
+          pip install -r "services/resource-processor/requirements.txt" -r "services/resource-processor/requirements-dev.txt"
+      - run: pyright services/airlock-processor services/resource-processor
+
+  pytest:
+    name: Pytest
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: 'pip'
+          cache-dependency-path: |
+            services/airlock-processor/requirements*.txt
+            services/api/requirements*.txt
+            services/resource-processor/requirements*.txt
+      - name: Run tests
+        run: |
+          pip install -r services/airlock-processor/requirements.txt -r services/airlock-processor/requirements-dev.txt
+          pip install -r services/api/requirements.txt -r services/api/requirements-dev.txt
+          pip install -r services/resource-processor/requirements.txt -r services/resource-processor/requirements-dev.txt
+          pytest services/airlock-processor
+          pytest services/api
+          pytest services/resource-processor
+
+  ruff:
+    name: Ruff
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/ruff-action@v4.1.0
+        with:
+          args: check
+
+  shellcheck:
+    name: Shellcheck
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends shellcheck
+      - name: Run shellcheck
+        run: find . -name '*.sh' -print0 | xargs -0 shellcheck -x --source-path=SCRIPTDIR
+
+  shell-exec-bit:
+    name: Shell Executable Bit
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - run: common/scripts/lint-shell-exec-bit.sh
+
+  tflint:
+    name: TFLint
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - uses: terraform-linters/setup-tflint@v6
+      - run: tflint --recursive --config "$(pwd)/.github/linters/.tflint.hcl"
+
+  tofu-fmt:
+    name: Tofu Format
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - uses: opentofu/setup-opentofu@v2
+      - run: tofu fmt -check -diff -recursive
+
+  tofu-validate:
+    name: Tofu Validate
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - uses: opentofu/setup-opentofu@v2
+      - run: common/scripts/tofu-validate.sh
+
+  tsc:
+    name: Tsc
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+          cache-dependency-path: ui/app/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+        working-directory: ui/app
+      - name: Copy config
+        run: cp src/config.source.json src/config.json
+        working-directory: ui/app
+      - name: Lint
+        run: npm run typecheck
+        working-directory: ui/app
+
+  yaml:
+    name: YAML
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install yamllint --quiet
+      - run: |
+          yamllint -c .github/linters/.yamllint.yml .

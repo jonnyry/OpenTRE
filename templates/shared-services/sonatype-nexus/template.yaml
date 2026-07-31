@@ -1,0 +1,46 @@
+---
+schemaVersion: "1.0"
+name: opentre-shared-service-sonatype-nexus
+templateType: shared_service
+version: 1.0.5
+description: "Sonatype Nexus service for Open TRE"
+
+docker:
+  build:
+    runtime_image:
+      name: sonatype/nexus3
+      import:
+        source: docker.io/sonatype/nexus3
+        tag: 3.77.2
+
+inputs:
+  - name: tre_id
+  - name: mgmt_resource_group_name
+  - name: core_resource_group_name
+  - name: core_vnet_name
+  - name: core_storage_account_name
+  - name: core_keyvault_name
+  - name: acr_name
+  - name: ssl_cert_name
+  - name: vm_size
+  - name: accept_nexus_eula
+
+outputs:
+  - name: workspace_vm_allowed_fqdns_list
+    applyTo: [install, upgrade]
+  - name: nexus_allowed_fqdns_list
+    applyTo: [install, upgrade]
+  - name: private_ip_addresses
+    applyTo: [install, upgrade]
+  - name: connection_uri
+    applyTo: [install, upgrade]
+  - name: is_exposed_externally
+    applyTo: [install, upgrade]
+
+actions:
+  - name: install
+    script: scripts/install.sh
+  - name: upgrade
+    script: scripts/upgrade.sh
+  - name: uninstall
+    script: scripts/uninstall.sh

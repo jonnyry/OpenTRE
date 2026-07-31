@@ -1,0 +1,254 @@
+---
+$schema: "http://json-schema.org/draft-07/schema#"
+title: Bootstrap Configuration
+type: object
+
+required:
+  - opentreid
+  - azure
+  - opentre
+  - deployer
+  - auto_generated
+
+additionalProperties: false
+
+properties:
+
+  opentreid:
+    type: string
+    description: >
+      Short identifier for this deployment. Used as a component in all
+      generated resource names. Must be lowercase alphanumeric only —
+      no hyphens, underscores, or spaces.
+    pattern: "^[a-z0-9]+$"
+    minLength: 3
+    maxLength: 12
+
+  azure:
+    type: object
+    description: Azure tenant and subscription configuration.
+    required:
+      - azure_location
+      - azure_tenant_id
+      - azure_subscription_id
+    additionalProperties: false
+    properties:
+      azure_tenant_id:
+        type: string
+        description: Azure Active Directory tenant ID (UUID format).
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      azure_subscription_id:
+        type: string
+        description: Azure subscription ID (UUID format).
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      azure_location:
+        type: string
+        description: >
+          Azure region for resource deployment (e.g. uksouth, eastus).
+          Must be a valid Azure location slug.
+        pattern: "^[a-z0-9]+$"
+        minLength: 1
+
+  opentre:
+    type: object
+    description: OpenTRE configuration.
+    required:
+      - tre_address_space
+      - core_address_space
+      - resource_processor_vmss_sku
+      - app_gateway_sku
+      - firewall_sku
+      - core_app_service_plan_sku
+      - airlock_app_service_plan_sku
+      - postgres_sku
+      - enable_airlock_malware_scanning
+      - deploy_bastion
+      - bastion_sku
+      - auto_workspace_group_creation
+      - auto_grant_workspace_consent
+      - cost_reporting_enabled
+      - user_management_enabled
+      - custom_domain
+    additionalProperties: false
+    properties:
+      tre_address_space:
+        type: string
+        description: OpenTRE IP address space CIDR
+        pattern: "^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\/\\d{1,2}$"
+      core_address_space:
+        type: string
+        description: Core IP address space CIDR
+        pattern: "^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\/\\d{1,2}$"
+      resource_processor_vmss_sku:
+        type: string
+        description: Resource Processor VMSS SKU
+        pattern: "^Standard_"
+      app_gateway_sku:
+        type: string
+        description: App Gateway SKU.  OpenTRE does not support SKU Basic
+        enum:
+          - Standard_v2
+          - WAF_v2
+      firewall_sku:
+        type: string
+        description: Azure Firewall SKU
+        enum:
+          - Basic
+          - Standard
+          - Premium
+      core_app_service_plan_sku:
+        type: string
+        description: Core App Service Plan SKU
+        minLength: 1
+      airlock_app_service_plan_sku:
+        type: string
+        description: Airlock App Service Plan SKU
+        minLength: 1
+      postgres_sku:
+        type: string
+        description: PostgreSQL Flexible Server SKU (B_Standard_B1ms is the minimum)
+        pattern: "^(B|GP|MO)_"
+      enable_airlock_malware_scanning:
+        type: boolean
+        description: Malware scanning for files transiting the airlock
+      deploy_bastion:
+        type: boolean
+        description: Deploy an Azure Bastion to the core VNET
+      bastion_sku:
+        type: string
+        description: SKU of the Azure Bastion. Set to Basic or above to connect to workspace VMs
+        enum:
+          - Developer
+          - Basic
+          - Standard
+          - Premium
+      auto_workspace_group_creation:
+        type: boolean
+        description: |
+          Automatically create Entra groups per workspace.
+          Grants the App Admin identity the Group.Create permission
+      auto_grant_workspace_consent:
+        type: boolean
+        description: |
+          Remove the need for users to manually grant consent when creating new workspaces.
+          Grants the App Admin identity the Application.ReadWrite.All and
+          DelegatedPermissionGrant.ReadWrite.All permissions
+      cost_reporting_enabled:
+        type: boolean
+        description: |
+          Whether the UI attempts to retrieve cost data from the Azure Cost Management API.
+          Disable on subscription types (e.g. Sponsored) that don't support Cost Management,
+          to avoid failed cost-lookup errors in the UI.
+      user_management_enabled:
+        type: boolean
+        description: |
+          Allows Open TRE admins to add/remove users and assign workspace roles.
+          The feature is only visible to a given user if all three are true:
+          the signed-in user is a TRE Admin, this flag is enabled, and the
+          auto_workspace_group_creation is enabled.
+      custom_domain:
+        type: ["string", "null"]
+        description: Support a custom domain for the TRE URL
+
+  deployer:
+    type: object
+    description: |
+      Deployment source configuration. Optional — leave blank for standard
+      local deployment as the user running `make setup`.
+    required:
+      - local
+      - github_actions
+    additionalProperties: false
+    properties:
+      local:
+        type: object
+        description: Local `make` deployment configuration.
+        required:
+          - deploying_user_upn
+        additionalProperties: false
+        properties:
+          deploying_user_upn:
+            type: ["string", "null"]
+            description: >
+              UPN of the user who will deploy locally, if different from the
+              user running `make setup`. Leave blank to grant deployment
+              access to the signed-in user.
+            minLength: 1
+      github_actions:
+        type: object
+        description: |
+          GitHub repository configuration for GitHub Actions deployment.
+          Not required for deployment from a local machine.
+        required:
+          - github_owner
+          - github_repo
+          - github_env
+        additionalProperties: false
+        properties:
+          github_owner:
+            type: ["string", "null"]
+            description: GitHub organisation or user that owns the repository.
+            pattern: "^[a-zA-Z0-9_-]+$"
+            minLength: 1
+          github_repo:
+            type: ["string", "null"]
+            description: Name of the GitHub repository.
+            pattern: "^[a-zA-Z0-9_.-]+$"
+            minLength: 1
+          github_env:
+            type: ["string", "null"]
+            description: Deployment environment name (e.g. dev, staging, prod).
+            minLength: 1
+
+  auto_generated:
+    type: object
+    description: Setup outputs — populated automatically, do not edit
+    required:
+      - gh_client_id
+      - api_client_id
+      - api_client_secret
+      - ui_client_id
+      - application_admin_client_id
+      - application_admin_client_secret
+      - automation_admin_client_id
+      - automation_admin_client_secret
+      - postgres_admin_group_object_id
+      - postgres_admin_group_name
+    additionalProperties: false
+    properties:
+      postgres_admin_group_object_id:
+        type: ["string"]
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        description: Object ID of the Entra security group that is the PostgreSQL Entra admin
+      postgres_admin_group_name:
+        type: ["string"]
+        description: Display name of the Entra security group that is the PostgreSQL Entra admin
+      gh_client_id:
+        type: ["string", "null"]
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        description: Client ID of the Azure service principal used by GitHub Actions for OIDC authentication
+      api_client_id:
+        type: ["string"]
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        description: Client ID of the Azure service principal used by the OpenTRE API
+      api_client_secret:
+        type: ["string"]
+        description: Client secret of the Azure service principal used by the OpenTRE API
+      ui_client_id:
+        type: ["string"]
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        description: Client ID of the Azure service principal used by the OpenTRE UI
+      application_admin_client_id:
+        type: ["string"]
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        description: Client ID of the Azure service principal used to create and update workspaces
+      application_admin_client_secret:
+        type: ["string"]
+        description: Client secret of the Azure service principal used to create and update workspaces
+      automation_admin_client_id:
+        type: ["string"]
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        description: Client ID of the Azure service principal used for the automation admin
+      automation_admin_client_secret:
+        type: ["string"]
+        description: Client secret of the Azure service principal used for the automation admin
