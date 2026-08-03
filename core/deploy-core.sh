@@ -108,7 +108,7 @@ main() {
     POSTGRES_ADMIN_GROUP_NAME
 
   log::h1 "OpenTofu Init"
-  tofu::run_with_retry init
+  tofu::run_with_retry init -reconfigure
 
   TS=$(date +"%s")
   local PLAN_FILE="${TS}-opentre-core.tfplan"

@@ -57,7 +57,7 @@ main() {
     ACR_NAME
 
   log::h1 "OpenTofu Init"
-  tofu::run_with_retry init
+  tofu::run_with_retry init -reconfigure
 
   log::h1 "OpenTofu Import"
   import_resources "$AZURE_SUBSCRIPTION_ID" "$MGMT_RESOURCE_GROUP_NAME" "$MGMT_STORAGE_ACCOUNT_NAME" "$MGMT_TFSTATE_CONTAINER_NAME"
