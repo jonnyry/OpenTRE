@@ -1,0 +1,9 @@
+baseURL = "https://jonnyry.github.io/OpenTRE/"
+title = "Open TRE Docs"
+locale = "en"
+
+enableRobotsTXT = true
+disableKinds = ["taxonomy", "term"]
+
+[params]
+  description = "Open Trusted Research Environment"

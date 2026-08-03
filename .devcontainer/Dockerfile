@@ -146,6 +146,17 @@ RUN curl -sL "https://github.com/terraform-linters/tflint/releases/download/v${T
     && rm /tmp/tflint.zip
 
 # ------------------------------------------------------------------------------
+# Install hugo
+# ------------------------------------------------------------------------------
+
+ARG HUGO_VERSION=0.164.0
+
+RUN curl -L https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb -o /tmp/hugo.deb \
+    && apt-get update \
+    && apt-get install -y /tmp/hugo.deb \
+    && rm /tmp/hugo.deb
+
+# ------------------------------------------------------------------------------
 # Install python packages
 # ------------------------------------------------------------------------------
 

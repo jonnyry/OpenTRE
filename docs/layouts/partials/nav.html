@@ -1,0 +1,10 @@
+{{- $navPages := slice
+  (dict "page" .Site.Home "title" "Welcome")
+  (dict "page" (.Site.GetPage "/getting-started") "title" "Getting started")
+  (dict "page" (.Site.GetPage "/change-log") "title" "Change log")
+-}}
+<nav class="site-nav">
+  {{ range $navPages }}
+  <a href="{{ .page.RelPermalink }}"{{ if eq $.RelPermalink .page.RelPermalink }} class="active"{{ end }}>{{ .title }}</a>
+  {{ end }}
+</nav>

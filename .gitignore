@@ -7,9 +7,15 @@ __pycache__/
 .pytest_cache/
 node_modules/
 .venv/
+.claude/
 
 # rendered sql migrations
 db/databases/**/rendered/
+
+# hugo
+docs/public/
+docs/resources/
+docs/.hugo_build.lock
 
 # cli build artifacts
 cli/opentre_cli.egg-info/

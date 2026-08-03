@@ -50,9 +50,7 @@
     - [ ] Group name customisation
 
   - Docs
-    - [ ] Look at pkgdown https://pkgdown.r-lib.org/articles/pkgdown.html / https://aptemus.github.io/bodsr2/
     - [ ] Consider adding additional aim around production ready/grade/quality
-    - [ ] Look at VitePress
     - [ ] Implement link checker
 
   - Make
@@ -185,6 +183,7 @@ Large:
     - [X] Credential masking — Porter redacted credential-set values from logs/explain output; the Docker rewrite has no equivalent for secrets in the values pool (`arm_client_secret`, `application_admin_client_secret`, etc.) in `template_runner.py`
 
 Smaller:
+  - [X] Implement Hugo static site renderer
   - [X] Add user permissions check for make setup - and possibly other build steps?
   - [X] Change `make config` to `make setup`?
   - [X] Setup github pages
@@ -226,4 +225,6 @@ Old/Not done:
   - [OLD] Define a strategy for handling immutable resource properties
   - [OLD] Switch from fine-grained PAT to GitHub App token auth
   - [OLD] Replace NAT Gateway with UDR when peering deploy VNet with core VNet
+  - [NO] Look at pkgdown https://pkgdown.r-lib.org/articles/pkgdown.html / https://aptemus.github.io/bodsr2/
+  - [NO] Look at VitePress
 

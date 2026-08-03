@@ -1,0 +1,8 @@
+{{- $dest := .Destination -}}
+{{- $width := "" -}}
+{{- if strings.Contains $dest "?width=" -}}
+  {{- $parts := split $dest "?width=" -}}
+  {{- $dest = index $parts 0 -}}
+  {{- $width = index $parts 1 -}}
+{{- end -}}
+<img src="{{ $dest | safeURL }}" alt="{{ .Text }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with .Title }} title="{{ . }}"{{ end }}>

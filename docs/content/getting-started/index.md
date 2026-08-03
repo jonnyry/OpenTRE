@@ -1,5 +1,4 @@
 ---
-layout: default
 title: Getting started
 ---
 
@@ -45,25 +44,21 @@ The Open TRE deployment process uses a [Dev Container](https://code.visualstudio
 
    For GitHub Desktop, visit the Open TRE repo, click Code and then 'Open with GitHub Desktop':
 
-   <img src="../images/github-clone-in-desktop.png" width="350px" alt="VS Code open in container prompt" />
-   <p></p>
+   ![VS Code open in container prompt](images/github-clone-in-desktop.png?width=350)
 
 2. Open the cloned directory in VS Code.
 
 3. The following prompt will show, typically in the bottom right corner, click 'Reopen in Container':
 
-   <img src="../images/vscode-open-in-container.png" width="450px" alt="VS Code open in container prompt" />
-   <p></p>
+   ![VS Code open in container prompt](images/vscode-open-in-container.png?width=450)
 
 4. Click the 'Trust Folder & Continue' prompt and the [Dev Container](https://code.visualstudio.com/docs/devcontainers/containers) will be built:
 
-   <img src="../images/vscode-trust-folder.png" width="450px" alt="VS Code trust folder prompt" />
-   <p></p>
+   ![VS Code trust folder prompt](images/vscode-trust-folder.png?width=450)
 
 5. The Dev Container will take several minutes to build.  Once the Dev Container is built the explorer pane will show the project is opened in a Dev Container:   
 
-   <img src="../images/vscode-explorer-pane.png" width="300px" alt="VS Code explorer pane" />
-   <p></p>
+   ![VS Code explorer pane](images/vscode-explorer-pane.png?width=300)
 
 ## Part 3: Determine your deployment method
 
@@ -84,18 +79,15 @@ If you decide to use local `make` commands now, you can set up GitHub Actions at
 If you wish to deploy via GitHub Actions, please [fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo) the [Open TRE repository](https://github.com/jonnyry/OpenTRE) into your account:
 
 
-   <img src="../images/github-fork-buttons.png" width="400px" alt="GitHub fork repository buttons" />
-   <p></p>
+   ![GitHub fork repository buttons](images/github-fork-buttons.png?width=400)
 
 This may be a organisation or personal GitHub account, determine the destination account by setting the Owner:
 
-   <img src="../images/github-create-fork.png" width="600px" alt="GitHub create fork screen" />
-   <p></p>
+   ![GitHub create fork screen](images/github-create-fork.png?width=600)
 
 Also set up an [environment](https://docs.github.com/en/actions/concepts/workflows-and-actions/deployment-environments) under the repository, e.g. `test`
 
-   <img src="../images/github-new-environment.png" width="600px" alt="GitHub create new environment" />
-   <p></p>
+   ![GitHub create new environment](images/github-new-environment.png?width=600)
 
 
 ## Part 4: Choose an identifier for your Open TRE instance
@@ -112,8 +104,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
 1. Open `config/config.sample.yaml` and then save it as `config.yaml` to create your own copy.
 
-   <img src="../images/vscode-config-yaml.png" width="800px" alt="VS Code config.yaml" />
-   <p></p>
+   ![VS Code config.yaml](images/vscode-config-yaml.png?width=800)
 
 2. Fill in mandatory values marked `__REPLACE__`:
 
@@ -183,12 +174,10 @@ The `opentreid` is used to construct most Azure resource names, such as resource
    make setup
    ```
 
-   <img src="../images/vscode-make-setup.png" width="800px" alt="VS Code terminal running make setup" />
-   <p></p>
+   ![VS Code terminal running make setup](images/vscode-make-setup.png?width=800)
 
    and follow the prompts.
 
-<p>&nbsp;</p>
 
 > **Note** `make setup` is an initial bootstrap step, before running the Open TRE deployment.  It performs the following actions:
 >
@@ -209,8 +198,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
    make all
    ```
 
-   <img src="../images/vscode-make-all.png" width="700px" alt="VS Code terminal running make all" />
-   <p></p>
+   ![VS Code terminal running make all](images/vscode-make-all.png?width=700)
 
 2. You might want to get a cup of tea or coffee - this will take roughly an hour.
 
@@ -250,8 +238,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
    make check-api-health
    ```
 
-   <img src="../images/vscode-make-check-api-health.png" width="700px" alt="VS Code terminal running make check-api-health" />
-   <p></p>
+   ![VS Code terminal running make check-api-health](images/vscode-make-check-api-health.png?width=700)
 
 2. Visit the Open TRE portal, at:
 
@@ -259,31 +246,26 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
    You will see an 'Access Denied' message currently - follow the next section to set yourself up a user.
 
-   <img src="../images/opentre-no-roles.png" width="700px" alt="Open TRE portal access denied" />
-   <p></p>
+   ![Open TRE portal access denied](images/opentre-no-roles.png?width=700)
 
 
 ## Part 8: Set yourself up an Open TRE administrator
 
 1. From the Entra portal, go to 'Enterprise Applications', and search for 'opentreid API' where opentreid is your chosen Open TRE identifier:
 
-   <img src="../images/entra-enterprise-applications.png" width="500px" alt="Entra Enterprise Applications" />
-   <p></p>
+   ![Entra Enterprise Applications](images/entra-enterprise-applications.png?width=500)
 
 2. Open the Enterprise Application and click 'Add user/group':
 
-   <img src="../images/entra-api-application.png" width="500px" alt="Entra API application" />
-   <p></p>
+   ![Entra API application](images/entra-api-application.png?width=500)
 
 3. Select your user and choose the 'TRE Administrators' role:
 
-   <img src="../images/entra-application-add-user.png" width="500px" alt="Entra application add user screen" />
-   <p></p>
+   ![Entra application add user screen](images/entra-application-add-user.png?width=500)
 
 4. Visit the Open TRE portal, log out, and log back in to pick up the new role change:
 
-   <img src="../images/opentre-first-login.png" width="700px" alt="Open TRE portal first login" />
-   <p></p>
+   ![Open TRE portal first login](images/opentre-first-login.png?width=700)
 
 5. Your Open TRE instance is now ready for workspace creation. 
 

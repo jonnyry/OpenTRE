@@ -29,11 +29,14 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
-      - name: Build with Jekyll
-        uses: actions/jekyll-build-pages@v1
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v3
         with:
-          source: ./docs
-          destination: ./_site
+          hugo-version: "0.164.0"
+          extended: true
+
+      - name: Build with Hugo
+        run: hugo --minify --source ./docs --destination ../_site
 
       # - name: Setup Python
       #   uses: actions/setup-python@v7
