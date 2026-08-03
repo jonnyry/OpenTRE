@@ -22,7 +22,7 @@ jobs:
           hugo-version: "0.164.0"
           extended: true
 
-      - name: Install lychee
+      - name: Install Lychee
         run: |
           curl -sL "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-musl.tar.gz" \
             -o /tmp/lychee.tar.gz

@@ -1,10 +1,15 @@
 # TODO
 
+## v0.5.1
+
+  - Make
+    - [ ] Add final summary step to make all
+    - [ ] Add progress with tmux for make all
+
+
 ## v0.6.0 preview release
 - [ ] initial user, are they added as a TRE user?
 - [ ] create a make check-permissions and call at the start of make all
-- [ ] clean current repo commit messages
-- [ ] tag a v0.5.0 release
 - [ ] implement a workspace archive/unarchive or dehydrate/rehydrate
 
 ## Plan
@@ -41,9 +46,6 @@
 
   - Docs
     - [ ] Consider adding additional aim around production ready/grade/quality
-
-  - Make
-    - [ ] Add final summary step to make all 
 
   - UI
     - [X] Remove current Microsoft favicon.ico
@@ -178,6 +180,8 @@ v0.5.0 preview release:
 - [X] deploying user permissions, and grant permissions during make setup
 - [X] change config to make GitHub settings optional
 - [X] getting started docs page
+- [X] clean current repo commit messages
+- [X] tag a v0.5.0 release
 
 Smaller:
   - [X] Implement Hugo static site renderer
