@@ -1,13 +1,11 @@
 locals {
   version = replace(replace(replace(data.local_file.airlock_processor_version.content, "__version__ = \"", ""), "\"", ""), "\n", "")
 
-  opentre_no_hyphens = lower(replace(var.opentreid, "-", ""))
-
-  import_external_storage_name    = "saairlimpext${local.opentre_no_hyphens}"
-  import_in_progress_storage_name = "saairlimpinprog${local.opentre_no_hyphens}"
-  import_rejected_storage_name    = "saairlimprej${local.opentre_no_hyphens}"
-  import_blocked_storage_name     = "saairlimpblock${local.opentre_no_hyphens}"
-  export_approved_storage_name    = "saairlexpappr${local.opentre_no_hyphens}"
+  import_external_storage_name    = "saalimpext${var.opentreid}"
+  import_in_progress_storage_name = "saalimpinprg${var.opentreid}"
+  import_rejected_storage_name    = "saalimprej${var.opentreid}"
+  import_blocked_storage_name     = "saalimpblock${var.opentreid}"
+  export_approved_storage_name    = "saalexpappr${var.opentreid}"
 
   import_inprogress_sys_topic_name = "evgt-airlock-import-in-progress-${var.opentreid}"
   import_rejected_sys_topic_name   = "evgt-airlock-import-rejected-${var.opentreid}"
