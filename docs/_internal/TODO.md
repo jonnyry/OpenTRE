@@ -1,15 +1,5 @@
 # TODO
 
-## v0.5.0 preview release
-
-- [X] fix initial provider registrations + encryption at host feature
-- [X] end to end make all local deployment
-- [X] check whether its possible to create an environment in a github free account (yes it is)
-- [X] deploying user permissions, and grant permissions during make setup
-- [X] change config to make GitHub settings optional
-- [X] getting started docs page
-
-
 ## v0.6.0 preview release
 - [ ] initial user, are they added as a TRE user?
 - [ ] create a make check-permissions and call at the start of make all
@@ -51,7 +41,6 @@
 
   - Docs
     - [ ] Consider adding additional aim around production ready/grade/quality
-    - [ ] Implement link checker
 
   - Make
     - [ ] Add final summary step to make all 
@@ -182,8 +171,17 @@ Large:
   - [X] Resource processor rewrite for Porter removal
     - [X] Credential masking — Porter redacted credential-set values from logs/explain output; the Docker rewrite has no equivalent for secrets in the values pool (`arm_client_secret`, `application_admin_client_secret`, etc.) in `template_runner.py`
 
+v0.5.0 preview release:
+- [X] fix initial provider registrations + encryption at host feature
+- [X] end to end make all local deployment
+- [X] check whether its possible to create an environment in a github free account (yes it is)
+- [X] deploying user permissions, and grant permissions during make setup
+- [X] change config to make GitHub settings optional
+- [X] getting started docs page
+
 Smaller:
   - [X] Implement Hugo static site renderer
+  - [X] Implement link checker
   - [X] Add user permissions check for make setup - and possibly other build steps?
   - [X] Change `make config` to `make setup`?
   - [X] Setup github pages

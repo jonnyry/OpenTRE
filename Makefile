@@ -1,4 +1,4 @@
-.PHONY: help setup all deploy-mgmt build-services build-service deploy-core migrate-db build-ui check-api-health install-cli build-templates build-template register-templates register-template deploy-firewall letsencrypt lint docs destroy-all
+.PHONY: help setup all deploy-mgmt build-services build-service deploy-core migrate-db build-ui check-api-health install-cli build-templates build-template register-templates register-template deploy-firewall letsencrypt lint docs link-check destroy-all
 
 ## Show this help
 help:
@@ -77,6 +77,10 @@ lint:
 ## Serve the docs site locally
 docs:
 	@./docs/serve-docs.sh
+
+## Check the docs site for broken links
+link-check:
+	@./docs/link-check.sh
 
 ## Destroy an OpenTRE instance
 destroy-all:

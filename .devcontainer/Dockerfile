@@ -157,6 +157,19 @@ RUN curl -L https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/
     && rm /tmp/hugo.deb
 
 # ------------------------------------------------------------------------------
+# Install lychee
+# ------------------------------------------------------------------------------
+
+ARG LYCHEE_VERSION=0.24.2
+
+RUN curl -sL "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-musl.tar.gz" \
+    -o /tmp/lychee.tar.gz \
+    && tar -xzf /tmp/lychee.tar.gz -C /tmp \
+    && mv /tmp/lychee-x86_64-unknown-linux-musl/lychee /usr/local/bin/lychee \
+    && chmod +x /usr/local/bin/lychee \
+    && rm -rf /tmp/lychee.tar.gz /tmp/lychee-x86_64-unknown-linux-musl
+
+# ------------------------------------------------------------------------------
 # Install python packages
 # ------------------------------------------------------------------------------
 
