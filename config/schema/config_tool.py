@@ -231,7 +231,10 @@ def cmd_set(args):
     with open(args.config, "w") as f:
         ryaml.dump(config, f)
 
-    print(f"Set {args.key} = {args.value}")
+    if "secret" in args.key.lower():
+        print(f"Set {args.key} = [REDACTED]")
+    else:
+        print(f"Set {args.key} = {args.value}")
 
 
 # ---------------------------------------------------------------------------
