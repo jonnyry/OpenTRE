@@ -65,7 +65,7 @@ resource "azurerm_key_vault_secret" "nexus_admin_password" {
 
 
 resource "azurerm_linux_virtual_machine" "nexus" {
-  name                            = "nexus-${var.tre_id}"
+  name                            = "vm-nexus-${var.tre_id}"
   resource_group_name             = var.core_resource_group_name
   location                        = data.azurerm_resource_group.rg.location
   network_interface_ids           = [azurerm_network_interface.nexus.id]
@@ -87,7 +87,7 @@ resource "azurerm_linux_virtual_machine" "nexus" {
   }
 
   os_disk {
-    name                 = "osdisk-nexus-${var.tre_id}"
+    name                 = "osdisk-vm-nexus-${var.tre_id}"
     caching              = "ReadWrite"
     storage_account_type = "StandardSSD_LRS"
     disk_size_gb         = 64
@@ -113,6 +113,10 @@ resource "azurerm_linux_virtual_machine" "nexus" {
     password = random_password.nexus_vm_password.result
     agent    = false
     timeout  = "10m"
+  }
+
+  lifecycle {
+    ignore_changes = [custom_data]
   }
 }
 
@@ -157,5 +161,24 @@ resource "azurerm_virtual_machine_extension" "cloud_init_wait" {
 
   timeouts {
     create = "30m"
+  }
+}
+
+resource "azurerm_virtual_machine_run_command" "configure_nexus_repos" {
+  virtual_machine_id = azurerm_linux_virtual_machine.nexus.id
+  name               = "ConfigureNexusRepos"
+  location           = data.azurerm_resource_group.rg.location
+
+  source {
+    script = local.configure_nexus_repos_content
+  }
+
+  depends_on = [
+    azurerm_virtual_machine_extension.cloud_init_wait
+  ]
+
+  timeouts {
+    create = "30m"
+    update = "30m"
   }
 }
