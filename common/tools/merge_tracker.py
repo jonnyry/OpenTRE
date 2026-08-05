@@ -178,7 +178,7 @@ def get_git_log(repo, branch, since):
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
         sys.exit(f"git log failed: {result.stderr}")
-    lines = [l for l in result.stdout.splitlines() if l.strip()]
+    lines = [line for line in result.stdout.splitlines() if line.strip()]
     commits = []
     for line in lines:
         cdate, h, title = line.split(SEP, 2)

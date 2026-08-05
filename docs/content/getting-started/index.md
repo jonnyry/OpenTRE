@@ -187,4 +187,4 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
 2. Your Open TRE instance is now ready for workspace creation. 
 
-Opem TRE is now deployed! Please see the [user guide]() on creating workspaces, VMs and other services. 
+Open TRE is now deployed! Please see the [user guide]() on creating workspaces, VMs and other services. 
