@@ -66,6 +66,17 @@ body,
   font-weight: 600;
 }
 
+.site-nav__divider {
+  margin: 1.5rem -0.5rem 0.75rem;
+  border: none;
+  border-top: 1px solid #d0d7de;
+}
+
+.site-nav__external {
+  font-size: 0.85em;
+  opacity: 0.6;
+}
+
 .site-content {
   flex: 1;
   min-width: 0;

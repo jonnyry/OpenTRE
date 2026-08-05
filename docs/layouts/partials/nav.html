@@ -1,10 +1,6 @@
-{{- $navPages := slice
-  (dict "page" .Site.Home "title" "Welcome")
-  (dict "page" (.Site.GetPage "/getting-started") "title" "Getting started")
-  (dict "page" (.Site.GetPage "/change-log") "title" "Change log")
--}}
 <nav class="site-nav">
-  {{ range $navPages }}
-  <a href="{{ .page.RelPermalink }}"{{ if eq $.RelPermalink .page.RelPermalink }} class="active"{{ end }}>{{ .title }}</a>
+  {{ range .Site.Menus.main }}
+  {{ if .Params.divider }}<hr class="site-nav__divider">{{ end }}
+  <a href="{{ .URL }}"{{ if .Params.external }} target="_blank" rel="noopener"{{ end }}{{ if $.IsMenuCurrent "main" . }} class="active"{{ end }}>{{ .Name }}{{ if .Params.external }} <span class="site-nav__external" aria-hidden="true">↗</span>{{ end }}</a>
   {{ end }}
 </nav>

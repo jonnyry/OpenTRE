@@ -7,3 +7,33 @@ disableKinds = ["taxonomy", "term"]
 
 [params]
   description = "Open Trusted Research Environment"
+
+[[menu.main]]
+  name = "Welcome"
+  pageRef = "/"
+  weight = 1
+
+[[menu.main]]
+  name = "Getting started"
+  pageRef = "/getting-started"
+  weight = 2
+
+[[menu.main]]
+  name = "Change log"
+  pageRef = "/change-log"
+  weight = 3
+
+[[menu.main]]
+  name = "Dependency report"
+  url = "/dependency-report.html"
+  weight = 10
+  [menu.main.params]
+    external = true
+    divider = true
+
+[[menu.main]]
+  name = "Merge tracker"
+  url = "/merge-tracker.html"
+  weight = 11
+  [menu.main.params]
+    external = true

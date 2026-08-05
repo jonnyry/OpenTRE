@@ -1,4 +1,4 @@
-.PHONY: help setup all deploy-mgmt build-services build-service deploy-core migrate-db build-ui check-api-health install-cli build-templates build-template register-templates register-template deploy-firewall letsencrypt lint docs link-check destroy-all
+.PHONY: help setup all deploy-mgmt build-services build-service deploy-core migrate-db build-ui check-api-health install-cli build-templates build-template register-templates register-template deploy-firewall letsencrypt lint docs link-check dep-report merge-tracker destroy-all
 
 ## Show this help
 help:
@@ -81,6 +81,15 @@ docs:
 ## Check the docs site for broken links
 link-check:
 	@./docs/link-check.sh
+
+## Run and render the dependency report
+dep-report:
+	@python3 common/tools/dep_report.py . docs/static/dependency-report.html
+
+## Update and render the merge tracker report
+merge-tracker:
+	@python3 common/tools/merge_tracker.py update --csv common/tools/merge_tracker.csv
+	@python3 common/tools/merge_tracker.py render --csv common/tools/merge_tracker.csv --out docs/static/merge-tracker.html --format html
 
 ## Destroy an OpenTRE instance
 destroy-all:
