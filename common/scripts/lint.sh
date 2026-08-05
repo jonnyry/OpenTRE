@@ -143,7 +143,7 @@ function lint::actionlint() {
 }
 
 function lint::codespell() {
-  codespell --config "$REPO_ROOT/.github/linters/.codespellrc" "$REPO_ROOT"
+  codespell --toml "$REPO_ROOT/pyproject.toml" "$REPO_ROOT"
 }
 
 function lint::hadolint() {
