@@ -4,7 +4,7 @@ from mock import patch
 
 from pydantic import parse_obj_as
 from starlette import status
-from services.authentication import get_current_admin_user, get_current_tre_user_or_tre_admin
+from auth.rbac import require_tre_admin, require_tre_user_or_admin
 
 from models.domain.resource import ResourceType
 from resources import strings
@@ -38,10 +38,9 @@ def workspace_template_without_enriching():
 class TestWorkspaceTemplate:
 
     @pytest.fixture(autouse=True, scope='class')
-    @classmethod
-    def _prepare(cls, app, admin_user):
-        app.dependency_overrides[get_current_tre_user_or_tre_admin] = admin_user
-        app.dependency_overrides[get_current_admin_user] = admin_user
+    def _prepare(self, app, admin_user):
+        app.dependency_overrides[require_tre_user_or_admin] = admin_user
+        app.dependency_overrides[require_tre_admin] = admin_user
         yield
         app.dependency_overrides = {}
 

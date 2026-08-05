@@ -20,7 +20,7 @@ commit_date,commit_hash,commit_title,status,status_date,status_comment
 2026-07-24 19:57,f1729ba39,Enable graceful upgrade of Nexus repo configurations without VM recreation (#4983),merged,2026-08-05,
 2026-07-24 20:33,8804605e0,Share a single Windows VM config script to add data science tooling via Nexus (#4981),,,
 2026-07-27 16:00,183fdccc3,Fix changelog (#5004),rejected,2026-08-05,File not tracked
-2026-07-29 19:49,9a1691eb4,Strengthen TRE API authentication and clean up codebase (#4989),,,
+2026-07-29 19:49,9a1691eb4,Strengthen TRE API authentication and clean up codebase (#4989),merged,2026-08-05,
 2026-07-30 12:37,df54fc3d6,Pin MKDocs to v1 to prevent incompatible upgrade to v2. (#5010),rejected,2026-08-05,Don't use MKDocs
 2026-07-31 10:38,9be9b86e7,Fix workspace deletion when backup is enabled (#5014),,,
 2026-07-31 10:43,831f27846,chore: update andstor/file-existence-action to v3.1.0 (#5015),rejected,2026-08-05,GitHub action file not tracked
