@@ -16,6 +16,9 @@ indent_style = space
 indent_style = tab
 indent_size = 4
 
+[*.csv]
+end_of_line = crlf
+
 [*.{diff,md}]
 trim_trailing_whitespace = false
 

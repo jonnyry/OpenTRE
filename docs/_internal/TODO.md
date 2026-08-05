@@ -2,10 +2,20 @@
 
 ## v0.5.1
 
-  - Make
-    - [ ] Add final summary step to make all
-    - [ ] Add progress with tmux for make all
-
+  - [X] Python - configure pyright excludes
+  - [X] Create merge tracker document and tool
+  - [X] Docs - add merge tracker
+  - [X] Docs - add dependency tracker
+  - [ ] Docs - simplify quick start
+  - [ ] Bash - use lowercase variable naming convention 
+  - [ ] Make - Add final summary step to make all
+  - [ ] Make - Add progress with tmux for make all
+  - [ ] Upstream - Merge across latest upstream changes
+  - [ ] Templates - Migrate mysql and azuresql templates 
+  - [ ] Migrate VMs off Standard B2
+  - [ ] DNS policy job to fetch CNAMEs
+  - [ ] Add some views/ extra columns to the database
+  - [ ] Docs - If change service principal secrets - say to run deploy-core
 
 ## v0.6.0 preview release
 - [ ] initial user, are they added as a TRE user?
