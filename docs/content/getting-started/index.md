@@ -4,6 +4,10 @@ title: Getting started
 
 # Getting started
 
+Follow this guide to deploy Open TRE to Azure from your local machine in approximately 90 minutes.
+
+GitHub Actions is also supported as a deployment method — see the [separate guide]() for details.
+
 ## Part 1: Pre-requisites
 
 In order to deploy Open TRE to Azure, the following are required:
@@ -27,14 +31,12 @@ A user account with:
     - Either Entra [Global Administrator](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference) role over the Tenant
     - Or [Application Administrator + User Administrator + Privileged Role Administrator](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference) roles over the Tenant
 
+  If the Entra roles aren't available to you, ask your Entra administrator to run `make setup` on your behalf.
+
 - for the subsequent deployment phase (deploying from local machine):
   - Azure [Owner + Storage Blob Data Owner + Key Vault Administrator](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles) roles over the Subscription
 
-  If the Entra roles aren't available to you, ask your Entra administrator to run `make setup` on your behalf.
 
-Optionally if you wish to deploy from GitHub Actions:
-
- - a GitHub account
 
 ## Part 2: Set up the Open TRE in Visual Studio Code
 
@@ -60,37 +62,7 @@ The Open TRE deployment process uses a [Dev Container](https://code.visualstudio
 
    ![VS Code explorer pane](images/vscode-explorer-pane.png?width=300)
 
-## Part 3: Determine your deployment method
-
-Open TRE can be deployed:
-
-- From your local machine via `make` commands within the Dev Container
-
-- Or via GitHub Actions (CI/CD)
-
-You may switch between them, for example if you initially deploy using `make` commands, you may run subsequent upgrades via GitHub Actions.
-
-If you decide to use local `make` commands now, you can set up GitHub Actions at a later date.
-
-### Part 3b: Preparing for GitHub Actions deployment - forking the Open TRE repository
-
-*(skip this sub section if you are deploying from your local machine)*
-
-If you wish to deploy via GitHub Actions, please [fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo) the [Open TRE repository](https://github.com/jonnyry/OpenTRE) into your account:
-
-
-   ![GitHub fork repository buttons](images/github-fork-buttons.png?width=400)
-
-This may be a organisation or personal GitHub account, determine the destination account by setting the Owner:
-
-   ![GitHub create fork screen](images/github-create-fork.png?width=600)
-
-Also set up an [environment](https://docs.github.com/en/actions/concepts/workflows-and-actions/deployment-environments) under the repository, e.g. `test`
-
-   ![GitHub create new environment](images/github-new-environment.png?width=600)
-
-
-## Part 4: Choose an identifier for your Open TRE instance
+## Part 3: Choose an identifier for your Open TRE instance
 
 Choose an `opentreid` for your Open TRE instance:
 
@@ -100,7 +72,7 @@ Choose an `opentreid` for your Open TRE instance:
 
 The `opentreid` is used to construct most Azure resource names, such as resource groups and storage accounts, and the default Open TRE default URL.
 
-## Part 5: Set up your Open TRE `config.yaml`
+## Part 4: Set up your Open TRE `config.yaml`
 
 1. Open `config/config.sample.yaml` and then save it as `config.yaml` to create your own copy.
 
@@ -115,25 +87,9 @@ The `opentreid` is used to construct most Azure resource names, such as resource
    | `azure_subscription_id` | [Azure Subscription ID](https://learn.microsoft.com/en-us/azure/azure-portal/get-subscription-tenant-id) |
    | `azure_location` | [Azure region](https://learn.microsoft.com/en-us/azure/reliability/regions-list) for resource deployment (e.g. `uksouth`, `eastus`) |
 
-3. Customise optional values under the `opentre` section.  Please refer to the [`config/schema.yaml`](https://github.com/jonnyry/OpenTRE/blob/main/config/schema/schema.yaml) for details on each field.
+3. *(skip this step if your user account has the pre-requisite Entra roles)*
 
-   > **[TODO]** Add page on optional fields
-
-4. *(skip this step if you are deploying from your local machine and your user account has the pre-requisite Entra roles)*
-   
-   Otherwise please choose the option which matches your scenario:
-
-   a. Deploying via GitHub Actions -
-      
-      Please also fill in the `deployer.github_actions` fields:
-
-    | config variable | description |
-    |-----|-----|
-    | `github_owner` | GitHub username, or the name of your GitHub organization, of where you have forked the Open TRE repository to.  |
-    | `github_repo` | Name of the GitHub repository fork. |
-    | `github_env` | GitHub environment name, under your repository.
-
-   b. Deploying from local machine, but your user account do not hold Entra roles, and an Entra administrator will run `make setup` in the next section on your behalf -
+   If your user account do not hold Entra roles, and an Entra administrator will run `make setup` in the next section on your behalf -
    
    Please fill in the `deployer.local` field, to be your users UPN:
 
@@ -142,17 +98,13 @@ The `opentreid` is used to construct most Azure resource names, such as resource
    | `deploying_user_upn` | User Principal Name of the deploying user. Only required when the deploying user is different from the user (e.g. an Entra administrator) that will run `make setup`, otherwise leave blank. To determine your UPN please run `az ad signed-in-user show`.  |
 
 
-## Part 6: Run `make setup`
+## Part 5: Run `make setup`
 
-1. Ensure your user account has the necessary Entra and Azure roles listed in the pre requisites.
-
-   Alternatively an Entra Administrator may run this step your behalf.  In this case, please set `deploying_user_upn` in `config.yaml` to *your* [User Principal Name](https://learn.microsoft.com/en-us/cli/azure/ad/signed-in-user?view=azure-cli-latest#az-ad-signed-in-user-show).  
-
-2. Open a Dev Container terminal:
+1. Open a Dev Container terminal:
 
    From the VS Code menu, choose 'Terminal', then 'New Terminal'.
 
-3. At the Dev Container terminal, run:
+2. At the Dev Container terminal, run:
 
    ```
    az login
@@ -160,15 +112,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
    Ensure you have selected the subscription you wish to deploy to.
 
-4. If you are deploying from GitHub Actions, also run:
-
-   ```
-   gh auth login
-   ```
-
-   and login with your GitHub account.
-
-5. Then run:
+3. Then run:
 
    ```
    make setup
@@ -176,7 +120,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
    ![VS Code terminal running make setup](images/vscode-make-setup.png?width=800)
 
-   and follow the prompts.
+
 
 
 > **Note** `make setup` is an initial bootstrap step, before running the Open TRE deployment.  It performs the following actions:
@@ -184,15 +128,10 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 > - generates an application manifest file `config/manifest.generated.env`, used by subquent deployment steps
 > - creates application Entra identities and groups for your Open TRE instance
 > - ensures the deploying user's account has permissions for deployment from the local machine
-> - if are deploying from GitHub, it also:
->   - creates a GitHub OIDC service principal
->   - upload secrets from the manifest to your GitHub repository
 
 ## Part 6: Deploy Open TRE
 
-### Part 6a: Deploying using `make` from the devcontainer
-
-1. Run:
+1. From the Dev Container terminal, run:
 
    ```
    make all
@@ -200,7 +139,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
    ![VS Code terminal running make all](images/vscode-make-all.png?width=700)
 
-2. You might want to get a cup of tea or coffee - this will take roughly an hour.
+2. This will take roughly an hour, so now's a good time for a break or cup of tea or coffee.
 
    > **Info** `make all` runs multiple make targets in sequence to deploy Open TRE:
    > 
@@ -226,30 +165,7 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 > **Deployment failed?** Please log a ticket on the [Open TRE GitHub site](https://github.com/jonnyry/OpenTRE/issues) and we endeavour to assist.
 
 
-## Part 6b: Deploying using GitHub Actions
-
-> **[TODO]** 
-
-## Part 7: Verifying your Open TRE deployment
-
-1. Check the API and backend health by running: 
-
-   ```
-   make check-api-health
-   ```
-
-   ![VS Code terminal running make check-api-health](images/vscode-make-check-api-health.png?width=700)
-
-2. Visit the Open TRE portal, at:
-
-   `https://<opentreid>.<azure_region>.cloudapp.azure.com/`
-
-   You will see an 'Access Denied' message currently - follow the next section to set yourself up a user.
-
-   ![Open TRE portal access denied](images/opentre-no-roles.png?width=700)
-
-
-## Part 8: Set yourself up an Open TRE administrator
+## Part 7: Set yourself up an Open TRE administrator
 
 1. From the Entra portal, go to 'Enterprise Applications', and search for 'opentreid API' where opentreid is your chosen Open TRE identifier:
 
@@ -263,12 +179,12 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
    ![Entra application add user screen](images/entra-application-add-user.png?width=500)
 
-4. Visit the Open TRE portal, log out, and log back in to pick up the new role change:
+## Part 8: Log in to Open TRE
+
+1. Visit the Open TRE portal and log in with your user account:
 
    ![Open TRE portal first login](images/opentre-first-login.png?width=700)
 
-5. Your Open TRE instance is now ready for workspace creation. 
+2. Your Open TRE instance is now ready for workspace creation. 
 
-## Part 9: Creating a workspace
-
-> **[TODO]** 
+Opem TRE is now deployed! Please see the [user guide]() on creating workspaces, VMs and other services. 
