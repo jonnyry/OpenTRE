@@ -7,7 +7,7 @@ resource "azurerm_public_ip" "appgwpip" {
   domain_name_label   = var.opentreid
 
   lifecycle {
-    ignore_changes = [zones]
+    ignore_changes = [ip_tags, zones]
   }
 }
 

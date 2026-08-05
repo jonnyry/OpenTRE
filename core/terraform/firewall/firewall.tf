@@ -6,7 +6,7 @@ resource "azurerm_public_ip" "fwtransit" {
   sku                 = "Standard"
 
   lifecycle {
-    ignore_changes = [zones]
+    ignore_changes = [ip_tags, zones]
   }
 }
 
@@ -19,7 +19,7 @@ resource "azurerm_public_ip" "fwmanagement" {
 
   lifecycle {
     enabled        = local.firewall_is_basic
-    ignore_changes = [zones]
+    ignore_changes = [ip_tags, zones]
   }
 }
 

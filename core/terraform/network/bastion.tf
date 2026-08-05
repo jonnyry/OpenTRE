@@ -7,7 +7,7 @@ resource "azurerm_public_ip" "bastion_pip" {
 
   lifecycle {
     enabled        = (var.deploy_bastion && (!local.is_bastion_developer_sku))
-    ignore_changes = [zones]
+    ignore_changes = [ip_tags, zones]
   }
 }
 

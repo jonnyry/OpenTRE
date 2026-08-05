@@ -5,6 +5,10 @@ resource "azurerm_public_ip" "appgwpip" {
   allocation_method   = "Static"
   sku                 = "Standard"
   domain_name_label   = "${var.domain_prefix}-${var.tre_id}"
+
+  lifecycle {
+    ignore_changes = [ip_tags, zones]
+  }
 }
 
 resource "azurerm_user_assigned_identity" "agw_id" {
