@@ -1,0 +1,27 @@
+commit_date,commit_hash,commit_title,status,status_date,status_comment
+2026-06-09 10:51,ace423f42,Ensure /test-destroy-env also destroys management RG when core RG is absent (#4925),merged,2026-07-01,(est. date)
+2026-06-19 10:52,e24b2840b,add RESOURCE_PROCESSOR_VMSS_SKU to inputs converted to TF_VAR_ (#4936),merged,2026-07-01,(est. date)
+2026-06-24 15:04,a0a1ca047,Exclude recovery service vaults from e2e tests by disabling backup in… (#4937),partially-merged,2026-07-01,"(est. date) airlock-import-review changes merged, e2e not currently supported"
+2026-06-30 11:12,04e7b8f23,fix unbound variable issue in the airlock processor (#4929),merged,2026-07-01,(est. date)
+2026-07-03 08:50,e091c537b,Fix API timeouts when storage name collisions occur on workspace creation (#4946),merged,2026-07-01,(est. date)
+2026-07-03 12:08,365d4dfe9,Address high severity Dependabot alerts (#4914),merged,2026-07-07,(est. date)
+2026-07-10 08:58,c36fcb960,Dependabot/moderate-high-critical-severity version bumps (#4915),merged,2026-07-07,(est. date)
+2026-07-12 10:49,d8bcd74d7,Install Pre commit in devcontainer and update existing config (#4956),partially-merged,2026-07-07,(est. date) Not using commit hooks. However codespell integrated into linting
+2026-07-13 09:23,fd4dbde51,fix spelling in documentation (#4959),rejected,2026-07-07,(est. date) Upstream docs not part of this project
+2026-07-13 14:21,24cd7efed,"Fix Dependabot security alerts: aiohttp, Pygments, esbuild, ws, js-yaml, @babel/core, flatted, react-router-dom (#4951)",merged,2026-07-07,(est. date)
+2026-07-14 19:08,74c11a060,Align Guacamole Windows VM image schema/defaults with supported image options (#4970),merged,2026-07-21,(est. date)
+2026-07-15 08:12,45b70b2db,change tsconfig `moduleResolution` to `bundler` (#4969),merged,2026-07-21,(est. date)
+2026-07-15 13:34,bfa2e36a0,Added pre-commit config for formatting the UI code (#4974),rejected,2026-07-21,"(est. date) Not using commit hooks, nor UI code prettifier"
+2026-07-15 16:57,5315f47aa,Updated the version of super-linter to 8.7.0 (#4975),rejected,2026-07-21,(est. date) super-linter not used in this project
+2026-07-15 20:03,85b31355c,Update backup.tf (#4973),merged,2026-07-21,(est. date)
+2026-07-16 09:53,d242428b7,update allowed letsencrypt urls in nexus (#4899),merged,2026-07-21,(est. date)
+2026-07-22 09:49,464decc42,fix flake8 errors (#4988),merged,2026-07-28,(est. date)
+2026-07-23 09:50,1a0e2063c,run pre-commit to format ui (#4985),merged,2026-07-28,(est. date)
+2026-07-24 19:57,f1729ba39,Enable graceful upgrade of Nexus repo configurations without VM recreation (#4983),merged,2026-08-05,
+2026-07-24 20:33,8804605e0,Share a single Windows VM config script to add data science tooling via Nexus (#4981),,,
+2026-07-27 16:00,183fdccc3,Fix changelog (#5004),rejected,2026-08-05,File not tracked
+2026-07-29 19:49,9a1691eb4,Strengthen TRE API authentication and clean up codebase (#4989),merged,2026-08-05,
+2026-07-30 12:37,df54fc3d6,Pin MKDocs to v1 to prevent incompatible upgrade to v2. (#5010),rejected,2026-08-05,Don't use MKDocs
+2026-07-31 10:38,9be9b86e7,Fix workspace deletion when backup is enabled (#5014),,,
+2026-07-31 10:43,831f27846,chore: update andstor/file-existence-action to v3.1.0 (#5015),rejected,2026-08-05,GitHub action file not tracked
+2026-08-04 13:52,14f49d2b3,Ignore changes to ip_tags on public IP resources (#5020),merged,2026-08-05,

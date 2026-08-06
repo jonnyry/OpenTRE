@@ -18,6 +18,7 @@ import re
 import shutil
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -379,14 +380,14 @@ _fetch_errors: dict[str, str] = {}   # url → error description
 _fetch_errors_lock = threading.Lock()
 
 
-def _fetch(url: str, timeout: int = 15) -> Optional[object]:
+def _fetch_raw(url: str, timeout: int = 15) -> Optional[bytes]:
     import urllib.error
     last_err = ""
     for _ in range(2):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "dep-report/1.0 (OpenTRE)"})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return json.loads(resp.read())
+                return resp.read()
         except urllib.error.HTTPError as e:
             last_err = f"HTTP {e.code}"
             if e.code in (403, 404, 410):
@@ -402,6 +403,11 @@ def _fetch(url: str, timeout: int = 15) -> Optional[object]:
     return None
 
 
+def _fetch(url: str, timeout: int = 15) -> Optional[object]:
+    raw = _fetch_raw(url, timeout)
+    return json.loads(raw) if raw is not None else None
+
+
 def _pypi_latest(name: str) -> str:
     data = _fetch(f"https://pypi.org/pypi/{name}/json")
     return (data or {}).get("info", {}).get("version", "")
@@ -412,13 +418,31 @@ def _npm_latest(name: str) -> str:
     return (data or {}).get("version", "")
 
 
+_MAVEN_PRERELEASE_RE = re.compile(r'(?i)(?:^|[-.])(alpha|beta|rc|cr|m\d+|preview|snapshot)(?:[-.]|\d*$)')
+
+
 def _maven_latest(registry_id: str) -> str:
-    import urllib.parse
+    """Look up the latest release from repo1's maven-metadata.xml (excludes pre-releases).
+
+    Uses the static Maven Central file server rather than the search.maven.org
+    solrsearch API, which is far more prone to rate-limiting/errors under
+    concurrent lookups and whose "latestVersion" includes alpha/beta/rc builds.
+    """
     _, group_id, artifact_id = registry_id.split(":", 2)
-    query = urllib.parse.quote(f'g:"{group_id}" AND a:"{artifact_id}"')
-    data = _fetch(f"https://search.maven.org/solrsearch/select?q={query}&rows=1&wt=json")
-    docs = (data or {}).get("response", {}).get("docs", [])
-    return docs[0].get("latestVersion", "") if docs else ""
+    group_path = group_id.replace(".", "/")
+    url = f"https://repo1.maven.org/maven2/{group_path}/{artifact_id}/maven-metadata.xml"
+    raw = _fetch_raw(url)
+    if raw is None:
+        return ""
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError:
+        return ""
+    versions = [v.text.strip() for v in root.findall(".//versioning/versions/version") if v.text and v.text.strip()]
+    for v in reversed(versions):
+        if not _MAVEN_PRERELEASE_RE.search(v):
+            return v
+    return versions[-1] if versions else ""
 
 
 def _tf_provider_latest(source: str) -> str:
@@ -432,19 +456,35 @@ def _tf_provider_latest(source: str) -> str:
 def _tf_core_latest(registry_id: str) -> str:
     repo = "opentofu/opentofu" if registry_id == "__opentofu__" else "hashicorp/terraform"
     with _gh_semaphore:
+        _gh_throttle()
         data = _fetch(f"https://api.github.com/repos/{repo}/releases/latest")
     return (data or {}).get("tag_name", "").lstrip("v")
 
 
 def _gh_release_latest(repo: str) -> str:
     with _gh_semaphore:
+        _gh_throttle()
         data = _fetch(f"https://api.github.com/repos/{repo}/releases/latest")
     tag = (data or {}).get("tag_name", "")
     m = re.search(r'(\d+\.\d+\.\d+)', tag)
     return m.group(1) if m else ""
 
 
-_gh_semaphore = threading.Semaphore(4)  # cap concurrent GitHub API calls
+# GitHub's abuse-detection limit rejects bursts of concurrent/rapid requests
+# even well under the hourly quota, so serialize calls and space them out.
+_gh_semaphore = threading.Semaphore(1)
+_gh_throttle_lock = threading.Lock()
+_gh_last_call = 0.0
+_GH_MIN_INTERVAL = 1.0  # seconds between GitHub API calls
+
+
+def _gh_throttle() -> None:
+    global _gh_last_call
+    with _gh_throttle_lock:
+        wait = _gh_last_call + _GH_MIN_INTERVAL - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        _gh_last_call = time.monotonic()
 
 
 # Standard OS repo hosts whose Packages.gz files are large and contain no packages
@@ -758,8 +798,9 @@ def _render(sections: Sections) -> str:
 body{{font-family:"Inter",system-ui,sans-serif;background:#f3f2f1;color:#0b0c0c;
      font-size:16px;line-height:1.5}}
 
-.header{{background:#f3f2f1;padding:2rem 0 0}}
-.header-inner{{max-width:1200px;margin:0 auto;padding:0 2.5rem}}
+html{{overflow-x:auto}}
+.page{{max-width:1200px;min-width:min-content;margin:0 auto}}
+.header-inner{{padding:2rem 2.5rem 0}}
 .header-box{{background:#fff;border:1px solid #b1b4b6;border-top:6px solid #1d70b8;
              border-bottom:none;padding:1.25rem 1.75rem 1.25rem}}
 .header-top{{display:flex;align-items:baseline;gap:1.5rem;margin-bottom:1rem}}
@@ -770,7 +811,7 @@ h1{{font-size:1.75rem;font-weight:700;color:#0b0c0c;letter-spacing:-.02em;line-h
 .swatch-item{{display:flex;align-items:center;gap:.4rem;color:#0b0c0c}}
 .swatch{{display:inline-block;width:12px;height:12px;border-radius:2px;flex-shrink:0}}
 
-.content{{max-width:1200px;margin:0 auto 2rem;padding:0 2.5rem}}
+.content{{padding:0 2.5rem;margin-bottom:2rem}}
 
 .tabs{{background:#fff;border:1px solid #b1b4b6;border-top:none}}
 .tab-bar{{display:flex;border-bottom:1px solid #b1b4b6;background:#fff;
@@ -808,7 +849,7 @@ h1{{font-size:1.75rem;font-weight:700;color:#0b0c0c;letter-spacing:-.02em;line-h
 .file-heading code{{background:none;padding:0;color:inherit;font-size:inherit;
                     font-weight:inherit;letter-spacing:inherit;text-transform:inherit}}
 
-table{{width:100%;border-collapse:collapse;font-size:1rem;table-layout:fixed}}
+table{{width:100%;min-width:1050px;border-collapse:collapse;font-size:1rem;table-layout:fixed}}
 th{{text-align:left;padding:.625rem 1rem;font-size:.8125rem;font-weight:700;
     color:#505a5f;text-transform:uppercase;letter-spacing:.06em;
     border-bottom:2px solid #0b0c0c}}
@@ -826,7 +867,7 @@ code{{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
 </style>
 </head>
 <body>
-<div class="header">
+<div class="page">
   <div class="header-inner">
     <div class="header-box">
       <div class="header-top">
@@ -837,11 +878,11 @@ code{{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
       <div class="header-counts">{_summary_swatches(all_deps)}</div>
     </div>
   </div>
-</div>
-<div class="content">
-  <div class="tabs">
-    <div class="tab-bar">{tab_buttons}</div>
-    {tab_panels}
+  <div class="content">
+    <div class="tabs">
+      <div class="tab-bar">{tab_buttons}</div>
+      {tab_panels}
+    </div>
   </div>
 </div>
 <script>

@@ -82,8 +82,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 body{{font-family:"Inter",system-ui,sans-serif;background:#f3f2f1;color:#0b0c0c;
      font-size:16px;line-height:1.5}}
 
+html{{overflow-x:auto}}
 .header{{background:#f3f2f1;padding:2rem 0 0}}
-.header-inner{{max-width:1800px;margin:0 auto;padding:0 2.5rem}}
+.header-inner,.content{{max-width:1800px;min-width:calc(900px + 9rem + 2px);margin:0 auto;padding:0 2.5rem}}
+.content{{margin-bottom:2rem}}
 .header-box{{background:#fff;border:1px solid #b1b4b6;border-top:6px solid #1d70b8;
              border-bottom:none;padding:1.25rem 1.75rem 0}}
 .header-top{{display:flex;align-items:baseline;gap:1.5rem;margin-bottom:.5rem}}
@@ -92,16 +94,16 @@ h1{{font-size:1.75rem;font-weight:700;color:#0b0c0c;letter-spacing:-.02em;line-h
 .meta{{color:#505a5f;font-size:.9rem;margin-bottom:1.25rem}}
 .header-rule{{border:none;border-top:1px solid #b1b4b6;margin:0}}
 
-.content{{max-width:1800px;margin:0 auto 2rem;padding:0 2.5rem}}
 .panel{{background:#fff;border:1px solid #b1b4b6;border-top:none;padding:1.0rem 2rem}}
 
-table{{border-collapse:collapse;width:100%;font-size:.8125rem}}
+table{{border-collapse:collapse;width:100%;min-width:900px;font-size:.8125rem}}
 th{{text-align:left;padding:.625rem 1rem;font-size:.8125rem;font-weight:700;
     color:#505a5f;text-transform:uppercase;letter-spacing:.06em;
     border-bottom:2px solid #0b0c0c}}
 td{{padding:.625rem 1rem;border-bottom:1px solid #b1b4b6;vertical-align:top}}
 tr:last-child td{{border-bottom:none}}
-tr:hover td{{background:#f3f2f1}}
+tr.pending td{{background:#f3f2f1}}
+tr:hover td{{background:#e8e7e5}}
 code{{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
       font-size:.875em;background:#f3f2f1;color:#0b0c0c;padding:2px 6px;border-radius:2px}}
 .status{{font-weight:600}}
@@ -292,9 +294,10 @@ def render_html(rows, commit_url_base):
     for r in rows:
         color = STATUS_COLORS.get(r["status"].strip().lower(), "#1f2328")
         status = r["status"] or "waiting-triage"
+        pending_cls = " class=\"pending\"" if not r["status"].strip() else ""
         commit_url = f"{commit_url_base}/commit/{r['commit_hash']}"
         body_rows.append(
-            "<tr>"
+            f"<tr{pending_cls}>"
             f"<td>{html.escape(format_display_date(r['commit_date']))}</td>"
             f"<td><a href=\"{html.escape(commit_url)}\"><code>{html.escape(r['commit_hash'])}</code></a></td>"
             f"<td>{html.escape(r['commit_title'])}</td>"

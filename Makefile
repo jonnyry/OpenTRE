@@ -88,8 +88,8 @@ dep-report:
 
 ## Update and render the merge tracker report
 merge-tracker:
-	@python3 common/tools/merge_tracker.py update --csv common/tools/merge_tracker.csv
-	@python3 common/tools/merge_tracker.py render --csv common/tools/merge_tracker.csv --out docs/static/merge-tracker.html --format html
+	@python3 common/tools/merge_tracker.py update --csv docs/reports/merge_tracker.csv
+	@python3 common/tools/merge_tracker.py render --csv docs/reports/merge_tracker.csv --out docs/static/merge-tracker.html --format html
 
 ## Destroy an OpenTRE instance
 destroy-all:
