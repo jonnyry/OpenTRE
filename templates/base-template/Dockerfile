@@ -50,7 +50,7 @@ RUN mkdir -p /etc/apt/keyrings \
 # ------------------------------------------------------------------------------
 
 ARG AZ_VER=2.88.0
-ARG OPENTOFU_VER=1.12.3
+ARG OPENTOFU_VER=1.12.5
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
