@@ -147,6 +147,15 @@ def _collect_schema_paths(properties: dict, path: list, key_to_path: dict, key_t
             key_to_type[key] = defn.get("type")
 
 
+def _ensure_deployer_sections(config: dict, schema: dict) -> None:
+    deployer_props = schema["properties"]["deployer"]["properties"]
+    deployer = config.setdefault("deployer", {})
+    for section, defn in deployer_props.items():
+        node = deployer.setdefault(section, {})
+        for leaf in defn.get("properties", {}):
+            node.setdefault(leaf, None)
+
+
 def _rehydrate(flat: dict, schema: dict) -> dict:
     key_to_path = {}
     key_to_type = {}
@@ -164,6 +173,8 @@ def _rehydrate(flat: dict, schema: dict) -> dict:
         for section in key_to_path[key]:
             node = node.setdefault(section, {})
         node[key] = value
+
+    _ensure_deployer_sections(config, schema)
 
     return config
 
