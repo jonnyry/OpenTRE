@@ -1,1 +1,1 @@
-Also see codespell and pyright config in ../../pyproject.toml
+Also see ruff, pyright and codespell config in ../../pyproject.toml
