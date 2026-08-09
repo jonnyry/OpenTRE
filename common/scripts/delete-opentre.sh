@@ -20,18 +20,21 @@ source "${SCRIPT_DIR}/../libraries/az-kv-add-network-exception.sh"
 source "${SCRIPT_DIR}/../libraries/log.sh"
 source "${SCRIPT_DIR}/../libraries/manifest.sh"
 
+AUTO_CONFIRM="false"
 
 function main() {
+  parse_args "$@"
+
   log::banner "delete-opentre.sh"
 
   log::h1 "Loading manifest"
   manifest::load_manifest "terse"
 
   manifest::require_vars \
+    "AZURE_SUBSCRIPTION_ID" \
     "OPENTREID" \
     "MGMT_RESOURCE_GROUP_NAME" \
     "CORE_RESOURCE_GROUP_NAME"
-
 
   log::h1 "Checking az cli is logged in"
   az::check_subscription "${AZURE_SUBSCRIPTION_ID}"
@@ -39,7 +42,7 @@ function main() {
   WORKSPACE_RG_NAMES=$(find_workspace_resource_groups "${CORE_RESOURCE_GROUP_NAME}")
 
   log::h1 "Confirm deletion of ${OPENTREID} environment"
-  confirm "$MGMT_RESOURCE_GROUP_NAME" "$CORE_RESOURCE_GROUP_NAME" "$WORKSPACE_RG_NAMES"
+  confirm "$AUTO_CONFIRM" "$MGMT_RESOURCE_GROUP_NAME" "$CORE_RESOURCE_GROUP_NAME" "$WORKSPACE_RG_NAMES"
 
   for WORKSPACE_RG_NAME in $WORKSPACE_RG_NAMES; do
     process_resource_group "$WORKSPACE_RG_NAME"
@@ -49,6 +52,21 @@ function main() {
   process_resource_group "$CORE_RESOURCE_GROUP_NAME"
 
   log::h1 "Done"
+}
+
+function parse_args() {
+  while [[ $# -gt 0 ]]; do
+    case "${1:-}" in
+      --confirm-destroy)
+        AUTO_CONFIRM="true"
+        shift
+        ;;
+      *)
+        echo "Unknown argument: $1" >&2
+        exit 1
+        ;;
+    esac
+  done
 }
 
 function process_resource_group() {
@@ -93,9 +111,10 @@ function process_resource_group() {
 }
 
 function confirm() {
-  local MGMT_RG_NAME="${1:?MGMT_RG_NAME not set}"
-  local CORE_RG_NAME="${2:?CORE_RG_NAME not set}"
-  local WORKSPACE_RG_NAMES="${3:-}"
+  local AUTO_CONFIRM="${1:?AUTO_CONFIRM not set}"
+  local MGMT_RG_NAME="${2:?MGMT_RG_NAME not set}"
+  local CORE_RG_NAME="${3:?CORE_RG_NAME not set}"
+  local WORKSPACE_RG_NAMES="${4:-}"
 
   echo ""
   log::red "This will delete the following resource groups and all their contents:"
@@ -104,6 +123,11 @@ function confirm() {
 
   if [[ -n "${WORKSPACE_RG_NAMES}" ]]; then
     log::red "  - ${WORKSPACE_RG_NAMES//$'\n'/$'\n'"  - "}"
+  fi
+
+  if [[ "${AUTO_CONFIRM}" == "true" ]]; then
+    echo -e "\nContinuing without confirmation due to --confirm-destroy flag."
+    return
   fi
 
   echo ""
@@ -367,4 +391,4 @@ function delete_resource_group() {
   az::run group delete --resource-group "${RG_NAME}" --yes
 }
 
-main
+main "$@"

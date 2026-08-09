@@ -1,0 +1,76 @@
+name: Destroy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to destroy'
+        required: true
+        type: environment
+        default: CICD
+      confirm_destroy:
+        description: 'Type DESTROY to confirm'
+        required: true
+        type: string
+      confirm_environment:
+        description: 'Re-type the environment name to confirm'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  destroy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Check environment restrictions
+        if: |
+          contains(github.event.inputs.environment, 'PROD') ||
+          contains(github.event.inputs.environment, 'PRD') ||
+          contains(github.event.inputs.environment, 'LIVE') ||
+          contains(github.event.inputs.environment, 'RELEASE')
+        run: |
+          echo "Error: Cannot destroy production environments"
+          exit 1
+
+      - name: Validate environment name
+        if: github.event.inputs.environment != github.event.inputs.confirm_environment
+        run: |
+          echo "Error: Environment name does not match"
+          exit 1
+
+      - name: Validate destroy confirmation
+        if: github.event.inputs.confirm_destroy != 'DESTROY'
+        run: |
+          echo "Error: Must type DESTROY to confirm"
+          exit 1
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Azure Login
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.GH_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Write manifest
+        run: |
+          cat > config/manifest.generated.env << EOF
+          OPENTREID=${{ secrets.OPENTREID }}
+          AZURE_TENANT_ID=${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID=${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_LOCATION=${{ secrets.AZURE_LOCATION }}
+          EOF
+
+      - name: Run destroy
+        run: |
+          common/scripts/delete-opentre.sh --confirm-destroy
