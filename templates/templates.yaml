@@ -6,7 +6,9 @@ templates:
     - workspaces/unrestricted
     - workspaces/airlock-import-review
   workspace-services:
+    - workspace-services/azuresql
     - workspace-services/guacamole
+    - workspace-services/mysql
   shared-services:
     - shared-services/admin-vm
     - shared-services/certs

@@ -1,0 +1,27 @@
+---
+schemaVersion: "1.0"
+name: opentre-workspace-service-mysql
+templateType: workspace_service
+version: 1.0.0
+description: "MySQL workspace service for Open TRE"
+
+inputs:
+  - name: tre_id
+  - name: tre_resource_id
+  - name: workspace_id
+  - name: core_resource_group_name
+  - name: sql_sku
+  - name: storage_mb
+  - name: db_name
+
+outputs:
+  - name: mysql_fqdn
+    applyTo: [install, upgrade]
+
+actions:
+  - name: install
+    script: scripts/install.sh
+  - name: upgrade
+    script: scripts/upgrade.sh
+  - name: uninstall
+    script: scripts/uninstall.sh

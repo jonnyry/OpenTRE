@@ -1,6 +1,6 @@
 ---
 schemaVersion: "1.0"
-name: opentre-shared-admin-vm
+name: opentre-shared-service-admin-vm
 templateType: shared_service
 version: 1.0.1
 description: "Open TRE admin VM shared service"
