@@ -14,6 +14,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: "pages"
@@ -25,6 +26,26 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Find latest successful Reports run
+        id: latest_run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          URL_PATH="repos/${{ github.repository }}/actions/workflows/reports.yml/runs?status=success&per_page=1"
+          RUN_ID=$(gh api "$URL_PATH" --jq '.workflow_runs[0].id')
+          if [[ "$RUN_ID" != "null" ]]; then
+            echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fetch reports artifacts
+        if: steps.latest_run.outputs.run_id
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.latest_run.outputs.run_id }}
+          path: docs/static
+          merge-multiple: true
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
