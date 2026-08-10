@@ -30,4 +30,35 @@ resource "azurerm_bastion_host" "bastion" {
   lifecycle {
     enabled = var.deploy_bastion
   }
+
+  # Azure rejects a Bastion create unless the core VNET is in a Succeeded provisioning state, and
+  # every subnet create/update puts the VNET into Updating. The Standard SKU picks up an implicit
+  # dependency via azurerm_subnet.bastion, but the Developer SKU only references the VNET itself,
+  # so Terraform is free to schedule it alongside the remaining subnet work. Wait for all of it.
+  depends_on = [
+    azurerm_subnet.airlock_events,
+    azurerm_subnet.airlock_processor,
+    azurerm_subnet.airlock_storage,
+    azurerm_subnet.app_gw,
+    azurerm_subnet.bastion,
+    azurerm_subnet.firewall,
+    azurerm_subnet.firewall_management,
+    azurerm_subnet.resource_processor,
+    azurerm_subnet.shared,
+    azurerm_subnet.web_app,
+    azurerm_subnet_network_security_group_association.airlock_events,
+    azurerm_subnet_network_security_group_association.airlock_processor,
+    azurerm_subnet_network_security_group_association.airlock_storage,
+    azurerm_subnet_network_security_group_association.app_gw,
+    azurerm_subnet_network_security_group_association.bastion,
+    azurerm_subnet_network_security_group_association.resource_processor,
+    azurerm_subnet_network_security_group_association.shared,
+    azurerm_subnet_network_security_group_association.web_app,
+    azurerm_subnet_route_table_association.airlock_events,
+    azurerm_subnet_route_table_association.airlock_processor,
+    azurerm_subnet_route_table_association.airlock_storage,
+    azurerm_subnet_route_table_association.resource_processor,
+    azurerm_subnet_route_table_association.shared,
+    azurerm_subnet_route_table_association.web_app,
+  ]
 }
