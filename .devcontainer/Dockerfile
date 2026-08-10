@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/base:debian-12
+FROM mcr.microsoft.com/devcontainers/python:3.12-bookworm
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -18,9 +18,6 @@ RUN apt-get update \
         jq \
         lsb-release \
         postgresql-client \
-        python3 \
-        python3-pip \
-        python3.11-venv \
         shellcheck \
         sudo \
         unzip \
@@ -175,7 +172,7 @@ RUN curl -sL "https://github.com/lycheeverse/lychee/releases/download/lychee-v${
 # Install python packages
 # ------------------------------------------------------------------------------
 
-ARG PIP_VER=26.1.2
+ARG PIP_VER=26.2.1
 
 COPY .devcontainer/requirements.txt /tmp/requirements.txt
 COPY services/airlock-processor/requirements.txt /tmp/requirements-airlock-processor.txt
