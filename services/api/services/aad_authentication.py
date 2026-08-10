@@ -50,7 +50,7 @@ class AzureADAuthorization:
     @staticmethod
     def _get_msgraph_token() -> str:
         scopes = [f"{MICROSOFT_GRAPH_URL}/.default"]
-        app = ConfidentialClientApplication(client_id=config.API_CLIENT_ID, client_credential=config.API_CLIENT_SECRET, authority=f"{config.AAD_AUTHORITY_URL}/{config.AAD_TENANT_ID}")
+        app = ConfidentialClientApplication(client_id=config.API_CLIENT_ID, client_credential=config.API_CLIENT_SECRET, authority=f"{config.AAD_AUTHORITY_URL}/{config.AAD_TENANT_ID}", azure_region=False)
         try:
             result = app.acquire_token_silent(scopes=scopes, account=None)
         except Exception:
