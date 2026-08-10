@@ -2,7 +2,7 @@
 schemaVersion: "1.0"
 name: opentre-workspace-service-azuresql
 templateType: workspace_service
-version: 1.0.0
+version: 1.0.1
 description: "Azure SQL workspace service for Open TRE"
 
 inputs:

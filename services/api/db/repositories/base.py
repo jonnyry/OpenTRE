@@ -44,7 +44,7 @@ class BaseRepository:
         return self._merge_etag(row)
 
     async def save_item(self, item: BaseModel):
-        body = item.dict()
+        body = item.model_dump()
         body.pop("etag", None)
 
         async with self._pool.connection() as conn:
@@ -55,7 +55,7 @@ class BaseRepository:
                 )
 
     async def update_item(self, item: BaseModel):
-        body = item.dict()
+        body = item.model_dump()
         body.pop("etag", None)
 
         async with self._pool.connection() as conn:
@@ -71,7 +71,7 @@ class BaseRepository:
                 )
 
     async def update_item_with_etag(self, item: BaseModel, etag: str) -> BaseModel:
-        body = item.dict()
+        body = item.model_dump()
         body.pop("etag", None)
 
         async with self._pool.connection() as conn:
@@ -93,7 +93,7 @@ class BaseRepository:
         return self._merge_etag(row)
 
     async def upsert_item_with_etag(self, item: BaseModel, etag: str) -> BaseModel:
-        body = item.dict()
+        body = item.model_dump()
         body.pop("etag", None)
 
         async with self._pool.connection() as conn:

@@ -5,7 +5,7 @@ import time
 
 from azure.storage.queue.aio import QueueClient
 from fastapi import HTTPException
-from pydantic import ValidationError, parse_obj_as
+from pydantic import ValidationError, TypeAdapter
 
 from api.dependencies.airlock import get_airlock_request_by_id_from_path
 from services.airlock import update_and_publish_event_airlock_request
@@ -60,7 +60,6 @@ class AirlockStatusUpdater():
                                 # Service Bus abandon_message() call gave us before.
 
                         await asyncio.sleep(10)
-
                 except Exception as e:
                     # Catch all exceptions (including transient connection errors), log them via
                     # .exception to get the stack trace, and retry after a short backoff.
@@ -74,7 +73,7 @@ class AirlockStatusUpdater():
             try:
                 # EventGrid's Storage Queue destination always base64-encodes the event payload.
                 body = base64.b64decode(msg.content).decode('utf-8')
-                message = parse_obj_as(StepResultStatusUpdateMessage, json.loads(body))
+                message = TypeAdapter(StepResultStatusUpdateMessage).validate_python(json.loads(str(body)))
 
                 current_span.set_attribute("step_id", message.id)
                 current_span.set_attribute("event_type", message.eventType)

@@ -2,7 +2,7 @@ from datetime import datetime, UTC
 import uuid
 from typing import List
 
-from pydantic import parse_obj_as
+from pydantic import TypeAdapter
 from db.repositories.resource_templates import ResourceTemplateRepository
 from resources import strings
 from models.domain.request_action import RequestAction
@@ -63,7 +63,7 @@ class OperationRepository(BaseRepository):
                 primary_parent_workspace_service = await resource_repo.get_resource_by_id(resource["parentWorkspaceServiceId"])
                 primary_parent_service_name = primary_parent_workspace_service.templateName
             resource_template = await resource_template_repo.get_template_by_name_and_version(name, version, resource_type, primary_parent_service_name)
-            resource_template_dict = resource_template.dict(exclude_none=True)
+            resource_template_dict = resource_template.model_dump(exclude_none=True)
             # if the template has a pipeline defined for this action, copy over all the steps to the ops document
             steps = await self.build_step_list(
                 steps=[],
@@ -92,7 +92,7 @@ class OperationRepository(BaseRepository):
             updatedWhen=timestamp,
             action=action,
             message=message,
-            user=user,
+            user=user.model_dump(),
             steps=all_steps
         )
 
@@ -177,7 +177,7 @@ class OperationRepository(BaseRepository):
         operation = await self.query(query=query, parameters={"id": str(operation_id)})
         if not operation:
             raise EntityDoesNotExist
-        return parse_obj_as(Operation, operation[0])
+        return TypeAdapter(Operation).validate_python(operation[0])
 
     async def get_my_operations(self, user_id: str) -> List[Operation]:
         active_statuses = [
@@ -193,12 +193,12 @@ class OperationRepository(BaseRepository):
         )
         parameters = {"userId": user_id, **dict(zip(status_names, active_statuses))}
         operations = await self.query(query=query, parameters=parameters)
-        return parse_obj_as(List[Operation], operations)
+        return TypeAdapter(List[Operation]).validate_python(operations)
 
     async def get_operations_by_resource_id(self, resource_id: str) -> List[Operation]:
         query = self.operations_query() + " data->>'resourceId' = %(resourceId)s"
         operations = await self.query(query=query, parameters={"resourceId": resource_id})
-        return parse_obj_as(List[Operation], operations)
+        return TypeAdapter(List[Operation]).validate_python(operations)
 
     async def resource_has_deployed_operation(self, resource_id: str) -> bool:
         query = (

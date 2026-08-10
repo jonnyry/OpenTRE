@@ -4,7 +4,7 @@ import uuid
 import time
 
 import psycopg
-from pydantic import ValidationError, parse_obj_as
+from pydantic import ValidationError, TypeAdapter
 
 from api.routes.resource_helpers import get_timestamp
 from api.dependencies.queue_database import QueueDatabase
@@ -120,7 +120,7 @@ class DeploymentStatusUpdater():
 
         with tracer.start_as_current_span("process_message") as current_span:
             try:
-                message = parse_obj_as(DeploymentStatusUpdateMessage, {
+                message = TypeAdapter(DeploymentStatusUpdateMessage).validate_python({
                     "operationId": row["operation_id"],
                     "stepId": row["step_id"],
                     "id": row["resource_id"],
