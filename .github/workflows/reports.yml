@@ -87,4 +87,3 @@ jobs:
           name: merge-tracker
           path: merge-tracker.html
           archive: false
-
