@@ -30,6 +30,8 @@ resource "azurerm_postgresql_flexible_server_database" "pg_opentre_queue_db" {
   server_id = azurerm_postgresql_flexible_server.pg.id
   charset   = local.postgres_charset
   collation = local.postgres_collation
+
+  depends_on = [azurerm_postgresql_flexible_server_database.pg_opentre_db]
 }
 
 resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_azure_extensions" {
@@ -37,7 +39,7 @@ resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_azure_exten
   server_id = azurerm_postgresql_flexible_server.pg.id
   value     = local.postgres_allowed_extensions
 
-  depends_on = [azurerm_postgresql_flexible_server.pg]
+  depends_on = [azurerm_postgresql_flexible_server_active_directory_administrator.pg_admin]
 }
 
 resource "azurerm_postgresql_flexible_server_configuration" "pg_conf_shared_preload_libraries" {
@@ -71,6 +73,8 @@ resource "azurerm_postgresql_flexible_server_active_directory_administrator" "pg
   object_id           = var.administrator_object_id
   principal_name      = var.administrator_principal_name
   principal_type      = "Group"
+
+  depends_on = [azurerm_postgresql_flexible_server_database.pg_opentre_queue_db]
 }
 
 resource "azurerm_private_endpoint" "pg_pe" {
