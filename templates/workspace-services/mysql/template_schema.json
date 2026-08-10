@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema",
   "$id": "https://github.com/OpenTRE/OpenTRE/templates/workspace_services/mysql/template_schema.json",
   "type": "object",
-  "title": "MySQL Workspace Service",
+  "title": "MySQL",
   "description": "Provides MySQL within the workspace",
   "required": [],
   "properties": {
