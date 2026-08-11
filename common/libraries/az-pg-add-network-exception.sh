@@ -3,14 +3,25 @@
 # ---------------------------------------------------------------------------
 # Library: PostgreSQL Flexible Server firewall management
 #
-# Provides pg::add_network_exception <server-name> <resource-group>, which
-# temporarily enables public access on the server and opens a firewall rule for
-# the deploy agent's public IP, registering an EXIT trap to reverse both when
-# the calling script exits (even on failure).
-#
 # The Postgres server is otherwise private-endpoint-only (public network access
 # disabled, no standing firewall rules); this opens a pinhole just for the
 # deploy agent while data-plane migrations run, then closes it.
+#
+# Provides three levels of control:
+#
+#   pg::add_network_exception <server> <rg> <fqdn> - open, and register an EXIT
+#                                          trap to close again when the calling
+#                                          script exits (even on failure) - but
+#                                          only if it was closed to begin with.
+#                                          A server that was already open is
+#                                          left open, so an explicit unlock
+#                                          survives the script.
+#   pg::open  <server> <rg> [fqdn]       - open, no trap. The caller owns
+#                                          closing it. Supply fqdn to also wait
+#                                          for data-plane connectivity; omit it
+#                                          to avoid requiring a psql client.
+#   pg::close <server> <rg>              - close.
+#   pg::get_state <server> <rg>          - echo open | closed | absent.
 #
 # Source this library alongside the other libraries.
 # ---------------------------------------------------------------------------
@@ -28,13 +39,42 @@ function pg::add_network_exception() {
   local POSTGRES_RG="${2:?POSTGRES_RG not set}"
   local POSTGRES_FQDN="${3:?POSTGRES_FQDN not set}"
 
-  bash::add_exit_trap "pg::remove_network_exception '$POSTGRES_SERVER_NAME' '$POSTGRES_RG'"
+  # Only take responsibility for closing if we are the one opening it. A server
+  # that is already open was opened deliberately - by an explicit unlock, or by
+  # another script in the same operation - so leave it as we found it. Without
+  # this, any script closes the perimeter on exit and an explicit unlock cannot
+  # span more than one script.
+  if [[ "$(pg::get_state "$POSTGRES_SERVER_NAME" "$POSTGRES_RG")" == "open" ]]; then
+    echo -e "Postgres $POSTGRES_SERVER_NAME was already open - leaving it open"
+  else
+    bash::add_exit_trap "pg::remove_network_exception '$POSTGRES_SERVER_NAME' '$POSTGRES_RG'"
+  fi
 
-  echo -e "Adding deployment network exception to postgres $POSTGRES_SERVER_NAME..."
+  # Always run, even when already open. Public network access being enabled does
+  # not imply a firewall rule exists for this machine's IP - get_state only reads
+  # the former - and pg::open is also what waits for data-plane connectivity.
+  pg::open "$POSTGRES_SERVER_NAME" "$POSTGRES_RG" "$POSTGRES_FQDN"
+}
+
+# POSTGRES_FQDN is optional. When supplied, additionally waits for data-plane
+# connectivity via psql; omit it to open the pinhole without needing a psql
+# client on the calling machine.
+function pg::open() {
+  local POSTGRES_SERVER_NAME="${1:?POSTGRES_SERVER_NAME not set}"
+  local POSTGRES_RG="${2:?POSTGRES_RG not set}"
+  local POSTGRES_FQDN="${3:-}"
+
+  echo -e "Opening public network access to postgres $POSTGRES_SERVER_NAME..."
 
   if ! pg::does_pg_exist "$POSTGRES_SERVER_NAME" "$POSTGRES_RG"; then
     return 0   # don't cause outer sourced script to fail
   fi
+
+  # Unlike the other resources, "open" here is not enough to conclude the server
+  # is reachable - public network access says nothing about whether a firewall
+  # rule exists for this machine's IP. So both are always checked, and only the
+  # connectivity poll is skipped when neither had to change.
+  local CHANGED=false
 
   if pg::is_public_network_access_enabled "$POSTGRES_SERVER_NAME" "$POSTGRES_RG"; then
     echo -e " Public network access already enabled"
@@ -46,6 +86,8 @@ function pg::add_network_exception() {
       --name "$POSTGRES_SERVER_NAME" \
       --public-access Enabled \
       --output none
+
+    CHANGED=true
   fi
 
   local MY_IP
@@ -68,6 +110,8 @@ function pg::add_network_exception() {
       --start-ip-address "$MY_IP" \
       --output none
 
+    CHANGED=true
+
   elif [[ "$FW_RULE_IP_ADDRESS" != "$MY_IP" ]]; then
     echo -e " Updating ${_POSTGRES_FW_RULE_NAME} firewall rule to ${MY_IP}"
 
@@ -79,11 +123,17 @@ function pg::add_network_exception() {
       --end-ip-address "$MY_IP" \
       --output none
 
+    CHANGED=true
+
   else
     echo -e " Firewall rule ${_POSTGRES_FW_RULE_NAME} already exists for ${MY_IP}"
   fi
 
-  pg::wait_for_connectivity "$POSTGRES_FQDN"
+  # Nothing changed means the pinhole was already in place and already working,
+  # so there is nothing to wait to propagate.
+  if [[ -n "$POSTGRES_FQDN" && "$CHANGED" == true ]]; then
+    pg::wait_for_connectivity "$POSTGRES_FQDN"
+  fi
 
   echo -e " Postgres $POSTGRES_SERVER_NAME is now accessible"
 }
@@ -144,10 +194,17 @@ function pg::probe_connection() {
 
 
 function pg::remove_network_exception() {
+  pg::close "$@"
+}
+
+# Note: this disables public network access but deliberately leaves the
+# deployment firewall rule in place - it is inert while public access is off,
+# and keeping it avoids re-adding it on every open.
+function pg::close() {
   local POSTGRES_SERVER_NAME="${1:?POSTGRES_SERVER_NAME required}"
   local POSTGRES_RG="${2:?POSTGRES_RG required}"
 
-  echo -e "Removing deployment firewall exception from postgres $POSTGRES_SERVER_NAME..."
+  echo -e "Closing public network access to postgres $POSTGRES_SERVER_NAME..."
 
   if ! pg::does_pg_exist "$POSTGRES_SERVER_NAME" "$POSTGRES_RG"; then
     return 0   # don't cause outer sourced script to fail
@@ -169,7 +226,32 @@ function pg::remove_network_exception() {
       --output none
   fi
 
-  echo -e " Firewall exception removed\n"
+  echo -e " Public network access closed\n"
+}
+
+# Echoes the current perimeter state: open, closed, or absent.
+# Deliberately quiet - callers use this to render status tables.
+function pg::get_state() {
+  local POSTGRES_SERVER_NAME="${1:?POSTGRES_SERVER_NAME not set}"
+  local POSTGRES_RG="${2:?POSTGRES_RG not set}"
+
+  # A missing server or resource group makes az exit non-zero. Callers run under
+  # errexit with inherit_errexit, so without the || the command substitution this
+  # function runs in would die here rather than reporting "absent".
+  local PUBLIC_NETWORK_ACCESS
+  PUBLIC_NETWORK_ACCESS=$(az::run --quiet postgres flexible-server show \
+    --resource-group "$POSTGRES_RG" \
+    --name "$POSTGRES_SERVER_NAME" \
+    --query "network.publicNetworkAccess" \
+    --output tsv 2>/dev/null) || PUBLIC_NETWORK_ACCESS=""
+
+  if [[ -z "$PUBLIC_NETWORK_ACCESS" ]]; then
+    echo "absent"
+  elif [[ "$PUBLIC_NETWORK_ACCESS" == "Enabled" ]]; then
+    echo "open"
+  else
+    echo "closed"
+  fi
 }
 
 function pg::is_public_network_access_enabled() {

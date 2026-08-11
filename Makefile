@@ -1,4 +1,4 @@
-.PHONY: help setup all deploy-mgmt build-services build-service deploy-core migrate-db build-ui check-api-health install-cli build-templates build-template register-templates register-template deploy-firewall letsencrypt lint docs link-check dep-report merge-tracker destroy-all
+.PHONY: help setup all deploy-mgmt build-services build-service deploy-core migrate-db build-ui check-api-health install-cli build-templates build-template register-templates register-template deploy-firewall letsencrypt unlock lock lock-status lint docs link-check dep-report merge-tracker destroy-all
 
 ## Show this help
 help:
@@ -69,6 +69,18 @@ deploy-firewall:
 ## Obtain Let's Encrypt certificate
 letsencrypt:
 	@./common/scripts/letsencrypt/letsencrypt.sh
+
+## Open the network perimeter for deployment or maintenance
+unlock:
+	@./common/scripts/perimeter.sh unlock
+
+## Close the network perimeter
+lock:
+	@./common/scripts/perimeter.sh lock
+
+## Show the current state of the network perimeter
+lock-status:
+	@./common/scripts/perimeter.sh status
 
 ## Lint
 lint:
