@@ -324,7 +324,7 @@ class DeploymentStatusUpdater():
             #
             if obj_type == 'string' and isinstance(value, str):
                 value = value.strip("'").strip('"')
-            elif obj_type == 'boolean':
+            elif obj_type == 'boolean' and not isinstance(value, bool):
                 if isinstance(value, str):
                     value = value.strip("'").strip('"')
                 value = (value.lower() == 'true')

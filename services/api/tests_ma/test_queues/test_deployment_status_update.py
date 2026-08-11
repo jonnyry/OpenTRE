@@ -57,6 +57,8 @@ test_row_with_outputs = {
         {"Name": "boolean1", "Value": "True", "Type": "boolean"},
         {"Name": "boolean2", "Value": "true", "Type": "boolean"},
         {"Name": "boolean3", "Value": "\"true\"", "Type": "boolean"},
+        {"Name": "boolean4", "Value": True, "Type": "boolean"},
+        {"Name": "boolean5", "Value": False, "Type": "boolean"},
         {"Name": "list1", "Value": "['one', 'two']", "Type": "string"},
         {"Name": "list2", "Value": ['one', 'two'], "Type": "string"}
     ]
@@ -244,6 +246,8 @@ async def test_outputs_are_added_to_resource_item(resource_repo, operations_repo
         "boolean1": True,
         "boolean2": True,
         "boolean3": True,
+        "boolean4": True,
+        "boolean5": False,
         "list1": "['one', 'two']",
         "list2": ["one", "two"],
     }
@@ -416,6 +420,8 @@ async def test_convert_outputs_to_dict():
         'boolean1': True,
         'boolean2': True,
         'boolean3': True,
+        'boolean4': True,
+        'boolean5': False,
         'list1': "['one', 'two']",
         'list2': ['one', 'two']
     }
