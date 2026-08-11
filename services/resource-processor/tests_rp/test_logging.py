@@ -21,10 +21,13 @@ def test_configure_loggers_silences_noisy_third_party_loggers():
         assert logging.getLogger(logger_name).level == logging.CRITICAL
 
 
+@patch("libraries.logging.logging.basicConfig")
 @patch("libraries.logging.LoggingInstrumentor")
 @patch("libraries.logging.configure_azure_monitor")
 @patch("libraries.logging.get_log_config")
-def test_initialize_logging_skips_azure_monitor_when_no_connection_string(mock_get_log_config, mock_configure_azure_monitor, mock_instrumentor):
+def test_initialize_logging_skips_azure_monitor_when_no_connection_string(
+    mock_get_log_config, mock_configure_azure_monitor, mock_instrumentor, mock_basic_config
+):
     mock_get_log_config.return_value = type(
         "LogConfig", (), {"logging_level": "INFO", "application_insights_connection_string": None}
     )()
@@ -35,10 +38,13 @@ def test_initialize_logging_skips_azure_monitor_when_no_connection_string(mock_g
     mock_instrumentor.return_value.instrument.assert_called_once()
 
 
+@patch("libraries.logging.logging.basicConfig")
 @patch("libraries.logging.LoggingInstrumentor")
 @patch("libraries.logging.configure_azure_monitor")
 @patch("libraries.logging.get_log_config")
-def test_initialize_logging_configures_azure_monitor_when_connection_string_present(mock_get_log_config, mock_configure_azure_monitor, mock_instrumentor):
+def test_initialize_logging_configures_azure_monitor_when_connection_string_present(
+    mock_get_log_config, mock_configure_azure_monitor, mock_instrumentor, mock_basic_config
+):
     mock_get_log_config.return_value = type(
         "LogConfig", (), {"logging_level": "DEBUG", "application_insights_connection_string": "InstrumentationKey=abc"}
     )()
@@ -48,18 +54,21 @@ def test_initialize_logging_configures_azure_monitor_when_connection_string_pres
     mock_configure_azure_monitor.assert_called_once()
 
 
+@patch("libraries.logging.logging.basicConfig")
 @patch("libraries.logging.LoggingInstrumentor")
 @patch("libraries.logging.configure_azure_monitor")
 @patch("libraries.logging.get_log_config")
-def test_initialize_logging_maps_unrecognised_level_to_info(mock_get_log_config, mock_configure_azure_monitor, mock_instrumentor):
+def test_initialize_logging_maps_unrecognised_level_to_info(
+    mock_get_log_config, mock_configure_azure_monitor, mock_instrumentor, mock_basic_config
+):
     mock_get_log_config.return_value = type(
         "LogConfig", (), {"logging_level": "NOT_A_REAL_LEVEL", "application_insights_connection_string": None}
     )()
 
     initialize_logging()
 
-    _, kwargs = mock_instrumentor.return_value.instrument.call_args
-    assert kwargs["log_level"] == logging.INFO
+    _, kwargs = mock_basic_config.call_args
+    assert kwargs["level"] == logging.INFO
 
 
 @patch("libraries.logging.logger")

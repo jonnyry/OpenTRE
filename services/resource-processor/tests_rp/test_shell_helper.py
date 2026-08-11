@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -15,8 +16,9 @@ def _mock_subprocess(returncode, stdout: bytes | None = b"", stderr: bytes | Non
 
 
 @patch("libraries.shell_helper.asyncio.create_subprocess_exec", new_callable=AsyncMock)
+@patch("libraries.shell_helper.shell_output_logger")
 @patch("libraries.shell_helper.logger")
-async def test_run_shell_command_success_logs_stdout_as_info(mock_logger, mock_create_subprocess):
+async def test_run_shell_command_success_logs_stdout_as_info(mock_logger, mock_shell_output_logger, mock_create_subprocess):
     mock_create_subprocess.return_value = _mock_subprocess(0, stdout=b"all good")
 
     result = await run_shell_command(["docker", "pull", "image"], "Pull image")
@@ -29,19 +31,19 @@ async def test_run_shell_command_success_logs_stdout_as_info(mock_logger, mock_c
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
-    mock_logger.info.assert_called_once_with("[Pull image] all good")
+    mock_shell_output_logger.assert_called_once_with("all good", "[STDOUT | Pull image]", logging.INFO)
     mock_logger.error.assert_not_called()
 
 
 @patch("libraries.shell_helper.asyncio.create_subprocess_exec", new_callable=AsyncMock)
-@patch("libraries.shell_helper.logger")
-async def test_run_shell_command_logs_stderr_as_warning(mock_logger, mock_create_subprocess):
+@patch("libraries.shell_helper.shell_output_logger")
+async def test_run_shell_command_logs_stderr_as_warning(mock_shell_output_logger, mock_create_subprocess):
     mock_create_subprocess.return_value = _mock_subprocess(0, stderr=b"a warning")
 
     result = await run_shell_command(["docker", "pull", "image"], "Pull image")
 
     assert result.stderr == "a warning"
-    mock_logger.warning.assert_called_once_with("[Pull image] a warning")
+    mock_shell_output_logger.assert_called_once_with("a warning", "[STDERR | Pull image]", logging.WARN)
 
 
 @patch("libraries.shell_helper.asyncio.create_subprocess_exec", new_callable=AsyncMock)
