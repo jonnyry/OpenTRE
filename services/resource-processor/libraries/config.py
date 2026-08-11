@@ -6,6 +6,7 @@ from _version import __version__
 from azure.identity import ManagedIdentityCredential
 from azure.keyvault.secrets import SecretClient
 
+POSTGRES_PORT = 5432
 
 @dataclass(frozen=True)
 class LogConfig:
@@ -23,6 +24,7 @@ class AppConfig:
     key_vault_url: str
     registry_server: str
     postgres_fqdn: str
+    postgres_port: int
     postgres_db_name: str
     postgres_user: str
     postgres_schema_version: str
@@ -53,6 +55,7 @@ def get_app_config() -> AppConfig:
         key_vault_url                   = key_vault_url,
         registry_server                 = _get_env_var("REGISTRY_SERVER"),
         postgres_fqdn                   = _get_env_var("POSTGRES_FQDN"),
+        postgres_port                   = POSTGRES_PORT,
         postgres_db_name                = _get_env_var("OPENTRE_QUEUE_DB_NAME"),
         postgres_user                   = _get_env_var("POSTGRES_USER"),
         postgres_schema_version         = _get_env_var("OPENTRE_QUEUE_DB_SCHEMA_VERSION"),

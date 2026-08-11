@@ -1,4 +1,4 @@
-FROM python:3.12-slim-bookworm
+FROM python:3.12-slim-bookworm AS base
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -56,22 +56,45 @@ RUN apt-get update \
 
 COPY ./requirements.txt /tmp/
 
-RUN python3 -m pip install --break-system-packages --no-cache-dir "pip==26.1.2" \
+RUN python3 -m pip install --break-system-packages --no-cache-dir "pip==26.2.1" \
     && python3 -m pip install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
 
 ENV PYTHONPATH=.
 
+
 # ------------------------------------------------------------------------------
-# Copy app
+# Run tests
 # ------------------------------------------------------------------------------
+
+FROM base AS test
+
+COPY ./requirements-dev.txt /tmp/
+RUN python3 -m pip install --no-cache-dir --break-system-packages -r /tmp/requirements-dev.txt
+
+COPY . /app
+WORKDIR /app/
+
+RUN ./run_tests_and_exit_successfully.sh
+
+
+# ------------------------------------------------------------------------------
+# Copy test results to a separate image
+# ------------------------------------------------------------------------------
+
+FROM scratch AS test-results
+
+COPY --from=test /test-results/* /
+
+
+# ------------------------------------------------------------------------------
+# Create a runtime image
+# ------------------------------------------------------------------------------
+
+FROM base AS runtime
 
 COPY . /app
 
 WORKDIR /app/
-
-# ------------------------------------------------------------------------------
-# Set startup
-# ------------------------------------------------------------------------------
 
 EXPOSE 8080
 

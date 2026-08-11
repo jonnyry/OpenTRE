@@ -28,6 +28,7 @@ def app_config() -> AppConfig:
         key_vault_url="https://kv-opentre.vault.azure.net/",
         registry_server="myregistry.azurecr.io",
         postgres_fqdn="psql-opentre.postgres.database.azure.com",
+        postgres_port=5432,
         postgres_db_name="opentre_queue",
         postgres_user="resource-processor",
         postgres_schema_version="00005",

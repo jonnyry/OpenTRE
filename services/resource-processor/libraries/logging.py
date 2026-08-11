@@ -84,7 +84,11 @@ def initialize_logging() -> logging.Logger:
         logging_format="%(asctime)s %(levelname)s [%(filename)s:%(lineno)d] - %(message)s",
         inject_trace_context=True,
         log_level=logging_level,
-        tracer_provider=tracer._real_tracer  # type: ignore[attr-defined]
+        tracer_provider=tracer._real_tracer,  # type: ignore[attr-defined]
+        # configure_azure_monitor() above already attaches an export handler to LOGGER_NAME;
+        # without this, LoggingInstrumentor adds a second one to the root logger, so every
+        # record gets exported twice (once directly, once via propagation to root).
+        enable_log_auto_instrumentation=False,
     )
 
     return logger
