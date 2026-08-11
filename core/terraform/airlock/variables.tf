@@ -58,3 +58,6 @@ variable "applicationinsights_connection_string" {
 variable "airlock_processor_image_repository" {
   type = string
 }
+variable "airlock_processor_version" {
+  type = string
+}

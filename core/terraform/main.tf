@@ -146,6 +146,7 @@ module "airlock" {
   log_analytics_workspace_id            = module.azure-monitor.log_analytics_workspace_id
   applicationinsights_connection_string = module.azure-monitor.app_insights_connection_string
   airlock_processor_image_repository    = local.airlock_processor_image_repository
+  airlock_processor_version             = var.airlock_processor_version
 }
 
 # ─────────────────────────────────────────────────────────────────
@@ -164,6 +165,7 @@ module "resource-processor" {
   acr_id                                           = data.azurerm_container_registry.mgmt_acr.id
   acr_name                                         = data.azurerm_container_registry.mgmt_acr.name
   resource_processor_image_repository              = local.resource_processor_image_repository
+  resource_processor_version                       = var.resource_processor_version
   acr_login_server                                 = data.azurerm_container_registry.mgmt_acr.login_server
   postgres_fqdn                                    = module.postgres.fqdn
   opentre_queue_db_name                            = var.opentre_queue_db_name
@@ -218,6 +220,7 @@ module "api-webapp" {
   azurewebsites_dns_zone_id                       = module.network.azurewebsites_dns_zone_id
   acr_id                                          = data.azurerm_container_registry.mgmt_acr.id
   api_image_repository                            = local.api_image_repository
+  api_version                                     = var.api_version
   acr_login_server                                = data.azurerm_container_registry.mgmt_acr.login_server
   key_vault_id                                    = module.keyvault.key_vault_id
   key_vault_uri                                   = module.keyvault.key_vault_uri

@@ -11,6 +11,7 @@ source "${SCRIPT_DIR}/../common/libraries/az-acr-add-network-exception.sh"
 source "${SCRIPT_DIR}/../common/libraries/docker.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
+source "${SCRIPT_DIR}/../common/libraries/services.sh"
 
 readonly _SERVICES=("airlock-processor" "api" "resource-processor")
 _SERVICE="all"
@@ -79,20 +80,13 @@ function build_and_push_service_image() {
   SERVICE_DIRECTORY="$SCRIPT_DIR/$SERVICE"
 
   local VERSION
-  VERSION=$(get_service_version_number "$SERVICE_DIRECTORY")
+  VERSION=$(services::get_version "$SERVICE")
 
   local IMAGE_TAG
   IMAGE_TAG=$(docker::get_service_image_tag "$ACR_FQDN" "$SERVICE" "$VERSION")
 
   docker::build_image "$IMAGE_TAG" "$SERVICE_DIRECTORY"
   docker::push_image "$IMAGE_TAG"
-}
-
-function get_service_version_number() {
-  local DIRECTORY="${1:?DIRECTORY not set}"
-
-  local VERSION_FILE="$DIRECTORY/_version.py"
-  sed -n 's/__version__ = "\(.*\)"/\1/p' "$VERSION_FILE"
 }
 
 main "$@"

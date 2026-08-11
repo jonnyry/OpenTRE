@@ -106,3 +106,6 @@ variable "airlock_import_in_progress_storage_account_name" {
 variable "firewall_policy_id" {
   type = string
 }
+variable "resource_processor_version" {
+  type = string
+}

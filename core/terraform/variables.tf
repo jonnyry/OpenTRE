@@ -117,3 +117,15 @@ variable "postgres_admin_group_object_id" {
 variable "postgres_admin_group_name" {
   type = string
 }
+
+# Service image versions, read from each service's _version.py by
+# common/libraries/services.sh and injected by core/deploy-core.sh.
+variable "api_version" {
+  type = string
+}
+variable "airlock_processor_version" {
+  type = string
+}
+variable "resource_processor_version" {
+  type = string
+}
