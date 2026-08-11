@@ -179,7 +179,7 @@ class AirlockRequestRepository(BaseRepository):
         workspace_ids = [
             workspace.id
             for workspace in workspaces
-            if workspace.properties["app_role_id_workspace_airlock_manager"] in valid_roles
+            if workspace.properties.get("app_role_id_workspace_airlock_manager") in valid_roles
         ]
         requests = []
 
