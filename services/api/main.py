@@ -25,10 +25,10 @@ from queues.airlock_request_status_update import AirlockStatusUpdater
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     while not await wait_for_database_ready():
-        await asyncio.sleep(5)
+        await asyncio.sleep(15)
 
     while not await wait_for_queue_database_ready():
-        await asyncio.sleep(5)
+        await asyncio.sleep(15)
 
     deploymentStatusUpdater = DeploymentStatusUpdater()
     await deploymentStatusUpdater.init_repos()
@@ -55,7 +55,6 @@ def get_application() -> FastAPI:
 
     application.add_middleware(ServerErrorMiddleware, handler=generic_error_handler)
 
-    # Allow local UI debugging with local API
     if config.ENABLE_LOCAL_DEBUGGING:
         application.add_middleware(
             CORSMiddleware,
