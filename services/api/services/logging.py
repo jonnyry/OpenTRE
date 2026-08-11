@@ -35,8 +35,8 @@ LOGGERS_FOR_ERRORS_ONLY = [
     "urllib3.connectionpool"
 ]
 
-logger = logging.getLogger("azuretre_api")
-tracer = trace.get_tracer("azuretre_api")
+logger = logging.getLogger("opentre_api")
+tracer = trace.get_tracer("opentre_api")
 
 
 def configure_loggers():
@@ -64,7 +64,7 @@ def initialize_logging() -> logging.Logger:
 
     if APPLICATIONINSIGHTS_CONNECTION_STRING:
         configure_azure_monitor(
-            logger_name="azuretre_api",
+            logger_name="opentre_api",
             instrumentation_options={
                 "azure_sdk": {"enabled": False},
                 "flask": {"enabled": False},
@@ -78,7 +78,11 @@ def initialize_logging() -> logging.Logger:
     LoggingInstrumentor().instrument(
         set_logging_format=True,
         log_level=logging_level,
-        tracer_provider=tracer._real_tracer
+        tracer_provider=tracer._real_tracer,
+        # configure_azure_monitor() above already attaches an export handler to "opentre_api";
+        # without this, LoggingInstrumentor adds a second one to the root logger, so every
+        # record gets exported twice (once directly, once via propagation to root).
+        enable_log_auto_instrumentation=False,
     )
 
     logger.info("Logging initialized with level: %s", LOGGING_LEVEL)
