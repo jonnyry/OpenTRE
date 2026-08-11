@@ -1,7 +1,7 @@
 import asyncio
+import logging
 from dataclasses import dataclass
-
-from libraries.logging import logger
+from libraries.logging import logger, shell_output_logger
 
 
 @dataclass
@@ -26,10 +26,11 @@ async def run_shell_command(cmd: list[str], description: str) -> ShellCommandRes
     stdout_text = stdout.decode() if stdout else ""
     stderr_text = stderr.decode() if stderr else ""
 
-    if stdout_text:
-        logger.info(f"[{description}] {stdout_text}")
-    if stderr_text:
-        logger.warning(f"[{description}] {stderr_text}")
+    if stdout:
+        shell_output_logger(stdout_text, f'[STDOUT | {description}]', logging.INFO)
+
+    if stderr:
+        shell_output_logger(stderr_text, f'[STDERR | {description}]', logging.WARN)
 
     if proc.returncode != 0:
         logger.error(f"{description} failed with return code {proc.returncode}")
