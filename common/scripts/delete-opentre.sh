@@ -375,7 +375,7 @@ function unassign_subscription_role_assignments() {
     PRINCIPAL_ID=$(az::run identity show --resource-group "${RG_NAME}" --name "${UMI}" --query "principalId" --output tsv)
 
     local ROLES
-    ROLES=$(az::run role assignment list --assignee-object-id "${PRINCIPAL_ID}" --scope "/subscriptions/${AZURE_SUBSCRIPTION_ID}" --query "[].roleDefinitionName" --output tsv)
+    ROLES=$(az::run role assignment list --assignee-object-id "${PRINCIPAL_ID}" --scope "/subscriptions/${AZURE_SUBSCRIPTION_ID}" --fill-principal-name false --query "[].roleDefinitionName" --output tsv)
 
     while IFS= read -r ROLE; do
       [[ -z "$ROLE" ]] && continue
