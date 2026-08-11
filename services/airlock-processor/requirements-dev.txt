@@ -1,3 +1,2 @@
-# Dev requirements
-pytest==9.1.1
 mock==5.2.0
+pytest==9.1.1
