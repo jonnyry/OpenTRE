@@ -103,5 +103,5 @@ class Resource(AzureTREModel):
 
 class Output(AzureTREModel):
     Name: str = Field(title="", description="", alias="name")
-    Value: Optional[Union[list, dict, str]] = Field(..., title="", description="", alias="value")
+    Value: Optional[Union[list, dict, str, bool]] = Field(..., title="", description="", alias="value")
     Type: str = Field(title="", description="", alias="type")
