@@ -3,14 +3,25 @@
 # ---------------------------------------------------------------------------
 # Library: Storage Account firewall management
 #
-# Provides sa::add_network_exception <sa-name>, which opens the SA
-# network firewall and registers an EXIT trap to close it when the
-# calling script exits.
+# Provides three levels of control:
+#
+#   sa::add_network_exception <sa-name>  - open, and register an EXIT trap to
+#                                          close again when the calling script
+#                                          exits - but only if it was closed to
+#                                          begin with. An account that was
+#                                          already open is left open, so an
+#                                          explicit unlock survives the script.
+#   sa::open  <sa-name>                  - open, no trap. The caller owns
+#                                          closing it. Use when the window spans
+#                                          more than one script.
+#   sa::close <sa-name>                  - close.
+#   sa::get_state <sa-name>              - echo open | closed | absent.
 #
 # Source this library at the top of your script alongside other libraries.
 # ---------------------------------------------------------------------------
 
 function sa::get_script_dir() { cd "$(dirname "${BASH_SOURCE[0]}")" && pwd; }
+source "$(sa::get_script_dir)/az.sh"
 source "$(sa::get_script_dir)/bash.sh"
 source "$(sa::get_script_dir)/log.sh"
 
@@ -18,9 +29,34 @@ source "$(sa::get_script_dir)/log.sh"
 function sa::add_network_exception() {
   local SA_NAME="${1:?SA_NAME not set}"
 
-  bash::add_exit_trap "sa::remove_network_exception '$SA_NAME'"
+  # Only take responsibility for closing if we are the one opening it. An
+  # account that is already open was opened deliberately - by an explicit
+  # unlock, or by another script in the same operation - so leave it as we found
+  # it. Without this, any script closes the perimeter on exit and an explicit
+  # unlock cannot span more than one script.
+  if [[ "$(sa::get_state "$SA_NAME")" == "open" ]]; then
+    echo -e "Storage account $SA_NAME was already open - leaving it open"
+  else
+    bash::add_exit_trap "sa::remove_network_exception '$SA_NAME'"
+  fi
 
-  echo -e "Adding deployment network exception to storage account $SA_NAME..."
+  # Always run, even when already open: it confirms reachability from this
+  # machine rather than assuming it.
+  sa::open "$SA_NAME"
+}
+
+function sa::open() {
+  local SA_NAME="${1:?SA_NAME not set}"
+
+  # Already open means already reachable, and the poll below is the expensive
+  # part - there is nothing left to wait for. Without this every script that
+  # opens the perimeter re-polls what an earlier unlock already confirmed.
+  if [[ "$(sa::get_state "$SA_NAME")" == "open" ]]; then
+    echo -e "Storage account $SA_NAME is already open"
+    return 0
+  fi
+
+  echo -e "Opening public network access to storage account $SA_NAME..."
 
   if ! sa::does_sa_exist "$SA_NAME"; then
     return 0   # don't cause outer sourced script to fail
@@ -67,9 +103,13 @@ function sa::add_network_exception() {
 }
 
 function sa::remove_network_exception() {
+  sa::close "$@"
+}
+
+function sa::close() {
   local SA_NAME="${1:?SA_NAME not set}"
 
-  echo -e "Remove deployment network exception from storage account $SA_NAME..."
+  echo -e "Closing public network access to storage account $SA_NAME..."
 
   if ! sa::does_sa_exist "$SA_NAME"; then
     return 0   # don't cause outer sourced script to fail
@@ -80,7 +120,37 @@ function sa::remove_network_exception() {
   fi
 
   az::run storage account update --name "$SA_NAME" --public-network-access Enabled --default-action Deny --output none
-  echo -e " Deployment network exception removed\n"
+  echo -e " Public network access closed\n"
+}
+
+# Echoes the current perimeter state: open, closed, or absent.
+# Deliberately quiet - callers use this to render status tables.
+function sa::get_state() {
+  local SA_NAME="${1:?SA_NAME not set}"
+
+  # A missing account makes az exit non-zero. Callers run under errexit with
+  # inherit_errexit, so without the || the command substitution this function
+  # runs in would die here rather than reporting "absent".
+  local SA_JSON
+  SA_JSON=$(az::run --quiet storage account show \
+    --name "$SA_NAME" \
+    --query "{ publicNetworkAccess: publicNetworkAccess, defaultAction: networkRuleSet.defaultAction }" \
+    --output json 2>/dev/null) || SA_JSON=""
+
+  if [[ -z "$SA_JSON" || "$SA_JSON" == "null" ]]; then
+    echo "absent"
+    return 0
+  fi
+
+  local PUBLIC_ACCESS DEFAULT_ACTION
+  PUBLIC_ACCESS=$(jq -r '.publicNetworkAccess // empty' <<< "$SA_JSON")
+  DEFAULT_ACTION=$(jq -r '.defaultAction // empty' <<< "$SA_JSON")
+
+  if [[ "$PUBLIC_ACCESS" == "Disabled" || "$DEFAULT_ACTION" == "Deny" ]]; then
+    echo "closed"
+  else
+    echo "open"
+  fi
 }
 
 
