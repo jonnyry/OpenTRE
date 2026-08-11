@@ -3,9 +3,19 @@
 # ---------------------------------------------------------------------------
 # Library: Key Vault firewall management
 #
-# Provides kv::add_network_exception <kv-name>, which opens the KV
-# network firewall and registers an EXIT trap to close it when the
-# calling script exits.
+# Provides three levels of control:
+#
+#   kv::add_network_exception <kv-name>  - open, and register an EXIT trap to
+#                                          close again when the calling script
+#                                          exits - but only if it was closed to
+#                                          begin with. A vault that was already
+#                                          open is left open, so an explicit
+#                                          unlock survives the script.
+#   kv::open  <kv-name>                  - open, no trap. The caller owns
+#                                          closing it. Use when the window spans
+#                                          more than one script.
+#   kv::close <kv-name>                  - close.
+#   kv::get_state <kv-name>              - echo open | closed | absent.
 #
 # Source this library at the top of your script alongside other libraries.
 # ---------------------------------------------------------------------------
@@ -19,9 +29,34 @@ source "$(kv::get_script_dir)/log.sh"
 function kv::add_network_exception() {
   local KV_NAME="${1:?KV_NAME not set}"
 
-  bash::add_exit_trap "kv::remove_network_exception '$KV_NAME'"
+  # Only take responsibility for closing if we are the one opening it. A vault
+  # that is already open was opened deliberately - by an explicit unlock, or by
+  # another script in the same operation - so leave it as we found it. Without
+  # this, any script closes the perimeter on exit and an explicit unlock cannot
+  # span more than one script.
+  if [[ "$(kv::get_state "$KV_NAME")" == "open" ]]; then
+    echo -e "Key vault $KV_NAME was already open - leaving it open"
+  else
+    bash::add_exit_trap "kv::remove_network_exception '$KV_NAME'"
+  fi
 
-  echo -e "Adding deployment network exception to key vault $KV_NAME..."
+  # Always run, even when already open: it confirms reachability from this
+  # machine rather than assuming it.
+  kv::open "$KV_NAME"
+}
+
+function kv::open() {
+  local KV_NAME="${1:?KV_NAME not set}"
+
+  # Already open means already reachable, and the poll below is the expensive
+  # part - there is nothing left to wait for. Without this every script that
+  # opens the perimeter re-polls what an earlier unlock already confirmed.
+  if [[ "$(kv::get_state "$KV_NAME")" == "open" ]]; then
+    echo -e "Key vault $KV_NAME is already open"
+    return 0
+  fi
+
+  echo -e "Opening public network access to key vault $KV_NAME..."
 
   if ! kv::does_kv_exist "$KV_NAME"; then
     return 0   # don't cause outer sourced script to fail
@@ -68,9 +103,13 @@ function kv::add_network_exception() {
 }
 
 function kv::remove_network_exception() {
+  kv::close "$@"
+}
+
+function kv::close() {
   local KV_NAME="${1:?KV_NAME required}"
 
-  echo -e "Removing deployment network exception from key vault $KV_NAME..."
+  echo -e "Closing public network access to key vault $KV_NAME..."
 
   if ! kv::does_kv_exist "$KV_NAME"; then
     return 0   # don't cause outer sourced script to fail
@@ -81,7 +120,37 @@ function kv::remove_network_exception() {
   fi
 
   az::run keyvault update --name "$KV_NAME" --public-network-access Enabled --default-action Deny --output none
-  echo -e " Deployment network exception removed\n"
+  echo -e " Public network access closed\n"
+}
+
+# Echoes the current perimeter state: open, closed, or absent.
+# Deliberately quiet - callers use this to render status tables.
+function kv::get_state() {
+  local KV_NAME="${1:?KV_NAME not set}"
+
+  # A missing vault makes az exit non-zero. Callers run under errexit with
+  # inherit_errexit, so without the || the command substitution this function
+  # runs in would die here rather than reporting "absent".
+  local KV_JSON
+  KV_JSON=$(az::run --quiet keyvault show \
+    --name "$KV_NAME" \
+    --query "{ publicNetworkAccess: properties.publicNetworkAccess, defaultAction: properties.networkAcls.defaultAction }" \
+    --output json 2>/dev/null) || KV_JSON=""
+
+  if [[ -z "$KV_JSON" || "$KV_JSON" == "null" ]]; then
+    echo "absent"
+    return 0
+  fi
+
+  local PUBLIC_ACCESS DEFAULT_ACTION
+  PUBLIC_ACCESS=$(jq -r '.publicNetworkAccess // empty' <<< "$KV_JSON")
+  DEFAULT_ACTION=$(jq -r '.defaultAction // empty' <<< "$KV_JSON")
+
+  if [[ "$PUBLIC_ACCESS" == "Disabled" || "$DEFAULT_ACTION" == "Deny" ]]; then
+    echo "closed"
+  else
+    echo "open"
+  fi
 }
 
 
