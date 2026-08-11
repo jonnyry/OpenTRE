@@ -373,6 +373,37 @@ async def test_get_airlock_requests_for_airlock_manager_active_workspaces_but_no
 @patch.object(AirlockRequestRepository, 'get_airlock_requests', new_callable=AsyncMock)
 @patch('db.repositories.airlock_requests.get_aad_service', autospec=True)
 @patch('db.repositories.airlock_requests.WorkspaceRepository', autospec=True)
+async def test_get_airlock_requests_for_airlock_manager_skips_workspaces_without_the_role_property(
+    mock_workspace_repo,
+    mock_access_service,
+    mock_get_requests,
+    airlock_request_repo
+):
+    # A workspace that hasn't finished deploying yet (or uses auth_type=Automatic before
+    # Terraform has written its outputs back) has no app_role_id_* properties yet - it should
+    # be skipped rather than raising a KeyError.
+    undeployed_workspace = sample_workspace(workspace_id="undeployed-workspace", workspace_properties={})
+    deployed_workspace = sample_workspace(workspace_id="deployed-workspace", workspace_properties={"app_role_id_workspace_airlock_manager": "manager-role-1"})
+    mock_workspace_instance = MagicMock()
+    mock_workspace_instance.get_active_workspaces = AsyncMock(return_value=[undeployed_workspace, deployed_workspace])
+    mock_workspace_repo.create = AsyncMock(return_value=mock_workspace_instance)
+
+    mock_access_service.return_value.get_identity_role_assignments.return_value = [
+        RoleAssignment(resource_id="resource_id", role_id="manager-role-1")
+    ]
+    mock_get_requests.return_value = [airlock_request_mock()]
+
+    user = User(id="user1", name="TestUser")
+    result = await airlock_request_repo.get_airlock_requests_for_airlock_manager(user)
+
+    assert len(result) == 1
+    mock_get_requests.assert_called_once_with(workspace_id="deployed-workspace", type=None, status=None, order_by=None, order_ascending=True)
+
+
+@pytest.mark.asyncio
+@patch.object(AirlockRequestRepository, 'get_airlock_requests', new_callable=AsyncMock)
+@patch('db.repositories.airlock_requests.get_aad_service', autospec=True)
+@patch('db.repositories.airlock_requests.WorkspaceRepository', autospec=True)
 async def test_get_airlock_requests_for_airlock_manager_passes_correct_arguments(
     mock_workspace_repo,
     mock_access_service,
