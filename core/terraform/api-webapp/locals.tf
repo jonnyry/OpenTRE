@@ -1,6 +1,4 @@
 locals {
-  version = replace(replace(replace(data.local_file.api_app_version.content, "__version__ = \"", ""), "\"", ""), "\n", "")
-
   active_directory_endpoint = "https://login.microsoftonline.com"
   microsoft_graph_endpoint  = "https://graph.microsoft.com"
   resource_manager_endpoint = "https://management.azure.com"

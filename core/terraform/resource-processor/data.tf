@@ -1,7 +1,3 @@
-data "local_file" "version" {
-  filename = "${path.root}/../../services/resource-processor/_version.py"
-}
-
 data "cloudinit_config" "config" {
   gzip          = true
   base64_encode = true
@@ -12,7 +8,7 @@ data "cloudinit_config" "config" {
       {
         # required for operation of the resource processor
         resource_processor_image_repository    = var.resource_processor_image_repository
-        resource_processor_image_tag           = local.resource_processor_version
+        resource_processor_image_tag           = var.resource_processor_version
         vmss_msi_id                            = azurerm_user_assigned_identity.vmss_msi.client_id
         number_processes                       = var.resource_processor_number_processes_per_instance
         key_vault_url                          = var.key_vault_url
