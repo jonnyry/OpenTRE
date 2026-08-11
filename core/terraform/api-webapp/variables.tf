@@ -127,3 +127,6 @@ variable "logging_level" {
 variable "user_management_enabled" {
   type = string
 }
+variable "api_version" {
+  type = string
+}

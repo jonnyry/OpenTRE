@@ -1,6 +1,4 @@
 locals {
-  version = replace(replace(replace(data.local_file.airlock_processor_version.content, "__version__ = \"", ""), "\"", ""), "\n", "")
-
   import_external_storage_name    = "saalimpext${var.opentreid}"
   import_in_progress_storage_name = "saalimpinprg${var.opentreid}"
   import_rejected_storage_name    = "saalimprej${var.opentreid}"

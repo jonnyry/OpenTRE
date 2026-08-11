@@ -13,6 +13,7 @@ source "${SCRIPT_DIR}/../common/libraries/az-sa-add-network-exception.sh"
 source "${SCRIPT_DIR}/../common/libraries/db.sh"
 source "${SCRIPT_DIR}/../common/libraries/log.sh"
 source "${SCRIPT_DIR}/../common/libraries/manifest.sh"
+source "${SCRIPT_DIR}/../common/libraries/services.sh"
 source "${SCRIPT_DIR}/../common/libraries/tofu.sh"
 
 RESOURCE_PROVIDERS=(
@@ -64,6 +65,19 @@ main() {
   log::body "OPENTRE_DB_SCHEMA_VERSION=${OPENTRE_DB_SCHEMA_VERSION}"
   log::body "OPENTRE_QUEUE_DB_SCHEMA_VERSION=${OPENTRE_QUEUE_DB_SCHEMA_VERSION}"
 
+  log::h1 "Determining service versions to pass to OpenTofu"
+  local API_VERSION
+  local AIRLOCK_PROCESSOR_VERSION
+  local RESOURCE_PROCESSOR_VERSION
+
+  API_VERSION=$(services::get_version "api")
+  AIRLOCK_PROCESSOR_VERSION=$(services::get_version "airlock-processor")
+  RESOURCE_PROCESSOR_VERSION=$(services::get_version "resource-processor")
+
+  log::body "API_VERSION=${API_VERSION}"
+  log::body "AIRLOCK_PROCESSOR_VERSION=${AIRLOCK_PROCESSOR_VERSION}"
+  log::body "RESOURCE_PROCESSOR_VERSION=${RESOURCE_PROCESSOR_VERSION}"
+
   cd "${TOFU_DIR}"
 
   tofu::set_vars \
@@ -105,7 +119,10 @@ main() {
     APPLICATION_ADMIN_CLIENT_ID \
     APPLICATION_ADMIN_CLIENT_SECRET \
     POSTGRES_ADMIN_GROUP_OBJECT_ID \
-    POSTGRES_ADMIN_GROUP_NAME
+    POSTGRES_ADMIN_GROUP_NAME \
+    API_VERSION \
+    AIRLOCK_PROCESSOR_VERSION \
+    RESOURCE_PROCESSOR_VERSION
 
   log::h1 "OpenTofu Init"
   tofu::run_with_retry init -reconfigure
