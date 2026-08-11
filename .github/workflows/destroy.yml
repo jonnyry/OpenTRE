@@ -63,6 +63,9 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Pre-fetch Graph token
+        run: az account get-access-token --resource https://graph.microsoft.com --output none
+
       - name: Write manifest
         run: |
           cat > config/manifest.generated.env << EOF
