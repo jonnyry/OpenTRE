@@ -29,12 +29,22 @@ source "$(kv::get_script_dir)/log.sh"
 function kv::add_network_exception() {
   local KV_NAME="${1:?KV_NAME not set}"
 
+  local STATE
+  STATE=$(kv::get_state "$KV_NAME")
+
+  # Refuse to guess. If the state could not be read we cannot tell whether we
+  # would be closing something an explicit unlock deliberately left open.
+  if [[ "$STATE" == "unknown" ]]; then
+    log::error "Could not determine the network state of key vault $KV_NAME - refusing to continue."
+    return 1
+  fi
+
   # Only take responsibility for closing if we are the one opening it. A vault
   # that is already open was opened deliberately - by an explicit unlock, or by
   # another script in the same operation - so leave it as we found it. Without
   # this, any script closes the perimeter on exit and an explicit unlock cannot
   # span more than one script.
-  if [[ "$(kv::get_state "$KV_NAME")" == "open" ]]; then
+  if [[ "$STATE" == "open" ]]; then
     echo -e "Key vault $KV_NAME was already open - leaving it open"
   else
     bash::add_exit_trap "kv::remove_network_exception '$KV_NAME'"
@@ -87,11 +97,13 @@ function kv::open() {
     CONSECUTIVE_SUCCESSES=0
 
     if [ $ATTEMPT -eq $MAX_ATTEMPTS ]; then
-      echo -e "Could not add deployment network exception for $KV_NAME"
+      log::error "Could not open key vault $KV_NAME"
       echo -e "Unable to access key vault $KV_NAME after $ATTEMPT/$MAX_ATTEMPTS.\n"
       echo -e "$KV_OUTPUT\n"
 
-      exit 1
+      # return, not exit: callers opening several resources need to attempt them
+      # all and report at the end rather than dying part way through.
+      return 1
     fi
 
     echo " Unable to access key vault $KV_NAME after $ATTEMPT/$MAX_ATTEMPTS. Waiting for network rules to take effect."
@@ -123,33 +135,44 @@ function kv::close() {
   echo -e " Public network access closed\n"
 }
 
-# Echoes the current perimeter state: open, closed, or absent.
+# Echoes the current perimeter state: open, closed, absent, or unknown.
 # Deliberately quiet - callers use this to render status tables.
+#
+# "unknown" is a distinct answer on purpose. A failed az call is not evidence
+# that a vault is absent - an expired token or a transient control-plane error
+# fails the same way, and az does not distinguish them: a missing vault and an
+# unrecognised subscription both exit 1, and both say "not found" on stderr.
+# Reporting either as "absent" would make lock-status read as safe while the
+# real state went unread. So absence is confirmed separately with a list query,
+# which returns empty for a missing vault rather than failing.
 function kv::get_state() {
   local KV_NAME="${1:?KV_NAME not set}"
 
-  # A missing vault makes az exit non-zero. Callers run under errexit with
-  # inherit_errexit, so without the || the command substitution this function
-  # runs in would die here rather than reporting "absent".
   local KV_JSON
-  KV_JSON=$(az::run --quiet keyvault show \
-    --name "$KV_NAME" \
-    --query "{ publicNetworkAccess: properties.publicNetworkAccess, defaultAction: properties.networkAcls.defaultAction }" \
-    --output json 2>/dev/null) || KV_JSON=""
+  if KV_JSON=$(az::run --quiet keyvault show \
+        --name "$KV_NAME" \
+        --query "{ publicNetworkAccess: properties.publicNetworkAccess, defaultAction: properties.networkAcls.defaultAction }" \
+        --output json 2>/dev/null); then
 
-  if [[ -z "$KV_JSON" || "$KV_JSON" == "null" ]]; then
-    echo "absent"
+    local PUBLIC_ACCESS DEFAULT_ACTION
+    PUBLIC_ACCESS=$(jq -r '.publicNetworkAccess // empty' <<< "$KV_JSON")
+    DEFAULT_ACTION=$(jq -r '.defaultAction // empty' <<< "$KV_JSON")
+
+    if [[ "$PUBLIC_ACCESS" == "Disabled" || "$DEFAULT_ACTION" == "Deny" ]]; then
+      echo "closed"
+    else
+      echo "open"
+    fi
     return 0
   fi
 
-  local PUBLIC_ACCESS DEFAULT_ACTION
-  PUBLIC_ACCESS=$(jq -r '.publicNetworkAccess // empty' <<< "$KV_JSON")
-  DEFAULT_ACTION=$(jq -r '.defaultAction // empty' <<< "$KV_JSON")
-
-  if [[ "$PUBLIC_ACCESS" == "Disabled" || "$DEFAULT_ACTION" == "Deny" ]]; then
-    echo "closed"
+  local FOUND
+  if ! FOUND=$(az::run --quiet keyvault list --query "[?name=='${KV_NAME}'].id" --output tsv 2>/dev/null); then
+    echo "unknown"
+  elif [[ -z "$FOUND" ]]; then
+    echo "absent"
   else
-    echo "open"
+    echo "unknown"   # it exists, but its state could not be read
   fi
 }
 

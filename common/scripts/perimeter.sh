@@ -80,30 +80,48 @@ function main() {
 
 # The management storage account holds the OpenTofu state, so every other
 # operation depends on it. Open it first and close it last.
+# Every resource is attempted even if an earlier one fails, and failures are
+# reported together at the end. Stopping at the first failure would leave the
+# perimeter in a partial state with no status printed, which is the one situation
+# where the operator most needs to see what state it is actually in.
+#
+# Resources that did open are deliberately left open rather than rolled back:
+# opening them is what was asked for, partial access is still useful for
+# retrying, and a rollback can fail too.
 function perimeter::unlock() {
   log::h1 "Unlocking perimeter"
 
-  sa::open "$MGMT_STORAGE_ACCOUNT_NAME"
-  kv::open "$CORE_KEYVAULT_NAME"
-  acr::open "$ACR_NAME"
-  sa::open "$WEB_STORAGE_ACCOUNT_NAME"
-  pg::open "$POSTGRES_SERVER_NAME" "$CORE_RESOURCE_GROUP_NAME"
+  local FAILED=()
+
+  sa::open "$MGMT_STORAGE_ACCOUNT_NAME"                        || FAILED+=("mgmt storage ($MGMT_STORAGE_ACCOUNT_NAME)")
+  kv::open "$CORE_KEYVAULT_NAME"                               || FAILED+=("core key vault ($CORE_KEYVAULT_NAME)")
+  acr::open "$ACR_NAME"                                        || FAILED+=("container registry ($ACR_NAME)")
+  sa::open "$WEB_STORAGE_ACCOUNT_NAME"                         || FAILED+=("web storage ($WEB_STORAGE_ACCOUNT_NAME)")
+  pg::open "$POSTGRES_SERVER_NAME" "$CORE_RESOURCE_GROUP_NAME" || FAILED+=("postgres ($POSTGRES_SERVER_NAME)")
 
   perimeter::status
+  perimeter::report_failures "open" "${FAILED[@]}" || return 1
 
   log::h2 "Perimeter is open. Run 'make lock' when finished."
 }
 
+# Aborting part way through a lock is worse than a failed unlock: everything
+# after the failure stays open - including the management storage account and the
+# core key vault - while the caller sees a non-zero exit that reads as "lock
+# failed" rather than "still exposed". So every close is attempted regardless.
 function perimeter::lock() {
   log::h1 "Locking perimeter"
 
-  pg::close "$POSTGRES_SERVER_NAME" "$CORE_RESOURCE_GROUP_NAME"
-  sa::close "$WEB_STORAGE_ACCOUNT_NAME"
-  acr::close "$ACR_NAME"
-  kv::close "$CORE_KEYVAULT_NAME"
-  sa::close "$MGMT_STORAGE_ACCOUNT_NAME"
+  local FAILED=()
+
+  pg::close "$POSTGRES_SERVER_NAME" "$CORE_RESOURCE_GROUP_NAME" || FAILED+=("postgres ($POSTGRES_SERVER_NAME)")
+  sa::close "$WEB_STORAGE_ACCOUNT_NAME"                         || FAILED+=("web storage ($WEB_STORAGE_ACCOUNT_NAME)")
+  acr::close "$ACR_NAME"                                        || FAILED+=("container registry ($ACR_NAME)")
+  kv::close "$CORE_KEYVAULT_NAME"                               || FAILED+=("core key vault ($CORE_KEYVAULT_NAME)")
+  sa::close "$MGMT_STORAGE_ACCOUNT_NAME"                        || FAILED+=("mgmt storage ($MGMT_STORAGE_ACCOUNT_NAME)")
 
   perimeter::status
+  perimeter::report_failures "close" "${FAILED[@]}" || return 1
 }
 
 function perimeter::status() {
@@ -129,8 +147,10 @@ function perimeter::status() {
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
-# Renders one status line. "open" means publicly reachable, so it is highlighted
-# - this display exists to make an accidentally-left-open perimeter obvious.
+# Renders one status line. This display exists to make an accidentally-exposed
+# perimeter obvious, so anything that is not demonstrably shut is highlighted:
+# "open" because it is reachable, and "unknown" because the state could not be
+# read and must not be allowed to read as reassuring.
 function perimeter::print_row() {
   local LABEL="${1:?LABEL not set}"
   local NAME="${2:?NAME not set}"
@@ -139,11 +159,33 @@ function perimeter::print_row() {
   local LINE
   LINE=$(printf "  %-20s %-36s %s" "$LABEL" "$NAME" "$STATE")
 
-  if [[ "$STATE" == "open" ]]; then
-    log::red "$LINE"
-  else
-    echo -e "$LINE"
+  case "$STATE" in
+    open)    log::red "$LINE" ;;
+    unknown) log::redbold "$LINE" ;;
+    *)       echo -e "$LINE" ;;
+  esac
+}
+
+# Reports resources that could not be opened or closed. Returns non-zero if any
+# failed, so the caller exits non-zero after the status table has been printed.
+function perimeter::report_failures() {
+  local ACTION="${1:?ACTION not set}"
+  shift
+  local FAILED=("$@")
+
+  if [[ "${#FAILED[@]}" -eq 0 ]]; then
+    return 0
   fi
+
+  log::error "Failed to ${ACTION} ${#FAILED[@]} of 5 resources:"
+
+  local ITEM
+  for ITEM in "${FAILED[@]}"; do
+    log::error "  - ${ITEM}"
+  done
+
+  log::error "The perimeter is in a partial state - see the status above."
+  return 1
 }
 
 main "$@"

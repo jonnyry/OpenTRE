@@ -29,12 +29,22 @@ source "$(sa::get_script_dir)/log.sh"
 function sa::add_network_exception() {
   local SA_NAME="${1:?SA_NAME not set}"
 
+  local STATE
+  STATE=$(sa::get_state "$SA_NAME")
+
+  # Refuse to guess. If the state could not be read we cannot tell whether we
+  # would be closing something an explicit unlock deliberately left open.
+  if [[ "$STATE" == "unknown" ]]; then
+    log::error "Could not determine the network state of storage account $SA_NAME - refusing to continue."
+    return 1
+  fi
+
   # Only take responsibility for closing if we are the one opening it. An
   # account that is already open was opened deliberately - by an explicit
   # unlock, or by another script in the same operation - so leave it as we found
   # it. Without this, any script closes the perimeter on exit and an explicit
   # unlock cannot span more than one script.
-  if [[ "$(sa::get_state "$SA_NAME")" == "open" ]]; then
+  if [[ "$STATE" == "open" ]]; then
     echo -e "Storage account $SA_NAME was already open - leaving it open"
   else
     bash::add_exit_trap "sa::remove_network_exception '$SA_NAME'"
@@ -87,11 +97,13 @@ function sa::open() {
     CONSECUTIVE_SUCCESSES=0
 
     if [ $ATTEMPT -eq $MAX_ATTEMPTS ]; then
-      echo -e "Could not add deployment network exception for $SA_NAME"
+      log::error "Could not open storage account $SA_NAME"
       echo -e "Unable to access storage account $SA_NAME after $ATTEMPT/$MAX_ATTEMPTS.\n"
       echo -e "$SA_OUTPUT\n"
 
-      exit 1
+      # return, not exit: callers opening several resources need to attempt them
+      # all and report at the end rather than dying part way through.
+      return 1
     fi
 
     echo " Unable to access storage account $SA_NAME after $ATTEMPT/$MAX_ATTEMPTS. Waiting for network rules to take effect."
@@ -123,33 +135,43 @@ function sa::close() {
   echo -e " Public network access closed\n"
 }
 
-# Echoes the current perimeter state: open, closed, or absent.
+# Echoes the current perimeter state: open, closed, absent, or unknown.
 # Deliberately quiet - callers use this to render status tables.
+#
+# "unknown" is a distinct answer on purpose. A failed az call is not evidence
+# that an account is absent - an expired token or a transient control-plane
+# error fails the same way, and az does not reliably distinguish them by exit
+# code or message. Reporting either as "absent" would make lock-status read as
+# safe while the real state went unread. So absence is confirmed separately with
+# a list query, which returns empty for a missing account rather than failing.
 function sa::get_state() {
   local SA_NAME="${1:?SA_NAME not set}"
 
-  # A missing account makes az exit non-zero. Callers run under errexit with
-  # inherit_errexit, so without the || the command substitution this function
-  # runs in would die here rather than reporting "absent".
   local SA_JSON
-  SA_JSON=$(az::run --quiet storage account show \
-    --name "$SA_NAME" \
-    --query "{ publicNetworkAccess: publicNetworkAccess, defaultAction: networkRuleSet.defaultAction }" \
-    --output json 2>/dev/null) || SA_JSON=""
+  if SA_JSON=$(az::run --quiet storage account show \
+        --name "$SA_NAME" \
+        --query "{ publicNetworkAccess: publicNetworkAccess, defaultAction: networkRuleSet.defaultAction }" \
+        --output json 2>/dev/null); then
 
-  if [[ -z "$SA_JSON" || "$SA_JSON" == "null" ]]; then
-    echo "absent"
+    local PUBLIC_ACCESS DEFAULT_ACTION
+    PUBLIC_ACCESS=$(jq -r '.publicNetworkAccess // empty' <<< "$SA_JSON")
+    DEFAULT_ACTION=$(jq -r '.defaultAction // empty' <<< "$SA_JSON")
+
+    if [[ "$PUBLIC_ACCESS" == "Disabled" || "$DEFAULT_ACTION" == "Deny" ]]; then
+      echo "closed"
+    else
+      echo "open"
+    fi
     return 0
   fi
 
-  local PUBLIC_ACCESS DEFAULT_ACTION
-  PUBLIC_ACCESS=$(jq -r '.publicNetworkAccess // empty' <<< "$SA_JSON")
-  DEFAULT_ACTION=$(jq -r '.defaultAction // empty' <<< "$SA_JSON")
-
-  if [[ "$PUBLIC_ACCESS" == "Disabled" || "$DEFAULT_ACTION" == "Deny" ]]; then
-    echo "closed"
+  local FOUND
+  if ! FOUND=$(az::run --quiet storage account list --query "[?name=='${SA_NAME}'].id" --output tsv 2>/dev/null); then
+    echo "unknown"
+  elif [[ -z "$FOUND" ]]; then
+    echo "absent"
   else
-    echo "open"
+    echo "unknown"   # it exists, but its state could not be read
   fi
 }
 
