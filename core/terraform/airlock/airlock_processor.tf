@@ -88,7 +88,7 @@ resource "azurerm_linux_function_app" "airlock_function_app" {
       docker {
         registry_url = var.acr_url
         image_name   = var.airlock_processor_image_repository
-        image_tag    = local.version
+        image_tag    = var.airlock_processor_version
       }
     }
 

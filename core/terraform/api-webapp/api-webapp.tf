@@ -61,7 +61,7 @@ resource "azurerm_linux_web_app" "api" {
     "STORAGE_ENDPOINT_SUFFIX"                        = local.storage_suffix
     "ENABLE_AIRLOCK_EMAIL_CHECK"                     = var.enable_airlock_email_check
     "LOGGING_LEVEL"                                  = var.logging_level
-    "OTEL_RESOURCE_ATTRIBUTES"                       = "service.name=api,service.version=${local.version}"
+    "OTEL_RESOURCE_ATTRIBUTES"                       = "service.name=api,service.version=${var.api_version}"
     "OTEL_EXPERIMENTAL_RESOURCE_DETECTORS"           = "azure_app_service"
     "USER_MANAGEMENT_ENABLED"                        = var.user_management_enabled
   }
@@ -81,7 +81,7 @@ resource "azurerm_linux_web_app" "api" {
 
     application_stack {
       docker_registry_url = "https://${var.acr_login_server}"
-      docker_image_name   = "${var.api_image_repository}:${local.version}"
+      docker_image_name   = "${var.api_image_repository}:${var.api_version}"
     }
   }
 
