@@ -14,9 +14,11 @@ function log::run()     { echo -e " ${_LOG_DIM}> $1${_LOG_RESET}"; }
 function log::prop()    { echo -e "${_LOG_DIM}$1${_LOG_RESET}"; }
 function log::skip()    { log::body "$1 — already exists, skipping."; }
 function log::bold()    { echo -e "${_LOG_BOLD}$1${_LOG_RESET}"; }
-function log::red()     { echo -e "${_LOG_RED}$1${_LOG_RESET}"; }
-function log::redbold() { echo -e "${_LOG_RED}${_LOG_BOLD}$1${_LOG_RESET}"; }
-function log::error()   { log::red "$1"; }
+function log::red()       { echo -e "${_LOG_RED}$1${_LOG_RESET}"; }
+function log::redbold()   { echo -e "${_LOG_RED}${_LOG_BOLD}$1${_LOG_RESET}"; }
+function log::greenbold() { echo -e "${_LOG_GREEN}${_LOG_BOLD}$1${_LOG_RESET}"; }
+function log::bluebold()  { echo -e "${_LOG_BLUE}${_LOG_BOLD}$1${_LOG_RESET}"; }
+function log::error()     { log::red "$1"; }
 
 function log::banner() {
   local subtitle="${1:-}"

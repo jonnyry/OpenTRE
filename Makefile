@@ -9,7 +9,7 @@ setup:
 	@./config/setup.sh
 
 ## Deploy the entire Open TRE
-all: deploy-mgmt build-services deploy-core migrate-db build-ui check-api-health install-cli build-templates register-templates deploy-firewall
+all: deploy-mgmt build-services deploy-core migrate-db build-ui check-api-health install-cli build-templates register-templates deploy-firewall deployment-complete
 
 ## Deploy management
 deploy-mgmt:
@@ -65,6 +65,10 @@ register-template:
 ## Deploy firewall shared service
 deploy-firewall:
 	@./common/scripts/deploy-firewall-shared-service.sh
+
+## Mark deployment as complete
+deployment-complete:
+	@./common/scripts/deployment-complete.sh
 
 ## Obtain Let's Encrypt certificate
 letsencrypt:

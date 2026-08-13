@@ -169,3 +169,6 @@ jobs:
 
       - name: Deploy firewall shared service
         run: ./common/scripts/deploy-firewall-shared-service.sh
+
+      - name: Deployment complete
+        run: ./common/scripts/deployment-complete.sh
