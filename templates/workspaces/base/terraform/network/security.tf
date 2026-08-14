@@ -170,10 +170,8 @@ resource "azurerm_network_security_rule" "allow_inbound_from_bastion" {
   priority                    = 110
   protocol                    = "Tcp"
   resource_group_name         = var.ws_resource_group_name
-  source_address_prefixes = [
-    data.azurerm_subnet.bastion.address_prefix
-  ]
-  source_port_range = "*"
+  source_address_prefixes     = data.azurerm_subnet.bastion.address_prefixes
+  source_port_range           = "*"
 }
 
 resource "azurerm_network_security_rule" "allow_inbound_from_resourceprocessor" {
@@ -186,10 +184,8 @@ resource "azurerm_network_security_rule" "allow_inbound_from_resourceprocessor" 
   priority                     = 120
   protocol                     = "Tcp"
   resource_group_name          = var.ws_resource_group_name
-  source_address_prefixes = [
-    data.azurerm_subnet.resourceprocessor.address_prefix
-  ]
-  source_port_range = "*"
+  source_address_prefixes      = data.azurerm_subnet.resourceprocessor.address_prefixes
+  source_port_range            = "*"
 }
 
 
@@ -203,10 +199,8 @@ resource "azurerm_network_security_rule" "allow_inbound_from_airlockprocessor" {
   priority                     = 140
   protocol                     = "Tcp"
   resource_group_name          = var.ws_resource_group_name
-  source_address_prefixes = [
-    data.azurerm_subnet.airlockprocessor.address_prefix
-  ]
-  source_port_range = "*"
+  source_address_prefixes      = data.azurerm_subnet.airlockprocessor.address_prefixes
+  source_port_range            = "*"
 }
 
 resource "azurerm_network_security_rule" "allow_inbound_from_webapp_to_services" {
