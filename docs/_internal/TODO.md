@@ -6,16 +6,18 @@
   - [X] Create merge tracker document and tool
   - [X] Docs - add merge tracker
   - [X] Docs - add dependency tracker
+  - [X] Make - Add final summary step to make all
+  - [X] Templates - Migrate mysql and azuresql templates 
   - [ ] Docs - simplify quick start
   - [ ] Bash - use lowercase variable naming convention 
-  - [ ] Make - Add final summary step to make all
   - [ ] Make - Add progress with tmux for make all
   - [ ] Upstream - Merge across latest upstream changes
-  - [ ] Templates - Migrate mysql and azuresql templates 
   - [ ] Migrate VMs off Standard B2
   - [ ] DNS policy job to fetch CNAMEs
   - [ ] Add some views/ extra columns to the database
   - [ ] Docs - If change service principal secrets - say to run deploy-core
+  - [ ] image gallery id for custom VMs
+  - [ ] improve error handling in API when deployment status update fails
 
 ## v0.6.0 preview release
 - [ ] initial user, are they added as a TRE user?
@@ -26,12 +28,6 @@
 
 - [ ] implement make plan-core
 - [ ] implement plan for templates
-
-## Rewrite:
-  - [X] Templates
-    - [X] base template
-    - [X] interface definition
-    - [ ] migrate azuretre templates
 
 ## v1.1:
   - [ ] Azure tags?
@@ -182,6 +178,10 @@ Large:
   - [X] Airlock Service Bus -> Queues change
   - [X] Resource processor rewrite for Porter removal
     - [X] Credential masking — Porter redacted credential-set values from logs/explain output; the Docker rewrite has no equivalent for secrets in the values pool (`arm_client_secret`, `application_admin_client_secret`, etc.) in `template_runner.py`
+  - [X] Templates
+    - [X] base template
+    - [X] interface definition
+    - [X] migrate azuretre templates
 
 v0.5.0 preview release:
 - [X] fix initial provider registrations + encryption at host feature

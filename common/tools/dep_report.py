@@ -333,8 +333,10 @@ def parse_dockerfile(path: Path) -> list[Dep]:
     seen: set[str] = set()
 
     # 1. GitHub release downloads — infer repo and tool name from the curl URL
+    # Tag prefix before the version is usually just "v" (v${VER}), but some repos
+    # (e.g. lychee) disambiguate multi-binary releases with "toolname-v${VER}".
     for m in re.finditer(
-        r'github\.com/([\w.\-]+/[\w.\-]+)/releases/download/[vV]?\$\{?([A-Z0-9_]+)\}?/([\w.\-]+)',
+        r'github\.com/([\w.\-]+/[\w.\-]+)/releases/download/(?:[\w.\-]*?[vV])?\$\{?([A-Z0-9_]+)\}?/([\w.\-]+)',
         flat,
     ):
         repo, var_name, filename = m.group(1), m.group(2), m.group(3)

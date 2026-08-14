@@ -66,12 +66,12 @@ RUN mkdir -p /etc/apt/keyrings \
 # Install APT packages
 # ------------------------------------------------------------------------------
 
-ARG AZ_VER=2.88.0
+ARG AZ_VER=2.89.1
 ARG OPENTOFU_VER=1.12.5
-ARG DOCKER_CE_CLI_VER="5:29.6.1-1~debian.12~bookworm"
-ARG DOCKER_BUILDX_PLUGIN_VER="0.35.0-1~debian.12~bookworm"
-ARG DOCKER_COMPOSE_PLUGIN_VER="5.3.1-1~debian.12~bookworm"
-ARG NODE_VER="24.18.0-1nodesource1"
+ARG DOCKER_CE_CLI_VER="5:29.7.2-1~debian.12~bookworm"
+ARG DOCKER_BUILDX_PLUGIN_VER="0.36.1-1~debian.12~bookworm"
+ARG DOCKER_COMPOSE_PLUGIN_VER="5.4.0-1~debian.12~bookworm"
+ARG NODE_VER="24.19.0-1nodesource1"
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -88,7 +88,7 @@ RUN apt-get update \
 # Install dbmate
 # ------------------------------------------------------------------------------
 
-ARG DBMATE_VER=2.34.1
+ARG DBMATE_VER=2.35.0
 
 RUN curl -sL "https://github.com/amacneil/dbmate/releases/download/v${DBMATE_VER}/dbmate-linux-amd64" \
     -o /usr/local/bin/dbmate \
@@ -98,7 +98,7 @@ RUN curl -sL "https://github.com/amacneil/dbmate/releases/download/v${DBMATE_VER
 # Install gh cli
 # ------------------------------------------------------------------------------
 
-ARG GH_VER=2.96.0
+ARG GH_VER=2.97.0
 
 RUN curl -sL "https://github.com/cli/cli/releases/download/v${GH_VER}/gh_${GH_VER}_linux_amd64.tar.gz" \
     | tar -xz -C /usr/local/bin --strip-components=2 "gh_${GH_VER}_linux_amd64/bin/gh"
@@ -125,7 +125,7 @@ RUN curl -sL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLIN
 # Install hadolint
 # ------------------------------------------------------------------------------
 
-ARG HADOLINT_VER=2.14.0
+ARG HADOLINT_VER=2.15.1
 
 RUN curl -sL "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VER}/hadolint-Linux-x86_64" \
     -o /usr/local/bin/hadolint \
@@ -135,7 +135,7 @@ RUN curl -sL "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT
 # Install tflint
 # ------------------------------------------------------------------------------
 
-ARG TFLINT_VER=0.63.1
+ARG TFLINT_VER=0.64.0
 
 RUN curl -sL "https://github.com/terraform-linters/tflint/releases/download/v${TFLINT_VER}/tflint_linux_amd64.zip" \
     -o /tmp/tflint.zip \
@@ -146,7 +146,7 @@ RUN curl -sL "https://github.com/terraform-linters/tflint/releases/download/v${T
 # Install hugo
 # ------------------------------------------------------------------------------
 
-ARG HUGO_VERSION=0.164.0
+ARG HUGO_VERSION=0.165.0
 
 RUN curl -L https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb -o /tmp/hugo.deb \
     && apt-get update \
