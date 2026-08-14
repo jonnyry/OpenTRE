@@ -17,11 +17,10 @@ resource "azurerm_private_dns_zone" "azure_monitor" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "azure_monitor" {
-  name                  = "azure-monitor-link"
-  resource_group_name   = var.ws_resource_group_name
-  virtual_network_id    = azurerm_virtual_network.ws.id
-  private_dns_zone_name = azurerm_private_dns_zone.azure_monitor.name
-  registration_enabled  = false
+  name                 = "azure-monitor-link"
+  virtual_network_id   = azurerm_virtual_network.ws.id
+  private_dns_zone_id  = azurerm_private_dns_zone.azure_monitor.id
+  registration_enabled = false
 }
 
 resource "azurerm_private_dns_zone" "azure_monitor_oms_opinsights" {
@@ -30,11 +29,10 @@ resource "azurerm_private_dns_zone" "azure_monitor_oms_opinsights" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "azure_monitor_oms_opinsights" {
-  name                  = "azure-monitor-link"
-  resource_group_name   = var.ws_resource_group_name
-  virtual_network_id    = azurerm_virtual_network.ws.id
-  private_dns_zone_name = azurerm_private_dns_zone.azure_monitor_oms_opinsights.name
-  registration_enabled  = false
+  name                 = "azure-monitor-link"
+  virtual_network_id   = azurerm_virtual_network.ws.id
+  private_dns_zone_id  = azurerm_private_dns_zone.azure_monitor_oms_opinsights.id
+  registration_enabled = false
 }
 
 resource "azurerm_private_dns_zone" "azure_monitor_ods_opinsights" {
@@ -43,11 +41,10 @@ resource "azurerm_private_dns_zone" "azure_monitor_ods_opinsights" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "azure_monitor_ods_opinsights" {
-  name                  = "azure-monitor-link"
-  resource_group_name   = var.ws_resource_group_name
-  virtual_network_id    = azurerm_virtual_network.ws.id
-  private_dns_zone_name = azurerm_private_dns_zone.azure_monitor_ods_opinsights.name
-  registration_enabled  = false
+  name                 = "azure-monitor-link"
+  virtual_network_id   = azurerm_virtual_network.ws.id
+  private_dns_zone_id  = azurerm_private_dns_zone.azure_monitor_ods_opinsights.id
+  registration_enabled = false
 }
 
 resource "azurerm_private_dns_zone" "azure_monitor_agentsvc" {
@@ -56,9 +53,8 @@ resource "azurerm_private_dns_zone" "azure_monitor_agentsvc" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "azure_monitor_agentsvc" {
-  name                  = "azure-monitor-link"
-  resource_group_name   = var.ws_resource_group_name
-  virtual_network_id    = azurerm_virtual_network.ws.id
-  private_dns_zone_name = azurerm_private_dns_zone.azure_monitor_agentsvc.name
-  registration_enabled  = false
+  name                 = "azure-monitor-link"
+  virtual_network_id   = azurerm_virtual_network.ws.id
+  private_dns_zone_id  = azurerm_private_dns_zone.azure_monitor_agentsvc.id
+  registration_enabled = false
 }

@@ -12,11 +12,10 @@ resource "azurerm_private_dns_zone" "azure_monitor" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "azure_monitor" {
-  name                  = "azure-monitor-link"
-  resource_group_name   = var.resource_group_name
-  virtual_network_id    = azurerm_virtual_network.core.id
-  private_dns_zone_name = azurerm_private_dns_zone.azure_monitor.name
-  registration_enabled  = false
+  name                 = "azure-monitor-link"
+  virtual_network_id   = azurerm_virtual_network.core.id
+  private_dns_zone_id  = azurerm_private_dns_zone.azure_monitor.id
+  registration_enabled = false
 }
 
 resource "azurerm_private_dns_zone" "azure_monitor_oms_opinsights" {
@@ -25,11 +24,10 @@ resource "azurerm_private_dns_zone" "azure_monitor_oms_opinsights" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "azure_monitor_oms_opinsights" {
-  name                  = "azure-monitor-link"
-  resource_group_name   = var.resource_group_name
-  virtual_network_id    = azurerm_virtual_network.core.id
-  private_dns_zone_name = azurerm_private_dns_zone.azure_monitor_oms_opinsights.name
-  registration_enabled  = false
+  name                 = "azure-monitor-link"
+  virtual_network_id   = azurerm_virtual_network.core.id
+  private_dns_zone_id  = azurerm_private_dns_zone.azure_monitor_oms_opinsights.id
+  registration_enabled = false
 }
 
 resource "azurerm_private_dns_zone" "azure_monitor_ods_opinsights" {
@@ -38,11 +36,10 @@ resource "azurerm_private_dns_zone" "azure_monitor_ods_opinsights" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "azure_monitor_ods_opinsights" {
-  name                  = "azure-monitor-link"
-  resource_group_name   = var.resource_group_name
-  virtual_network_id    = azurerm_virtual_network.core.id
-  private_dns_zone_name = azurerm_private_dns_zone.azure_monitor_ods_opinsights.name
-  registration_enabled  = false
+  name                 = "azure-monitor-link"
+  virtual_network_id   = azurerm_virtual_network.core.id
+  private_dns_zone_id  = azurerm_private_dns_zone.azure_monitor_ods_opinsights.id
+  registration_enabled = false
 }
 
 resource "azurerm_private_dns_zone" "azure_monitor_agentsvc" {
@@ -51,11 +48,10 @@ resource "azurerm_private_dns_zone" "azure_monitor_agentsvc" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "azure_monitor_agentsvc" {
-  name                  = "azure-monitor-link"
-  resource_group_name   = var.resource_group_name
-  virtual_network_id    = azurerm_virtual_network.core.id
-  private_dns_zone_name = azurerm_private_dns_zone.azure_monitor_agentsvc.name
-  registration_enabled  = false
+  name                 = "azure-monitor-link"
+  virtual_network_id   = azurerm_virtual_network.core.id
+  private_dns_zone_id  = azurerm_private_dns_zone.azure_monitor_agentsvc.id
+  registration_enabled = false
 }
 
 # Blob DNS zone is used by both Azure Monitor and Storage modules
@@ -65,10 +61,9 @@ resource "azurerm_private_dns_zone" "blobcore" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "blobcore" {
-  name                  = "blobcorelink"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.blobcore.name
-  virtual_network_id    = azurerm_virtual_network.core.id
+  name                = "blobcorelink"
+  virtual_network_id  = azurerm_virtual_network.core.id
+  private_dns_zone_id = azurerm_private_dns_zone.blobcore.id
 }
 
 resource "azurerm_private_dns_zone" "azurewebsites" {
@@ -77,11 +72,10 @@ resource "azurerm_private_dns_zone" "azurewebsites" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "azurewebsites" {
-  resource_group_name   = var.resource_group_name
-  virtual_network_id    = azurerm_virtual_network.core.id
-  private_dns_zone_name = azurerm_private_dns_zone.azurewebsites.name
-  name                  = "azurewebsites-link"
-  registration_enabled  = false
+  virtual_network_id   = azurerm_virtual_network.core.id
+  private_dns_zone_id  = azurerm_private_dns_zone.azurewebsites.id
+  name                 = "azurewebsites-link"
+  registration_enabled = false
 }
 
 resource "azurerm_private_dns_zone" "static_web" {
@@ -90,10 +84,9 @@ resource "azurerm_private_dns_zone" "static_web" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "webcorelink" {
-  name                  = "staticwebcorelink"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.static_web.name
-  virtual_network_id    = azurerm_virtual_network.core.id
+  name                = "staticwebcorelink"
+  private_dns_zone_id = azurerm_private_dns_zone.static_web.id
+  virtual_network_id  = azurerm_virtual_network.core.id
 }
 
 resource "azurerm_private_dns_zone" "filecore" {
@@ -102,10 +95,9 @@ resource "azurerm_private_dns_zone" "filecore" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "filecorelink" {
-  name                  = "filecorelink"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.filecore.name
-  virtual_network_id    = azurerm_virtual_network.core.id
+  name                = "filecorelink"
+  private_dns_zone_id = azurerm_private_dns_zone.filecore.id
+  virtual_network_id  = azurerm_virtual_network.core.id
 }
 
 resource "azurerm_private_dns_zone" "vaultcore" {
@@ -114,10 +106,9 @@ resource "azurerm_private_dns_zone" "vaultcore" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "vaultcorelink" {
-  name                  = "vaultcorelink"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.vaultcore.name
-  virtual_network_id    = azurerm_virtual_network.core.id
+  name                = "vaultcorelink"
+  private_dns_zone_id = azurerm_private_dns_zone.vaultcore.id
+  virtual_network_id  = azurerm_virtual_network.core.id
 }
 
 resource "azurerm_private_dns_zone" "azurecr" {
@@ -126,10 +117,9 @@ resource "azurerm_private_dns_zone" "azurecr" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "acrlink" {
-  name                  = "acrcorelink"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.azurecr.name
-  virtual_network_id    = azurerm_virtual_network.core.id
+  name                = "acrcorelink"
+  private_dns_zone_id = azurerm_private_dns_zone.azurecr.id
+  virtual_network_id  = azurerm_virtual_network.core.id
 }
 
 resource "azurerm_private_dns_zone" "eventgrid" {
@@ -138,10 +128,9 @@ resource "azurerm_private_dns_zone" "eventgrid" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "eventgridlink" {
-  name                  = "eventgrid-link"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.eventgrid.name
-  virtual_network_id    = azurerm_virtual_network.core.id
+  name                = "eventgrid-link"
+  private_dns_zone_id = azurerm_private_dns_zone.eventgrid.id
+  virtual_network_id  = azurerm_virtual_network.core.id
 }
 
 resource "azurerm_private_dns_zone" "queuecore" {
@@ -150,10 +139,9 @@ resource "azurerm_private_dns_zone" "queuecore" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "queuecore" {
-  name                  = "queuecorelink"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.queuecore.name
-  virtual_network_id    = azurerm_virtual_network.core.id
+  name                = "queuecorelink"
+  private_dns_zone_id = azurerm_private_dns_zone.queuecore.id
+  virtual_network_id  = azurerm_virtual_network.core.id
 }
 
 resource "azurerm_private_dns_zone" "tablecore" {
@@ -162,10 +150,9 @@ resource "azurerm_private_dns_zone" "tablecore" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "tablecore" {
-  name                  = "tablecorelink"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.tablecore.name
-  virtual_network_id    = azurerm_virtual_network.core.id
+  name                = "tablecorelink"
+  private_dns_zone_id = azurerm_private_dns_zone.tablecore.id
+  virtual_network_id  = azurerm_virtual_network.core.id
 }
 
 resource "azurerm_private_dns_zone" "postgres" {
@@ -174,8 +161,7 @@ resource "azurerm_private_dns_zone" "postgres" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "postgreslink" {
-  name                  = "postgreslink"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.postgres.name
-  virtual_network_id    = azurerm_virtual_network.core.id
+  name                = "postgreslink"
+  private_dns_zone_id = azurerm_private_dns_zone.postgres.id
+  virtual_network_id  = azurerm_virtual_network.core.id
 }

@@ -1,10 +1,10 @@
 resource "azurerm_log_analytics_workspace" "workspace" {
-  name                       = "log-${var.workspace_resource_name_suffix}"
-  resource_group_name        = var.ws_resource_group_name
-  location                   = var.location
-  retention_in_days          = 30
-  sku                        = "PerGB2018"
-  internet_ingestion_enabled = false
+  name                           = "log-${var.workspace_resource_name_suffix}"
+  resource_group_name            = var.ws_resource_group_name
+  location                       = var.location
+  retention_in_days              = 30
+  sku                            = "PerGB2018"
+  internet_ingestion_access_type = "Disabled"
 }
 
 resource "azurerm_storage_account" "app_insights" {
@@ -29,17 +29,17 @@ resource "azurerm_storage_account" "app_insights" {
 }
 
 resource "azurerm_log_analytics_linked_storage_account" "workspace_storage_ingestion" {
-  data_source_type      = "Ingestion"
-  resource_group_name   = var.ws_resource_group_name
-  workspace_resource_id = azurerm_log_analytics_workspace.workspace.id
-  storage_account_ids   = [azurerm_storage_account.app_insights.id]
+  data_source_type    = "Ingestion"
+  resource_group_name = var.ws_resource_group_name
+  workspace_id        = azurerm_log_analytics_workspace.workspace.id
+  storage_account_ids = [azurerm_storage_account.app_insights.id]
 }
 
 resource "azurerm_log_analytics_linked_storage_account" "workspace_storage_customlogs" {
-  data_source_type      = "CustomLogs"
-  resource_group_name   = var.ws_resource_group_name
-  workspace_resource_id = azurerm_log_analytics_workspace.workspace.id
-  storage_account_ids   = [azurerm_storage_account.app_insights.id]
+  data_source_type    = "CustomLogs"
+  resource_group_name = var.ws_resource_group_name
+  workspace_id        = azurerm_log_analytics_workspace.workspace.id
+  storage_account_ids = [azurerm_storage_account.app_insights.id]
 }
 
 # TODO: Switch to azurerm once the followiung issue is resolved: https://github.com/microsoft/AzureTRE/issues/3625

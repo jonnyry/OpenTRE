@@ -125,7 +125,9 @@ resource "azurerm_subnet" "airlock_processor" {
     }
   }
 
-  service_endpoints = ["Microsoft.Storage"]
+  service_endpoint {
+    service = "Microsoft.Storage"
+  }
 }
 
 resource "azurerm_subnet_network_security_group_association" "airlock_processor" {

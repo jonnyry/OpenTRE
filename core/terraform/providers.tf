@@ -3,7 +3,7 @@ terraform {
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "= 4.81.0"
+      version = "= 5.1.0"
     }
     random = {
       source  = "hashicorp/random"
@@ -19,7 +19,7 @@ terraform {
     }
     azapi = {
       source  = "azure/azapi"
-      version = "= 2.11.0"
+      version = "= 2.12.0"
     }
     cloudinit = {
       source  = "hashicorp/cloudinit"
