@@ -159,7 +159,7 @@ import_resources() {
     log::skip "azurerm_storage_container.tfstate"
   else
     tofu::run import azurerm_storage_container.tfstate \
-      "https://${SA_NAME}.blob.core.windows.net/${CONTAINER_NAME}"
+      "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RG_NAME}/providers/Microsoft.Storage/storageAccounts/${SA_NAME}/blobServices/default/containers/${CONTAINER_NAME}"
   fi
 }
 
