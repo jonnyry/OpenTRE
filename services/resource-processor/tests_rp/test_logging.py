@@ -67,8 +67,8 @@ def test_initialize_logging_maps_unrecognised_level_to_info(
 
     initialize_logging()
 
-    _, kwargs = mock_basic_config.call_args
-    assert kwargs["level"] == logging.INFO
+    _, kwargs = mock_instrumentor.return_value.instrument.call_args
+    assert kwargs["log_level"] == logging.INFO
 
 
 @patch("libraries.logging.logger")
