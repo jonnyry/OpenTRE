@@ -1,5 +1,5 @@
 ---
-name: Reports
+name: Report
 
 "on":
   workflow_dispatch:
@@ -69,21 +69,9 @@ jobs:
       - name: Run dependency report
         run: python3 common/tools/dep_report.py . dependency-report.html
 
-      - name: Run merge tracker
-        run: |
-          python3 common/tools/merge_tracker.py update --csv docs/reports/merge_tracker.csv
-          python3 common/tools/merge_tracker.py render --csv docs/reports/merge_tracker.csv --out merge-tracker.html --format html
-
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: dependency-report
           path: dependency-report.html
-          archive: false
-
-      - name: Upload merge tracker
-        uses: actions/upload-artifact@v7
-        with:
-          name: merge-tracker
-          path: merge-tracker.html
           archive: false

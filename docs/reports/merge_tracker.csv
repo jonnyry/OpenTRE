@@ -26,3 +26,5 @@ commit_date,commit_hash,commit_title,status,status_date,status_comment
 2026-07-31 10:43,831f27846,chore: update andstor/file-existence-action to v3.1.0 (#5015),rejected,2026-08-05,GitHub action file not tracked
 2026-08-04 13:52,14f49d2b3,Ignore changes to ip_tags on public IP resources (#5020),merged,2026-08-05,
 2026-08-09 23:05,a480da40b,Migration to Pydantic v2: Enable compatibility with later FastAPI versions (#5017),merged,2026-05-10,
+2026-08-12 09:43,5cf89f0e6,"Bump starlette, fastapi, opentelemetry, add additional test coverage (#5032)",,,
+2026-08-13 14:06,881b8fb80,Update porter.yaml files to mask sensitive parameters (#5012),rejected,14-08-2026,Porter not used
