@@ -125,4 +125,5 @@ ENTRYPOINT [ "/sbin/tini", "--", "/usr/local/bin/start-guacamole.sh" ]
 
 EXPOSE 80
 
+# hadolint ignore=DL3066
 USER guacsvc
