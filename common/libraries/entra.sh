@@ -139,6 +139,43 @@ JSON
     fi
 }
 
+function entra::is_user_assigned_app_role() {
+    local userId="${1:?userId not set}"
+    local resourceId="${2:?resourceId not set}"
+    local appRoleId="${3:?appRoleId not set}"
+    local msGraphUri=""
+    local assignedCount
+    msGraphUri="$(entra::get_msgraph_url)"
+
+    assignedCount=$(az rest --method GET \
+      --uri "${msGraphUri}/users/${userId}/appRoleAssignments" -o json \
+      | jq -r --arg resourceId "${resourceId}" --arg appRoleId "${appRoleId}" \
+        '.value | map( select(.resourceId==$resourceId and .appRoleId==$appRoleId) ) | length')
+
+    [[ "$assignedCount" != "0" ]]
+}
+
+function entra::assign_app_role_to_user() {
+    local userId="${1:?userId not set}"
+    local resourceId="${2:?resourceId not set}"
+    local appRoleId="${3:?appRoleId not set}"
+    local msGraphUri=""
+    local data
+
+    entra::is_user_assigned_app_role "${userId}" "${resourceId}" "${appRoleId}" && return 0
+
+    msGraphUri="$(entra::get_msgraph_url)"
+    data=$(jq -c . << JSON
+    {
+        "principalId": "${userId}",
+        "resourceId": "${resourceId}",
+        "appRoleId": "${appRoleId}"
+    }
+JSON
+    )
+    az rest --method POST --uri "${msGraphUri}/users/${userId}/appRoleAssignments" --body "${data}" --output none
+}
+
 # Merges a new requiredResourceAccess entry for `resourceAppId` into an existing
 # app's requiredResourceAccess array. Any prior entry for that resource is replaced
 # (idempotent); entries for all other resources are preserved.
@@ -241,6 +278,19 @@ function entra::get_existing_app_by_name() {
   fi
 
   return 0
+}
+
+function entra::get_service_principal_id_by_appid() {
+  local APP_ID="${1:?APP_ID not set}"
+
+  az::run --quiet ad sp list --filter "appId eq '${APP_ID}'" --query '[0].id' --output tsv --only-show-errors
+}
+
+function entra::get_app_role_id() {
+  local APP_ID="${1:?APP_ID not set}"
+  local ROLE_NAME="${2:?ROLE_NAME not set}"
+
+  az::run --quiet ad app show --id "${APP_ID}" --query "appRoles[?value=='${ROLE_NAME}'].id | [0]" --output tsv --only-show-errors
 }
 
 function entra::get_existing_app_by_id() {

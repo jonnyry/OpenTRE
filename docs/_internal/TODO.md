@@ -8,6 +8,8 @@
   - [X] Docs - add dependency tracker
   - [X] Make - Add final summary step to make all
   - [X] Templates - Migrate mysql and azuresql templates 
+  - [X] initial user, add as TRE user
+  - [X] the github options don't make sense for someone just wanting to deploy directly from my repo
   - [ ] Docs - simplify quick start
   - [ ] Bash - use lowercase variable naming convention 
   - [ ] Make - Add progress with tmux for make all
@@ -18,9 +20,10 @@
   - [ ] Docs - If change service principal secrets - say to run deploy-core
   - [ ] image gallery id for custom VMs
   - [ ] improve error handling in API when deployment status update fails
-
+  - [ ] RP - don't allow interleaving of template pipeline installs
+  - [ ] Custom VM builds
+  
 ## v0.6.0 preview release
-- [ ] initial user, are they added as a TRE user?
 - [ ] create a make check-permissions and call at the start of make all
 - [ ] implement a workspace archive/unarchive or dehydrate/rehydrate
 
@@ -35,6 +38,7 @@
     - [ ] Add/edit resource to be able to load dynamic data - e.g. users, VMs/workspaces for airlock review etc
     - [ ] Template requires - e.g. Linux VM requires the Package mirror to be deployed, package mirror requires the certs service to be deployed
     - [ ] Max instances of template deployments (e.g. 1 guac instance per workspace, 1 package mirror instance per TRE) 
+    - [ ] Be able to request workspace resource names - e.g. workspace_vnet_name, workspace_resource_group_name etc
   - [ ] Create an internally accessible TRE portal / docs site
   - [ ] Management screens within the TRE:
     - [ ] View firewall / DNS allows plus blocks
@@ -54,7 +58,6 @@
     - [ ] Consider adding additional aim around production ready/grade/quality
 
   - UI
-    - [X] Remove current Microsoft favicon.ico
     - [ ] Switch to Inter font
     - [ ] Change app icon - to CubeShape? but then what for workspace?
     - [ ] Get rid of sharepoint link
@@ -94,7 +97,6 @@
 
   - Config
     - [ ] Add something that checks available resource names during make setup
-    - [ ] the github options don't make sense for someone just wanting to deploy directly from my repo
 
   - Build
     - [ ] Shift tre_url to config, currently calculated in common/libraries/opentre.sh
@@ -183,19 +185,18 @@ Large:
     - [X] interface definition
     - [X] migrate azuretre templates
 
-v0.5.0 preview release:
-- [X] fix initial provider registrations + encryption at host feature
-- [X] end to end make all local deployment
-- [X] check whether its possible to create an environment in a github free account (yes it is)
-- [X] deploying user permissions, and grant permissions during make setup
-- [X] change config to make GitHub settings optional
-- [X] getting started docs page
-- [X] clean current repo commit messages
-- [X] tag a v0.5.0 release
-
 Smaller:
+  - [X] Remove current Microsoft favicon.ico
   - [X] Implement Hugo static site renderer
   - [X] Implement link checker
+  - [X] fix initial provider registrations + encryption at host feature
+  - [X] end to end make all local deployment
+  - [X] check whether its possible to create an environment in a github free account (yes it is)
+  - [X] deploying user permissions, and grant permissions during make setup
+  - [X] change config to make GitHub settings optional
+  - [X] getting started docs page
+  - [X] clean current repo commit messages
+  - [X] tag a v0.5.0 release
   - [X] Add user permissions check for make setup - and possibly other build steps?
   - [X] Change `make config` to `make setup`?
   - [X] Setup github pages

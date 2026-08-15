@@ -26,6 +26,8 @@ DEPLOYMENT_ROLES=(
   "Key Vault Administrator"
 )
 
+OPENTRE_ADMIN_ROLE_NAME="TREAdmin"
+
 PLACEHOLDER="__REPLACE__"
 
 # ── Main ─────────────────────────────────────────────────────────────────────
@@ -296,6 +298,22 @@ function setup_local_deployment_authentication() {
       done
 
     fi
+  fi
+
+  log::h2 "Checking Open TRE roles"
+
+  local API_APP_SP_ID
+  API_APP_SP_ID=$(entra::get_service_principal_id_by_appid "$API_CLIENT_ID")
+
+  local TRE_ADMIN_ROLE_ID
+  TRE_ADMIN_ROLE_ID=$(entra::get_app_role_id "$API_CLIENT_ID" "$OPENTRE_ADMIN_ROLE_NAME")
+
+  if entra::is_user_assigned_app_role "$USER_ID" "$API_APP_SP_ID" "$TRE_ADMIN_ROLE_ID"; then
+    echo " [OK]   Open TRE Role: $OPENTRE_ADMIN_ROLE_NAME"
+  else
+    echo -e "\n Assigning user ${USER_UPN} the $OPENTRE_ADMIN_ROLE_NAME role"
+
+    entra::assign_app_role_to_user "$USER_ID" "$API_APP_SP_ID" "$TRE_ADMIN_ROLE_ID"
   fi
 }
 

@@ -120,14 +120,12 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
    ![VS Code terminal running make setup](images/vscode-make-setup.png?width=800)
 
-
-
-
 > **Note** `make setup` is an initial bootstrap step, before running the Open TRE deployment.  It performs the following actions:
 >
 > - generates an application manifest file `config/manifest.generated.env`, used by subquent deployment steps
 > - creates application Entra identities and groups for your Open TRE instance
 > - ensures the deploying user's account has permissions for deployment from the local machine
+> - adds the deploying user as an Open TRE Admin User
 
 ## Part 6: Deploy Open TRE
 
@@ -164,27 +162,12 @@ The `opentreid` is used to construct most Azure resource names, such as resource
 
 > **Deployment failed?** Please log a ticket on the [Open TRE GitHub site](https://github.com/jonnyry/OpenTRE/issues) and we endeavour to assist.
 
-
-## Part 7: Set yourself up an Open TRE administrator
-
-1. From the Entra portal, go to 'Enterprise Applications', and search for 'opentreid API' where opentreid is your chosen Open TRE identifier:
-
-   ![Entra Enterprise Applications](images/entra-enterprise-applications.png?width=500)
-
-2. Open the Enterprise Application and click 'Add user/group':
-
-   ![Entra API application](images/entra-api-application.png?width=500)
-
-3. Select your user and choose the 'TRE Administrators' role:
-
-   ![Entra application add user screen](images/entra-application-add-user.png?width=500)
-
-## Part 8: Log in to Open TRE
+## Part 7: Log in to Open TRE
 
 1. Visit the Open TRE portal and log in with your user account:
 
    ![Open TRE portal first login](images/opentre-first-login.png?width=700)
 
-2. Your Open TRE instance is now ready for workspace creation. 
+2. You are logged in as an [Open TRE Admin](). 
 
 Open TRE is now deployed! Please see the [user guide]() on creating workspaces, VMs and other services. 
