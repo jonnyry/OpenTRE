@@ -25,6 +25,7 @@
   - [ ] improve error handling in API when deployment status update fails
   - [ ] RP - don't allow interleaving of template pipeline installs
   - [ ] Custom VM builds
+  - [ ] Test terraform parallelism
   
 ## v0.6.0 preview release
 - [ ] create a make check-permissions and call at the start of make all
