@@ -33,6 +33,7 @@ REQUIRED_ENV_VARS = {
     "ENABLE_AIRLOCK_MALWARE_SCANNING": "true",
     "AIRLOCK_MALWARE_SCAN_RESULT_TOPIC_NAME": "malware-scan-result",
     "AIRLOCK_IMPORT_IN_PROGRESS_STORAGE_ACCOUNT_NAME": "stimport",
+    "AIRLOCK_PROCESSOR_STORAGE_ACCOUNT_NAME": "stairlockp",
     "FIREWALL_POLICY_ID": "/subscriptions/sub-id/.../fw-opentre",
 }
 

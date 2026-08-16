@@ -40,6 +40,7 @@ data "cloudinit_config" "config" {
         auto_grant_workspace_consent                    = var.auto_grant_workspace_consent
         enable_airlock_malware_scanning                 = var.enable_airlock_malware_scanning
         airlock_malware_scan_result_topic_name          = var.airlock_malware_scan_result_topic_name
+        airlock_processor_storage_account_name          = var.airlock_processor_storage_account_name
         airlock_import_in_progress_storage_account_name = var.airlock_import_in_progress_storage_account_name
         firewall_policy_id                              = var.firewall_policy_id
 

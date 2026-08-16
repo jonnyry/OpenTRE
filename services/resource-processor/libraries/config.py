@@ -82,6 +82,7 @@ def get_app_config() -> AppConfig:
             "enable_airlock_malware_scanning":                 _get_env_var("ENABLE_AIRLOCK_MALWARE_SCANNING"),
             "airlock_malware_scan_result_topic_name":          _get_env_var("AIRLOCK_MALWARE_SCAN_RESULT_TOPIC_NAME"),
             "airlock_import_in_progress_storage_account_name": _get_env_var("AIRLOCK_IMPORT_IN_PROGRESS_STORAGE_ACCOUNT_NAME"),
+            "airlock_processor_storage_account_name":          _get_env_var("AIRLOCK_PROCESSOR_STORAGE_ACCOUNT_NAME"),
             "firewall_policy_id":                              _get_env_var("FIREWALL_POLICY_ID")
         }
     )

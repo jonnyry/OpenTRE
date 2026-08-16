@@ -16,6 +16,9 @@ variable "azure_location" {
 variable "core_resource_group_name" {
   type = string
 }
+variable "core_vnet_name" {
+  type = string
+}
 variable "core_keyvault_name" {
   type = string
 }
@@ -32,6 +35,9 @@ variable "enable_airlock_malware_scanning" {
   type = bool
 }
 variable "airlock_malware_scan_result_topic_name" {
+  type = string
+}
+variable "airlock_processor_storage_account_name" {
   type = string
 }
 variable "workspace_owner_object_id" {

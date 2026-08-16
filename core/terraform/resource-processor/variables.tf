@@ -100,6 +100,9 @@ variable "enable_airlock_malware_scanning" {
 variable "airlock_malware_scan_result_topic_name" {
   type = string
 }
+variable "airlock_processor_storage_account_name" {
+  type = string
+}
 variable "airlock_import_in_progress_storage_account_name" {
   type = string
 }

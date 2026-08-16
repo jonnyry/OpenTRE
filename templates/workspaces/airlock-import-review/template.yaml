@@ -18,6 +18,7 @@ inputs:
   - name: azure_subscription_id
   - name: azure_location
   - name: core_resource_group_name
+  - name: core_vnet_name
   - name: core_keyvault_name
   - name: vmss_msi_id
   - name: api_client_id
@@ -25,6 +26,7 @@ inputs:
   - name: auto_grant_workspace_consent
   - name: enable_airlock_malware_scanning
   - name: airlock_malware_scan_result_topic_name
+  - name: airlock_processor_storage_account_name
   - name: workspace_owner_object_id
   - name: address_spaces
   - name: shared_storage_quota

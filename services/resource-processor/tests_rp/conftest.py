@@ -54,6 +54,7 @@ def app_config() -> AppConfig:
             "enable_airlock_malware_scanning": "true",
             "airlock_malware_scan_result_topic_name": "malware-scan-result",
             "airlock_import_in_progress_storage_account_name": "stimport",
+            "airlock_processor_storage_account_name": "stairlockp",
             "firewall_policy_id": "/subscriptions/sub-id/resourceGroups/rg-opentre/providers/Microsoft.Network/firewallPolicies/fw-opentre",
         },
     )

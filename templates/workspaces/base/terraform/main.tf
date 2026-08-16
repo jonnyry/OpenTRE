@@ -14,7 +14,7 @@ module "network" {
   core_resource_group_name       = var.core_resource_group_name
   core_resource_group_id         = data.azurerm_resource_group.core.id
   workspace_resource_name_suffix = local.workspace_resource_name_suffix
-  core_vnet_name                 = local.core_vnet_name
+  core_vnet_name                 = var.core_vnet_name
   core_route_table_name          = local.core_route_table_name
   core_app_gw_pip_name           = local.core_app_gw_pip_name
   core_dns_policy_name           = local.core_dns_policy_name
@@ -102,10 +102,10 @@ module "airlock" {
   workspace_resource_name_suffix         = local.workspace_resource_name_suffix
   api_msi_name                           = local.api_msi_name
   airlock_msi_name                       = local.airlock_msi_name
-  airlock_processor_storage_account_name = local.airlock_processor_storage_account_name
+  airlock_processor_storage_account_name = var.airlock_processor_storage_account_name
   blob_created_topic_name                = local.blob_created_topic_name
   enable_airlock_malware_scanning        = var.enable_airlock_malware_scanning
-  airlock_malware_scan_result_topic_name = var.enable_airlock_malware_scanning ? local.airlock_malware_scan_result_topic_name : null
+  airlock_malware_scan_result_topic_name = var.enable_airlock_malware_scanning ? var.airlock_malware_scan_result_topic_name : null
   services_subnet_id                     = module.network.services_subnet_id
   airlock_processor_subnet_id            = module.network.airlock_processor_subnet_id
 

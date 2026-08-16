@@ -63,6 +63,7 @@ write_files:
       AUTO_GRANT_WORKSPACE_CONSENT=${auto_grant_workspace_consent}
       ENABLE_AIRLOCK_MALWARE_SCANNING=${enable_airlock_malware_scanning}
       AIRLOCK_MALWARE_SCAN_RESULT_TOPIC_NAME=${airlock_malware_scan_result_topic_name}
+      AIRLOCK_PROCESSOR_STORAGE_ACCOUNT_NAME=${airlock_processor_storage_account_name}
       AIRLOCK_IMPORT_IN_PROGRESS_STORAGE_ACCOUNT_NAME=${airlock_import_in_progress_storage_account_name}
       FIREWALL_POLICY_ID=${firewall_policy_id}
 
