@@ -6,6 +6,20 @@
   "description": "Provides MySQL within the workspace",
   "required": [],
   "properties": {
+    "display_name": {
+      "type": "string",
+      "title": "Name for the workspace service",
+      "description": "The name of the workspace service to be displayed to users",
+      "default": "MySQL",
+      "updateable": true
+    },
+    "description": {
+      "type": "string",
+      "title": "Description of the workspace service",
+      "description": "Description of the workspace service",
+      "default": "MySQL",
+      "updateable": true
+    },
     "sql_sku": {
       "type": "string",
       "title": "MySQL server SKU",
