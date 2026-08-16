@@ -17,14 +17,14 @@
       "type": "string",
       "title": "Display name for the VM",
       "description": "The display name of the VM.",
-      "default": "",
+      "default": "Linux VM",
       "updateable": true
     },
     "description": {
       "type": "string",
       "title": "Description of the VM",
       "description": "Describe what this VM is used for.",
-      "default": "",
+      "default": "Linux VM",
       "updateable": true
     },
     "os_image": {
@@ -232,9 +232,9 @@
         "properties": {
           "owner_id": {
             "type": "string",
-            "title": "Owner ID",
-            "description": "Enter the Object ID of the user you want to assign this VM to.",
-            "default": false,
+            "title": "Owner",
+            "description": "Select the user you want to assign this VM to.",
+            "minLength": 1,
             "updateable": false
           }
         },
@@ -245,8 +245,26 @@
     }
   ],
   "uiSchema": {
+    "ui:order": [
+      "display_name",
+      "description",
+      "overview",
+      "os_image",
+      "admin_username",
+      "vm_size",
+      "shared_storage_access",
+      "assign_to_another_user",
+      "owner_id",
+      "enable_shutdown_schedule",
+      "shutdown_time",
+      "shutdown_timezone",
+      "*"
+    ],
     "admin_username": {
       "classNames": "tre-hidden"
+    },
+    "owner_id": {
+      "ui:widget": "WorkspaceUserPicker"
     }
   }
 }

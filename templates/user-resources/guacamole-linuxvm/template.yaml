@@ -3,7 +3,7 @@ schemaVersion: "1.0"
 name: opentre-user-resource-guacamole-linuxvm
 templateType: user_resource
 workspaceService: opentre-workspace-service-guacamole
-version: 1.0.2
+version: 1.0.3
 description: "Linux Virtual Machine template for the Open TRE Guacamole service"
 
 inputs:

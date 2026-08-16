@@ -10,6 +10,9 @@
   - [X] Templates - Migrate mysql and azuresql templates 
   - [X] initial user, add as TRE user
   - [X] the github options don't make sense for someone just wanting to deploy directly from my repo
+  - [X] Add RJSF widget for assign VM to user
+  - [ ] Migrate airlock review VMs
+  - [ ] Changing TRE role should not require log out and log back in
   - [ ] Docs - simplify quick start
   - [ ] Bash - use lowercase variable naming convention 
   - [ ] Make - Add progress with tmux for make all
