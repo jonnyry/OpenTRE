@@ -109,7 +109,7 @@ create_azure_storage_account() {
       --min-tls-version TLS1_2 \
       --allow-shared-key-access false \
       --public-network-access Enabled \
-      --default-action Deny \
+      --default-action Allow \
       --output none
   fi
 }
