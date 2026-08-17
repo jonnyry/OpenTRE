@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/azure-functions/python:4-python3.12 AS base
+FROM mcr.microsoft.com/azure-functions/python:4-python3.13 AS base
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
