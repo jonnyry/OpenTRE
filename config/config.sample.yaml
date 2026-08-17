@@ -23,7 +23,7 @@ opentre:
   bastion_sku: Developer
   auto_workspace_group_creation: false
   auto_grant_workspace_consent: false
-  cost_reporting_enabled: true
+  cost_reporting_enabled: false
   user_management_enabled: false
   custom_domain:
 
