@@ -26,6 +26,7 @@
   - [ ] RP - don't allow interleaving of template pipeline installs
   - [ ] Custom VM builds
   - [ ] Test terraform parallelism
+  - [ ] Airlock processor - disable public network access
   
 ## v0.6.0 preview release
 - [ ] create a make check-permissions and call at the start of make all
