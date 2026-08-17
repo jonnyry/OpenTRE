@@ -269,6 +269,9 @@
     "address_spaces": {
       "classNames": "tre-hidden"
     },
+    "auth_type": {
+      "classNames": "tre-hidden"
+    },
     "enable_airlock": {
       "classNames": "tre-hidden"
     },

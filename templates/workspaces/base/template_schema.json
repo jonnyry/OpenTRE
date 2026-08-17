@@ -269,6 +269,9 @@
     "address_spaces": {
       "classNames": "tre-hidden"
     },
+    "auth_type": {
+      "classNames": "tre-hidden"
+    },
     "ui:order": [
       "display_name",
       "description",
