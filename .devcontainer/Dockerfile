@@ -70,7 +70,7 @@ ARG AZ_VER=2.89.1
 ARG OPENTOFU_VER=1.12.5
 ARG DOCKER_CE_CLI_VER="5:29.7.2-1~debian.12~bookworm"
 ARG DOCKER_BUILDX_PLUGIN_VER="0.36.1-1~debian.12~bookworm"
-ARG DOCKER_COMPOSE_PLUGIN_VER="5.4.0-1~debian.12~bookworm"
+ARG DOCKER_COMPOSE_PLUGIN_VER="5.5.0-1~debian.12~bookworm"
 ARG NODE_VER="24.19.0-1nodesource1"
 
 RUN apt-get update \
