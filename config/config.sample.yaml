@@ -16,7 +16,7 @@ opentre:
   firewall_sku: Basic
   resource_processor_vmss_sku: Standard_B2s
   core_app_service_plan_sku: P0v3
-  airlock_app_service_plan_sku: P0v3
+  airlock_app_service_plan_sku: B2
   postgres_sku: B_Standard_B1ms
   enable_airlock_malware_scanning: true
   deploy_bastion: true

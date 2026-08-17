@@ -99,11 +99,21 @@ properties:
       core_app_service_plan_sku:
         type: string
         description: Core App Service Plan SKU
-        minLength: 1
+        enum:
+          - B2
+          - B3
+          - P0v3
+          - P1v3
+          - P2v3
       airlock_app_service_plan_sku:
         type: string
         description: Airlock App Service Plan SKU
-        minLength: 1
+        enum:
+          - B2
+          - B3
+          - P0v3
+          - P1v3
+          - P2v3
       postgres_sku:
         type: string
         description: PostgreSQL Flexible Server SKU (B_Standard_B1ms is the minimum)
