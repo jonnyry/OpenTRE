@@ -1,4 +1,4 @@
-.PHONY: help setup all deploy-mgmt build-services build-service deploy-core migrate-db build-ui check-api-health install-cli build-templates build-template register-templates register-template deploy-firewall letsencrypt lint docs link-check dep-report merge-tracker destroy-all
+.PHONY: help setup all deploy-mgmt build-services build-service deploy-core migrate-db build-ui check-api-health install-cli build-templates build-template register-templates register-template deploy-firewall letsencrypt lint docs link-check dep-report merge-tracker cost-estimator destroy-all
 
 ## Show this help
 help:
@@ -94,6 +94,10 @@ dep-report:
 merge-tracker:
 	@python3 common/tools/merge_tracker.py update --csv docs/reports/merge_tracker.csv
 	@python3 common/tools/merge_tracker.py render --csv docs/reports/merge_tracker.csv --out docs/static/merge-tracker.html --format html
+
+## Refresh Azure pricing data used by the cost estimator dashboard
+cost-estimator:
+	@python3 common/tools/cost_pricing.py docs/static/cost-estimator-prices.json
 
 ## Destroy an OpenTRE instance
 destroy-all:

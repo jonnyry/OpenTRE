@@ -24,16 +24,24 @@ disableKinds = ["taxonomy", "term"]
   weight = 3
 
 [[menu.main]]
-  name = "Dependency report"
-  url = "/dependency-report.html"
+  name = "Cost estimator"
+  url = "/cost-estimator.html"
   weight = 10
   [menu.main.params]
     external = true
     divider = true
 
 [[menu.main]]
-  name = "Merge tracker"
-  url = "/merge-tracker.html"
+  name = "Dependency report"
+  url = "/dependency-report.html"
   weight = 11
   [menu.main.params]
     external = true
+
+[[menu.main]]
+  name = "Merge tracker"
+  url = "/merge-tracker.html"
+  weight = 12
+  [menu.main.params]
+    external = true
+

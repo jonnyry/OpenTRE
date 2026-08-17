@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open TRE cost estimator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Inter",system-ui,sans-serif;background:#f3f2f1;color:#0b0c0c;
+     font-size:16px;line-height:1.5}
+html{overflow-x:auto}
+.page{max-width:1200px;min-width:min-content;margin:0 auto}
+.header-inner{padding:2rem 2.5rem 0}
+.header-box{background:#fff;border:1px solid #b1b4b6;border-top:6px solid #1d70b8;
+             border-bottom:none;padding:1.25rem 1.75rem 1.25rem}
+.header-top{display:flex;align-items:baseline;gap:1.5rem;margin-bottom:.35rem;flex-wrap:wrap}
+h1{font-size:1.75rem;font-weight:700;color:#0b0c0c;letter-spacing:-.02em;line-height:1.2}
+.meta{color:#505a5f;font-size:.9rem}
+.lede{color:#3d4649;font-size:.9375rem;max-width:80ch;margin-top:.5rem}
+
+.content{padding:0 2.5rem;margin-bottom:2rem}
+.panel{background:#fff;border:1px solid #b1b4b6;padding:1.75rem}
+
+.fetch-warn{background:#fef2f2;border:1px solid #e8a0a0;border-radius:3px;
+             padding:.9rem 1.1rem;margin:1.5rem 2.5rem 0;font-size:.875rem;color:#7a1f1f;display:none}
+.fetch-warn.show{display:block}
+.fetch-warn strong{display:block;margin-bottom:.25rem}
+
+/* controls bar */
+.controls{display:flex;gap:1.75rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1.5rem}
+.field{display:flex;flex-direction:column;gap:.3rem}
+.field label{font-size:.75rem;font-weight:700;color:#505a5f;text-transform:uppercase;letter-spacing:.06em}
+select,input[type=number]{font-family:inherit;font-size:.9375rem;padding:.5rem .6rem;
+    border:2px solid #0b0c0c;border-radius:2px;background:#fff;color:#0b0c0c;min-width:11rem}
+input[type=number]{min-width:6rem}
+.period-toggle{display:flex;border:2px solid #0b0c0c;border-radius:2px;overflow:hidden}
+.period-toggle button{font-family:inherit;font-size:.875rem;font-weight:600;padding:.5rem .9rem;
+    border:none;background:#fff;color:#0b0c0c;cursor:pointer}
+.period-toggle button+button{border-left:2px solid #0b0c0c}
+.period-toggle button.active{background:#1d70b8;color:#fff}
+
+/* summary cards */
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#b1b4b6;
+          border:1px solid #b1b4b6;margin-bottom:2rem}
+.summary .card{background:#fff;padding:1.1rem 1.25rem}
+.summary .card.total{background:#eaf2fa}
+.summary .card .label{font-size:.75rem;font-weight:700;color:#505a5f;text-transform:uppercase;
+                        letter-spacing:.06em;margin-bottom:.4rem}
+.summary .card .value{font-size:1.6rem;font-weight:700;color:#0b0c0c;letter-spacing:-.01em}
+.summary .card.total .value{color:#144e81}
+.summary .card .sub{font-size:.8125rem;color:#505a5f;margin-top:.2rem}
+
+/* section tables */
+.section{margin-bottom:2.5rem}
+.section:last-of-type{margin-bottom:0}
+.section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;
+                   margin-bottom:.25rem;flex-wrap:wrap}
+.section-heading h2{font-size:1.15rem;font-weight:700;color:#0b0c0c}
+.section-sub{font-size:.8438rem;color:#505a5f;margin-bottom:1rem}
+.section-total{font-size:.9375rem;font-weight:700;color:#144e81}
+
+table{width:100%;border-collapse:collapse;font-size:.9375rem;table-layout:fixed}
+th{text-align:left;padding:.55rem .75rem;font-size:.75rem;font-weight:700;
+    color:#505a5f;text-transform:uppercase;letter-spacing:.05em;
+    border-bottom:2px solid #0b0c0c}
+td{padding:.6rem .75rem;border-bottom:1px solid #d8d8d8;vertical-align:middle}
+tr:last-child td{border-bottom:1px solid #b1b4b6}
+tr.excluded-row td{color:#8a6d1f}
+tr.free-row td{color:#6b7075}
+
+th.col-resource,td.col-resource{width:30%}
+th.col-config,td.col-config{width:20%}
+th.col-qty,td.col-qty{width:9%;text-align:right}
+th.col-unit,td.col-unit{width:17%;text-align:right}
+th.col-cost,td.col-cost{width:17%;text-align:right;font-weight:600}
+
+.resource-name{font-weight:600}
+.resource-note{display:block;font-size:.78125rem;color:#6b7075;font-weight:400;margin-top:.15rem;line-height:1.4}
+.config-key{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.78125rem;
+             background:#f3f2f1;color:#3d4649;padding:2px 6px;border-radius:2px}
+.badge{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:10px}
+.badge.free{background:#e3e8ea;color:#3d4649}
+.badge.excluded{background:#fbeecb;color:#7a5a00}
+
+select.row-select{width:100%;font-size:.875rem;padding:.35rem .5rem}
+
+/* assumptions */
+.assumptions h2{font-size:1.15rem;font-weight:700;margin-bottom:.75rem}
+.assumptions ul{padding-left:1.25rem;font-size:.9rem;color:#3d4649}
+.assumptions li{margin-bottom:.55rem;line-height:1.55}
+.assumptions li:last-child{margin-bottom:0}
+.assumptions code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.85em;
+                    background:#f3f2f1;padding:1px 5px;border-radius:2px}
+
+footer{padding:1.5rem 2.5rem 2.5rem;font-size:.8125rem;color:#505a5f}
+footer a{color:#1d70b8}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header-inner">
+    <div class="header-box">
+      <div class="header-top">
+        <h1>Open TRE cost estimator</h1>
+        <span class="meta" id="generated-meta">Prices loading&hellip;</span>
+      </div>
+      <p class="lede">
+        Estimated monthly Azure spend for a standard Open TRE deployment, built from
+        <a href="https://prices.azure.com/api/retail/prices" target="_blank" rel="noopener">Azure retail list prices</a>.
+        Change the SKUs below to see the effect on cost before editing
+        <code class="config-key">config/config.yaml</code>. This is an estimate, not a
+        quote &mdash; see <a href="#assumptions">assumptions</a> for what is and isn't included.
+      </p>
+    </div>
+  </div>
+
+  <div class="fetch-warn" id="fetch-warn">
+    <strong>Couldn't load live pricing data.</strong>
+    <span>This page fetches <code>cost-estimator-prices.json</code> from the same folder. If you opened this file
+    directly from disk (a <code>file://</code> URL), your browser blocks that fetch for security reasons &mdash;
+    view the page via the hosted docs site, or serve this folder locally (e.g. <code>python3 -m http.server</code>)
+    and open it over <code>http://</code> instead.</span>
+  </div>
+
+  <div class="content">
+    <div class="panel">
+
+      <div class="controls">
+        <div class="field">
+          <label for="region-select">Azure region</label>
+          <select id="region-select"></select>
+        </div>
+        <div class="field">
+          <label for="currency-select">Currency</label>
+          <select id="currency-select">
+            <option value="USD">US Dollar ($)</option>
+            <option value="EUR">Euro (&euro;)</option>
+            <option value="GBP">British Pound (&pound;)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="workspace-count">Research workspaces</label>
+          <input type="number" id="workspace-count" min="0" max="200" value="1">
+        </div>
+        <div class="field">
+          <label>Show cost per</label>
+          <div class="period-toggle" id="period-toggle">
+            <button type="button" data-period="day">Day</button>
+            <button type="button" data-period="month" class="active">Month</button>
+            <button type="button" data-period="year">Year</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div class="card">
+          <div class="label">Management</div>
+          <div class="value" id="total-mgmt">&mdash;</div>
+        </div>
+        <div class="card">
+          <div class="label">Core platform</div>
+          <div class="value" id="total-core">&mdash;</div>
+        </div>
+        <div class="card">
+          <div class="label">Workspaces (<span id="ws-count-label">1</span>&times;)</div>
+          <div class="value" id="total-ws">&mdash;</div>
+        </div>
+        <div class="card total">
+          <div class="label">Estimated total</div>
+          <div class="value" id="total-grand">&mdash;</div>
+        </div>
+      </div>
+
+      <div id="sections"></div>
+
+    </div>
+  </div>
+
+  <div class="content assumptions" id="assumptions">
+    <div class="panel">
+      <h2>Assumptions &amp; what's excluded</h2>
+      <ul>
+        <li><strong>Fixed vs metered costs.</strong> This estimator only totals resources' fixed/compute
+          costs (compute-hours, storage capacity, per-endpoint or per-zone hosting fees). It excludes
+          usage-metered costs that depend entirely on workload: data transfer/egress, Firewall and
+          Private Link data processed, Application Gateway capacity units beyond the fixed cost, DNS
+          query volume, Log Analytics/Application Insights ingestion, Event Grid operations, Key Vault
+          operations, and Recovery Services backup storage. For an active deployment these can be a
+          meaningful share of the bill &mdash; use the in-product cost report (<code>tre costs overall</code>)
+          for actuals once deployed.</li>
+        <li><strong>Hours per month.</strong> Hourly meters are converted to a month using 730 hours
+          (Azure's own convention), to a day using 24 hours, and to a year as 12&times; the monthly figure.</li>
+        <li><strong>Resource counts.</strong> Grouped rows (private endpoints, DNS zones, storage
+          accounts, etc.) reflect the counts observed in a representative core + single base-workspace
+          Open TRE deployment. Your counts may differ slightly by version or configuration
+          (e.g. <code>enable_airlock_malware_scanning</code>, workspace template chosen).</li>
+        <li><strong>Storage sizing.</strong> Storage accounts are costed at an assumed 10&nbsp;GB average
+          (Hot, LRS) and PostgreSQL storage at the 32&nbsp;GB minimum &mdash; actual usage will vary.</li>
+        <li><strong>Currency conversion.</strong> Prices are fetched from Azure in USD per region. EUR
+          and GBP figures apply a fixed indicative FX rate (see page footer), not Azure's own localized
+          price list, which can differ from a straight conversion.</li>
+        <li><strong>Application Gateway.</strong> Two instances are counted: the main gateway (the SKU
+          you choose above), plus a small Basic-SKU gateway Open TRE starts briefly to renew TLS
+          certificates and otherwise leaves stopped &mdash; assumed at ~1% uptime.</li>
+        <li><strong>Resource Processor VMSS.</strong> Costed as one instance running continuously. Open
+          TRE aims to scale this to zero when there's no deployment activity, so actual spend is
+          typically lower.</li>
+        <li><strong>Azure Bastion Developer SKU.</strong> Has no dedicated meter in the Azure Retail
+          Prices API at the time prices were last fetched, so it's shown as $0 &mdash; check current
+          Azure Bastion pricing before relying on this.</li>
+        <li><strong>Per-workspace App Service Plan.</strong> Its SKU is set by the workspace template at
+          creation time, not by <code>config.yaml</code>, so it isn't adjustable here; the base workspace
+          template's default is shown.</li>
+        <li>Rows marked <span class="badge free">no charge</span> have no direct Azure cost (e.g. VNets,
+          NSGs, managed identities, VNet links). Rows marked <span class="badge excluded">excluded</span>
+          have a real cost that depends on usage and isn't estimated here.</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer id="footer-meta">Loading pricing metadata&hellip;</footer>
+
+</div>
+
+<script>
+const MONTH_HOURS = 730;
+const MONTH_DAYS = MONTH_HOURS / 24;
+
+// ── Resource model ──────────────────────────────────────────────────────────
+// kind: 'hourly' (group+options priced per hour), 'storage_gb', 'private_endpoint',
+// 'private_dns_zone', 'public_ip', 'container_registry', 'free', 'excluded'
+
+const APP_SERVICE_OPTIONS = [
+  {value:'B2', label:'B2 (Basic)'},
+  {value:'B3', label:'B3 (Basic)'},
+  {value:'P0v3', label:'P0v3 (Premium v3)'},
+  {value:'P1v3', label:'P1v3 (Premium v3)'},
+  {value:'P2v3', label:'P2v3 (Premium v3)'},
+];
+const VMSS_OPTIONS = [
+  {value:'Standard_B1s', label:'Standard_B1s'},
+  {value:'Standard_B2s', label:'Standard_B2s'},
+  {value:'Standard_B2ms', label:'Standard_B2ms'},
+  {value:'Standard_D2s_v5', label:'Standard_D2s_v5'},
+  {value:'Standard_D4s_v5', label:'Standard_D4s_v5'},
+];
+const POSTGRES_OPTIONS = [
+  {value:'B_Standard_B1ms', label:'B_Standard_B1ms (Burstable)'},
+  {value:'B_Standard_B2s', label:'B_Standard_B2s (Burstable)'},
+  {value:'B_Standard_B2ms', label:'B_Standard_B2ms (Burstable)'},
+  {value:'B_Standard_B4ms', label:'B_Standard_B4ms (Burstable)'},
+];
+
+const TIERS = [
+  {
+    key: 'mgmt', title: 'Management', totalEl: 'total-mgmt',
+    subtitle: 'Shared platform resources, deployed once via "make deploy-mgmt" — an image registry and storage account used across every Open TRE instance in the subscription.',
+    multiplier: 1,
+    rows: [
+      { name:'Storage account', qty:1, kind:'storage_gb', gb:10,
+        note:'Standard_LRS. Holds bootstrap/setup artifacts.' },
+      { name:'Container registry', qty:1, kind:'container_registry',
+        note:'Premium tier (required for geo-replication/private endpoints). Not set via config.yaml.' },
+      { name:'Private endpoints', qty:2, kind:'private_endpoint' },
+      { name:'Other management resources', qty:2, kind:'free',
+        note:'Network interfaces for the above private endpoints.' },
+    ],
+  },
+  {
+    key: 'core', title: 'Core platform', totalEl: 'total-core',
+    subtitle: 'The always-on Open TRE core: networking, identity, the API/UI, and the resource processor. Deployed once per instance regardless of workspace count.',
+    multiplier: 1,
+    rows: [
+      { name:'Azure Firewall', qty:1, kind:'hourly', group:'firewall', configKey:'firewall_sku',
+        options:[{value:'Basic',label:'Basic'},{value:'Standard',label:'Standard'},{value:'Premium',label:'Premium'}],
+        default:'Basic', note:'Excludes metered data-processing charges ($/GB).' },
+      { name:'Application Gateway (main)', qty:1, kind:'hourly', group:'app_gateway', configKey:'app_gateway_sku',
+        options:[{value:'Standard_v2',label:'Standard_v2'},{value:'WAF_v2',label:'WAF_v2'}],
+        default:'Standard_v2', note:'Excludes capacity units and data processing.' },
+      { name:'Application Gateway (certificate renewal)', qty:1, kind:'hourly_flat', flatGroup:'app_gateway_basic_small_hourly',
+        fixedValue:'Basic (Small)', dutyCycle:0.01,
+        note:'Basic SKU, started briefly only when renewing certificates — assumes ~1% uptime (~7 hours/month).' },
+      { name:'Resource Processor VMSS', qty:1, kind:'hourly', group:'vmss', configKey:'resource_processor_vmss_sku',
+        options:VMSS_OPTIONS, default:'Standard_B2s', note:'Assumes 1 instance running continuously.' },
+      { name:'Core App Service Plan', qty:1, kind:'hourly', group:'app_service_plan', configKey:'core_app_service_plan_sku',
+        options:APP_SERVICE_OPTIONS, default:'B2', note:'Hosts the API and UI.' },
+      { name:'Airlock App Service Plan', qty:1, kind:'hourly', group:'app_service_plan', configKey:'airlock_app_service_plan_sku',
+        options:APP_SERVICE_OPTIONS, default:'B2', note:'Hosts the airlock processor function.' },
+      { name:'PostgreSQL (compute)', qty:1, kind:'hourly', group:'postgres_compute', configKey:'postgres_sku',
+        options:POSTGRES_OPTIONS, default:'B_Standard_B1ms' },
+      { name:'PostgreSQL (storage)', qty:1, kind:'storage_gb', gb:32, storageGroup:'postgres_storage_per_gb',
+        note:'Assumes 32 GB (the configured minimum).' },
+      { name:'Azure Bastion', qty:1, kind:'hourly', group:'bastion', configKey:'bastion_sku',
+        options:[{value:'Developer',label:'Developer'},{value:'Basic',label:'Basic'},{value:'Standard',label:'Standard'},{value:'Premium',label:'Premium'}],
+        default:'Developer', note:'Only deployed when deploy_bastion is true. Developer SKU: see assumptions.' },
+      { name:'Storage accounts', qty:10, kind:'storage_gb', gb:10,
+        note:'Mix of Standard_LRS/GRS; assumes 10 GB average per account.' },
+      { name:'Private endpoints', qty:22, kind:'private_endpoint' },
+      { name:'Private DNS zones', qty:31, kind:'private_dns_zone' },
+      { name:'Public IP addresses', qty:4, kind:'public_ip', note:'Standard SKU, static.' },
+      { name:'Other core resources', qty:98, kind:'free',
+        note:'VNet, NSGs, route table, Network Watcher, DNS Resolver, VNet links, network interfaces, managed identities, IP groups, Key Vault, Log Analytics workspace, Application Insights, Event Grid topics, alerting, and the API/airlock Web Apps (billed via their App Service Plans above).' },
+    ],
+  },
+  {
+    key: 'workspace', title: 'Per research workspace', totalEl: 'total-ws',
+    subtitle: 'Deployed once per research workspace created in the TRE. Multiplied below by the workspace count.',
+    multiplier: 'workspaceCount',
+    rows: [
+      { name:'Workspace App Service Plan', qty:1, kind:'hourly', group:'app_service_plan',
+        fixedValue:'P0v3', note:'Set by the workspace template, not config.yaml — base template default shown.' },
+      { name:'Storage accounts', qty:7, kind:'storage_gb', gb:10,
+        note:'Assumes 10 GB average per account.' },
+      { name:'Private endpoints', qty:10, kind:'private_endpoint' },
+      { name:'Private DNS zones', qty:4, kind:'private_dns_zone' },
+      { name:'Recovery Services vault', qty:1, kind:'excluded',
+        note:'Backup cost depends on protected instance size/count and retention — not modeled.' },
+      { name:'Other workspace resources', qty:27, kind:'free',
+        note:'VNet, NSG, VNet links, network interfaces, managed identity, Key Vault, Log Analytics workspace, Application Insights, Event Grid topics, alerting.' },
+    ],
+  },
+];
+
+// ── State & pricing data ────────────────────────────────────────────────────
+
+let PRICING = null;
+let state = { region: null, currency: 'USD', period: 'month', workspaceCount: 1, selections: {} };
+
+function rowKey(tierKey, idx) { return tierKey + ':' + idx; }
+
+async function loadPricing() {
+  const res = await fetch('cost-estimator-prices.json', {cache:'no-store'});
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return await res.json();
+}
+
+function monthlyUsd730(leaf) { return leaf ? leaf * MONTH_HOURS : 0; }
+
+// Resolve a row's monthly cost (in the selected currency, for ONE unit) given current state.
+function unitMonthly(row, region, currency) {
+  const rp = PRICING.by_region[region];
+  switch (row.kind) {
+    case 'hourly': {
+      const value = row.fixedValue || state.selections[row._key] || row.default;
+      const leaf = rp[row.group] && rp[row.group][value];
+      return leaf ? leaf[currency] * MONTH_HOURS : 0;
+    }
+    case 'storage_gb': {
+      const group = row.storageGroup || 'storage_lrs_per_gb';
+      const leaf = rp[group];
+      return leaf ? leaf[currency] * row.gb : 0;
+    }
+    case 'private_endpoint': {
+      const leaf = PRICING.global.private_endpoint_hourly;
+      return leaf ? leaf[currency] * MONTH_HOURS : 0;
+    }
+    case 'private_dns_zone': {
+      const leaf = PRICING.global.private_dns_zone_per_month;
+      return leaf ? leaf[currency] : 0;
+    }
+    case 'public_ip': {
+      const leaf = rp.public_ip_standard_hourly;
+      return leaf ? leaf[currency] * MONTH_HOURS : 0;
+    }
+    case 'container_registry': {
+      const leaf = rp.container_registry_premium_per_day;
+      return leaf ? leaf[currency] * MONTH_DAYS : 0;
+    }
+    case 'hourly_flat': {
+      const leaf = rp[row.flatGroup];
+      const hours = MONTH_HOURS * (row.dutyCycle === undefined ? 1 : row.dutyCycle);
+      return leaf ? leaf[currency] * hours : 0;
+    }
+    default:
+      return 0; // 'free', 'excluded'
+  }
+}
+
+function periodValue(monthly) {
+  if (state.period === 'day') return monthly / MONTH_DAYS;
+  if (state.period === 'year') return monthly * 12;
+  return monthly;
+}
+
+const CURRENCY_SYMBOL = {USD:'$', EUR:'€', GBP:'£'};
+
+function formatMoney(v) {
+  const sym = CURRENCY_SYMBOL[state.currency] || '';
+  return sym + v.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+// ── Rendering ────────────────────────────────────────────────────────────────
+
+function buildControls() {
+  const regionSelect = document.getElementById('region-select');
+  regionSelect.innerHTML = PRICING.regions.map(r => `<option value="${r.key}">${r.label}</option>`).join('');
+  state.region = PRICING.regions[0].key;
+  regionSelect.value = state.region;
+  regionSelect.addEventListener('change', () => { state.region = regionSelect.value; recalc(); });
+
+  const currencySelect = document.getElementById('currency-select');
+  currencySelect.addEventListener('change', () => { state.currency = currencySelect.value; recalc(); });
+
+  const wsInput = document.getElementById('workspace-count');
+  wsInput.addEventListener('input', () => {
+    state.workspaceCount = Math.max(0, parseInt(wsInput.value, 10) || 0);
+    document.getElementById('ws-count-label').textContent = state.workspaceCount;
+    recalc();
+  });
+
+  document.querySelectorAll('#period-toggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#period-toggle button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.period = btn.dataset.period;
+      recalc();
+    });
+  });
+}
+
+function buildSections() {
+  const container = document.getElementById('sections');
+  container.innerHTML = '';
+
+  TIERS.forEach(tier => {
+    tier.rows.forEach((row, idx) => { row._key = rowKey(tier.key, idx); if (row.default) state.selections[row._key] = row.default; });
+
+    const section = document.createElement('div');
+    section.className = 'section';
+    section.innerHTML = `
+      <div class="section-heading">
+        <h2>${tier.title}</h2>
+        <span class="section-total" id="section-total-${tier.key}"></span>
+      </div>
+      <p class="section-sub">${tier.subtitle}</p>
+      <table>
+        <thead><tr>
+          <th class="col-resource">Resource</th>
+          <th class="col-config">SKU</th>
+          <th class="col-qty">Qty</th>
+          <th class="col-unit">Per unit</th>
+          <th class="col-cost">Subtotal</th>
+        </tr></thead>
+        <tbody id="tbody-${tier.key}"></tbody>
+      </table>`;
+    container.appendChild(section);
+
+    const tbody = section.querySelector(`#tbody-${tier.key}`);
+    tier.rows.forEach(row => {
+      const tr = document.createElement('tr');
+      if (row.kind === 'excluded') tr.className = 'excluded-row';
+      else if (row.kind === 'free') tr.className = 'free-row';
+
+      const noteHtml = row.note ? `<span class="resource-note">${row.note}</span>` : '';
+      let configCell;
+      if (row.kind === 'hourly' && !row.fixedValue) {
+        const opts = row.options.map(o => `<option value="${o.value}"${o.value===row.default?' selected':''}>${o.label}</option>`).join('');
+        configCell = `<select class="row-select" data-row="${row._key}">${opts}</select>` +
+          (row.configKey ? `<div><span class="config-key">${row.configKey}</span></div>` : '');
+      } else if (row.fixedValue) {
+        configCell = row.fixedValue;
+      } else if (row.kind === 'excluded') {
+        configCell = '<span class="badge excluded">excluded</span>';
+      } else if (row.kind === 'free') {
+        configCell = '<span class="badge free">no charge</span>';
+      } else {
+        configCell = '&mdash;';
+      }
+
+      tr.innerHTML = `
+        <td class="col-resource"><span class="resource-name">${row.name}</span>${noteHtml}</td>
+        <td class="col-config">${configCell}</td>
+        <td class="col-qty">${row.qty}</td>
+        <td class="col-unit" id="unit-${row._key}">&mdash;</td>
+        <td class="col-cost" id="cost-${row._key}">&mdash;</td>`;
+      tbody.appendChild(tr);
+    });
+  });
+
+  container.querySelectorAll('select.row-select').forEach(sel => {
+    sel.addEventListener('change', () => { state.selections[sel.dataset.row] = sel.value; recalc(); });
+  });
+}
+
+function recalc() {
+  document.getElementById('currency-select').value = state.currency;
+
+  let grandTotal = 0;
+  TIERS.forEach(tier => {
+    const multiplier = tier.multiplier === 'workspaceCount' ? state.workspaceCount : tier.multiplier;
+    let tierTotal = 0;
+    tier.rows.forEach(row => {
+      const perUnit = unitMonthly(row, state.region, state.currency);
+      const rowMonthly = perUnit * row.qty * multiplier;
+      tierTotal += rowMonthly;
+
+      const unitEl = document.getElementById('unit-' + row._key);
+      const costEl = document.getElementById('cost-' + row._key);
+      if (row.kind === 'free' || row.kind === 'excluded') {
+        if (unitEl) unitEl.textContent = '—';
+        if (costEl) costEl.textContent = '—';
+      } else {
+        const suffix = {day:'/day', month:'/mo', year:'/yr'}[state.period];
+        if (unitEl) unitEl.textContent = formatMoney(periodValue(perUnit)) + ' ' + suffix;
+        if (costEl) costEl.textContent = formatMoney(periodValue(rowMonthly));
+      }
+    });
+    grandTotal += tierTotal;
+    const totalEl = document.getElementById(tier.totalEl);
+    if (totalEl) totalEl.textContent = formatMoney(periodValue(tierTotal));
+    const sectionTotalEl = document.getElementById('section-total-' + tier.key);
+    if (sectionTotalEl) sectionTotalEl.textContent = formatMoney(periodValue(tierTotal)) + ' / ' + state.period;
+  });
+
+  document.getElementById('total-grand').textContent = formatMoney(periodValue(grandTotal));
+}
+
+async function init() {
+  try {
+    PRICING = await loadPricing();
+  } catch (e) {
+    document.getElementById('fetch-warn').classList.add('show');
+    document.getElementById('generated-meta').textContent = '';
+    document.getElementById('footer-meta').textContent = 'Pricing data unavailable.';
+    return;
+  }
+
+  document.getElementById('generated-meta').textContent = 'Prices fetched ' + PRICING.generated_at;
+  document.getElementById('footer-meta').innerHTML =
+    `Pricing source: <a href="${PRICING.source.match(/https?:[^)]+/)[0]}" target="_blank" rel="noopener">Azure Retail Prices API</a>. ` +
+    `Fetched ${PRICING.generated_at}. ${PRICING.fx_note} ` +
+    `Regenerate with <code>make cost-estimator</code>. ` +
+    `Configure these SKUs for real in <a href="https://github.com/jonnyry/OpenTRE/blob/main/config/config.yaml" target="_blank" rel="noopener">config/config.yaml</a> ` +
+    `(see <a href="https://github.com/jonnyry/OpenTRE/blob/main/config/schema/schema.yaml" target="_blank" rel="noopener">schema.yaml</a> for valid values).`;
+
+  buildControls();
+  buildSections();
+  recalc();
+}
+
+init();
+</script>
+</body>
+</html>

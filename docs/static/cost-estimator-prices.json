@@ -1,0 +1,1009 @@
+{
+  "generated_at": "2026-08-17T20:14:17Z",
+  "source": "Azure Retail Prices API (https://prices.azure.com/api/retail/prices)",
+  "fx_note": "EUR/GBP are the USD retail price converted at an indicative fixed rate, not Azure's local price list.",
+  "fx_rates_per_usd": {
+    "USD": 1.0,
+    "EUR": 0.92,
+    "GBP": 0.79
+  },
+  "regions": [
+    {
+      "key": "eastus",
+      "label": "United States (East US)"
+    },
+    {
+      "key": "westus",
+      "label": "United States (West US)"
+    },
+    {
+      "key": "uksouth",
+      "label": "United Kingdom (UK South)"
+    },
+    {
+      "key": "australiaeast",
+      "label": "Australia (Australia East)"
+    },
+    {
+      "key": "westeurope",
+      "label": "Europe (West Europe)"
+    },
+    {
+      "key": "centralindia",
+      "label": "India (Central India)"
+    }
+  ],
+  "currencies": [
+    "USD",
+    "EUR",
+    "GBP"
+  ],
+  "global": {
+    "private_endpoint_hourly": {
+      "USD": 0.01,
+      "EUR": 0.0092,
+      "GBP": 0.0079
+    },
+    "private_dns_zone_per_month": {
+      "USD": 0.5,
+      "EUR": 0.46,
+      "GBP": 0.395
+    }
+  },
+  "by_region": {
+    "eastus": {
+      "app_service_plan": {
+        "B2": {
+          "USD": 0.034,
+          "EUR": 0.03128,
+          "GBP": 0.02686
+        },
+        "B3": {
+          "USD": 0.067,
+          "EUR": 0.06164,
+          "GBP": 0.05293
+        },
+        "P0v3": {
+          "USD": 0.0775,
+          "EUR": 0.0713,
+          "GBP": 0.061225
+        },
+        "P1v3": {
+          "USD": 0.155,
+          "EUR": 0.1426,
+          "GBP": 0.12245
+        },
+        "P2v3": {
+          "USD": 0.31,
+          "EUR": 0.2852,
+          "GBP": 0.2449
+        }
+      },
+      "firewall": {
+        "Basic": {
+          "USD": 0.395,
+          "EUR": 0.3634,
+          "GBP": 0.31205
+        },
+        "Standard": {
+          "USD": 1.25,
+          "EUR": 1.15,
+          "GBP": 0.9875
+        },
+        "Premium": {
+          "USD": 1.75,
+          "EUR": 1.61,
+          "GBP": 1.3825
+        }
+      },
+      "app_gateway": {
+        "Standard_v2": {
+          "USD": 0.2,
+          "EUR": 0.184,
+          "GBP": 0.158
+        },
+        "WAF_v2": {
+          "USD": 0.36,
+          "EUR": 0.3312,
+          "GBP": 0.2844
+        }
+      },
+      "app_gateway_basic_small_hourly": {
+        "USD": 0.025,
+        "EUR": 0.023,
+        "GBP": 0.01975
+      },
+      "vmss": {
+        "Standard_B1s": {
+          "USD": 0.0104,
+          "EUR": 0.009568,
+          "GBP": 0.008216
+        },
+        "Standard_B2s": {
+          "USD": 0.0416,
+          "EUR": 0.038272,
+          "GBP": 0.032864
+        },
+        "Standard_B2ms": {
+          "USD": 0.0832,
+          "EUR": 0.076544,
+          "GBP": 0.065728
+        },
+        "Standard_D2s_v5": {
+          "USD": 0.096,
+          "EUR": 0.08832,
+          "GBP": 0.07584
+        },
+        "Standard_D4s_v5": {
+          "USD": 0.192,
+          "EUR": 0.17664,
+          "GBP": 0.15168
+        }
+      },
+      "postgres_compute": {
+        "B_Standard_B1ms": {
+          "USD": 0.017,
+          "EUR": 0.01564,
+          "GBP": 0.01343
+        },
+        "B_Standard_B2s": {
+          "USD": 0.068,
+          "EUR": 0.06256,
+          "GBP": 0.05372
+        },
+        "B_Standard_B2ms": {
+          "USD": 0.136,
+          "EUR": 0.12512,
+          "GBP": 0.10744
+        },
+        "B_Standard_B4ms": {
+          "USD": 0.272,
+          "EUR": 0.25024,
+          "GBP": 0.21488
+        }
+      },
+      "postgres_storage_per_gb": {
+        "USD": 0.115,
+        "EUR": 0.1058,
+        "GBP": 0.09085
+      },
+      "bastion": {
+        "Developer": {
+          "USD": 0.0,
+          "EUR": 0.0,
+          "GBP": 0.0
+        },
+        "Basic": {
+          "USD": 0.19,
+          "EUR": 0.1748,
+          "GBP": 0.1501
+        },
+        "Standard": {
+          "USD": 0.29,
+          "EUR": 0.2668,
+          "GBP": 0.2291
+        },
+        "Premium": {
+          "USD": 0.45,
+          "EUR": 0.414,
+          "GBP": 0.3555
+        }
+      },
+      "public_ip_standard_hourly": {
+        "USD": 0.005,
+        "EUR": 0.0046,
+        "GBP": 0.00395
+      },
+      "storage_lrs_per_gb": {
+        "USD": 0.0208,
+        "EUR": 0.019136,
+        "GBP": 0.016432
+      },
+      "storage_grs_per_gb": {
+        "USD": 0.0458,
+        "EUR": 0.042136,
+        "GBP": 0.036182
+      },
+      "container_registry_premium_per_day": {
+        "USD": 1.6666,
+        "EUR": 1.533272,
+        "GBP": 1.316614
+      }
+    },
+    "westus": {
+      "app_service_plan": {
+        "B2": {
+          "USD": 0.036,
+          "EUR": 0.03312,
+          "GBP": 0.02844
+        },
+        "B3": {
+          "USD": 0.071,
+          "EUR": 0.06532,
+          "GBP": 0.05609
+        },
+        "P0v3": {
+          "USD": 0.0875,
+          "EUR": 0.0805,
+          "GBP": 0.069125
+        },
+        "P1v3": {
+          "USD": 0.175,
+          "EUR": 0.161,
+          "GBP": 0.13825
+        },
+        "P2v3": {
+          "USD": 0.35,
+          "EUR": 0.322,
+          "GBP": 0.2765
+        }
+      },
+      "firewall": {
+        "Basic": {
+          "USD": 0.395,
+          "EUR": 0.3634,
+          "GBP": 0.31205
+        },
+        "Standard": {
+          "USD": 1.25,
+          "EUR": 1.15,
+          "GBP": 0.9875
+        },
+        "Premium": {
+          "USD": 1.75,
+          "EUR": 1.61,
+          "GBP": 1.3825
+        }
+      },
+      "app_gateway": {
+        "Standard_v2": {
+          "USD": 0.26,
+          "EUR": 0.2392,
+          "GBP": 0.2054
+        },
+        "WAF_v2": {
+          "USD": 0.468,
+          "EUR": 0.43056,
+          "GBP": 0.36972
+        }
+      },
+      "app_gateway_basic_small_hourly": {
+        "USD": 0.028,
+        "EUR": 0.02576,
+        "GBP": 0.02212
+      },
+      "vmss": {
+        "Standard_B1s": {
+          "USD": 0.0124,
+          "EUR": 0.011408,
+          "GBP": 0.009796
+        },
+        "Standard_B2s": {
+          "USD": 0.0496,
+          "EUR": 0.045632,
+          "GBP": 0.039184
+        },
+        "Standard_B2ms": {
+          "USD": 0.0992,
+          "EUR": 0.091264,
+          "GBP": 0.078368
+        },
+        "Standard_D2s_v5": {
+          "USD": 0.112,
+          "EUR": 0.10304,
+          "GBP": 0.08848
+        },
+        "Standard_D4s_v5": {
+          "USD": 0.224,
+          "EUR": 0.20608,
+          "GBP": 0.17696
+        }
+      },
+      "postgres_compute": {
+        "B_Standard_B1ms": {
+          "USD": 0.022,
+          "EUR": 0.02024,
+          "GBP": 0.01738
+        },
+        "B_Standard_B2s": {
+          "USD": 0.088,
+          "EUR": 0.08096,
+          "GBP": 0.06952
+        },
+        "B_Standard_B2ms": {
+          "USD": 0.176,
+          "EUR": 0.16192,
+          "GBP": 0.13904
+        },
+        "B_Standard_B4ms": {
+          "USD": 0.352,
+          "EUR": 0.32384,
+          "GBP": 0.27808
+        }
+      },
+      "postgres_storage_per_gb": {
+        "USD": 0.138,
+        "EUR": 0.12696,
+        "GBP": 0.10902
+      },
+      "bastion": {
+        "Developer": {
+          "USD": 0.0,
+          "EUR": 0.0,
+          "GBP": 0.0
+        },
+        "Basic": {
+          "USD": 0.19,
+          "EUR": 0.1748,
+          "GBP": 0.1501
+        },
+        "Standard": {
+          "USD": 0.29,
+          "EUR": 0.2668,
+          "GBP": 0.2291
+        },
+        "Premium": {
+          "USD": 0.45,
+          "EUR": 0.414,
+          "GBP": 0.3555
+        }
+      },
+      "public_ip_standard_hourly": {
+        "USD": 0.005,
+        "EUR": 0.0046,
+        "GBP": 0.00395
+      },
+      "storage_lrs_per_gb": {
+        "USD": 0.0208,
+        "EUR": 0.019136,
+        "GBP": 0.016432
+      },
+      "storage_grs_per_gb": {
+        "USD": 0.0458,
+        "EUR": 0.042136,
+        "GBP": 0.036182
+      },
+      "container_registry_premium_per_day": {
+        "USD": 1.6666,
+        "EUR": 1.533272,
+        "GBP": 1.316614
+      }
+    },
+    "uksouth": {
+      "app_service_plan": {
+        "B2": {
+          "USD": 0.035,
+          "EUR": 0.0322,
+          "GBP": 0.02765
+        },
+        "B3": {
+          "USD": 0.07,
+          "EUR": 0.0644,
+          "GBP": 0.0553
+        },
+        "P0v3": {
+          "USD": 0.0865,
+          "EUR": 0.07958,
+          "GBP": 0.068335
+        },
+        "P1v3": {
+          "USD": 0.173,
+          "EUR": 0.15916,
+          "GBP": 0.13667
+        },
+        "P2v3": {
+          "USD": 0.346,
+          "EUR": 0.31832,
+          "GBP": 0.27334
+        }
+      },
+      "firewall": {
+        "Basic": {
+          "USD": 0.395,
+          "EUR": 0.3634,
+          "GBP": 0.31205
+        },
+        "Standard": {
+          "USD": 1.25,
+          "EUR": 1.15,
+          "GBP": 0.9875
+        },
+        "Premium": {
+          "USD": 1.75,
+          "EUR": 1.61,
+          "GBP": 1.3825
+        }
+      },
+      "app_gateway": {
+        "Standard_v2": {
+          "USD": 0.25,
+          "EUR": 0.23,
+          "GBP": 0.1975
+        },
+        "WAF_v2": {
+          "USD": 0.45,
+          "EUR": 0.414,
+          "GBP": 0.3555
+        }
+      },
+      "app_gateway_basic_small_hourly": {
+        "USD": 0.031,
+        "EUR": 0.02852,
+        "GBP": 0.02449
+      },
+      "vmss": {
+        "Standard_B1s": {
+          "USD": 0.0118,
+          "EUR": 0.010856,
+          "GBP": 0.009322
+        },
+        "Standard_B2s": {
+          "USD": 0.0472,
+          "EUR": 0.043424,
+          "GBP": 0.037288
+        },
+        "Standard_B2ms": {
+          "USD": 0.0944,
+          "EUR": 0.086848,
+          "GBP": 0.074576
+        },
+        "Standard_D2s_v5": {
+          "USD": 0.111,
+          "EUR": 0.10212,
+          "GBP": 0.08769
+        },
+        "Standard_D4s_v5": {
+          "USD": 0.222,
+          "EUR": 0.20424,
+          "GBP": 0.17538
+        }
+      },
+      "postgres_compute": {
+        "B_Standard_B1ms": {
+          "USD": 0.019,
+          "EUR": 0.01748,
+          "GBP": 0.01501
+        },
+        "B_Standard_B2s": {
+          "USD": 0.076,
+          "EUR": 0.06992,
+          "GBP": 0.06004
+        },
+        "B_Standard_B2ms": {
+          "USD": 0.152,
+          "EUR": 0.13984,
+          "GBP": 0.12008
+        },
+        "B_Standard_B4ms": {
+          "USD": 0.304,
+          "EUR": 0.27968,
+          "GBP": 0.24016
+        }
+      },
+      "postgres_storage_per_gb": {
+        "USD": 0.133,
+        "EUR": 0.12236,
+        "GBP": 0.10507
+      },
+      "bastion": {
+        "Developer": {
+          "USD": 0.0,
+          "EUR": 0.0,
+          "GBP": 0.0
+        },
+        "Basic": {
+          "USD": 0.19,
+          "EUR": 0.1748,
+          "GBP": 0.1501
+        },
+        "Standard": {
+          "USD": 0.29,
+          "EUR": 0.2668,
+          "GBP": 0.2291
+        },
+        "Premium": {
+          "USD": 0.45,
+          "EUR": 0.414,
+          "GBP": 0.3555
+        }
+      },
+      "public_ip_standard_hourly": {
+        "USD": 0.005,
+        "EUR": 0.0046,
+        "GBP": 0.00395
+      },
+      "storage_lrs_per_gb": {
+        "USD": 0.0192,
+        "EUR": 0.017664,
+        "GBP": 0.015168
+      },
+      "storage_grs_per_gb": {
+        "USD": 0.0384,
+        "EUR": 0.035328,
+        "GBP": 0.030336
+      },
+      "container_registry_premium_per_day": {
+        "USD": 1.6666,
+        "EUR": 1.533272,
+        "GBP": 1.316614
+      }
+    },
+    "australiaeast": {
+      "app_service_plan": {
+        "B2": {
+          "USD": 0.037,
+          "EUR": 0.03404,
+          "GBP": 0.02923
+        },
+        "B3": {
+          "USD": 0.073,
+          "EUR": 0.06716,
+          "GBP": 0.05767
+        },
+        "P0v3": {
+          "USD": 0.092,
+          "EUR": 0.08464,
+          "GBP": 0.07268
+        },
+        "P1v3": {
+          "USD": 0.184,
+          "EUR": 0.16928,
+          "GBP": 0.14536
+        },
+        "P2v3": {
+          "USD": 0.368,
+          "EUR": 0.33856,
+          "GBP": 0.29072
+        }
+      },
+      "firewall": {
+        "Basic": {
+          "USD": 0.395,
+          "EUR": 0.3634,
+          "GBP": 0.31205
+        },
+        "Standard": {
+          "USD": 1.25,
+          "EUR": 1.15,
+          "GBP": 0.9875
+        },
+        "Premium": {
+          "USD": 1.75,
+          "EUR": 1.61,
+          "GBP": 1.3825
+        }
+      },
+      "app_gateway": {
+        "Standard_v2": {
+          "USD": 0.29,
+          "EUR": 0.2668,
+          "GBP": 0.2291
+        },
+        "WAF_v2": {
+          "USD": 0.522,
+          "EUR": 0.48024,
+          "GBP": 0.41238
+        }
+      },
+      "app_gateway_basic_small_hourly": {
+        "USD": 0.028,
+        "EUR": 0.02576,
+        "GBP": 0.02212
+      },
+      "vmss": {
+        "Standard_B1s": {
+          "USD": 0.0132,
+          "EUR": 0.012144,
+          "GBP": 0.010428
+        },
+        "Standard_B2s": {
+          "USD": 0.0528,
+          "EUR": 0.048576,
+          "GBP": 0.041712
+        },
+        "Standard_B2ms": {
+          "USD": 0.106,
+          "EUR": 0.09752,
+          "GBP": 0.08374
+        },
+        "Standard_D2s_v5": {
+          "USD": 0.12,
+          "EUR": 0.1104,
+          "GBP": 0.0948
+        },
+        "Standard_D4s_v5": {
+          "USD": 0.24,
+          "EUR": 0.2208,
+          "GBP": 0.1896
+        }
+      },
+      "postgres_compute": {
+        "B_Standard_B1ms": {
+          "USD": 0.026,
+          "EUR": 0.02392,
+          "GBP": 0.02054
+        },
+        "B_Standard_B2s": {
+          "USD": 0.104,
+          "EUR": 0.09568,
+          "GBP": 0.08216
+        },
+        "B_Standard_B2ms": {
+          "USD": 0.208,
+          "EUR": 0.19136,
+          "GBP": 0.16432
+        },
+        "B_Standard_B4ms": {
+          "USD": 0.416,
+          "EUR": 0.38272,
+          "GBP": 0.32864
+        }
+      },
+      "postgres_storage_per_gb": {
+        "USD": 0.138,
+        "EUR": 0.12696,
+        "GBP": 0.10902
+      },
+      "bastion": {
+        "Developer": {
+          "USD": 0.0,
+          "EUR": 0.0,
+          "GBP": 0.0
+        },
+        "Basic": {
+          "USD": 0.19,
+          "EUR": 0.1748,
+          "GBP": 0.1501
+        },
+        "Standard": {
+          "USD": 0.29,
+          "EUR": 0.2668,
+          "GBP": 0.2291
+        },
+        "Premium": {
+          "USD": 0.45,
+          "EUR": 0.414,
+          "GBP": 0.3555
+        }
+      },
+      "public_ip_standard_hourly": {
+        "USD": 0.005,
+        "EUR": 0.0046,
+        "GBP": 0.00395
+      },
+      "storage_lrs_per_gb": {
+        "USD": 0.02,
+        "EUR": 0.0184,
+        "GBP": 0.0158
+      },
+      "storage_grs_per_gb": {
+        "USD": 0.04,
+        "EUR": 0.0368,
+        "GBP": 0.0316
+      },
+      "container_registry_premium_per_day": {
+        "USD": 1.6666,
+        "EUR": 1.533272,
+        "GBP": 1.316614
+      }
+    },
+    "westeurope": {
+      "app_service_plan": {
+        "B2": {
+          "USD": 0.036,
+          "EUR": 0.03312,
+          "GBP": 0.02844
+        },
+        "B3": {
+          "USD": 0.071,
+          "EUR": 0.06532,
+          "GBP": 0.05609
+        },
+        "P0v3": {
+          "USD": 0.089,
+          "EUR": 0.08188,
+          "GBP": 0.07031
+        },
+        "P1v3": {
+          "USD": 0.178,
+          "EUR": 0.16376,
+          "GBP": 0.14062
+        },
+        "P2v3": {
+          "USD": 0.356,
+          "EUR": 0.32752,
+          "GBP": 0.28124
+        }
+      },
+      "firewall": {
+        "Basic": {
+          "USD": 0.395,
+          "EUR": 0.3634,
+          "GBP": 0.31205
+        },
+        "Standard": {
+          "USD": 1.25,
+          "EUR": 1.15,
+          "GBP": 0.9875
+        },
+        "Premium": {
+          "USD": 1.75,
+          "EUR": 1.61,
+          "GBP": 1.3825
+        }
+      },
+      "app_gateway": {
+        "Standard_v2": {
+          "USD": 0.26,
+          "EUR": 0.2392,
+          "GBP": 0.2054
+        },
+        "WAF_v2": {
+          "USD": 0.468,
+          "EUR": 0.43056,
+          "GBP": 0.36972
+        }
+      },
+      "app_gateway_basic_small_hourly": {
+        "USD": 0.028,
+        "EUR": 0.02576,
+        "GBP": 0.02212
+      },
+      "vmss": {
+        "Standard_B1s": {
+          "USD": 0.012,
+          "EUR": 0.01104,
+          "GBP": 0.00948
+        },
+        "Standard_B2s": {
+          "USD": 0.048,
+          "EUR": 0.04416,
+          "GBP": 0.03792
+        },
+        "Standard_B2ms": {
+          "USD": 0.096,
+          "EUR": 0.08832,
+          "GBP": 0.07584
+        },
+        "Standard_D2s_v5": {
+          "USD": 0.115,
+          "EUR": 0.1058,
+          "GBP": 0.09085
+        },
+        "Standard_D4s_v5": {
+          "USD": 0.23,
+          "EUR": 0.2116,
+          "GBP": 0.1817
+        }
+      },
+      "postgres_compute": {
+        "B_Standard_B1ms": {
+          "USD": 0.0199,
+          "EUR": 0.018308,
+          "GBP": 0.015721
+        },
+        "B_Standard_B2s": {
+          "USD": 0.0796,
+          "EUR": 0.073232,
+          "GBP": 0.062884
+        },
+        "B_Standard_B2ms": {
+          "USD": 0.1592,
+          "EUR": 0.146464,
+          "GBP": 0.125768
+        },
+        "B_Standard_B4ms": {
+          "USD": 0.3184,
+          "EUR": 0.292928,
+          "GBP": 0.251536
+        }
+      },
+      "postgres_storage_per_gb": {
+        "USD": 0.1369,
+        "EUR": 0.125948,
+        "GBP": 0.108151
+      },
+      "bastion": {
+        "Developer": {
+          "USD": 0.0,
+          "EUR": 0.0,
+          "GBP": 0.0
+        },
+        "Basic": {
+          "USD": 0.19,
+          "EUR": 0.1748,
+          "GBP": 0.1501
+        },
+        "Standard": {
+          "USD": 0.29,
+          "EUR": 0.2668,
+          "GBP": 0.2291
+        },
+        "Premium": {
+          "USD": 0.45,
+          "EUR": 0.414,
+          "GBP": 0.3555
+        }
+      },
+      "public_ip_standard_hourly": {
+        "USD": 0.005,
+        "EUR": 0.0046,
+        "GBP": 0.00395
+      },
+      "storage_lrs_per_gb": {
+        "USD": 0.0196,
+        "EUR": 0.018032,
+        "GBP": 0.015484
+      },
+      "storage_grs_per_gb": {
+        "USD": 0.0392,
+        "EUR": 0.036064,
+        "GBP": 0.030968
+      },
+      "container_registry_premium_per_day": {
+        "USD": 1.6666,
+        "EUR": 1.533272,
+        "GBP": 1.316614
+      }
+    },
+    "centralindia": {
+      "app_service_plan": {
+        "B2": {
+          "USD": 0.036,
+          "EUR": 0.03312,
+          "GBP": 0.02844
+        },
+        "B3": {
+          "USD": 0.072,
+          "EUR": 0.06624,
+          "GBP": 0.05688
+        },
+        "P0v3": {
+          "USD": 0.082,
+          "EUR": 0.07544,
+          "GBP": 0.06478
+        },
+        "P1v3": {
+          "USD": 0.164,
+          "EUR": 0.15088,
+          "GBP": 0.12956
+        },
+        "P2v3": {
+          "USD": 0.328,
+          "EUR": 0.30176,
+          "GBP": 0.25912
+        }
+      },
+      "firewall": {
+        "Basic": {
+          "USD": 0.395,
+          "EUR": 0.3634,
+          "GBP": 0.31205
+        },
+        "Standard": {
+          "USD": 1.25,
+          "EUR": 1.15,
+          "GBP": 0.9875
+        },
+        "Premium": {
+          "USD": 1.75,
+          "EUR": 1.61,
+          "GBP": 1.3825
+        }
+      },
+      "app_gateway": {
+        "Standard_v2": {
+          "USD": 0.28,
+          "EUR": 0.2576,
+          "GBP": 0.2212
+        },
+        "WAF_v2": {
+          "USD": 0.504,
+          "EUR": 0.46368,
+          "GBP": 0.39816
+        }
+      },
+      "app_gateway_basic_small_hourly": {
+        "USD": 0.028,
+        "EUR": 0.02576,
+        "GBP": 0.02212
+      },
+      "vmss": {
+        "Standard_B1s": {
+          "USD": 0.0112,
+          "EUR": 0.010304,
+          "GBP": 0.008848
+        },
+        "Standard_B2s": {
+          "USD": 0.0448,
+          "EUR": 0.041216,
+          "GBP": 0.035392
+        },
+        "Standard_B2ms": {
+          "USD": 0.0896,
+          "EUR": 0.082432,
+          "GBP": 0.070784
+        },
+        "Standard_D2s_v5": {
+          "USD": 0.101,
+          "EUR": 0.09292,
+          "GBP": 0.07979
+        },
+        "Standard_D4s_v5": {
+          "USD": 0.202,
+          "EUR": 0.18584,
+          "GBP": 0.15958
+        }
+      },
+      "postgres_compute": {
+        "B_Standard_B1ms": {
+          "USD": 0.0245,
+          "EUR": 0.02254,
+          "GBP": 0.019355
+        },
+        "B_Standard_B2s": {
+          "USD": 0.098,
+          "EUR": 0.09016,
+          "GBP": 0.07742
+        },
+        "B_Standard_B2ms": {
+          "USD": 0.196,
+          "EUR": 0.18032,
+          "GBP": 0.15484
+        },
+        "B_Standard_B4ms": {
+          "USD": 0.392,
+          "EUR": 0.36064,
+          "GBP": 0.30968
+        }
+      },
+      "postgres_storage_per_gb": {
+        "USD": 0.131,
+        "EUR": 0.12052,
+        "GBP": 0.10349
+      },
+      "bastion": {
+        "Developer": {
+          "USD": 0.0,
+          "EUR": 0.0,
+          "GBP": 0.0
+        },
+        "Basic": {
+          "USD": 0.19,
+          "EUR": 0.1748,
+          "GBP": 0.1501
+        },
+        "Standard": {
+          "USD": 0.29,
+          "EUR": 0.2668,
+          "GBP": 0.2291
+        },
+        "Premium": {
+          "USD": 0.45,
+          "EUR": 0.414,
+          "GBP": 0.3555
+        }
+      },
+      "public_ip_standard_hourly": {
+        "USD": 0.005,
+        "EUR": 0.0046,
+        "GBP": 0.00395
+      },
+      "storage_lrs_per_gb": {
+        "USD": 0.02,
+        "EUR": 0.0184,
+        "GBP": 0.0158
+      },
+      "storage_grs_per_gb": {
+        "USD": 0.04,
+        "EUR": 0.0368,
+        "GBP": 0.0316
+      },
+      "container_registry_premium_per_day": {
+        "USD": 1.6666,
+        "EUR": 1.533272,
+        "GBP": 1.316614
+      }
+    }
+  }
+}
