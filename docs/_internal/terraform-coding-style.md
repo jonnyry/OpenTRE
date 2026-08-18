@@ -1,5 +1,0 @@
-- Use modules to decompose major components
-- Don't put resources in the root
-  - except data where already exists
-- Don't use foreach
-- Use dynamic only where required
