@@ -84,7 +84,7 @@ th.col-cost,td.col-cost{width:17%;text-align:right;font-weight:600}
 .badge.free{background:#e3e8ea;color:#3d4649}
 .badge.excluded{background:#fbeecb;color:#7a5a00}
 
-select.row-select{width:100%;font-size:.875rem;padding:.35rem .5rem}
+select.row-select{width:100%;min-width:0;font-size:.875rem;padding:.35rem .5rem}
 
 /* assumptions */
 .assumptions h2{font-size:1.15rem;font-weight:700;margin-bottom:.75rem}
@@ -110,8 +110,7 @@ footer a{color:#1d70b8}
       <p class="lede">
         Estimated monthly Azure spend for a standard Open TRE deployment, built from
         <a href="https://prices.azure.com/api/retail/prices" target="_blank" rel="noopener">Azure retail list prices</a>.
-        Change the SKUs below to see the effect on cost before editing
-        <code class="config-key">config/config.yaml</code>. This is an estimate, not a
+        This is an estimate, not a
         quote &mdash; see <a href="#assumptions">assumptions</a> for what is and isn't included.
       </p>
     </div>
@@ -387,6 +386,11 @@ function periodValue(monthly) {
 
 const CURRENCY_SYMBOL = {USD:'$', EUR:'€', GBP:'£'};
 
+function formatGeneratedAt(iso) {
+  const m = iso.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/);
+  return m ? `${m[1]} ${m[2]}:${m[3]} UTC` : iso;
+}
+
 function formatMoney(v) {
   const sym = CURRENCY_SYMBOL[state.currency] || '';
   return sym + v.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -528,13 +532,14 @@ async function init() {
     return;
   }
 
-  document.getElementById('generated-meta').textContent = 'Prices fetched ' + PRICING.generated_at;
+  document.getElementById('generated-meta').textContent = 'Prices fetched ' + formatGeneratedAt(PRICING.generated_at);
   document.getElementById('footer-meta').innerHTML =
     `Pricing source: <a href="${PRICING.source.match(/https?:[^)]+/)[0]}" target="_blank" rel="noopener">Azure Retail Prices API</a>. ` +
-    `Fetched ${PRICING.generated_at}. ${PRICING.fx_note} ` +
+    `Fetched ${formatGeneratedAt(PRICING.generated_at)}. ${PRICING.fx_note} ` +
     `Regenerate with <code>make cost-estimator</code>. ` +
     `Configure these SKUs for real in <a href="https://github.com/jonnyry/OpenTRE/blob/main/config/config.yaml" target="_blank" rel="noopener">config/config.yaml</a> ` +
-    `(see <a href="https://github.com/jonnyry/OpenTRE/blob/main/config/schema/schema.yaml" target="_blank" rel="noopener">schema.yaml</a> for valid values).`;
+    `(see <a href="https://github.com/jonnyry/OpenTRE/blob/main/config/schema/schema.yaml" target="_blank" rel="noopener">schema.yaml</a> for valid values). ` +
+    `Licensing costs (e.g. Microsoft Entra ID P1/P2) are not included in this estimate.`;
 
   buildControls();
   buildSections();
