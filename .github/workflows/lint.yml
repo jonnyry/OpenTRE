@@ -123,7 +123,7 @@ jobs:
       - name: Install shellcheck
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends shellcheck
       - name: Run shellcheck
-        run: find . -name '*.sh' -print0 | xargs -0 shellcheck -x --source-path=SCRIPTDIR
+        run: find . -name '*.sh' -print0 | xargs -0 shellcheck -x --source-path=SCRIPTDIR --source-path=config/schema
 
   shell-exec-bit:
     name: Shell Executable Bit

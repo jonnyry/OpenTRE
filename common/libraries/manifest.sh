@@ -25,7 +25,11 @@ function manifest::load_manifest() {
     exit 1
   fi
 
-  # shellcheck disable="SC1090"
+  # Note: the shellcheck source is a intentionally blank version of the manifest
+  # purely for the purpose of shellcheck validation of the manifest.sh library.
+  # The real version of the manifest is loaded at runtime.
+  #
+  # shellcheck source=../../config/schema/manifest.shellcheck.env
   source "${MANIFEST}"
 
   if [[ "${TERSE}" == "terse" ]]; then

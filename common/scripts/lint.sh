@@ -181,7 +181,7 @@ function lint::ruff() {
 }
 
 function lint::shellcheck() {
-  find "$REPO_ROOT" -name '*.sh' -print0 | xargs -0 shellcheck -x --source-path=SCRIPTDIR
+  find "$REPO_ROOT" -name '*.sh' -print0 | xargs -0 shellcheck -x --source-path=SCRIPTDIR --source-path=config/schema
 }
 
 function lint::shell_exec_bit() {
