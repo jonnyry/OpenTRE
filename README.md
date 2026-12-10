@@ -25,7 +25,7 @@ Please see Open TRE documentation at [https://jonnyry.github.io/OpenTRE/](https:
 
 ### Project evolution
 
-Open TRE is an independent experimental fork of Microsoft's [Azure TRE](https://github.com/microsoft/azuretre). Please see the [Change log](change-log/) for a summary of what's new. 
+Open TRE is an independent, experimental fork of Microsoft's [Azure TRE](https://github.com/microsoft/azuretre). Please see the [Change log](https://jonnyry.github.io/OpenTRE/change-log/) for a summary of what's new. 
 
 ### Project status
 
