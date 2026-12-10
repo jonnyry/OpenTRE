@@ -8,7 +8,11 @@
 
         -- private preview --
 ```
+
+An Open Source Trusted Research Environment, built for Azure.
+
 ### Aims
+
 1. Reduce cost, scale to zero where possible
 
 2. Improve administrator & developer experience
@@ -18,6 +22,18 @@
 ### Documentation
 
 Please see Open TRE documentation at [https://jonnyry.github.io/OpenTRE/](https://jonnyry.github.io/OpenTRE/)
+
+### Project evolution
+
+Open TRE is an independent experimental fork of Microsoft's [Azure TRE](https://github.com/microsoft/azuretre). Please see the [Change log](change-log/) for a summary of what's new. 
+
+### Project status
+
+The project is shared to make its architectural changes, improvements and learnings available to the wider TRE community.
+
+**Development is currently paused as of December 2026, and the project is provided as-is, without any guarantees of ongoing maintenance, support, security updates or compatibility with future Azure TRE releases.**
+
+Open TRE has not been security audited or certified for production use. Organisations should independently assess the code, architecture, security controls and operational requirements before deploying it.
 
 ### Key tasks
 
